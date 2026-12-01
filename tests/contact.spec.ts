@@ -23,7 +23,7 @@ function contactSection(page: Page): Locator {
 }
 
 /* The intro the example site's French home page declares for its contact section
-   (exampleSite/content/_index.md, [params.contact] table, intro key): a fictional clockmaker's. */
+   (exampleSite/content/_index.fr.md, [params.contact] table, intro key): a fictional clockmaker's. */
 const CONTACT_INTRO =
   'Disponible pour de nouvelles restaurations, à l’atelier ou à domicile. Parlons de votre pendule.';
 

@@ -75,7 +75,7 @@ test('on the French home page, a section "Parcours" comes right after the sectio
   await expect(section).toHaveAccessibleName('Parcours');
 });
 
-/* The key figures the example site's French home page declares (exampleSite/content/_index.md,
+/* The key figures the example site's French home page declares (exampleSite/content/_index.fr.md,
    [[params.background.stats]]), in the order its front matter lists them: each one a value that
    starts with a whole number, then a label. The numbers differ from one figure to the next, so
    that a figure showing another one's value cannot pass. */
@@ -858,7 +858,7 @@ test('with JavaScript, on the French home page, while the key figures of the sec
   expect(allFull, 'every figure has come to show its full value').toBe(true);
 });
 
-/* The intro lines the example site's French home page declares (exampleSite/content/_index.md,
+/* The intro lines the example site's French home page declares (exampleSite/content/_index.fr.md,
    [params.background] block, intro key: a list of strings, one per line), in the order its front
    matter lists them. */
 const INTRO_LINES = [
@@ -917,7 +917,7 @@ test('on the French home page, the section "Parcours" shows the intro lines the 
   await expectIntroLines(section, INTRO_LINES);
 });
 
-/* The education entries the example site's French home page declares (exampleSite/content/_index.md,
+/* The education entries the example site's French home page declares (exampleSite/content/_index.fr.md,
    [params.background] block, education key: a list of strings, one per entry), in the order its
    front matter lists them. */
 const EDUCATION_ENTRIES = [
@@ -946,7 +946,7 @@ test('on the French home page, the section "Parcours" lists the education entrie
   await expectEducationEntries(section, EDUCATION_ENTRIES);
 });
 
-/* The skill groups the example site's French home page declares (exampleSite/content/_index.md,
+/* The skill groups the example site's French home page declares (exampleSite/content/_index.fr.md,
    [[params.background.skills]], each with a title and an items list of strings), in the order its
    front matter lists them. The groups have different numbers of items, so that items moved from
    one group to the other cannot pass. */

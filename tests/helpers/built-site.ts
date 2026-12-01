@@ -12,7 +12,9 @@ export interface BuiltSite {
   /* The fixture's tests/fixtures/<name>/ directory. Its hugo.toml, if it
      exists, is added to exampleSite/hugo.toml; its content/ directory, if
      it exists, is mounted in front of the example site's content, whose
-     pages with the same path it replaces. */
+     pages with the same path it replaces. That path is the page's, language
+     included, not the file's: content/_index.md, read as French, the
+     default language, replaces the example site's content/_index.fr.md. */
   fixture: string;
   origin: string;
   /* Path under which the site is served, of the form '/…/': '/' for a site
