@@ -90,6 +90,21 @@ test('on the French home page, the heading of the section "Contact" shows the se
   await expect(section).toHaveAccessibleName('Contact');
 });
 
+/* Checks that `heading` lies below the sticky header, not hidden under it; polled, as the scroll
+   may be smooth. */
+async function expectBelowStickyHeader(page: Page, heading: Locator): Promise<void> {
+  await expect
+    .poll(
+      async () => {
+        const headerBox = (await page.locator('header').boundingBox())!;
+        const headingBox = (await heading.boundingBox())!;
+        return headingBox.y - (headerBox.y + headerBox.height);
+      },
+      { message: 'gap between the bottom of the header and the top of the heading' },
+    )
+    .toBeGreaterThanOrEqual(0);
+}
+
 test('on the French home page, the header menu’s "Contact" link brings the heading of the section "Contact" fully into view, below the sticky header', async ({
   page,
 }) => {
@@ -100,32 +115,18 @@ test('on the French home page, the header menu’s "Contact" link brings the hea
   await expect(heading).not.toBeInViewport();
   await page.locator('header nav').getByRole('link', { name: 'Contact', exact: true }).click();
   await expect(heading, 'the heading is fully in view').toBeInViewport({ ratio: 1 });
-  /* Below the sticky header, not hidden under it; polled, as the scroll may be smooth. */
-  await expect
-    .poll(
-      async () => {
-        const headerBox = (await page.locator('header').boundingBox())!;
-        const headingBox = (await heading.boundingBox())!;
-        return headingBox.y - (headerBox.y + headerBox.height);
-      },
-      { message: 'gap between the bottom of the header and the top of the heading' },
-    )
-    .toBeGreaterThanOrEqual(0);
+  await expectBelowStickyHeader(page, heading);
 });
 
-test('without a reduced-motion preference, on the French home page, the header menu’s "Contact" link scrolls the page progressively, passing through positions between its start and its end, and still brings the heading of the section "Contact" fully into view, below the sticky header', async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/fr/');
-  const heading = contactSection(page).getByRole('heading', { level: 2 });
-  await expect(heading).toHaveCount(1);
-  await expect(heading).not.toBeInViewport();
-  /* The window's scroll positions, recorded by the page itself at every scroll event and every
-     animation frame, from before the click until the test reads them. */
-  const start = await page.evaluate(() => {
+/* The window, as the page holds the scroll positions it records. */
+type WindowWithScrollSamples = Window & { scrollSamples: number[] };
+
+/* Starts recording the window's scroll positions, by the page itself at every scroll event and
+   every animation frame, until the test reads them; returns the position recording starts at. */
+function startRecordingScrollPositions(page: Page): Promise<number> {
+  return page.evaluate(() => {
     const samples: number[] = [];
-    (window as unknown as { scrollSamples: number[] }).scrollSamples = samples;
+    (window as unknown as WindowWithScrollSamples).scrollSamples = samples;
     window.addEventListener('scroll', () => samples.push(window.scrollY), { passive: true });
     const sampleEachFrame = () => {
       samples.push(window.scrollY);
@@ -134,19 +135,10 @@ test('without a reduced-motion preference, on the French home page, the header m
     requestAnimationFrame(sampleEachFrame);
     return window.scrollY;
   });
-  await page.locator('header nav').getByRole('link', { name: 'Contact', exact: true }).click();
-  await expect(heading, 'the heading is fully in view').toBeInViewport({ ratio: 1 });
-  await expect
-    .poll(
-      async () => {
-        const headerBox = (await page.locator('header').boundingBox())!;
-        const headingBox = (await heading.boundingBox())!;
-        return headingBox.y - (headerBox.y + headerBox.height);
-      },
-      { message: 'gap between the bottom of the header and the top of the heading' },
-    )
-    .toBeGreaterThanOrEqual(0);
-  /* The end: the position the window settles at, the same at two reads in a row. */
+}
+
+/* The position the window settles at, the same at two reads in a row. */
+async function settledScrollPosition(page: Page): Promise<number> {
   let end = await page.evaluate(() => window.scrollY);
   await expect
     .poll(
@@ -158,8 +150,29 @@ test('without a reduced-motion preference, on the French home page, the header m
       { message: 'the window has stopped scrolling' },
     )
     .toBe(true);
+  return end;
+}
+
+/* The scroll positions recorded since startRecordingScrollPositions. */
+function recordedScrollPositions(page: Page): Promise<number[]> {
+  return page.evaluate(() => (window as unknown as WindowWithScrollSamples).scrollSamples);
+}
+
+test('without a reduced-motion preference, on the French home page, the header menu’s "Contact" link scrolls the page progressively, passing through positions between its start and its end, and still brings the heading of the section "Contact" fully into view, below the sticky header', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/fr/');
+  const heading = contactSection(page).getByRole('heading', { level: 2 });
+  await expect(heading).toHaveCount(1);
+  await expect(heading).not.toBeInViewport();
+  const start = await startRecordingScrollPositions(page);
+  await page.locator('header nav').getByRole('link', { name: 'Contact', exact: true }).click();
+  await expect(heading, 'the heading is fully in view').toBeInViewport({ ratio: 1 });
+  await expectBelowStickyHeader(page, heading);
+  const end = await settledScrollPosition(page);
   expect(end, 'the window has moved down to the section').toBeGreaterThan(start);
-  const samples = await page.evaluate(() => (window as unknown as { scrollSamples: number[] }).scrollSamples);
+  const samples = await recordedScrollPositions(page);
   const between = samples.filter((position) => position > start && position < end);
   expect(
     between.length,
@@ -175,45 +188,13 @@ test('under prefers-reduced-motion: reduce, on the French home page, the header 
   const heading = contactSection(page).getByRole('heading', { level: 2 });
   await expect(heading).toHaveCount(1);
   await expect(heading).not.toBeInViewport();
-  /* The window's scroll positions, recorded by the page itself at every scroll event and every
-     animation frame, from before the click until the test reads them. */
-  const start = await page.evaluate(() => {
-    const samples: number[] = [];
-    (window as unknown as { scrollSamples: number[] }).scrollSamples = samples;
-    window.addEventListener('scroll', () => samples.push(window.scrollY), { passive: true });
-    const sampleEachFrame = () => {
-      samples.push(window.scrollY);
-      requestAnimationFrame(sampleEachFrame);
-    };
-    requestAnimationFrame(sampleEachFrame);
-    return window.scrollY;
-  });
+  const start = await startRecordingScrollPositions(page);
   await page.locator('header nav').getByRole('link', { name: 'Contact', exact: true }).click();
   await expect(heading, 'the heading is fully in view').toBeInViewport({ ratio: 1 });
-  await expect
-    .poll(
-      async () => {
-        const headerBox = (await page.locator('header').boundingBox())!;
-        const headingBox = (await heading.boundingBox())!;
-        return headingBox.y - (headerBox.y + headerBox.height);
-      },
-      { message: 'gap between the bottom of the header and the top of the heading' },
-    )
-    .toBeGreaterThanOrEqual(0);
-  /* The end: the position the window settles at, the same at two reads in a row. */
-  let end = await page.evaluate(() => window.scrollY);
-  await expect
-    .poll(
-      async () => {
-        const previous = end;
-        end = await page.evaluate(() => window.scrollY);
-        return end === previous;
-      },
-      { message: 'the window has stopped scrolling' },
-    )
-    .toBe(true);
+  await expectBelowStickyHeader(page, heading);
+  const end = await settledScrollPosition(page);
   expect(end, 'the window has moved down to the section').toBeGreaterThan(start);
-  const samples = await page.evaluate(() => (window as unknown as { scrollSamples: number[] }).scrollSamples);
+  const samples = await recordedScrollPositions(page);
   const between = samples.filter((position) => position > start && position < end);
   expect(
     between,
