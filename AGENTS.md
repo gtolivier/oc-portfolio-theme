@@ -9,7 +9,14 @@ design comes from the Claude Design project "Portfolio".
 
 - `layouts/`, `assets/`, `i18n/`: the theme.
 - `exampleSite/`: bilingual demo site (FR by default, EN). The tests run
-  against it; its content is fictional.
+  against it; its content is fictional. Its content files carry their
+  language in their name (`*.fr.md`, `*.en.md`), so that a page copied
+  into a site keeps its language: an unsuffixed file is read in the
+  site's default language, and next to its twin with the suffix, Hugo
+  ignores it without a warning. The test fixtures keep unsuffixed names:
+  mounted in front of the example site's content, a fixture page replaces
+  the one with the same path and language, whatever the suffix (see
+  `tests/helpers/built-site.ts`).
 - `tests/`: Playwright e2e tests, run against `exampleSite`.
 
 The roadmap (one conversation per feature) lives in the private repository
@@ -49,7 +56,9 @@ The roadmap (one conversation per feature) lives in the private repository
   fictional content of `exampleSite/` and of the test fixtures keep their
   language, and so do the names visitors see in an address: content file
   names, which set the slug (`page-avec-alias.md`), and the HTML ids used as
-  anchors (`#contenu`). Renaming them would break published links.
+  anchors (`#contenu`). Renaming them would break published links; the
+  language suffix of a content file (`.fr.md`, `.en.md`) is not part of
+  the address.
 - **TDD required**: every feature goes through the `tdd:feature` skill
   (dedicated branch, red/green/refactor cycles, pull request). No production
   code without a failing test first. Only exception: a tuning value the

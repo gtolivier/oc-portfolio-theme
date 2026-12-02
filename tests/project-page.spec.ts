@@ -939,7 +939,7 @@ test.describe('project page in a browser without JavaScript', () => {
     page,
     baseURL,
   }) => {
-    /* The example site's home pages declare their contact intro in content/_index.md and
+    /* The example site's home pages declare their contact intro in content/_index.fr.md and
        content/_index.en.md ([params.contact] table, intro key); exampleSite/hugo.toml gives the
        form the address /api/contact. No endpoint answers on the test servers: the post gets a page
        here, so that the browser has somewhere to land. */

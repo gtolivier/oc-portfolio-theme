@@ -1990,7 +1990,7 @@ test.describe('home pages of the example site, served at the site root and under
 test('the projects section’s page shows, in each language, the section’s title as its page heading and the section’s description as an intro paragraph', async ({
   page,
 }) => {
-  /* The title and description of exampleSite/content/projects/_index.md and _index.en.md. */
+  /* The title and description of exampleSite/content/projects/_index.fr.md and _index.en.md. */
   const sections = [
     {
       address: '/fr/projets/',
@@ -2041,7 +2041,7 @@ async function isUnderHeading(heading: Locator, element: Locator): Promise<boole
 test('the projects section’s page shows, in each language, a short project (params.kind = "short") under the short-projects heading, with its title, its description and its stack joined by " · "', async ({
   page,
 }) => {
-  /* exampleSite/content/projects/regulateur-noyer.md and .en.md declare kind = 'short' under
+  /* exampleSite/content/projects/regulateur-noyer.fr.md and .en.md declare kind = 'short' under
      [params]; their title, description and stack are those below. */
   const sections = [
     {
@@ -2090,7 +2090,7 @@ test('the projects section’s page shows, in each language, a short project (pa
 test('the projects section’s page shows, in each language, an engagement (params.kind = "engagement") under the engagements heading, with its title, its years, its mode and its duration', async ({
   page,
 }) => {
-  /* exampleSite/content/projects/restauration-pendule.md and .en.md declare kind = 'engagement'
+  /* exampleSite/content/projects/restauration-pendule.fr.md and .en.md declare kind = 'engagement'
      under [params]; their title, years, mode and duration are those below. The years, mode and
      duration are each looked for as part of a text, so that they may share a line or not. */
   const sections = [
@@ -2143,7 +2143,7 @@ test('the projects section’s page shows, in each language, an engagement (para
 test('the projects section’s page lists, in each language, an engagement’s parts ([[params.parts]]) under its description, in their front-matter order, each with its name and its description', async ({
   page,
 }) => {
-  /* exampleSite/content/projects/restauration-pendule.md and .en.md give the engagement the
+  /* exampleSite/content/projects/restauration-pendule.fr.md and .en.md give the engagement the
      description and the [[params.parts]] below, in that order. Each item is checked to hold the
      part's name and description, whatever separates them. */
   const sections = [
@@ -2215,8 +2215,8 @@ test('the projects section’s page lists, in each language, an engagement’s p
 test('the projects section’s page links, in each language, each project’s title to that project’s own page in the same language, for a short project and for an engagement', async ({
   page,
 }) => {
-  /* exampleSite/content/projects/regulateur-noyer.md (kind = 'short') and
-     restauration-pendule.md (kind = 'engagement'), each with an .en.md translation; their slug
+  /* exampleSite/content/projects/regulateur-noyer.fr.md (kind = 'short') and
+     restauration-pendule.fr.md (kind = 'engagement'), each with an .en.md translation; their slug
      is their file name. */
   const sections = [
     {
@@ -2329,7 +2329,7 @@ test.describe('projects section’s page without JavaScript', () => {
   test('without JavaScript, the projects section’s page shows, in each language, its title, its intro and the title of each of its projects, in clear and nothing left transparent', async ({
     page,
   }) => {
-    /* The title and description of exampleSite/content/projects/_index.md and _index.en.md, and
+    /* The title and description of exampleSite/content/projects/_index.fr.md and _index.en.md, and
        the titles of the section's four projects in each language, short projects and
        engagements alike. */
     const sections = [
@@ -2388,8 +2388,8 @@ test.describe('projects section’s page without JavaScript', () => {
     page,
     baseURL,
   }) => {
-    /* exampleSite/content/projects/_index.md and _index.en.md set contactIntro, each in its own
-       language; the home pages declare their own intro in content/_index.md and _index.en.md
+    /* exampleSite/content/projects/_index.fr.md and _index.en.md set contactIntro, each in its own
+       language; the home pages declare their own intro in content/_index.fr.md and _index.en.md
        ([params.contact] intro). exampleSite/hugo.toml gives the form the address /api/contact.
        No endpoint answers on the test servers: the post gets a page here, so that the browser has
        somewhere to land. */
@@ -2491,7 +2491,7 @@ test('with JavaScript, sending the filled contact form from the projects section
   baseURL,
 }) => {
   /* exampleSite/hugo.toml gives the form the address /api/contact; the endpoint answers the
-     background request with success, in JSON. content/projects/_index.md sets the list's
+     background request with success, in JSON. content/projects/_index.fr.md sets the list's
      contactIntro; the confirmation is the theme's default French one, the home page giving none. */
   await page.route(`**${CONTACT_ACTION}`, (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true }) }),
@@ -2609,7 +2609,7 @@ test.describe('projects section of another site, whose home pages declare no con
   }) => {
     /* SITE_WITH_HOME_PAGES_WITHOUT_CONTACT_INTRO: the French home page has no contact params, the
        English one contact params without an intro. The projects lists are the example site's,
-       whose content/projects/_index.md and _index.en.md each set a contactIntro, which must not
+       whose content/projects/_index.fr.md and _index.en.md each set a contactIntro, which must not
        bring the section back. */
     const site = SITE_WITH_HOME_PAGES_WITHOUT_CONTACT_INTRO;
     /* The example site's intros: those of its home pages and those its projects lists set. */

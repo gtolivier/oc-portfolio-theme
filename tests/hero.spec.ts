@@ -349,7 +349,7 @@ test('on the French home page, the main heading shows the author name, then the 
   await page.goto('/fr/');
   const mainHeading = mainContentHeading(page);
   /* The name comes from params.author, the title from the front matter of
-     exampleSite/content/_index.md, [params.hero] block, title key. DOM text, as written there:
+     exampleSite/content/_index.fr.md, [params.hero] block, title key. DOM text, as written there:
      the uppercase display is up to CSS. */
   await expect(mainHeading).toHaveText(/^\s*Jean Exemple/);
   await expect(mainHeading).toHaveText(/^\s*Jean Exemple\s*Horloger indépendant\s*$/);
@@ -373,7 +373,7 @@ test('on the French home page, the hero heading decodes: right after load, its a
   const mainHeading = mainContentHeading(page);
   await expect(mainHeading).toHaveCount(1);
   /* What the visitor sees in the heading, whitespace excluded: the name, from params.author,
-     and the title, from the [params.hero] block of exampleSite/content/_index.md. */
+     and the title, from the [params.hero] block of exampleSite/content/_index.fr.md. */
   const inClear = 'Jean Exemple Horloger indépendant'.replace(/\s+/g, '');
   /* Right after load, none of their letters is shown: one sign in place of each one. */
   const shown = await textOnScreen(mainHeading);
@@ -396,7 +396,7 @@ test('on the French home page, the hero displays the tagline, one line per entry
 }) => {
   await page.goto('/fr/');
   const main = page.getByRole('main');
-  /* The tagline comes from the front matter of exampleSite/content/_index.md, [params.hero]
+  /* The tagline comes from the front matter of exampleSite/content/_index.fr.md, [params.hero]
      block, tagline key (a list of strings, one per line). */
   const lines = [
     'Montres mécaniques sur mesure — 20 ans d’atelier.',
@@ -409,7 +409,7 @@ test('on the French home page, the hero displays the tagline, one line per entry
 test('on the French home page, the hero displays the stack on one line, entries separated by "·"', async ({ page }) => {
   await page.goto('/fr/');
   const main = page.getByRole('main');
-  /* The stack comes from the front matter of exampleSite/content/_index.md, [params.hero]
+  /* The stack comes from the front matter of exampleSite/content/_index.fr.md, [params.hero]
      block, stack key (a list of strings: 'Laiton', 'Acier', 'Rubis', 'Émail'). They are
      displayed in one piece, separated by a middle dot surrounded by spaces. */
   await expect(main.getByText('Laiton · Acier · Rubis · Émail', { exact: true })).toBeVisible();
@@ -419,7 +419,7 @@ test('on the French home page, the first hero button, "Voir les projets", leads 
   page,
 }) => {
   await page.goto('/fr/');
-  /* The buttons come from the front matter of exampleSite/content/_index.md,
+  /* The buttons come from the front matter of exampleSite/content/_index.fr.md,
      [[params.hero.actions]] blocks; the first one has pageRef = '/projects'. */
   const firstButton = firstHeroButton(page);
   await expect(firstButton).toHaveText('Voir les projets');
@@ -476,7 +476,7 @@ test('on the French home page, the second hero button, placed after "Voir les pr
   page,
 }) => {
   await page.goto('/fr/');
-  /* The buttons come from the front matter of exampleSite/content/_index.md,
+  /* The buttons come from the front matter of exampleSite/content/_index.fr.md,
      [[params.hero.actions]] blocks; the second one has url = '#contact'. */
   await expect(firstHeroButton(page)).toHaveText('Voir les projets');
   const secondButton = secondHeroButton(page);
@@ -1365,7 +1365,7 @@ test('served under /portfolio/, the second hero button of the French home page, 
   page,
 }) => {
   await page.goto(`${EXAMPLE_SITE_UNDER_PORTFOLIO}fr/`);
-  /* The second button of exampleSite/content/_index.md declares url = '#contact': an anchor
+  /* The second button of exampleSite/content/_index.fr.md declares url = '#contact': an anchor
      of the current page, which the site publication path must not prefix. */
   await expect(firstHeroButton(page)).toHaveText('Voir les projets');
   const secondButton = secondHeroButton(page);
@@ -1389,7 +1389,7 @@ test('on the English home page, the hero shows the English title, tagline and st
   ]);
   await expect(main.getByText('Brass · Steel · Ruby · Enamel', { exact: true })).toBeVisible();
   /* The English Projects page is at /en/projects/, from its folder's name,
-     exampleSite/content/projects/; only the French _index.md carries slug = 'projets', so that
+     exampleSite/content/projects/; only the French _index.fr.md carries slug = 'projets', so that
      the French addresses stay /fr/projets/. */
   const firstButton = firstHeroButton(page);
   await expect(firstButton).toHaveText('View projects');
@@ -2012,7 +2012,7 @@ test.describe('home page of a site served under /portfolio/, with a button decla
     await serveSite(context, site, siteDirectory);
     await page.goto(`${site.origin}/portfolio/fr/`);
     /* The single button of tests/fixtures/url-from-the-root/content/_index.md declares
-       url = '/fr/page-longue/': the page exampleSite/content/page-longue.md, from the site
+       url = '/fr/page-longue/': the page exampleSite/content/page-longue.fr.md, from the site
        root. Served under /portfolio/, this site publishes it at /portfolio/fr/page-longue/. */
     const button = firstHeroButton(page);
     await expect(button).toHaveText('Lire la page longue');
