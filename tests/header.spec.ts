@@ -11,6 +11,7 @@ import {
 import { characterWeights } from './helpers/character-weights';
 import { clientBandBox } from './helpers/clients';
 import { heroRegion } from './helpers/hero';
+import { settledScrollPosition } from './helpers/scroll';
 
 /* The logo is the header link named after the site title. */
 function headerLogo(page: Page): Locator {
@@ -407,7 +408,9 @@ test('after scrolling a long page, the header stays stuck to the top of the wind
   const pageHeight = await page.evaluate(() => document.documentElement.scrollHeight);
   expect(pageHeight).toBeGreaterThan(viewport.height * 2);
 
-  await page.evaluate(() => window.scrollTo(0, window.innerHeight));
+  /* Scrolled instantly, whatever the page's own scroll behavior: the header is read where the page
+     stops. */
+  await page.evaluate(() => window.scrollTo({ top: window.innerHeight, behavior: 'instant' }));
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 
   const header = page.locator('header');
@@ -459,6 +462,8 @@ test('on arriving at an anchor of a long page, the targeted element is not hidde
 }) => {
   await page.goto('/fr/page-longue/#quatrième-chapitre');
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  /* The page may scroll smoothly to the anchor: the boxes are read where it stops. */
+  await settledScrollPosition(page);
 
   const target = page.getByRole('heading', { name: 'Quatrième chapitre', level: 2 });
   await expect(target).toHaveAttribute('id', 'quatrième-chapitre');
