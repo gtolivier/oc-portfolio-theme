@@ -250,6 +250,42 @@ test('on paper, on the home page and on the projects list, the border of each co
   }
 });
 
+test('on ink, on a project page, the border of each contact field contrasts at least 3:1 with the section’s background and with the field’s own background, at rest and when focused', async ({
+  page,
+}) => {
+  /* WCAG 1.4.11 (non-text contrast), as on paper: the contact section that ends a project page
+     sits on ink, and a field's edge still stands out at least 3:1 from what surrounds it, outside
+     and inside. The example site's regulateur-noyer has a contact section. */
+  const address = '/fr/projets/regulateur-noyer/';
+  await page.goto(address);
+  const section = contactSection(page);
+  await expect(section, `contact section on ${address}`).toBeVisible();
+  const sectionBackground = effectiveBackground(await backgroundChain(section));
+  const { emailField, messageField } = contactForm(page);
+  for (const { name, field } of [
+    { name: 'email field', field: emailField },
+    { name: 'message field', field: messageField },
+  ]) {
+    await expect(field, `${name} on ${address}`).toBeVisible();
+    for (const state of ['at rest', 'focused'] as const) {
+      if (state === 'focused') await field.focus();
+      else await field.blur();
+      const { borders, fill } = await fieldEdge(field);
+      for (const { side, width, seen } of borders) {
+        const where = `${name}'s ${side} border ${state} on ${address}`;
+        expect.soft(width, `width of the ${where}`).toBeGreaterThan(0);
+        expect
+          .soft(contrastRatio(seen, sectionBackground), `contrast of the ${where} with the section's background`)
+          .toBeGreaterThanOrEqual(3);
+        expect
+          .soft(contrastRatio(seen, fill), `contrast of the ${where} with the field's own background`)
+          .toBeGreaterThanOrEqual(3);
+      }
+    }
+    await field.blur();
+  }
+});
+
 /* The address the example site's configuration gives the contact form to post to
    (exampleSite/hugo.toml, [params], contactAction key): a path on the site's own domain. */
 const CONTACT_ACTION = '/api/contact';
