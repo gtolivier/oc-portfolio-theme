@@ -2279,7 +2279,7 @@ main {
 }
 
 .project-page ~ .contact .contact-fields :is(input, textarea) {
-  border-color: rgb(var(--color-paper-channels) / 0.35);
+  border-color: rgb(var(--color-paper-channels) / 0.6);
   background: rgb(var(--color-paper-channels) / 0.06);
   color: var(--color-paper);
 }
@@ -2289,7 +2289,7 @@ main {
 }
 
 .project-page ~ .contact .contact-fields :is(input, textarea):focus {
-  border-color: var(--color-accent);
+  border-color: var(--color-paper);
   background: rgb(var(--color-paper-channels) / 0.12);
 }
 
