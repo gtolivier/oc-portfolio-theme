@@ -179,7 +179,9 @@ test('with JavaScript, on a home page opened at the section "Parcours" while the
     const section = backgroundSection(page);
     /* Opened at the section's heading, as the browser does with the address's fragment: Chromium
        waits until the deferred script has run to scroll there, Firefox and Safari may not. */
-    await section.getByRole('heading', { level: 2 }).evaluate((heading) => heading.scrollIntoView());
+    await section
+      .getByRole('heading', { level: 2 })
+      .evaluate((heading) => heading.scrollIntoView({ behavior: 'instant' }));
     await expect(section, 'the section is in view, the page opened at it').toBeInViewport();
     const figures = KEY_FIGURES.map(({ value }) => ({
       value,
@@ -632,7 +634,7 @@ test('with JavaScript, on the French home page, once the key figures of the sect
     .poll(() => textOnScreen(section), { message: 'text the background section shows on screen', timeout: 5000 })
     .toMatch(inOrder);
   /* Out of view: back to the top of the page, where the section is below the first screen. */
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await expect(section, 'the section has left the view').not.toBeInViewport();
   await section.scrollIntoViewIfNeeded();
   await expect(section, 'the section is back in view').toBeInViewport();
@@ -734,7 +736,7 @@ test('when the request for the theme’s script never completes, the section "Pa
     const section = backgroundSection(page);
     await expect(section).toHaveCount(1);
     /* The visitor scrolls to the section, the script still on its way. */
-    await section.evaluate((element) => element.scrollIntoView());
+    await section.evaluate((element) => element.scrollIntoView({ behavior: 'instant' }));
     await expect(section, 'the section has come into view').toBeInViewport();
     /* A generous wait, longer than the one during which a slow script keeps the figures hidden,
        not an exact delay: the visitor sees them eventually. On screen, in reading order,

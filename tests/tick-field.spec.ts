@@ -1165,7 +1165,7 @@ test.describe('catalog: tick-field', () => {
 
       /* The visitor scrolls down to the end of the long text: the tick-field leaves the screen,
        its reveal still under way. */
-      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
       const boxOffScreen = await tickField.evaluate((element) => element.getBoundingClientRect().bottom);
       expect(
         boxOffScreen,

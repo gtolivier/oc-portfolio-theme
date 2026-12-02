@@ -23,6 +23,7 @@ import {
 } from './helpers/colors';
 import { holdRequests } from './helpers/held-requests';
 import { tabKey } from './helpers/keyboard';
+import { settledScrollPosition } from './helpers/scroll';
 import { displayedText, textOnScreen } from './helpers/text-on-screen';
 
 /* The contact section of a home page, in its main content: a region named by its title. */
@@ -90,6 +91,18 @@ test('on the French home page, the heading of the section "Contact" shows the se
   await expect(section).toHaveAccessibleName('Contact');
 });
 
+/* Checks that `heading` lies below the sticky header, not hidden under it, where the page stops:
+   during a smooth scroll, the heading comes up from below and would pass on the way. */
+async function expectBelowStickyHeader(page: Page, heading: Locator): Promise<void> {
+  await settledScrollPosition(page);
+  const headerBox = (await page.locator('header').boundingBox())!;
+  const headingBox = (await heading.boundingBox())!;
+  expect(
+    headingBox.y - (headerBox.y + headerBox.height),
+    'gap between the bottom of the header and the top of the heading',
+  ).toBeGreaterThanOrEqual(0);
+}
+
 test('on the French home page, the header menu’s "Contact" link brings the heading of the section "Contact" fully into view, below the sticky header', async ({
   page,
 }) => {
@@ -100,17 +113,95 @@ test('on the French home page, the header menu’s "Contact" link brings the hea
   await expect(heading).not.toBeInViewport();
   await page.locator('header nav').getByRole('link', { name: 'Contact', exact: true }).click();
   await expect(heading, 'the heading is fully in view').toBeInViewport({ ratio: 1 });
-  /* Below the sticky header, not hidden under it; polled, as the scroll may be smooth. */
-  await expect
-    .poll(
-      async () => {
-        const headerBox = (await page.locator('header').boundingBox())!;
-        const headingBox = (await heading.boundingBox())!;
-        return headingBox.y - (headerBox.y + headerBox.height);
-      },
-      { message: 'gap between the bottom of the header and the top of the heading' },
-    )
-    .toBeGreaterThanOrEqual(0);
+  await expectBelowStickyHeader(page, heading);
+});
+
+/* The window, as the page holds the scroll positions it records. */
+type WindowWithScrollSamples = Window & { scrollSamples: number[] };
+
+/* Starts recording the window's scroll positions, by the page itself at every scroll event and
+   every animation frame, for the rest of the test; returns the position recording starts at. Once
+   the fonts have loaded: a font swapped in later would reflow the page and move the window
+   without any scroll animation.
+   Before recording, the window goes through the whole page once, instantly, a screen at a time,
+   then back where it was. The first time a page is scrolled through, a busy browser can take
+   longer to draw each frame than a smooth scroll lasts (WebKit on a loaded Linux machine), and
+   the whole scroll then happens between two frames: the page would never show a position on the
+   way, nor could the test see one. */
+function startRecordingScrollPositions(page: Page): Promise<number> {
+  return page.evaluate(async () => {
+    await document.fonts.ready;
+    const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    const start = window.scrollY;
+    for (let top = 0; top < document.documentElement.scrollHeight; top += window.innerHeight) {
+      window.scrollTo({ top, behavior: 'instant' });
+      await nextFrame();
+      await nextFrame();
+    }
+    window.scrollTo({ top: start, behavior: 'instant' });
+    /* A moment for the browser to finish drawing, before the scroll under test. */
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    const samples: number[] = [];
+    (window as unknown as WindowWithScrollSamples).scrollSamples = samples;
+    window.addEventListener('scroll', () => samples.push(window.scrollY), { passive: true });
+    const sampleEachFrame = () => {
+      samples.push(window.scrollY);
+      requestAnimationFrame(sampleEachFrame);
+    };
+    requestAnimationFrame(sampleEachFrame);
+    return window.scrollY;
+  });
+}
+
+/* The scroll positions recorded since startRecordingScrollPositions. */
+function recordedScrollPositions(page: Page): Promise<number[]> {
+  return page.evaluate(() => (window as unknown as WindowWithScrollSamples).scrollSamples);
+}
+
+test('without a reduced-motion preference, on the French home page, the header menu’s "Contact" link scrolls the page progressively, passing through positions between its start and its end, and still brings the heading of the section "Contact" fully into view, below the sticky header', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/fr/');
+  const heading = contactSection(page).getByRole('heading', { level: 2 });
+  await expect(heading).toHaveCount(1);
+  await expect(heading).not.toBeInViewport();
+  const start = await startRecordingScrollPositions(page);
+  await page.locator('header nav').getByRole('link', { name: 'Contact', exact: true }).click();
+  await expect(heading, 'the heading is fully in view').toBeInViewport({ ratio: 1 });
+  /* Read once the heading is in view: a frame drawn slowly early in the scroll would pass for a
+     stop. */
+  const end = await settledScrollPosition(page);
+  await expectBelowStickyHeader(page, heading);
+  expect(end, 'the window has moved down to the section').toBeGreaterThan(start);
+  const samples = await recordedScrollPositions(page);
+  const between = samples.filter((position) => position > start && position < end);
+  expect(
+    between.length,
+    `scroll positions strictly between ${start} and ${end}, among: ${JSON.stringify([...new Set(samples)])}`,
+  ).toBeGreaterThan(0);
+});
+
+test('under prefers-reduced-motion: reduce, on the French home page, the header menu’s "Contact" link jumps straight to the section "Contact", through no position between its start and its end, and still brings its heading fully into view, below the sticky header', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/fr/');
+  const heading = contactSection(page).getByRole('heading', { level: 2 });
+  await expect(heading).toHaveCount(1);
+  await expect(heading).not.toBeInViewport();
+  const start = await startRecordingScrollPositions(page);
+  await page.locator('header nav').getByRole('link', { name: 'Contact', exact: true }).click();
+  await expect(heading, 'the heading is fully in view').toBeInViewport({ ratio: 1 });
+  const end = await settledScrollPosition(page);
+  await expectBelowStickyHeader(page, heading);
+  expect(end, 'the window has moved down to the section').toBeGreaterThan(start);
+  const samples = await recordedScrollPositions(page);
+  const between = samples.filter((position) => position > start && position < end);
+  expect(
+    between,
+    `scroll positions strictly between ${start} and ${end}, among: ${JSON.stringify([...new Set(samples)])}`,
+  ).toEqual([]);
 });
 
 /* Whether a form field is required as the browser sees it: left empty, it fails the form's
@@ -570,6 +661,9 @@ test.describe('browser without JavaScript', () => {
     await expect(emailField, 'the email field').toBeEditable();
     await expect(messageField, 'the message field').toBeEditable();
     await expect(sendButton, 'the send button').toBeEnabled();
+    /* Opened at an anchor, the page may still be scrolling smoothly to it: the boxes are read once
+       it has stopped. */
+    await settledScrollPosition(page);
     /* Above the form: the error message ends where the form starts, or higher. */
     const errorBox = (await error.boundingBox())!;
     const formBox = (await form.boundingBox())!;

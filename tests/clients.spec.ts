@@ -522,9 +522,10 @@ test('under prefers-reduced-motion: reduce, on a phone and on a desktop, the cli
 
 /* The band starts at the bottom of the first screen: brings the client band whose list is `list`
    into view, to be pointed at or tapped, and returns its box. Scrolled from the page: Playwright's
-   own scrolling waits for the list to stop moving. */
+   own scrolling waits for the list to stop moving. Scrolled instantly, whatever the page's own
+   scroll behavior: the band's box is read where it stops, not on the way. */
 async function bringBandIntoView(list: Locator): Promise<{ left: number; right: number; top: number; bottom: number }> {
-  await list.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+  await list.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
   const band = await clientBandBox(list.page());
   expect(band, 'the client band spans the page width').not.toBeNull();
   return band!;
