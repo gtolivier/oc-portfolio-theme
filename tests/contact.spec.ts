@@ -13,6 +13,14 @@ import {
   tryToBuildSite,
 } from './helpers/built-site';
 import { stopClockBeforeLoad } from './helpers/clock';
+import {
+  type Rgb,
+  backgroundChain,
+  colorComponents,
+  contrastRatio,
+  effectiveBackground,
+  paintOver,
+} from './helpers/colors';
 import { holdRequests } from './helpers/held-requests';
 import { tabKey } from './helpers/keyboard';
 import { displayedText, textOnScreen } from './helpers/text-on-screen';
@@ -160,6 +168,165 @@ test('the contact form’s email field tells the browser and assistive technolog
   await page.goto('/fr/');
   const { emailField } = contactForm(page);
   await expect(emailField, 'the autofill hint of the email field').toHaveAttribute('autocomplete', 'email');
+});
+
+/* What a visitor sees of a contact field's edge: the color of each side of its border, as drawn
+   over what lies under it — the field's own background when that background reaches under the
+   border, what is behind the field otherwise — and the field's own background, as seen over the
+   section. The field's transitions, if any, are waited on to settle first. */
+async function fieldEdge(
+  field: Locator,
+): Promise<{ borders: { side: string; width: number; seen: Rgb }[]; fill: Rgb }> {
+  await field.evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
+  const chain = await backgroundChain(field);
+  const fill = effectiveBackground(chain);
+  const behind = effectiveBackground(chain.slice(1));
+  const { clip, sides } = await field.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return {
+      clip: style.backgroundClip,
+      sides: (['top', 'right', 'bottom', 'left'] as const).map((side) => ({
+        side,
+        width: parseFloat(style.getPropertyValue(`border-${side}-width`)),
+        color: style.getPropertyValue(`border-${side}-color`),
+      })),
+    };
+  });
+  const under = clip === 'border-box' ? fill : behind;
+  return { borders: sides.map(({ side, width, color }) => ({ side, width, seen: paintOver(color, under) })), fill };
+}
+
+/* Opens `address` and checks that every side of the border of each contact field, at rest and
+   when focused, is drawn and contrasts at least 3:1 with the section's background and with the
+   field's own background. */
+async function expectContactFieldBordersToStandOut(page: Page, address: string): Promise<void> {
+  await page.goto(address);
+  const section = contactSection(page);
+  await expect(section, `contact section on ${address}`).toBeVisible();
+  const sectionBackground = effectiveBackground(await backgroundChain(section));
+  const { emailField, messageField } = contactForm(page);
+  for (const { name, field } of [
+    { name: 'email field', field: emailField },
+    { name: 'message field', field: messageField },
+  ]) {
+    await expect(field, `${name} on ${address}`).toBeVisible();
+    for (const state of ['at rest', 'focused'] as const) {
+      if (state === 'focused') await field.focus();
+      else await field.blur();
+      const { borders, fill } = await fieldEdge(field);
+      for (const { side, width, seen } of borders) {
+        const where = `${name}'s ${side} border ${state} on ${address}`;
+        expect.soft(width, `width of the ${where}`).toBeGreaterThan(0);
+        expect
+          .soft(contrastRatio(seen, sectionBackground), `contrast of the ${where} with the section's background`)
+          .toBeGreaterThanOrEqual(3);
+        expect
+          .soft(contrastRatio(seen, fill), `contrast of the ${where} with the field's own background`)
+          .toBeGreaterThanOrEqual(3);
+      }
+    }
+    await field.blur();
+  }
+}
+
+test('on paper, on the home page and on the projects list, the border of each contact field contrasts at least 3:1 with the section’s background and with the field’s own background, at rest and when focused', async ({
+  page,
+}) => {
+  /* WCAG 1.4.11 (non-text contrast): a field's edge is what tells a visitor where to type, so it
+     stands out at least 3:1 from what surrounds it, outside and inside. */
+  for (const address of ['/fr/', '/fr/projets/']) await expectContactFieldBordersToStandOut(page, address);
+});
+
+/* What a visitor sees of a text: its color, faded by its opacity, painted over what lies under it. */
+function textSeen({ color, opacity }: { color: string; opacity: number }, under: Rgb): Rgb {
+  const { red, green, blue, alpha } = colorComponents(color);
+  return paintOver(`rgba(${red}, ${green}, ${blue}, ${alpha * opacity})`, under);
+}
+
+/* The color and opacity of a contact field's label, of its placeholder and of the text typed in it. */
+function fieldTexts(
+  field: Locator,
+): Promise<Record<'label' | 'placeholder' | 'typed', { color: string; opacity: number }>> {
+  return field.evaluate((el) => {
+    const input = el as HTMLInputElement | HTMLTextAreaElement;
+    const label = input.labels?.[0];
+    if (!label) throw new Error('the field has no label');
+    const read = (style: CSSStyleDeclaration) => ({ color: style.color, opacity: parseFloat(style.opacity) });
+    return {
+      label: read(getComputedStyle(label)),
+      placeholder: read(getComputedStyle(input, '::placeholder')),
+      typed: read(getComputedStyle(input)),
+    };
+  });
+}
+
+/* Opens `address` and checks that the label of each contact field contrasts at least 4.5:1 with
+   the section's background, and that its placeholder and the visitor's text typed in it, at rest
+   and when focused, contrast at least 4.5:1 with the field's own background. */
+async function expectContactFieldTextsToBeReadable(page: Page, address: string): Promise<void> {
+  await page.goto(address);
+  const section = contactSection(page);
+  await expect(section, `contact section on ${address}`).toBeVisible();
+  const sectionBackground = effectiveBackground(await backgroundChain(section));
+  const { emailField, messageField } = contactForm(page);
+  for (const { name, field, typed } of [
+    { name: 'email field', field: emailField, typed: VISITOR_EMAIL },
+    { name: 'message field', field: messageField, typed: VISITOR_MESSAGE },
+  ]) {
+    await expect(field, `${name} on ${address}`).toBeVisible();
+    const { label } = await fieldTexts(field);
+    expect
+      .soft(
+        contrastRatio(textSeen(label, sectionBackground), sectionBackground),
+        `contrast of the ${name}'s label on ${address} with the section's background`,
+      )
+      .toBeGreaterThanOrEqual(4.5);
+    for (const shown of ['placeholder', 'typed'] as const) {
+      await field.fill(shown === 'typed' ? typed : '');
+      for (const state of ['at rest', 'focused'] as const) {
+        if (state === 'focused') await field.focus();
+        else await field.blur();
+        const { fill } = await fieldEdge(field);
+        const text = (await fieldTexts(field))[shown];
+        const what = shown === 'typed' ? 'text typed in it' : 'placeholder';
+        expect
+          .soft(
+            contrastRatio(textSeen(text, fill), fill),
+            `contrast of the ${name}'s ${what}, ${state} on ${address}, with the field's own background`,
+          )
+          .toBeGreaterThanOrEqual(4.5);
+      }
+    }
+    await field.fill('');
+    await field.blur();
+  }
+}
+
+test('on paper, on the home page and on the projects list, the label of each contact field contrasts at least 4.5:1 with the section’s background, and its placeholder and the text typed in it at least 4.5:1 with the field’s own background, at rest and when focused', async ({
+  page,
+}) => {
+  /* WCAG 1.4.3 (text contrast): a field's label, the example its placeholder gives and what the
+     visitor types are text, read at least 4.5:1 from what lies under them. */
+  for (const address of ['/fr/', '/fr/projets/']) await expectContactFieldTextsToBeReadable(page, address);
+});
+
+test('on ink, on a project page, the border of each contact field contrasts at least 3:1 with the section’s background and with the field’s own background, at rest and when focused', async ({
+  page,
+}) => {
+  /* WCAG 1.4.11 (non-text contrast), as on paper: the contact section that ends a project page
+     sits on ink, and a field's edge still stands out at least 3:1 from what surrounds it, outside
+     and inside. The example site's regulateur-noyer has a contact section. */
+  await expectContactFieldBordersToStandOut(page, '/fr/projets/regulateur-noyer/');
+});
+
+test('on ink, on a project page, the label of each contact field contrasts at least 4.5:1 with the section’s background, and its placeholder and the text typed in it at least 4.5:1 with the field’s own background, at rest and when focused', async ({
+  page,
+}) => {
+  /* WCAG 1.4.3 (text contrast), as on paper: on the ink contact section that ends a project page,
+     a field's label, the example its placeholder gives and what the visitor types are still read
+     at least 4.5:1 from what lies under them. The example site's regulateur-noyer has a contact
+     section. */
+  await expectContactFieldTextsToBeReadable(page, '/fr/projets/regulateur-noyer/');
 });
 
 /* The address the example site's configuration gives the contact form to post to

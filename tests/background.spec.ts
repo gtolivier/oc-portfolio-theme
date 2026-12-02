@@ -31,7 +31,7 @@ import {
   tryToBuildSite,
 } from './helpers/built-site';
 import { displayedText, displayedTexts, textOnScreen } from './helpers/text-on-screen';
-import { type Rgb, colorComponents, contrastRatio } from './helpers/colors';
+import { contrastRatio, effectiveBackground, paintOver } from './helpers/colors';
 import { stopClockBeforeLoad } from './helpers/clock';
 import { holdRequests, themeScriptUrl } from './helpers/held-requests';
 
@@ -1136,21 +1136,6 @@ test('on a wide window, the section "Parcours" has two columns: the key figures,
   const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect.soft(pageWidth, 'width of the page content').toBeLessThanOrEqual(WIDE_WINDOW.width);
 });
-
-/* A color, possibly translucent, painted over an opaque one. */
-function paintOver(color: string, below: Rgb): Rgb {
-  const { red, green, blue, alpha } = colorComponents(color);
-  const mix = (top: number, bottom: number) => alpha * top + (1 - alpha) * bottom;
-  return { red: mix(red, below.red), green: mix(green, below.green), blue: mix(blue, below.blue) };
-}
-
-/* Opaque color behind an element, from the background colors of the element and its ancestors,
-   nearest first: each painted over the next, over the browser's white canvas. */
-function effectiveBackground(backgrounds: string[]): Rgb {
-  return [...backgrounds]
-    .reverse()
-    .reduce<Rgb>((below, color) => paintOver(color, below), { red: 255, green: 255, blue: 255 });
-}
 
 /* Large text, as WCAG defines it: at least 18pt (24px), or at least 14pt (about 18.67px) bold. */
 function isLargeText(fontSize: number, fontWeight: number): boolean {

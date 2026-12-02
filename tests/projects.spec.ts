@@ -94,7 +94,14 @@ import {
   pixelsNotOfBackgroundPerRow,
   verticalBands,
 } from './helpers/pixels';
-import { type Rgb, colorComponents, contrastRatio } from './helpers/colors';
+import {
+  type Rgb,
+  backgroundChain,
+  colorComponents,
+  contrastRatio,
+  effectiveBackground,
+  paintOver,
+} from './helpers/colors';
 import { displayedText, displayedTexts, effectiveOpacity } from './helpers/text-on-screen';
 import { tabUntilFocused } from './helpers/keyboard';
 import { stopClockBeforeLoad } from './helpers/clock';
@@ -278,36 +285,11 @@ function elementBox(locator: Locator): Promise<Box> {
   });
 }
 
-/* A color painted over an opaque one, with its alpha. */
-function paintOver(color: string, below: Rgb): Rgb {
-  const { red, green, blue, alpha } = colorComponents(color);
-  const mix = (top: number, bottom: number) => alpha * top + (1 - alpha) * bottom;
-  return { red: mix(red, below.red), green: mix(green, below.green), blue: mix(blue, below.blue) };
-}
-
-/* Opaque color behind an element, from the background colors of the element and its ancestors,
-   nearest first: each painted over the next, over the browser's white canvas. */
-function effectiveBackground(backgrounds: string[]): Rgb {
-  return [...backgrounds]
-    .reverse()
-    .reduce<Rgb>((below, color) => paintOver(color, below), { red: 255, green: 255, blue: 255 });
-}
-
 /* Light: it contrasts more with black than with white. */
 function isLight(color: Rgb): boolean {
   const black = { red: 0, green: 0, blue: 0 };
   const white = { red: 255, green: 255, blue: 255 };
   return contrastRatio(color, black) > contrastRatio(color, white);
-}
-
-/* Background colors of an element and its ancestors, nearest first. */
-async function backgroundChain(element: Locator): Promise<string[]> {
-  return element.evaluate((el) => {
-    const chain: string[] = [];
-    for (let current: Element | null = el; current; current = current.parentElement)
-      chain.push(getComputedStyle(current).backgroundColor);
-    return chain;
-  });
 }
 
 /* Measured inside a card's tick pattern, this far from each edge of its box, so that a border, a

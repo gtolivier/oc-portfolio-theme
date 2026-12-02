@@ -1527,11 +1527,16 @@ main {
    field when it gets focus. */
 .contact-fields :is(input, textarea) {
   padding: 14px 16px;
-  border: 1px solid rgb(var(--color-ink-channels) / 0.3);
+  border: 1px solid rgb(var(--color-ink-channels) / 0.6);
   border-radius: 0;
-  background: rgb(var(--color-ink-channels) / 0.05);
+  background: rgb(255 255 255 / 0.6);
   color: var(--color-ink);
   font-size: 16px;
+}
+
+.contact-fields :is(input, textarea)::placeholder {
+  color: rgb(var(--color-ink-channels) / 0.75);
+  opacity: 1;
 }
 
 .contact-fields input {
@@ -2279,18 +2284,18 @@ main {
 }
 
 .project-page ~ .contact .contact-fields :is(input, textarea) {
-  border-color: rgb(var(--color-paper-channels) / 0.35);
-  background: rgb(var(--color-paper-channels) / 0.06);
+  border-color: rgb(var(--color-paper-channels) / 0.6);
+  background: rgb(var(--color-paper-channels) / 0.1);
   color: var(--color-paper);
 }
 
 .project-page ~ .contact .contact-fields :is(input, textarea)::placeholder {
-  color: rgb(var(--color-paper-channels) / 0.45);
+  color: rgb(var(--color-paper-channels) / 0.75);
 }
 
 .project-page ~ .contact .contact-fields :is(input, textarea):focus {
-  border-color: var(--color-accent);
-  background: rgb(var(--color-paper-channels) / 0.12);
+  border-color: var(--color-paper);
+  background: rgb(var(--color-paper-channels) / 0.14);
 }
 
 .project-page ~ .contact .contact-fields button {
