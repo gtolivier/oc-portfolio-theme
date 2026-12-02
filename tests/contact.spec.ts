@@ -167,6 +167,60 @@ test('without a reduced-motion preference, on the French home page, the header m
   ).toBeGreaterThan(0);
 });
 
+test('under prefers-reduced-motion: reduce, on the French home page, the header menu’s "Contact" link jumps straight to the section "Contact", through no position between its start and its end, and still brings its heading fully into view, below the sticky header', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/fr/');
+  const heading = contactSection(page).getByRole('heading', { level: 2 });
+  await expect(heading).toHaveCount(1);
+  await expect(heading).not.toBeInViewport();
+  /* The window's scroll positions, recorded by the page itself at every scroll event and every
+     animation frame, from before the click until the test reads them. */
+  const start = await page.evaluate(() => {
+    const samples: number[] = [];
+    (window as unknown as { scrollSamples: number[] }).scrollSamples = samples;
+    window.addEventListener('scroll', () => samples.push(window.scrollY), { passive: true });
+    const sampleEachFrame = () => {
+      samples.push(window.scrollY);
+      requestAnimationFrame(sampleEachFrame);
+    };
+    requestAnimationFrame(sampleEachFrame);
+    return window.scrollY;
+  });
+  await page.locator('header nav').getByRole('link', { name: 'Contact', exact: true }).click();
+  await expect(heading, 'the heading is fully in view').toBeInViewport({ ratio: 1 });
+  await expect
+    .poll(
+      async () => {
+        const headerBox = (await page.locator('header').boundingBox())!;
+        const headingBox = (await heading.boundingBox())!;
+        return headingBox.y - (headerBox.y + headerBox.height);
+      },
+      { message: 'gap between the bottom of the header and the top of the heading' },
+    )
+    .toBeGreaterThanOrEqual(0);
+  /* The end: the position the window settles at, the same at two reads in a row. */
+  let end = await page.evaluate(() => window.scrollY);
+  await expect
+    .poll(
+      async () => {
+        const previous = end;
+        end = await page.evaluate(() => window.scrollY);
+        return end === previous;
+      },
+      { message: 'the window has stopped scrolling' },
+    )
+    .toBe(true);
+  expect(end, 'the window has moved down to the section').toBeGreaterThan(start);
+  const samples = await page.evaluate(() => (window as unknown as { scrollSamples: number[] }).scrollSamples);
+  const between = samples.filter((position) => position > start && position < end);
+  expect(
+    between,
+    `scroll positions strictly between ${start} and ${end}, among: ${JSON.stringify([...new Set(samples)])}`,
+  ).toEqual([]);
+});
+
 /* Whether a form field is required as the browser sees it: left empty, it fails the form's
    constraint validation for a missing value (the native `required`, also exposed to assistive
    technologies). */
