@@ -3,20 +3,21 @@
 
 import { expect, type Page } from '@playwright/test';
 
-/* The position the window settles at: the same at two reads in a row, 100 ms apart. The first
-   read never counts as settled on its own, so that two reads within one animation frame of a
-   smooth scroll do not pass for a stop. */
+/* The position the window settles at: the same at three reads in a row, 100 ms apart. A single
+   read never counts as settled, so that two reads within one animation frame of a smooth scroll
+   do not pass for a stop; and the window has to stay still for 200 ms, so that one frame drawn
+   slowly in the middle of a busy browser's smooth scroll does not either. */
 export async function settledScrollPosition(page: Page): Promise<number> {
-  let position = Number.NaN;
+  const positions: number[] = [];
   await expect
     .poll(
       async () => {
-        const previous = position;
-        position = await page.evaluate(() => window.scrollY);
-        return position === previous;
+        positions.push(await page.evaluate(() => window.scrollY));
+        const lastThree = positions.slice(-3);
+        return lastThree.length === 3 && lastThree.every((position) => position === lastThree[0]);
       },
       { message: 'the window has stopped scrolling', intervals: [100] },
     )
     .toBe(true);
-  return position;
+  return positions[positions.length - 1];
 }
