@@ -624,6 +624,19 @@ test.describe('browser without JavaScript', () => {
     await expect(emailField, 'the email field').toBeEditable();
     await expect(messageField, 'the message field').toBeEditable();
     await expect(sendButton, 'the send button').toBeEnabled();
+    /* Opened at an anchor, the page may still be scrolling smoothly to it: the boxes are read once
+       the error message has stopped moving, at the same place at two reads in a row. */
+    let errorTop = Number.NaN;
+    await expect
+      .poll(
+        async () => {
+          const previous = errorTop;
+          errorTop = (await error.boundingBox())!.y;
+          return errorTop === previous;
+        },
+        { message: 'the page has stopped scrolling', intervals: [100] },
+      )
+      .toBe(true);
     /* Above the form: the error message ends where the form starts, or higher. */
     const errorBox = (await error.boundingBox())!;
     const formBox = (await form.boundingBox())!;
