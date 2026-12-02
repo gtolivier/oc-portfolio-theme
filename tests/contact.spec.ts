@@ -13,6 +13,7 @@ import {
   tryToBuildSite,
 } from './helpers/built-site';
 import { stopClockBeforeLoad } from './helpers/clock';
+import { type Rgb, colorComponents, contrastRatio } from './helpers/colors';
 import { holdRequests } from './helpers/held-requests';
 import { tabKey } from './helpers/keyboard';
 import { displayedText, textOnScreen } from './helpers/text-on-screen';
@@ -160,6 +161,93 @@ test('the contact form’s email field tells the browser and assistive technolog
   await page.goto('/fr/');
   const { emailField } = contactForm(page);
   await expect(emailField, 'the autofill hint of the email field').toHaveAttribute('autocomplete', 'email');
+});
+
+/* A color, possibly translucent, painted over an opaque one. */
+function paintOver(color: string, below: Rgb): Rgb {
+  const { red, green, blue, alpha } = colorComponents(color);
+  const mix = (top: number, bottom: number) => alpha * top + (1 - alpha) * bottom;
+  return { red: mix(red, below.red), green: mix(green, below.green), blue: mix(blue, below.blue) };
+}
+
+/* Opaque color behind an element, from the background colors of the element and its ancestors,
+   nearest first: each painted over the next, over the browser's white canvas. */
+function effectiveBackground(backgrounds: string[]): Rgb {
+  return [...backgrounds]
+    .reverse()
+    .reduce<Rgb>((below, color) => paintOver(color, below), { red: 255, green: 255, blue: 255 });
+}
+
+/* The background colors of an element and its ancestors, nearest first. */
+function backgroundChain(element: Locator): Promise<string[]> {
+  return element.evaluate((el) => {
+    const chain: string[] = [];
+    for (let current: Element | null = el; current; current = current.parentElement)
+      chain.push(getComputedStyle(current).backgroundColor);
+    return chain;
+  });
+}
+
+/* What a visitor sees of a contact field's edge: the color of each side of its border, as drawn
+   over what lies under it — the field's own background when that background reaches under the
+   border, what is behind the field otherwise — and the field's own background, as seen over the
+   section. The field's transitions, if any, are waited on to settle first. */
+async function fieldEdge(
+  field: Locator,
+): Promise<{ borders: { side: string; width: number; seen: Rgb }[]; fill: Rgb }> {
+  await field.evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
+  const chain = await backgroundChain(field);
+  const fill = effectiveBackground(chain);
+  const behind = effectiveBackground(chain.slice(1));
+  const { clip, sides } = await field.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return {
+      clip: style.backgroundClip,
+      sides: (['top', 'right', 'bottom', 'left'] as const).map((side) => ({
+        side,
+        width: parseFloat(style.getPropertyValue(`border-${side}-width`)),
+        color: style.getPropertyValue(`border-${side}-color`),
+      })),
+    };
+  });
+  const under = clip === 'border-box' ? fill : behind;
+  return { borders: sides.map(({ side, width, color }) => ({ side, width, seen: paintOver(color, under) })), fill };
+}
+
+test('on paper, on the home page and on the projects list, the border of each contact field contrasts at least 3:1 with the section’s background and with the field’s own background, at rest and when focused', async ({
+  page,
+}) => {
+  /* WCAG 1.4.11 (non-text contrast): a field's edge is what tells a visitor where to type, so it
+     stands out at least 3:1 from what surrounds it, outside and inside. */
+  for (const address of ['/fr/', '/fr/projets/']) {
+    await page.goto(address);
+    const section = contactSection(page);
+    await expect(section, `contact section on ${address}`).toBeVisible();
+    const sectionBackground = effectiveBackground(await backgroundChain(section));
+    const { emailField, messageField } = contactForm(page);
+    for (const { name, field } of [
+      { name: 'email field', field: emailField },
+      { name: 'message field', field: messageField },
+    ]) {
+      await expect(field, `${name} on ${address}`).toBeVisible();
+      for (const state of ['at rest', 'focused'] as const) {
+        if (state === 'focused') await field.focus();
+        else await field.blur();
+        const { borders, fill } = await fieldEdge(field);
+        for (const { side, width, seen } of borders) {
+          const where = `${name}'s ${side} border ${state} on ${address}`;
+          expect.soft(width, `width of the ${where}`).toBeGreaterThan(0);
+          expect
+            .soft(contrastRatio(seen, sectionBackground), `contrast of the ${where} with the section's background`)
+            .toBeGreaterThanOrEqual(3);
+          expect
+            .soft(contrastRatio(seen, fill), `contrast of the ${where} with the field's own background`)
+            .toBeGreaterThanOrEqual(3);
+        }
+      }
+      await field.blur();
+    }
+  }
 });
 
 /* The address the example site's configuration gives the contact form to post to
