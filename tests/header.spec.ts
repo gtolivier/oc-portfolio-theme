@@ -423,8 +423,12 @@ test('the sticky header stays above positioned content that scrolls under it: lo
   const insert = page.getByText('Encart positionné', { exact: false });
   await expect(insert).toHaveCount(1);
 
-  /* Scrolls the page until the top of the insert is at the top of the window, under the header. */
-  await insert.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY));
+  /* Scrolls the page until the top of the insert is at the top of the window, under the header.
+     Scrolled instantly, whatever the page's own scroll behavior: the boxes are read where the page
+     stops, not on the way. */
+  await insert.evaluate((el) =>
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: 'instant' }),
+  );
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 
   const links = page.locator('header').getByRole('link');
