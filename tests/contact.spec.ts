@@ -354,6 +354,52 @@ test('on ink, on a project page, the border of each contact field contrasts at l
   }
 });
 
+test('on ink, on a project page, the label of each contact field contrasts at least 4.5:1 with the section’s background, and its placeholder and the text typed in it at least 4.5:1 with the field’s own background, at rest and when focused', async ({
+  page,
+}) => {
+  /* WCAG 1.4.3 (text contrast), as on paper: on the ink contact section that ends a project page,
+     a field's label, the example its placeholder gives and what the visitor types are still read
+     at least 4.5:1 from what lies under them. The example site's regulateur-noyer has a contact
+     section. */
+  const address = '/fr/projets/regulateur-noyer/';
+  await page.goto(address);
+  const section = contactSection(page);
+  await expect(section, `contact section on ${address}`).toBeVisible();
+  const sectionBackground = effectiveBackground(await backgroundChain(section));
+  const { emailField, messageField } = contactForm(page);
+  for (const { name, field, typed } of [
+    { name: 'email field', field: emailField, typed: VISITOR_EMAIL },
+    { name: 'message field', field: messageField, typed: VISITOR_MESSAGE },
+  ]) {
+    await expect(field, `${name} on ${address}`).toBeVisible();
+    const { label } = await fieldTexts(field);
+    expect
+      .soft(
+        contrastRatio(textSeen(label, sectionBackground), sectionBackground),
+        `contrast of the ${name}'s label on ${address} with the section's background`,
+      )
+      .toBeGreaterThanOrEqual(4.5);
+    for (const shown of ['placeholder', 'typed'] as const) {
+      await field.fill(shown === 'typed' ? typed : '');
+      for (const state of ['at rest', 'focused'] as const) {
+        if (state === 'focused') await field.focus();
+        else await field.blur();
+        const { fill } = await fieldEdge(field);
+        const text = (await fieldTexts(field))[shown];
+        const what = shown === 'typed' ? 'text typed in it' : 'placeholder';
+        expect
+          .soft(
+            contrastRatio(textSeen(text, fill), fill),
+            `contrast of the ${name}'s ${what}, ${state} on ${address}, with the field's own background`,
+          )
+          .toBeGreaterThanOrEqual(4.5);
+      }
+    }
+    await field.fill('');
+    await field.blur();
+  }
+});
+
 /* The address the example site's configuration gives the contact form to post to
    (exampleSite/hugo.toml, [params], contactAction key): a path on the site's own domain. */
 const CONTACT_ACTION = '/api/contact';
