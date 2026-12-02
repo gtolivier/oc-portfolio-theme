@@ -1527,7 +1527,7 @@ main {
    field when it gets focus. */
 .contact-fields :is(input, textarea) {
   padding: 14px 16px;
-  border: 1px solid rgb(var(--color-ink-channels) / 0.3);
+  border: 1px solid rgb(var(--color-ink-channels) / 0.6);
   border-radius: 0;
   background: rgb(var(--color-ink-channels) / 0.05);
   color: var(--color-ink);
