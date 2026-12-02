@@ -1,5 +1,7 @@
 /* Computed colors read as numbers, and their contrast as WCAG defines it. */
 
+import type { Locator } from '@playwright/test';
+
 export type Rgb = { red: number; green: number; blue: number };
 
 /* Components of a computed color, however the browser serializes it (`rgb(…)`, `rgba(…)` or
@@ -21,6 +23,31 @@ export function colorComponents(color: string): Rgb & { alpha: number } {
     .map((value) => (value.endsWith('%') ? toUnit(value) * 255 : parseFloat(value) * scale));
   const alpha = match[4] === undefined ? 1 : toUnit(match[4]);
   return { red, green, blue, alpha };
+}
+
+/* A color, possibly translucent, painted over an opaque one. */
+export function paintOver(color: string, below: Rgb): Rgb {
+  const { red, green, blue, alpha } = colorComponents(color);
+  const mix = (top: number, bottom: number) => alpha * top + (1 - alpha) * bottom;
+  return { red: mix(red, below.red), green: mix(green, below.green), blue: mix(blue, below.blue) };
+}
+
+/* Opaque color behind an element, from the background colors of the element and its ancestors,
+   nearest first: each painted over the next, over the browser's white canvas. */
+export function effectiveBackground(backgrounds: string[]): Rgb {
+  return [...backgrounds]
+    .reverse()
+    .reduce<Rgb>((below, color) => paintOver(color, below), { red: 255, green: 255, blue: 255 });
+}
+
+/* The background colors of an element and its ancestors, nearest first. */
+export function backgroundChain(element: Locator): Promise<string[]> {
+  return element.evaluate((el) => {
+    const chain: string[] = [];
+    for (let current: Element | null = el; current; current = current.parentElement)
+      chain.push(getComputedStyle(current).backgroundColor);
+    return chain;
+  });
 }
 
 /* Relative luminance of an opaque color, as WCAG defines it: from 0 (black) to 1 (white). */
