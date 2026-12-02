@@ -2290,7 +2290,7 @@ main {
 }
 
 .project-page ~ .contact .contact-fields :is(input, textarea)::placeholder {
-  color: rgb(var(--color-paper-channels) / 0.45);
+  color: rgb(var(--color-paper-channels) / 0.75);
 }
 
 .project-page ~ .contact .contact-fields :is(input, textarea):focus {
