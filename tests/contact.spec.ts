@@ -122,10 +122,25 @@ type WindowWithScrollSamples = Window & { scrollSamples: number[] };
 /* Starts recording the window's scroll positions, by the page itself at every scroll event and
    every animation frame, for the rest of the test; returns the position recording starts at. Once
    the fonts have loaded: a font swapped in later would reflow the page and move the window
-   without any scroll animation. */
+   without any scroll animation.
+   Before recording, the window goes through the whole page once, instantly, a screen at a time,
+   then back where it was. The first time a page is scrolled through, a busy browser can take
+   longer to draw each frame than a smooth scroll lasts (WebKit on a loaded Linux machine), and
+   the whole scroll then happens between two frames: the page would never show a position on the
+   way, nor could the test see one. */
 function startRecordingScrollPositions(page: Page): Promise<number> {
   return page.evaluate(async () => {
     await document.fonts.ready;
+    const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    const start = window.scrollY;
+    for (let top = 0; top < document.documentElement.scrollHeight; top += window.innerHeight) {
+      window.scrollTo({ top, behavior: 'instant' });
+      await nextFrame();
+      await nextFrame();
+    }
+    window.scrollTo({ top: start, behavior: 'instant' });
+    /* A moment for the browser to finish drawing, before the scroll under test. */
+    await new Promise((resolve) => setTimeout(resolve, 500));
     const samples: number[] = [];
     (window as unknown as WindowWithScrollSamples).scrollSamples = samples;
     window.addEventListener('scroll', () => samples.push(window.scrollY), { passive: true });
@@ -153,8 +168,10 @@ test('without a reduced-motion preference, on the French home page, the header m
   await expect(heading).not.toBeInViewport();
   const start = await startRecordingScrollPositions(page);
   await page.locator('header nav').getByRole('link', { name: 'Contact', exact: true }).click();
-  const end = await settledScrollPosition(page);
   await expect(heading, 'the heading is fully in view').toBeInViewport({ ratio: 1 });
+  /* Read once the heading is in view: a frame drawn slowly early in the scroll would pass for a
+     stop. */
+  const end = await settledScrollPosition(page);
   await expectBelowStickyHeader(page, heading);
   expect(end, 'the window has moved down to the section').toBeGreaterThan(start);
   const samples = await recordedScrollPositions(page);
@@ -175,8 +192,8 @@ test('under prefers-reduced-motion: reduce, on the French home page, the header 
   await expect(heading).not.toBeInViewport();
   const start = await startRecordingScrollPositions(page);
   await page.locator('header nav').getByRole('link', { name: 'Contact', exact: true }).click();
-  const end = await settledScrollPosition(page);
   await expect(heading, 'the heading is fully in view').toBeInViewport({ ratio: 1 });
+  const end = await settledScrollPosition(page);
   await expectBelowStickyHeader(page, heading);
   expect(end, 'the window has moved down to the section').toBeGreaterThan(start);
   const samples = await recordedScrollPositions(page);
