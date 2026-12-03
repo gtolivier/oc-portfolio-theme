@@ -4,7 +4,7 @@ params:
   hero:
     title: Horloger indépendant
     actions:
-      - label: Voir les projets
+      - label: Voir les réalisations
         pageRef: /work
       - label: Contact
         url: null

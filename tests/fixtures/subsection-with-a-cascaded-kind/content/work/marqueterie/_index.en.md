@@ -7,4 +7,4 @@ description = 'Clocks with marquetry decoration, kept in their own subsection.'
     kind = 'project'
 +++
 
-Fictional subsection of “Projects”, which gives the project kind to all its pages.
+Fictional subsection of “Work”, which gives the project kind to all its pages.

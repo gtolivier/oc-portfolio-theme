@@ -55,12 +55,12 @@ const PROJECTS = [
   },
 ];
 
-test('on the example site, a project page is served at /fr/projets/<page>/ and its translation at /en/work/<its English slug>/, each with the project title as its main heading', async ({
+test('on the example site, a project page is served at /fr/realisations/<page>/ and its translation at /en/work/<its English slug>/, each with the project title as its main heading', async ({
   page,
 }) => {
   for (const project of PROJECTS) {
     for (const { url, title } of [
-      { url: `/fr/projets/${project.slug}/`, title: project.frenchTitle },
+      { url: `/fr/realisations/${project.slug}/`, title: project.frenchTitle },
       { url: `/en/work/${project.englishSlug}/`, title: project.englishTitle },
     ]) {
       const response = await page.goto(url);
@@ -77,7 +77,7 @@ test('a project page opens with a link back to the projects list of its language
   /* The link's arrow may be decorative: its name is the words alone, or the words after the arrow. */
   for (const project of PROJECTS) {
     for (const { url, name, href } of [
-      { url: `/fr/projets/${project.slug}/`, name: /^(←\s*)?Toutes les réalisations$/, href: '/fr/projets/' },
+      { url: `/fr/realisations/${project.slug}/`, name: /^(←\s*)?Toutes les réalisations$/, href: '/fr/realisations/' },
       { url: `/en/work/${project.englishSlug}/`, name: /^(←\s*)?All work$/, href: '/en/work/' },
     ]) {
       await page.goto(url);
@@ -102,7 +102,7 @@ test('a project page shows the kicker "// Étude de cas" (English: "// Case stud
   /* The kicker's "//" may be decorative: its text is the words alone, or the words after it. */
   for (const project of PROJECTS) {
     for (const { url, text } of [
-      { url: `/fr/projets/${project.slug}/`, text: /^(\/\/\s*)?Étude de cas$/ },
+      { url: `/fr/realisations/${project.slug}/`, text: /^(\/\/\s*)?Étude de cas$/ },
       { url: `/en/work/${project.englishSlug}/`, text: /^(\/\/\s*)?Case study$/ },
     ]) {
       await page.goto(url);
@@ -127,7 +127,7 @@ test('a project page’s kicker shows the "//" marker before "Étude de cas" (En
      marker before them. */
   for (const project of PROJECTS) {
     for (const { url, words } of [
-      { url: `/fr/projets/${project.slug}/`, words: 'Étude de cas' },
+      { url: `/fr/realisations/${project.slug}/`, words: 'Étude de cas' },
       { url: `/en/work/${project.englishSlug}/`, words: 'Case study' },
     ]) {
       await page.goto(url);
@@ -151,7 +151,7 @@ test('a project page’s kicker shows the "//" marker before "Étude de cas" (En
 test('a project page shows the description of its front matter, in its language, below its title', async ({ page }) => {
   for (const project of PROJECTS) {
     for (const { url, description } of [
-      { url: `/fr/projets/${project.slug}/`, description: project.frenchDescription },
+      { url: `/fr/realisations/${project.slug}/`, description: project.frenchDescription },
       { url: `/en/work/${project.englishSlug}/`, description: project.englishDescription },
     ]) {
       await page.goto(url);
@@ -175,7 +175,7 @@ test('a project page lists its role in a list of facts, labelled "Rôle" (Englis
      definition (its value), as assistive technologies announce them. */
   for (const project of PROJECTS) {
     for (const { url, label, role } of [
-      { url: `/fr/projets/${project.slug}/`, label: 'Rôle', role: project.frenchRole },
+      { url: `/fr/realisations/${project.slug}/`, label: 'Rôle', role: project.frenchRole },
       { url: `/en/work/${project.englishSlug}/`, label: 'Role', role: project.englishRole },
     ]) {
       await page.goto(url);
@@ -204,7 +204,7 @@ test('a project page lists, in this order and only those filled in, the facts Cl
      labels are checked here. */
   const pages = [
     {
-      url: '/fr/projets/horloge-astronomique/',
+      url: '/fr/realisations/horloge-astronomique/',
       labels: ['Rôle', 'Période', 'Format'],
       facts: [
         ['Rôle', 'Horloger principal'],
@@ -222,7 +222,7 @@ test('a project page lists, in this order and only those filled in, the facts Cl
       ],
     },
     {
-      url: '/fr/projets/regulateur-noyer/',
+      url: '/fr/realisations/regulateur-noyer/',
       labels: ['Client', 'Agence', 'Rôle', 'Période', 'Format'],
       facts: [
         ['Client', 'Famille Duvernoy'],
@@ -267,7 +267,7 @@ test('a project page whose clientLogo and agencyLogo params name images of its p
      reading order, is the label, shown above it. */
   const pagesWithLogos = [
     {
-      url: '/fr/projets/horloge-astronomique/',
+      url: '/fr/realisations/horloge-astronomique/',
       logos: [
         ['Client', 'Musée des Arts du Temps'],
         ['Agence', 'Balancier & Associés'],
@@ -318,7 +318,7 @@ test('a project page whose clientLogo and agencyLogo params name images of its p
   }
 
   for (const { url, clientLabel, agencyLabel } of [
-    { url: '/fr/projets/regulateur-noyer/', clientLabel: 'Client', agencyLabel: 'Agence' },
+    { url: '/fr/realisations/regulateur-noyer/', clientLabel: 'Client', agencyLabel: 'Agence' },
     { url: '/en/work/regulateur-noyer/', clientLabel: 'Client', agencyLabel: 'Agency' },
   ]) {
     await page.goto(url);
@@ -342,7 +342,7 @@ test.describe('project pages of another site, some of whose projects show only o
     const site = SITE_WITH_PROJECTS_SHOWING_ONE_LOGO;
     const pages = [
       {
-        path: '/fr/projets/horloge-astronomique/',
+        path: '/fr/realisations/horloge-astronomique/',
         logos: ['Musée des Arts du Temps', 'Balancier & Associés'],
         leftOut: ['Client', 'Agence'],
         kept: [],
@@ -354,7 +354,7 @@ test.describe('project pages of another site, some of whose projects show only o
         kept: [],
       },
       {
-        path: '/fr/projets/pendule-cheminee/',
+        path: '/fr/realisations/pendule-cheminee/',
         logos: ['Château de Valromey'],
         leftOut: ['Client'],
         kept: [['Agence', 'Cabinet Rouages & Fils']],
@@ -366,7 +366,7 @@ test.describe('project pages of another site, some of whose projects show only o
         kept: [['Agency', 'Rouages & Sons Studio']],
       },
       {
-        path: '/fr/projets/horloge-gare/',
+        path: '/fr/realisations/horloge-gare/',
         logos: ['Atelier Quai Nord'],
         leftOut: ['Agence'],
         kept: [['Client', 'Compagnie des Chemins de Fer du Jura']],
@@ -579,7 +579,7 @@ test('a project page written with a YAML front matter whose agency is left witho
   const siteDirectory = buildSite(site);
   try {
     await serveSite(context, site, siteDirectory);
-    const url = `${site.origin}/fr/projets/pendule-voyage/`;
+    const url = `${site.origin}/fr/realisations/pendule-voyage/`;
     await page.goto(url);
     const labels = ['Client', 'Agence', 'Rôle', 'Période', 'Durée', 'Contrat', 'Format'];
     const terms = page.getByRole('main').getByRole('term');
@@ -601,7 +601,7 @@ test('an engagement’s page lists, after its period, its duration and its contr
      position of each new fact after the period is checked, not their order between them. */
   const pages = [
     {
-      url: '/fr/projets/horloge-astronomique/',
+      url: '/fr/realisations/horloge-astronomique/',
       period: 'Période',
       facts: [
         ['Durée', '26 mois'],
@@ -617,7 +617,7 @@ test('an engagement’s page lists, after its period, its duration and its contr
       ],
     },
     {
-      url: '/fr/projets/restauration-pendule/',
+      url: '/fr/realisations/restauration-pendule/',
       period: 'Période',
       facts: [
         ['Durée', '14 mois'],
@@ -659,7 +659,7 @@ test('a project page shows the stack of its front matter, in its language, after
 }) => {
   for (const project of PROJECTS) {
     for (const { url, stack } of [
-      { url: `/fr/projets/${project.slug}/`, stack: project.frenchStack },
+      { url: `/fr/realisations/${project.slug}/`, stack: project.frenchStack },
       { url: `/en/work/${project.englishSlug}/`, stack: project.englishStack },
     ]) {
       await page.goto(url);
@@ -688,7 +688,7 @@ test('a project page shows its body, in its language: its section headings, para
      language. */
   const pages = [
     {
-      url: '/fr/projets/horloge-astronomique/',
+      url: '/fr/realisations/horloge-astronomique/',
       headings: ['Le besoin', 'Le mécanisme'],
       paragraphs: [
         'Le musée voulait une horloge qui raconte le ciel de l’atelier, lisible par un visiteur pressé comme par un astronome.',
@@ -768,7 +768,7 @@ test('on a phone (390 px), a project page fits within the screen width, without 
 }) => {
   /* The example site's horloge-astronomique has a list of facts, its client and agency logos and
      a stack (its facts), then a body that opens on its first section heading, "Le besoin". */
-  const url = '/fr/projets/horloge-astronomique/';
+  const url = '/fr/realisations/horloge-astronomique/';
   const PHONE = { width: 390, height: 844 };
   const DESKTOP = { width: 1280, height: 900 };
 
@@ -836,7 +836,7 @@ test('on a desktop (1280 px), a project page without a logo, a fact or a stack s
   try {
     await serveSite(context, site, siteDirectory);
     await page.setViewportSize({ width: 1280, height: 900 });
-    const url = `${site.origin}/fr/projets/horloge-clocher/`;
+    const url = `${site.origin}/fr/realisations/horloge-clocher/`;
     const response = await page.goto(url);
     expect(response?.status(), url).toBe(200);
     const main = page.getByRole('main');
@@ -861,10 +861,10 @@ test('after its body, a project page shows a link back to the projects list of i
      lead to the #contact fragment of the page itself, where its contact section sits. */
   for (const { url, backName, discussName, href, lastCapture } of [
     {
-      url: '/fr/projets/horloge-astronomique/',
+      url: '/fr/realisations/horloge-astronomique/',
       backName: /^(←\s*)?Toutes les réalisations$/,
       discussName: /^Discuter d['’]un projet similaire(\s*→)?$/,
-      href: '/fr/projets/',
+      href: '/fr/realisations/',
       lastCapture: 'Rouages de l’équation du temps, vus de dos, la came en avant-plan',
     },
     {
@@ -908,7 +908,7 @@ test.describe('project page in a browser without JavaScript', () => {
   const astronomicalClock = PROJECTS[0];
   const ASTRONOMICAL_CLOCK_PAGES = [
     {
-      url: '/fr/projets/horloge-astronomique/',
+      url: '/fr/realisations/horloge-astronomique/',
       lang: 'fr',
       title: astronomicalClock.frenchTitle,
       description: astronomicalClock.frenchDescription,
@@ -1049,7 +1049,7 @@ test('a project page whose contactIntro param is set shows it as the contact int
     'A regulator case to restore or to carve? The workshop works the walnut as well as the movement.',
   ];
   for (const { url, intro } of [
-    { url: '/fr/projets/regulateur-noyer/', intro: projectIntros[0] },
+    { url: '/fr/realisations/regulateur-noyer/', intro: projectIntros[0] },
     { url: '/en/work/regulateur-noyer/', intro: projectIntros[1] },
   ]) {
     await page.goto(url);
@@ -1069,7 +1069,7 @@ test('the contact section of a project page is titled by a level-2 heading, like
      regulateur-noyer has none, so that its contact heading directly follows its level-1 title. The
      section is found as on the home page: a region named by its title. */
   for (const project of PROJECTS) {
-    for (const url of [`/fr/projets/${project.slug}/`, `/en/work/${project.englishSlug}/`]) {
+    for (const url of [`/fr/realisations/${project.slug}/`, `/en/work/${project.englishSlug}/`]) {
       await page.goto(url);
       const main = page.getByRole('main');
       const section = main.getByRole('region', { name: 'Contact', exact: true });
@@ -1106,7 +1106,7 @@ test('on a project page, the heading of its contact section shows the marker "//
   /* The example site's regulateur-noyer has a contact section. The section is found as on the
      home page: a region named by its title. */
   const project = PROJECTS[1];
-  const url = `/fr/projets/${project.slug}/`;
+  const url = `/fr/realisations/${project.slug}/`;
   await page.goto(url);
   const section = page.getByRole('main').getByRole('region', { name: 'Contact', exact: true });
   const heading = section.getByRole('heading', { level: 2 });
@@ -1135,7 +1135,7 @@ test.describe('project pages of another site, whose home pages declare no contac
       await serveSite(context, site, siteDirectory);
       for (const { path: address, backName, discussName } of [
         ...['horloge-astronomique', 'regulateur-noyer'].map((slug) => ({
-          path: `/fr/projets/${slug}/`,
+          path: `/fr/realisations/${slug}/`,
           backName: /^(←\s*)?Toutes les réalisations$/,
           discussName: /^Discuter d['’]un projet similaire(\s*→)?$/,
         })),
@@ -1186,8 +1186,8 @@ test.describe('pages of another site, whose workSection param names the section 
     context,
   }) => {
     /* tests/fixtures/entries-in-the-configured-section/hugo.toml sets workSection =
-       'realisations'; its content/realisations/ holds two projects, published at
-       /fr/realisations/<page>/. The example site's work/ section is still built: its pages
+       'creations'; its content/creations/ holds two projects, published at
+       /fr/creations/<page>/. The example site's work/ section is still built: its pages
        are no longer project pages, so the link back to the projects list has no place there. */
     const site = SITE_WITH_PROJECTS_IN_THE_CONFIGURED_SECTION;
     const siteDirectory = buildSite(site);
@@ -1195,15 +1195,15 @@ test.describe('pages of another site, whose workSection param names the section 
     try {
       await serveSite(context, site, siteDirectory);
       for (const slug of ['pendule-de-voyage', 'horloge-de-parquet']) {
-        const url = `${site.origin}/fr/realisations/${slug}/`;
+        const url = `${site.origin}/fr/creations/${slug}/`;
         const response = await page.goto(url);
         expect(response?.status(), url).toBe(200);
         const backLink = page.getByRole('main').getByRole('link', { name }).first();
         await expect(backLink, `back link on ${url}`).toBeVisible();
-        await expect(backLink, `back link on ${url}`).toHaveAttribute('href', '/fr/realisations/');
+        await expect(backLink, `back link on ${url}`).toHaveAttribute('href', '/fr/creations/');
       }
       for (const slug of ['horloge-astronomique', 'regulateur-noyer']) {
-        const url = `${site.origin}/fr/projets/${slug}/`;
+        const url = `${site.origin}/fr/realisations/${slug}/`;
         const response = await page.goto(url);
         expect(response?.status(), url).toBe(200);
         const main = page.getByRole('main');
@@ -1222,8 +1222,8 @@ test.describe('pages of another site, whose projects are filed in a subsection o
     context,
   }) => {
     /* tests/fixtures/entries-in-a-subsection/content/work/horlogerie/ holds two projects, in
-       a subsection titled "Horlogerie" and published at /fr/projets/horlogerie/. The projects list
-       is the example site's content/work/, titled "Projets" and published at /fr/projets/. */
+       a subsection titled "Horlogerie" and published at /fr/realisations/horlogerie/. The projects list
+       is the example site's content/work/, titled "Réalisations" and published at /fr/realisations/. */
     const site = SITE_WITH_PROJECTS_IN_A_SUBSECTION;
     const siteDirectory = buildSite(site);
     try {
@@ -1231,10 +1231,10 @@ test.describe('pages of another site, whose projects are filed in a subsection o
       /* The subsection's page redirects to the projects list with a meta refresh: opened in a page
          of its own, closed before the next navigation, its refresh cannot interrupt that one. */
       const subsectionPage = await context.newPage();
-      const subsectionResponse = await subsectionPage.goto(`${site.origin}/fr/projets/horlogerie/`);
+      const subsectionResponse = await subsectionPage.goto(`${site.origin}/fr/realisations/horlogerie/`);
       await subsectionPage.close();
       expect(subsectionResponse?.status(), 'status of the subsection page').toBe(200);
-      const url = `${site.origin}/fr/projets/horlogerie/pendule-de-voyage/`;
+      const url = `${site.origin}/fr/realisations/horlogerie/pendule-de-voyage/`;
       const response = await page.goto(url);
       expect(response?.status(), url).toBe(200);
       const backLink = page
@@ -1243,10 +1243,10 @@ test.describe('pages of another site, whose projects are filed in a subsection o
         .first();
       await expect(backLink, `back link on ${url}`).toBeVisible();
       /* The link itself leads to the projects list: no stop on the subsection's page. */
-      await expect(backLink, `back link on ${url}`).toHaveAttribute('href', '/fr/projets/');
+      await expect(backLink, `back link on ${url}`).toHaveAttribute('href', '/fr/realisations/');
       await backLink.click();
-      await expect(page).toHaveURL(`${site.origin}/fr/projets/`);
-      await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveText('Projets');
+      await expect(page).toHaveURL(`${site.origin}/fr/realisations/`);
+      await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveText('Réalisations');
     } finally {
       removeDirectory(siteDirectory);
     }
@@ -1269,7 +1269,7 @@ test.describe('pages of another site, whose projects list Hugo does not publish'
       for (const project of PROJECTS) {
         for (const { url, title, backName } of [
           {
-            url: `${site.origin}/fr/projets/${project.slug}/`,
+            url: `${site.origin}/fr/realisations/${project.slug}/`,
             title: project.frenchTitle,
             backName: /^(←\s*)?Toutes les réalisations$/,
           },
@@ -1292,13 +1292,13 @@ test.describe('pages of another site, whose projects list Hugo does not publish'
   });
 });
 
-test('on a project page, in French and in English, the Projects navigation link is marked as the current section, and no navigation link as the current page', async ({
+test('on a project page, in French and in English, the Work navigation link is marked as the current section, and no navigation link as the current page', async ({
   page,
 }) => {
   for (const project of PROJECTS) {
     for (const { url, section } of [
-      { url: `/fr/projets/${project.slug}/`, section: 'Projets' },
-      { url: `/en/work/${project.englishSlug}/`, section: 'Projects' },
+      { url: `/fr/realisations/${project.slug}/`, section: 'Réalisations' },
+      { url: `/en/work/${project.englishSlug}/`, section: 'Work' },
     ]) {
       await page.goto(url);
       const nav = page.locator('header nav');
@@ -1313,7 +1313,7 @@ test('on a project page, the header "EN" link leads to the English translation o
   page,
 }) => {
   for (const project of PROJECTS) {
-    const frenchUrl = `/fr/projets/${project.slug}/`;
+    const frenchUrl = `/fr/realisations/${project.slug}/`;
     const englishUrl = `/en/work/${project.englishSlug}/`;
     const mainHeading = page.getByRole('main').getByRole('heading', { level: 1 });
 
@@ -1335,7 +1335,7 @@ test('on a project page that shows its contact section, in each language, the he
      ('/fr/#contact', '/en/#contact'); the example site's horloge-astronomique ends with its contact
      section, after a body long enough to push it below the first screen. */
   const project = PROJECTS[0];
-  for (const address of [`/fr/projets/${project.slug}/`, `/en/work/${project.englishSlug}/`]) {
+  for (const address of [`/fr/realisations/${project.slug}/`, `/en/work/${project.englishSlug}/`]) {
     await page.goto(address);
     const heading = page
       .getByRole('main')

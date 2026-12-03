@@ -279,7 +279,10 @@ async function heroHeadingAndButtons(
 ): Promise<{ hero: Locator; heading: Locator; buttons: Locator[] }> {
   const hero = heroRegion(page);
   const heading = hero.getByRole('heading', { level: 1 });
-  const buttons = [hero.getByRole('link', { name: 'Voir les projets' }), hero.getByRole('link', { name: 'Contact' })];
+  const buttons = [
+    hero.getByRole('link', { name: 'Voir les réalisations' }),
+    hero.getByRole('link', { name: 'Contact' }),
+  ];
   await expect(heading, `heading at ${size}`).toBeVisible();
   for (const button of buttons) await expect(button, `button at ${size}`).toBeVisible();
   return { hero, heading, buttons };
@@ -415,35 +418,35 @@ test('on the French home page, the hero displays the stack on one line, entries 
   await expect(main.getByText('Laiton · Acier · Rubis · Émail', { exact: true })).toBeVisible();
 });
 
-test('on the French home page, the first hero button, "Voir les projets", leads to the French Projets page', async ({
+test('on the French home page, the first hero button, "Voir les réalisations", leads to the French Réalisations page', async ({
   page,
 }) => {
   await page.goto('/fr/');
   /* The buttons come from the front matter of exampleSite/content/_index.fr.md,
      [[params.hero.actions]] blocks; the first one has pageRef = '/work'. */
   const firstButton = firstHeroButton(page);
-  await expect(firstButton).toHaveText('Voir les projets');
-  await expect(firstButton).toHaveAttribute('href', '/fr/projets/');
+  await expect(firstButton).toHaveText('Voir les réalisations');
+  await expect(firstButton).toHaveAttribute('href', '/fr/realisations/');
   await firstButton.click();
-  await expect(page).toHaveURL('/fr/projets/');
+  await expect(page).toHaveURL('/fr/realisations/');
 });
 
-test('on the French home page, the first hero button displays an arrow "→" after "Voir les projets", which screen readers do not read', async ({
+test('on the French home page, the first hero button displays an arrow "→" after "Voir les réalisations", which screen readers do not read', async ({
   page,
 }) => {
   await page.goto('/fr/');
   /* On screen, the arrow follows the label; the accessible name of the link stays the label
      alone. */
   const firstButton = firstHeroButton(page);
-  await expect(firstButton).toHaveAccessibleName('Voir les projets');
-  expect(await displayedText(firstButton)).toMatch(/^Voir les projets ?→$/);
+  await expect(firstButton).toHaveAccessibleName('Voir les réalisations');
+  expect(await displayedText(firstButton)).toMatch(/^Voir les réalisations ?→$/);
 });
 
 test('the first hero button is filled, the second outlined', async ({ page }) => {
   await page.goto('/fr/');
   const firstButton = firstHeroButton(page);
   const secondButton = secondHeroButton(page);
-  await expect(firstButton).toHaveText(/^\s*Voir les projets/);
+  await expect(firstButton).toHaveText(/^\s*Voir les réalisations/);
   await expect(secondButton).toHaveText('Contact');
   const first = await buttonStyle(firstButton);
   const second = await buttonStyle(secondButton);
@@ -472,13 +475,13 @@ test('the first hero button is filled, the second outlined', async ({ page }) =>
   }
 });
 
-test('on the French home page, the second hero button, placed after "Voir les projets", is "Contact" and leads to #contact', async ({
+test('on the French home page, the second hero button, placed after "Voir les réalisations", is "Contact" and leads to #contact', async ({
   page,
 }) => {
   await page.goto('/fr/');
   /* The buttons come from the front matter of exampleSite/content/_index.fr.md,
      [[params.hero.actions]] blocks; the second one has url = '#contact'. */
-  await expect(firstHeroButton(page)).toHaveText('Voir les projets');
+  await expect(firstHeroButton(page)).toHaveText('Voir les réalisations');
   const secondButton = secondHeroButton(page);
   await expect(secondButton).toHaveText('Contact');
   await expect(secondButton).toHaveAttribute('href', '#contact');
@@ -492,7 +495,7 @@ test('on phone as on desktop, the second hero button, "Contact", reached by keyb
   /* Design reference: on keyboard focus, as on hover, text and border in accent #2A888D,
      opaque. Focus comes from the Tab key, as for a keyboard visitor. The colors are waited on
      to settle, in case a transition comes with the focus. */
-  await expect(firstHeroButton(page)).toHaveText(/^\s*Voir les projets/);
+  await expect(firstHeroButton(page)).toHaveText(/^\s*Voir les réalisations/);
   const secondButton = secondHeroButton(page);
   await expect(secondButton).toHaveText('Contact');
   await tabUntilFocused(secondButton, browserName);
@@ -517,7 +520,7 @@ test('on phone as on desktop, on a home page with clients, the hero starts right
   await expect(hero.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(hero.getByText('Montres mécaniques sur mesure — 20 ans d’atelier.')).toBeVisible();
   await expect(hero.getByText('Laiton · Acier · Rubis · Émail', { exact: true })).toBeVisible();
-  await expect(hero.getByRole('link', { name: 'Voir les projets' })).toBeVisible();
+  await expect(hero.getByRole('link', { name: 'Voir les réalisations' })).toBeVisible();
   await expect(hero.getByRole('link', { name: 'Contact' })).toBeVisible();
   /* Page scrolled to the top: the top of the hero touches the bottom of the header. */
   const headerBox = (await page.locator('header').boundingBox())!;
@@ -644,7 +647,7 @@ test('on phone as on desktop, the hero content lines up on the left with the hea
     'stack': main.getByText('Laiton · Acier · Rubis · Émail', { exact: true }),
     'first button': firstHeroButton(page),
   };
-  await expect(elements['first button']).toHaveText(/^\s*Voir les projets/);
+  await expect(elements['first button']).toHaveText(/^\s*Voir les réalisations/);
   await waitForHeroHeadingInClear(page);
   for (const [name, element] of Object.entries(elements)) {
     await expect(element, name).toBeVisible();
@@ -680,7 +683,7 @@ test('on a phone, the hero fits within the screen width: no horizontal scrolling
     'first button': firstHeroButton(page),
     'second button': secondHeroButton(page),
   };
-  await expect(elements['first button']).toHaveText(/^\s*Voir les projets/);
+  await expect(elements['first button']).toHaveText(/^\s*Voir les réalisations/);
   await expect(elements['second button']).toHaveText('Contact');
   await waitForHeroHeadingInClear(page);
   for (const [name, element] of Object.entries(elements)) {
@@ -696,10 +699,10 @@ test('on phone as on desktop, each hero button offers a target of at least 24 ×
 }) => {
   await page.goto('/fr/');
   const buttons = {
-    'first button, "Voir les projets"': firstHeroButton(page),
+    'first button, "Voir les réalisations"': firstHeroButton(page),
     'second button, "Contact"': secondHeroButton(page),
   };
-  await expect(buttons['first button, "Voir les projets"']).toHaveText(/^\s*Voir les projets/);
+  await expect(buttons['first button, "Voir les réalisations"']).toHaveText(/^\s*Voir les réalisations/);
   await expect(buttons['second button, "Contact"']).toHaveText('Contact');
   for (const [name, button] of Object.entries(buttons)) {
     await expect(button, name).toBeVisible();
@@ -721,7 +724,7 @@ test(
       'heading': hero.getByRole('heading', { level: 1 }),
       'tagline': hero.getByText('Montres mécaniques sur mesure — 20 ans d’atelier.'),
       'stack': hero.getByText('Laiton · Acier · Rubis · Émail', { exact: true }),
-      'first button, "Voir les projets"': hero.getByRole('link', { name: 'Voir les projets' }),
+      'first button, "Voir les réalisations"': hero.getByRole('link', { name: 'Voir les réalisations' }),
       'second button, "Contact"': hero.getByRole('link', { name: 'Contact' }),
     };
     for (const [name, element] of Object.entries(elements)) await expect(element, name).toBeVisible();
@@ -743,7 +746,7 @@ test(
      them there, any change at all counts as drawn. */
     const heroBox = (await hero.boundingBox())!;
     const buttonsBottom = await bottomOfButtons([
-      elements['first button, "Voir les projets"'],
+      elements['first button, "Voir les réalisations"'],
       elements['second button, "Contact"'],
     ]);
     const strip = {
@@ -780,7 +783,7 @@ test('on phone as on desktop, the hero’s tick field lies behind its text: at t
     'heading': hero.getByRole('heading', { level: 1 }),
     'tagline': hero.getByText('Montres mécaniques sur mesure — 20 ans d’atelier.'),
     'stack': hero.getByText('Laiton · Acier · Rubis · Émail', { exact: true }),
-    'first button, "Voir les projets"': hero.getByRole('link', { name: 'Voir les projets' }),
+    'first button, "Voir les réalisations"': hero.getByRole('link', { name: 'Voir les réalisations' }),
     'second button, "Contact"': hero.getByRole('link', { name: 'Contact' }),
   };
   for (const [name, element] of Object.entries(elements)) await expect(element, name).toBeVisible();
@@ -1096,7 +1099,7 @@ async function stillHero(page: Page): Promise<{ hero: Locator; text: Record<stri
     'heading': hero.getByRole('heading', { level: 1 }),
     'tagline': hero.getByText('Montres mécaniques sur mesure — 20 ans d’atelier.'),
     'stack': hero.getByText('Laiton · Acier · Rubis · Émail', { exact: true }),
-    'first button, "Voir les projets"': hero.getByRole('link', { name: 'Voir les projets' }),
+    'first button, "Voir les réalisations"': hero.getByRole('link', { name: 'Voir les réalisations' }),
     'second button, "Contact"': hero.getByRole('link', { name: 'Contact' }),
   };
   for (const [name, element] of Object.entries(text)) await expect(element, name).toBeVisible();
@@ -1149,7 +1152,7 @@ test(
     const heroBox = (await hero.boundingBox())!;
     const headingBox = (await text.heading.boundingBox())!;
     const buttonsBottom = await bottomOfButtons([
-      text['first button, "Voir les projets"'],
+      text['first button, "Voir les réalisations"'],
       text['second button, "Contact"'],
     ]);
     const textTop = headingBox.y - heroBox.y;
@@ -1350,15 +1353,15 @@ test(
   },
 );
 
-test('served under /portfolio/, the first hero button of the French home page, "Voir les projets", leads to /portfolio/fr/projets/', async ({
+test('served under /portfolio/, the first hero button of the French home page, "Voir les réalisations", leads to /portfolio/fr/realisations/', async ({
   page,
 }) => {
   await page.goto(`${EXAMPLE_SITE_UNDER_PORTFOLIO}fr/`);
   const firstButton = firstHeroButton(page);
-  await expect(firstButton).toHaveText('Voir les projets');
-  await expect(firstButton).toHaveAttribute('href', '/portfolio/fr/projets/');
+  await expect(firstButton).toHaveText('Voir les réalisations');
+  await expect(firstButton).toHaveAttribute('href', '/portfolio/fr/realisations/');
   await firstButton.click();
-  await expect(page).toHaveURL(`${EXAMPLE_SITE_UNDER_PORTFOLIO}fr/projets/`);
+  await expect(page).toHaveURL(`${EXAMPLE_SITE_UNDER_PORTFOLIO}fr/realisations/`);
 });
 
 test('served under /portfolio/, the second hero button of the French home page, declared by the anchor "#contact", still leads to "#contact", without a prefix', async ({
@@ -1367,13 +1370,13 @@ test('served under /portfolio/, the second hero button of the French home page, 
   await page.goto(`${EXAMPLE_SITE_UNDER_PORTFOLIO}fr/`);
   /* The second button of exampleSite/content/_index.fr.md declares url = '#contact': an anchor
      of the current page, which the site publication path must not prefix. */
-  await expect(firstHeroButton(page)).toHaveText('Voir les projets');
+  await expect(firstHeroButton(page)).toHaveText('Voir les réalisations');
   const secondButton = secondHeroButton(page);
   await expect(secondButton).toHaveText('Contact');
   await expect(secondButton).toHaveAttribute('href', '#contact');
 });
 
-test('on the English home page, the hero shows the English title, tagline and stack, and its first button, "View projects", leads to the English Projects page', async ({
+test('on the English home page, the hero shows the English title, tagline and stack, and its first button, "View work", leads to the English Work page', async ({
   page,
 }) => {
   await page.goto('/en/');
@@ -1388,11 +1391,11 @@ test('on the English home page, the hero shows the English title, tagline and st
     'of antique clocks and watches.',
   ]);
   await expect(main.getByText('Brass · Steel · Ruby · Enamel', { exact: true })).toBeVisible();
-  /* The English Projects page is at /en/work/, from its folder's name,
-     exampleSite/content/work/; only the French _index.fr.md carries slug = 'projets', so that
-     the French addresses stay /fr/projets/. */
+  /* The English Work page is at /en/work/, from its folder's name,
+     exampleSite/content/work/; only the French _index.fr.md carries slug = 'realisations', so that
+     the French addresses are /fr/realisations/. */
   const firstButton = firstHeroButton(page);
-  await expect(firstButton).toHaveText('View projects');
+  await expect(firstButton).toHaveText('View work');
   await expect(firstButton).toHaveAttribute('href', '/en/work/');
   await firstButton.click();
   await expect(page).toHaveURL('/en/work/');
@@ -1420,7 +1423,7 @@ test.describe('home page without JavaScript', () => {
       'tagline, line 2': hero.getByText('Conception, réparation et entretien'),
       'tagline, line 3': hero.getByText('de pendules et de montres anciennes.'),
       'stack': hero.getByText('Laiton · Acier · Rubis · Émail', { exact: true }),
-      'first button': hero.getByRole('link', { name: 'Voir les projets' }),
+      'first button': hero.getByRole('link', { name: 'Voir les réalisations' }),
       'second button': hero.getByRole('link', { name: 'Contact' }),
     };
     for (const [name, element] of Object.entries(elements)) {
@@ -1840,7 +1843,7 @@ test.describe('home page of a site with a long menu', () => {
     /* The menu is too long for a single line at 412 px: its links sit on two lines (three
        at 320 px). */
     const links = page.locator('header nav').getByRole('link');
-    await expect(links).toHaveText(['Accueil', 'Projets', 'Parcours', 'Compétences', 'Publications', 'Contact']);
+    await expect(links).toHaveText(['Accueil', 'Réalisations', 'Parcours', 'Compétences', 'Publications', 'Contact']);
     const { linkTops, lineCount } = await menuLines(links);
     expect(lineCount, `at ${size}, lines of the menu (top edges of its links: ${linkTops.join(', ')})`).toBe(2);
 
@@ -1874,7 +1877,7 @@ test.describe('home page of another site, with a different hero', () => {
     await expect(links).toHaveCount(1);
     await expect(links.first()).toHaveText('Écrire à Camille');
     await expect(links.first()).toHaveAttribute('href', 'mailto:camille@example.org');
-    await expect(main.getByRole('link', { name: 'Voir les projets' })).toHaveCount(0);
+    await expect(main.getByRole('link', { name: 'Voir les réalisations' })).toHaveCount(0);
     await expect(main.getByRole('link', { name: 'Contact' })).toHaveCount(0);
   });
 });
@@ -3028,7 +3031,7 @@ test.describe('hero content errors: build failure', () => {
 
   test('a home page whose hero button writes its label under a Label key, in another case than the one the theme reads, with a well filled-in url, makes the build fail with an error message that names that button by its position and the key as written, and no error message saying the button has no label field', () => {
     /* tests/fixtures/capitalized-caption/content/_index.md, a French home page, has two hero
-       buttons: the first is well filled in, with label = 'Voir les projets' and
+       buttons: the first is well filled in, with label = 'Voir les réalisations' and
        pageRef = '/work'; the second writes Label = 'Contact', capitalized, next to a well
        filled-in url = '#contact'. The person building the site must get an error message that
        says, on one line, which button holds that key by its position, button 2, and names it in
@@ -3147,7 +3150,7 @@ test.describe('hero content errors: build failure', () => {
   test("a home page where a hero button's label is not a text, a number or a table, makes the site build fail with one error message per such button, which names that button by its position, says its label must be a text and names the home page's language, without a template execution error after it", () => {
     /* tests/fixtures/caption-as-figure-or-dict/content/_index.md, a French home page, has three
        hero buttons, each with a destination that is a text: the first is well filled in, with
-       label = 'Voir les projets'; the second declares a number, label = 42; the third a table,
+       label = 'Voir les réalisations'; the second declares a number, label = 42; the third a table,
        label = { text = 'Contact' }. Neither is a text a visitor can read: rather than a button
        reading "42", or one showing the table's raw content, the person building the site must
        get, for each of these two buttons, a single error message that says, on one line, which
@@ -3183,7 +3186,7 @@ test.describe('hero content errors: build failure', () => {
   test("a home page where a hero button's label has whitespace at its start or at its end makes the site build fail with one error message per such button, which names that button by its position, says its label has whitespace and names the home page's language", () => {
     /* tests/fixtures/caption-with-blank-edges/content/_index.md, a French home page, has three
        hero buttons, each with a destination that is a text: the first is well filled in, with
-       label = 'Voir les paniers'; the second's label has a leading space, ' Voir les projets';
+       label = 'Voir les paniers'; the second's label has a leading space, ' Voir les réalisations';
        the third's a trailing space, 'Contact '. The whitespace is invisible in the front matter
        and the visitor would see a button whose text is off-centre: the person building the site
        must get, for each of these two buttons, a single error message that says, on one line,
@@ -3216,7 +3219,7 @@ test.describe('hero content errors: build failure', () => {
   test("a home page where a hero button's label is made only of whitespace makes the site build fail with a single hero error message, which names that button by its position, says its label is empty and names the home page's language", () => {
     /* tests/fixtures/caption-of-spaces-only/content/_index.md, a French home page, has two hero
        buttons, each with a destination that is a text: the first is well filled in, with
-       label = 'Voir les projets'; the second declares label = " \t ", a space, a tab and a space,
+       label = 'Voir les réalisations'; the second declares label = " \t ", a space, a tab and a space,
        with a valid url = '#contact'. A visitor would see a button with no text to read: the
        person building the site must get a single hero error message that says, on one line,
        which button is at fault by its position, that its label is empty (or blank), and names the
@@ -3242,7 +3245,7 @@ test.describe('hero content errors: build failure', () => {
   test("a home page where a hero button's label is an empty text makes the site build fail with a single hero error message, which names that button by its position, says its label is empty and names the home page's language, rather than saying the button has no label field", () => {
     /* tests/fixtures/caption-left-unfilled/content/_index.md, a French home page, has two hero
        buttons, each with a destination that is a text: the first is well filled in, with
-       label = 'Voir les projets'; the second declares label = '', an empty text, with a valid
+       label = 'Voir les réalisations'; the second declares label = '', an empty text, with a valid
        url = '#contact'. A visitor would see a button with no text to read: the person building
        the site must get a single hero error message that says, on one line, which button is at
        fault by its position, that its label is empty (or blank), and names the home page's
@@ -3268,7 +3271,7 @@ test.describe('hero content errors: build failure', () => {
   test("a home page written with a YAML front matter where a hero button's label is left without a value makes the site build fail with a single hero error message, which names that button by its position, says its label is empty and names the home page's language, rather than saying it must be a text", () => {
     /* tests/fixtures/caption-without-a-yaml-value/content/_index.md, a French home page written
        with a YAML front matter, has two hero buttons, each with a destination that is a text: the
-       first is well filled in, with label: Voir les projets; the second declares a label: line
+       first is well filled in, with label: Voir les réalisations; the second declares a label: line
        left without a value, which YAML reads as null, with a valid url: '#contact'. The person
        building the site wrote the label field but left it unfilled, as with label = '' in TOML:
        they must get the same error, a single hero message that says, on one line, which button

@@ -4,7 +4,7 @@ params:
   hero:
     title: Relieuse
     actions:
-      - label: Voir les projets
+      - label: Voir les réalisations
         pageRef: /work
       - label:
         url: '#contact'

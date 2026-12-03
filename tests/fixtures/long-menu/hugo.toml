@@ -6,7 +6,7 @@
   pageRef = '/'
   weight = 10
 [[languages.fr.menus.main]]
-  name = 'Projets'
+  name = 'Réalisations'
   pageRef = '/work'
   weight = 20
 [[languages.fr.menus.main]]

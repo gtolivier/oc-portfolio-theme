@@ -203,9 +203,9 @@ test("on every page but the home page, the footer has a link back to the home pa
   /* The link's arrow may be decorative: its name is the word alone, or the word after the arrow. */
   const homeLinkNames = { fr: /^(←\s*)?Accueil$/, en: /^(←\s*)?Home$/ };
   for (const { url, lang } of [
-    { url: '/fr/projets/', lang: 'fr' },
+    { url: '/fr/realisations/', lang: 'fr' },
     { url: '/en/work/', lang: 'en' },
-    { url: '/fr/projets/horloge-astronomique/', lang: 'fr' },
+    { url: '/fr/realisations/horloge-astronomique/', lang: 'fr' },
     { url: '/en/work/astronomical-clock/', lang: 'en' },
     { url: '/fr/page-longue/', lang: 'fr' },
   ] as const) {
@@ -241,8 +241,8 @@ test.describe('site whose home pages are not written', () => {
     /* Same names as the link of the site whose home pages are written. */
     const homeLinkNames = { fr: /^(←\s*)?Accueil$/, en: /^(←\s*)?Home$/ };
     for (const { url, lang } of [
-      { url: '/fr/projets/', lang: 'fr' },
-      { url: '/fr/projets/horloge-astronomique/', lang: 'fr' },
+      { url: '/fr/realisations/', lang: 'fr' },
+      { url: '/fr/realisations/horloge-astronomique/', lang: 'fr' },
       { url: '/fr/page-longue/', lang: 'fr' },
       { url: '/en/work/', lang: 'en' },
       { url: '/en/work/astronomical-clock/', lang: 'en' },

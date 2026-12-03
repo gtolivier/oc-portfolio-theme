@@ -1,6 +1,6 @@
 +++
 title = 'Sablier sans genre'
-description = 'Sablier de marine rangé dans « Projets », qui n’est plus la section des projets.'
+description = 'Sablier de marine rangé dans « Réalisations », qui n’est plus la section des projets.'
 
 [params]
   stack = ['Verre', 'Chêne']

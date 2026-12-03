@@ -1,6 +1,6 @@
 +++
-title = 'Projets'
-slug = 'projets'
+title = 'Réalisations'
+slug = 'realisations'
 description = 'Pendules, régulateurs et complications imaginaires, restaurés ou conçus pour la démonstration.'
 +++
 

@@ -1,7 +1,7 @@
 # Configuration added to exampleSite/hugo.toml by the tests of a site whose
-# featured projects live in a section other than work, realisations, and
+# featured projects live in a section other than work, creations, and
 # whose workSection site param names that section with a trailing space,
-# 'realisations ', which Hugo does not trim. The fixture's content/ adds that
+# 'creations ', which Hugo does not trim. The fixture's content/ adds that
 # section and replaces both home pages.
 [params]
-  workSection = 'realisations '
+  workSection = 'creations '

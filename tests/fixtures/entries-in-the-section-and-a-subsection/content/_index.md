@@ -9,4 +9,4 @@ work = [
 +++
 
 Accueil fictif d’un site dont les projets mis en avant sont rangés, l’un
-directement dans « Projets », l’autre dans sa sous-section « Marine ».
+directement dans « Réalisations », l’autre dans sa sous-section « Marine ».

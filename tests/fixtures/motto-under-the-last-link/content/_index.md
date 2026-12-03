@@ -6,7 +6,7 @@ title = 'Ébéniste d’art'
 stack = ['Noyer', 'Palissandre', 'Laiton']
 
 [[params.hero.actions]]
-label = 'Voir les projets'
+label = 'Voir les réalisations'
 pageRef = '/work'
 
 [[params.hero.actions]]

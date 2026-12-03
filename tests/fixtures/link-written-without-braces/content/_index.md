@@ -10,7 +10,7 @@ tagline = [
 ]
 stack = ['Cuir', 'Papier', 'Lin']
 actions = [
-  { label = 'Voir les projets', pageRef = '/work' },
+  { label = 'Voir les réalisations', pageRef = '/work' },
   'Contact',
 ]
 +++

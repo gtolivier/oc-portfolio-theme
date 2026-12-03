@@ -3,11 +3,11 @@ title = 'Accueil'
 
 [params]
 work = [
-  'realisations/pendule-de-voyage',
+  'creations/pendule-de-voyage',
   'work/restauration-pendule',
 ]
 +++
 
 Accueil fictif d’un site dont le paramètre workSection nomme la section
-« Réalisations », mais qui met aussi en avant un projet de la section
-« Projets ».
+« Créations », mais qui met aussi en avant un projet de la section
+« Réalisations ».

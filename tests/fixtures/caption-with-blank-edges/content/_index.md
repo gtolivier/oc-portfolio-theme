@@ -15,7 +15,7 @@ label = 'Voir les paniers'
 pageRef = '/work'
 
 [[params.hero.actions]]
-label = ' Voir les projets'
+label = ' Voir les réalisations'
 url = 'tel:+33100000000'
 
 [[params.hero.actions]]

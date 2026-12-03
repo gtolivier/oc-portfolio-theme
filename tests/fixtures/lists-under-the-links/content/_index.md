@@ -11,7 +11,7 @@ tagline = [
 stack = ['Laiton', 'Acier', 'Rubis']
 
 [[params.hero.actions]]
-label = 'Voir les projets'
+label = 'Voir les réalisations'
 pageRef = '/work'
 clients = ['Maison Delorme', 'Librairie Vasseur']
 

@@ -3,9 +3,9 @@ title = 'Accueil'
 
 [params]
 work = [
-  'realisations/pendule-de-voyage',
+  'creations/pendule-de-voyage',
 ]
 +++
 
 Accueil fictif d’un site dont les projets mis en avant sont rangés dans la
-section « Réalisations ».
+section « Créations ».

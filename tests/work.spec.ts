@@ -113,7 +113,7 @@ import { DELAY_AFTER_MOVE_MS, moveToScreenOfDensity } from './helpers/screen-den
    holds what the project's page declares in its front matter: title and description, and under
    [params] role, years and stack. Every value differs from one project to the next, so that a
    card showing another project's text cannot pass. The slug is the page's file name, which sets
-   its address: /fr/projets/<slug>/. */
+   its address: /fr/realisations/<slug>/. */
 const FEATURED_PROJECTS = [
   {
     slug: 'restauration-pendule',
@@ -186,8 +186,8 @@ const FEATURED_PROJECTS_IN_ENGLISH = [
    restauration-pendule.fr.md (kind = 'engagement'), each with the address of its page; their slug
    is their file name. */
 const LISTED_PROJECTS_WITH_WRITTEN_PAGES = [
-  { title: 'Régulateur de parquet en noyer', address: '/fr/projets/regulateur-noyer/' },
-  { title: 'Restauration d’une pendule de cheminée', address: '/fr/projets/restauration-pendule/' },
+  { title: 'Régulateur de parquet en noyer', address: '/fr/realisations/regulateur-noyer/' },
+  { title: 'Restauration d’une pendule de cheminée', address: '/fr/realisations/restauration-pendule/' },
 ];
 
 /* The same projects, from their English twins (regulateur-noyer.en.md, restauration-pendule.en.md),
@@ -465,7 +465,7 @@ test('on the French home page, each featured project’s card ends with a "Voir 
       await expect(link).toHaveAccessibleName(containing(project.title));
       await expect(link).not.toHaveAccessibleName(/→/);
       await link.click();
-      await expect(page).toHaveURL(`${siteRoot}fr/projets/${project.slug}/`);
+      await expect(page).toHaveURL(`${siteRoot}fr/realisations/${project.slug}/`);
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(project.title);
     }
   }
@@ -1641,7 +1641,7 @@ test.describe('home page of another site, featuring other projects', () => {
       await expect(cardTitled(section, title).getByRole('link', { name: 'Voir le détail' })).toHaveCount(1);
     }
     /* Nothing is published where the project's page would be. */
-    const response = await page.goto(`${SITE_WITH_OTHER_PROJECTS.origin}/fr/projets/chronometre-marine/`);
+    const response = await page.goto(`${SITE_WITH_OTHER_PROJECTS.origin}/fr/realisations/chronometre-marine/`);
     expect(response?.status()).toBe(404);
   });
 });
@@ -1713,7 +1713,7 @@ test.describe('home page of another site, featuring projects whose page is not p
     ).toHaveCount(1);
     /* render = 'link' gives the clock an address, but nothing is published there. */
     const response = await page.goto(
-      `${SITE_WITH_PROJECTS_WITHOUT_PUBLISHED_PAGES.origin}/fr/projets/horloge-comtoise/`,
+      `${SITE_WITH_PROJECTS_WITHOUT_PUBLISHED_PAGES.origin}/fr/realisations/horloge-comtoise/`,
     );
     expect(response?.status()).toBe(404);
   });
@@ -1749,7 +1749,7 @@ test.describe('home page of another site, featuring projects whose page declares
       await expect(link, `"Voir le détail" link in the card of "${project.title}"`).toHaveCount(1);
       await expect(link).toBeVisible();
       await link.click();
-      await expect(page).toHaveURL(`${SITE_WITH_UNUSUAL_RENDER_VALUES.origin}/fr/projets/${project.slug}/`);
+      await expect(page).toHaveURL(`${SITE_WITH_UNUSUAL_RENDER_VALUES.origin}/fr/realisations/${project.slug}/`);
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(project.title);
     }
   });
@@ -1761,7 +1761,7 @@ test.describe('home page of another site, featuring projects whose page declares
     await serveSite(context, SITE_WITH_UNUSUAL_RENDER_VALUES, siteDirectory);
     /* tests/fixtures/unusual-render-values/content/work/montre-gousset.md declares
        [build] render = 0, an integer: Hugo publishes nothing at that project's address… */
-    const response = await page.goto(`${SITE_WITH_UNUSUAL_RENDER_VALUES.origin}/fr/projets/montre-gousset/`);
+    const response = await page.goto(`${SITE_WITH_UNUSUAL_RENDER_VALUES.origin}/fr/realisations/montre-gousset/`);
     expect(response?.status()).toBe(404);
     /* …yet its card is still shown, with no link at all, not even an empty one. */
     await page.goto(`${SITE_WITH_UNUSUAL_RENDER_VALUES.origin}/fr/`);
@@ -1787,7 +1787,7 @@ test.describe('home page of another site, featuring projects whose page declares
     await expect(link, '"Voir le détail" link in the card of "Carillon de bureau"').toHaveCount(1);
     await expect(link).toBeVisible();
     await link.click();
-    await expect(page).toHaveURL(`${SITE_WITH_UNUSUAL_RENDER_VALUES.origin}/fr/projets/carillon-de-bureau/`);
+    await expect(page).toHaveURL(`${SITE_WITH_UNUSUAL_RENDER_VALUES.origin}/fr/realisations/carillon-de-bureau/`);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Carillon de bureau');
   });
 });
@@ -1962,15 +1962,15 @@ test.describe('home pages of the example site, served at the site root and under
   test('the section "Réalisations sélectionnées" has, once and outside the cards, a "Toutes les réalisations" link that opens the section holding the featured projects, at the site root and under /portfolio/', async ({
     page,
   }) => {
-    /* The example site, whose featured projects are in content/work/ (title "Projets"),
+    /* The example site, whose featured projects are in content/work/ (title "Réalisations"),
        served at the root of its origin, then under a subpath (playwright.config.ts), so that an
        address written from the root cannot pass. */
     const sites = [
-      { home: '/fr/', sectionAddress: '/fr/projets/', sectionTitle: 'Projets' },
+      { home: '/fr/', sectionAddress: '/fr/realisations/', sectionTitle: 'Réalisations' },
       {
         home: `${EXAMPLE_SITE_UNDER_PORTFOLIO}fr/`,
-        sectionAddress: `${EXAMPLE_SITE_UNDER_PORTFOLIO}fr/projets/`,
-        sectionTitle: 'Projets',
+        sectionAddress: `${EXAMPLE_SITE_UNDER_PORTFOLIO}fr/realisations/`,
+        sectionTitle: 'Réalisations',
       },
     ];
     for (const site of sites) {
@@ -1997,13 +1997,13 @@ test('the projects section’s page shows, in each language, the section’s tit
   /* The title and description of exampleSite/content/work/_index.fr.md and _index.en.md. */
   const sections = [
     {
-      address: '/fr/projets/',
-      title: 'Projets',
+      address: '/fr/realisations/',
+      title: 'Réalisations',
       description: 'Pendules, régulateurs et complications imaginaires, restaurés ou conçus pour la démonstration.',
     },
     {
       address: '/en/work/',
-      title: 'Projects',
+      title: 'Work',
       description: 'Imaginary clocks, regulators and complications, restored or designed for the demo.',
     },
   ];
@@ -2049,7 +2049,7 @@ test('the projects section’s page shows, in each language, a short project (pa
      [params]; their title, description and stack are those below. */
   const sections = [
     {
-      address: '/fr/projets/',
+      address: '/fr/realisations/',
       groupHeading: 'Projets',
       title: 'Régulateur de parquet en noyer',
       description: 'Régulateur à balancier compensé, logé dans une caisse en noyer massif sculptée à la main.',
@@ -2099,7 +2099,7 @@ test('the projects section’s page shows, in each language, an engagement (para
      duration are each looked for as part of a text, so that they may share a line or not. */
   const sections = [
     {
-      address: '/fr/projets/',
+      address: '/fr/realisations/',
       groupHeading: 'Missions',
       title: 'Restauration d’une pendule de cheminée',
       years: '2019 – 2020',
@@ -2152,7 +2152,7 @@ test('the projects section’s page lists, in each language, an engagement’s p
      part's name and description, whatever separates them. */
   const sections = [
     {
-      address: '/fr/projets/',
+      address: '/fr/realisations/',
       title: 'Restauration d’une pendule de cheminée',
       description:
         'Remise en marche d’une pendule Empire en bronze doré : mouvement nettoyé, suspension refaite, cadran retouché.',
@@ -2220,7 +2220,7 @@ test('the projects section’s page links, in each language, each project’s ti
   page,
 }) => {
   const sections = [
-    { address: '/fr/projets/', projects: LISTED_PROJECTS_WITH_WRITTEN_PAGES },
+    { address: '/fr/realisations/', projects: LISTED_PROJECTS_WITH_WRITTEN_PAGES },
     { address: '/en/work/', projects: LISTED_PROJECTS_WITH_WRITTEN_PAGES_IN_ENGLISH },
   ];
   for (const section of sections) {
@@ -2249,7 +2249,7 @@ test('on the French projects list, a short project and an engagement whose pages
   page,
 }) => {
   for (const project of LISTED_PROJECTS_WITH_WRITTEN_PAGES) {
-    await page.goto('/fr/projets/');
+    await page.goto('/fr/realisations/');
     const card = cardTitled(page.getByRole('main'), project.title);
     await expect(card, `the entry of ${project.title} on the list`).toHaveCount(1);
     const link = card.getByRole('link', { name: 'Voir le détail' });
@@ -2273,7 +2273,7 @@ test('on the French projects list, on a phone and on a wide window, each "Voir l
 }) => {
   for (const viewport of [PHONE, WIDE_WINDOW]) {
     await page.setViewportSize(viewport);
-    await page.goto('/fr/projets/');
+    await page.goto('/fr/realisations/');
     const where = `${viewport.width}px wide`;
     const links = page.getByRole('main').getByRole('link', { name: 'Voir le détail' });
     /* The example site's list holds at least a short project and an engagement whose pages are
@@ -2318,7 +2318,7 @@ test('the projects section’s page shows, in each language, the site’s author
      whatever separates them. */
   const author = 'Jean Exemple';
   const sections = [
-    { address: '/fr/projets/', footerNote: 'Horloger de démonstration' },
+    { address: '/fr/realisations/', footerNote: 'Horloger de démonstration' },
     { address: '/en/work/', footerNote: 'Sample clockmaker' },
   ];
   for (const section of sections) {
@@ -2353,7 +2353,7 @@ test('the line above the projects section’s page heading shows, in each langua
      author from the footer note, it holds no letter and no slash. */
   const author = 'Jean Exemple';
   const sections = [
-    { address: '/fr/projets/', footerNote: 'Horloger de démonstration' },
+    { address: '/fr/realisations/', footerNote: 'Horloger de démonstration' },
     { address: '/en/work/', footerNote: 'Sample clockmaker' },
   ];
   for (const section of sections) {
@@ -2387,8 +2387,8 @@ test.describe('projects section’s page without JavaScript', () => {
        engagements alike. */
     const sections = [
       {
-        address: '/fr/projets/',
-        title: 'Projets',
+        address: '/fr/realisations/',
+        title: 'Réalisations',
         description: 'Pendules, régulateurs et complications imaginaires, restaurés ou conçus pour la démonstration.',
         projects: [
           'Régulateur de parquet en noyer',
@@ -2399,7 +2399,7 @@ test.describe('projects section’s page without JavaScript', () => {
       },
       {
         address: '/en/work/',
-        title: 'Projects',
+        title: 'Work',
         description: 'Imaginary clocks, regulators and complications, restored or designed for the demo.',
         projects: [
           'Walnut floor regulator',
@@ -2456,7 +2456,7 @@ test.describe('projects section’s page without JavaScript', () => {
     const listIntros = ['Un projet similaire ? Parlons-en.', "A similar project in mind? Let's talk."];
     const sections = [
       {
-        address: '/fr/projets/',
+        address: '/fr/realisations/',
         lang: 'fr',
         intro: listIntros[0],
         projectTitles: ['Restauration d’une pendule de cheminée', 'Régulateur de parquet en noyer'],
@@ -2551,7 +2551,7 @@ test('with JavaScript, sending the filled contact form from the projects section
   );
   const listIntro = 'Un projet similaire ? Parlons-en.';
   const confirmation = 'Merci, je vous réponds sous 48 heures ouvrées.';
-  await page.goto('/fr/projets/');
+  await page.goto('/fr/realisations/');
   const urlBefore = page.url();
   /* A mark left on the page as loaded: a reload or a navigation would wipe it out. */
   await page.evaluate(() => {
@@ -2583,7 +2583,7 @@ test('on the projects section’s page, in each language, the header’s "Contac
 }) => {
   /* exampleSite/hugo.toml's main menu points its Contact entry at the home page's #contact
      ('/fr/#contact', '/en/#contact'); the projects list ends with its own contact section. */
-  for (const address of ['/fr/projets/', '/en/work/']) {
+  for (const address of ['/fr/realisations/', '/en/work/']) {
     await page.goto(address);
     const heading = contactSection(page).getByRole('heading', { level: 2 });
     await expect(heading, `heading of the contact section on ${address}`).toHaveCount(1);
@@ -2633,7 +2633,7 @@ test.describe('projects section of another site, whose projects list sets no con
     try {
       await serveSite(context, site, siteDirectory);
       for (const { address, intro } of [
-        { address: '/fr/projets/', intro: homeIntros[0] },
+        { address: '/fr/realisations/', intro: homeIntros[0] },
         { address: '/en/work/', intro: homeIntros[1] },
       ]) {
         const url = `${site.origin}${address}`;
@@ -2677,7 +2677,7 @@ test.describe('projects section of another site, whose home pages declare no con
       await serveSite(context, site, siteDirectory);
       for (const { address, projectTitles } of [
         {
-          address: '/fr/projets/',
+          address: '/fr/realisations/',
           projectTitles: ['Restauration d’une pendule de cheminée', 'Régulateur de parquet en noyer'],
         },
         { address: '/en/work/', projectTitles: ['Restoration of a mantel clock', 'Walnut floor regulator'] },
@@ -2724,7 +2724,7 @@ test.describe('section of another site that is not the projects list, setting a 
     try {
       await serveSite(context, site, siteDirectory);
       for (const { journal, projectsList } of [
-        { journal: '/fr/journal/', projectsList: '/fr/projets/' },
+        { journal: '/fr/journal/', projectsList: '/fr/realisations/' },
         { journal: '/en/journal/', projectsList: '/en/work/' },
       ]) {
         /* The projects list of the same site still ends with the contact section… */
@@ -2832,7 +2832,7 @@ test.describe('projects section of another site, named by its workSection site p
     }
     const otherSections = [
       {
-        address: '/fr/projets/',
+        address: '/fr/realisations/',
         titles: [
           'Régulateur de parquet en noyer',
           'Restauration d’une pendule de cheminée',
@@ -3045,7 +3045,7 @@ test.describe('projects section of another site, holding a subsection whose kind
        that an empty page does not pass. */
     const site = SITE_WITH_A_SUBSECTION_OF_THE_PROJECTS_SECTION_WITH_A_CASCADED_KIND;
     await serveSite(context, site, siteDirectory);
-    const response = await page.goto(`${site.origin}/fr/projets/`);
+    const response = await page.goto(`${site.origin}/fr/realisations/`);
     expect(response?.status(), 'status of the projects section’s page').toBe(200);
     const main = page.getByRole('main');
     const directProject = main.getByRole('heading', { level: 3, name: 'Régulateur de parquet en noyer', exact: true });
@@ -3064,14 +3064,14 @@ test.describe('projects section of another site, holding a subsection whose kind
   }) => {
     /* The subsection marqueterie/, titled "Pendules marquetées" in French and "Marquetry clocks"
        in English, is not a list of its own: its page sends the visitor on to the projects list of
-       its language, /fr/projets/ or /en/work/, even without JavaScript. That list is
+       its language, /fr/realisations/ or /en/work/, even without JavaScript. That list is
        recognised by a project sitting directly in work/, "Régulateur de parquet en noyer" or
        "Walnut floor regulator", so that landing on any other page does not pass. */
     const site = SITE_WITH_A_SUBSECTION_OF_THE_PROJECTS_SECTION_WITH_A_CASCADED_KIND;
     const languages = [
       {
-        subsection: '/fr/projets/marqueterie/',
-        list: '/fr/projets/',
+        subsection: '/fr/realisations/marqueterie/',
+        list: '/fr/realisations/',
         lang: 'fr-FR',
         directProject: 'Régulateur de parquet en noyer',
       },
@@ -3154,7 +3154,7 @@ test.describe('projects section of another site, whose list Hugo does not write,
        nowhere to send the visitor: its page stays at its own address, loaded once, its title
        shown. */
     const site = SITE_WITH_A_SUBSECTION_OF_AN_UNWRITTEN_PROJECTS_LIST;
-    const subsections = ['/fr/projets/marqueterie/', '/en/work/marqueterie/'];
+    const subsections = ['/fr/realisations/marqueterie/', '/en/work/marqueterie/'];
     const withoutJavaScript = await browser.newContext({ viewport, javaScriptEnabled: false });
     try {
       await serveSite(withoutJavaScript, site, siteDirectory);
@@ -3207,14 +3207,14 @@ test.describe('projects section of another site, holding projects whose page Hug
        link does not pass. */
     const site = SITE_WITH_PROJECTS_LISTED_WITHOUT_WRITTEN_PAGES;
     await serveSite(context, site, siteDirectory);
-    const response = await page.goto(`${site.origin}/fr/projets/`);
+    const response = await page.goto(`${site.origin}/fr/realisations/`);
     expect(response?.status(), 'status of the projects section’s page').toBe(200);
     const main = page.getByRole('main');
     const unwrittenProjects = [
       { title: 'Pendulette de voyage', render: 'never' },
       { title: 'Carillon de beffroi', render: 'never' },
-      { title: 'Horloge de gare', render: 'link', address: '/fr/projets/horloge-de-gare/' },
-      { title: 'Régulateur de marine', render: 'link', address: '/fr/projets/regulateur-de-marine/' },
+      { title: 'Horloge de gare', render: 'link', address: '/fr/realisations/horloge-de-gare/' },
+      { title: 'Régulateur de marine', render: 'link', address: '/fr/realisations/regulateur-de-marine/' },
     ];
     /* The page is static and already loaded once a title is found: the links are counted once,
        rather than waited for, so that every project's failure is reported within the test's
@@ -3259,7 +3259,7 @@ test.describe('projects section of another site, holding projects whose page Hug
        such link does not pass. */
     const site = SITE_WITH_PROJECTS_LISTED_WITHOUT_WRITTEN_PAGES;
     await serveSite(context, site, siteDirectory);
-    const response = await page.goto(`${site.origin}/fr/projets/`);
+    const response = await page.goto(`${site.origin}/fr/realisations/`);
     expect(response?.status(), 'status of the projects section’s page').toBe(200);
     const main = page.getByRole('main');
     const unwrittenProjects = [
@@ -3457,11 +3457,11 @@ test.describe('home page of another site, featuring only projects of one subsect
     const site = SITE_WITH_PROJECTS_IN_A_SUBSECTION;
     await serveSite(context, site, siteDirectory);
     /* tests/fixtures/entries-in-a-subsection/content/_index.md features two projects, both in
-       content/work/horlogerie/ (title "Horlogerie", published at /fr/projets/horlogerie/). */
+       content/work/horlogerie/ (title "Horlogerie", published at /fr/realisations/horlogerie/). */
     /* The subsection's page redirects to the projects list with a meta refresh: opened in a page
        of its own, closed before the next navigation, its refresh cannot interrupt that one. */
     const subsectionPage = await context.newPage();
-    const subsectionResponse = await subsectionPage.goto(`${site.origin}/fr/projets/horlogerie/`);
+    const subsectionResponse = await subsectionPage.goto(`${site.origin}/fr/realisations/horlogerie/`);
     await subsectionPage.close();
     expect(subsectionResponse?.status(), 'status of the subsection page').toBe(200);
     await page.goto(`${site.origin}/fr/`);
@@ -3470,9 +3470,9 @@ test.describe('home page of another site, featuring only projects of one subsect
     const link = section.getByRole('link', { name: 'Toutes les réalisations', exact: true });
     await expect(link).toHaveCount(1);
     await link.click();
-    /* The example site's content/work/, titled "Projets". */
-    await expect(page).toHaveURL(`${site.origin}/fr/projets/`);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Projets');
+    /* The example site's content/work/, titled "Réalisations". */
+    await expect(page).toHaveURL(`${site.origin}/fr/realisations/`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Réalisations');
   });
 });
 
@@ -3493,8 +3493,8 @@ test.describe('home page of another site, featuring projects of the projects sec
     await serveSite(context, site, siteDirectory);
     /* tests/fixtures/entries-in-the-section-and-a-subsection/content/_index.md features one
        project of content/work/ and one of content/work/marine/ (title "Marine", published
-       at /fr/projets/marine/). */
-    const subsectionResponse = await page.goto(`${site.origin}/fr/projets/marine/`);
+       at /fr/realisations/marine/). */
+    const subsectionResponse = await page.goto(`${site.origin}/fr/realisations/marine/`);
     expect(subsectionResponse?.status(), 'status of the subsection page').toBe(200);
     await page.goto(`${site.origin}/fr/`);
     const section = projectsSection(page);
@@ -3502,9 +3502,9 @@ test.describe('home page of another site, featuring projects of the projects sec
     const link = section.getByRole('link', { name: 'Toutes les réalisations', exact: true });
     await expect(link).toHaveCount(1);
     await link.click();
-    /* The example site's content/work/, titled "Projets". */
-    await expect(page).toHaveURL(`${site.origin}/fr/projets/`);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Projets');
+    /* The example site's content/work/, titled "Réalisations". */
+    await expect(page).toHaveURL(`${site.origin}/fr/realisations/`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Réalisations');
   });
 });
 
@@ -3514,8 +3514,8 @@ test.describe('home page of another site, whose workSection param names the sect
     context,
   }) => {
     /* tests/fixtures/entries-in-the-configured-section/hugo.toml sets workSection =
-       'realisations'; its content/_index.md features two projects of content/realisations/ (title
-       "Réalisations", published at /fr/realisations/). The site, not the theme, says where its
+       'creations'; its content/_index.md features two projects of content/creations/ (title
+       "Créations", published at /fr/creations/). The site, not the theme, says where its
        projects live: the person building it must get a site, not a build error. */
     const site = SITE_WITH_PROJECTS_IN_THE_CONFIGURED_SECTION;
     const build = tryToBuildSite(site);
@@ -3529,8 +3529,8 @@ test.describe('home page of another site, whose workSection param names the sect
       const link = section.getByRole('link', { name: 'Toutes les réalisations', exact: true });
       await expect(link).toHaveCount(1);
       await link.click();
-      await expect(page).toHaveURL(`${site.origin}/fr/realisations/`);
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Réalisations');
+      await expect(page).toHaveURL(`${site.origin}/fr/creations/`);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Créations');
     } finally {
       removeDirectory(siteDirectory);
     }
@@ -3541,8 +3541,8 @@ test.describe('home page of another site, whose workSection param names the sect
     context,
   }) => {
     /* tests/fixtures/capitalized-param-with-its-entries/hugo.toml sets workSection =
-       'Realisations'; its content/_index.md features two projects of content/Realisations/ (title
-       "Réalisations", published at /fr/realisations/, Hugo lowercasing the address). The param is
+       'Creations'; its content/_index.md features two projects of content/Creations/ (title
+       "Créations", published at /fr/creations/, Hugo lowercasing the address). The param is
        written as the folder is: the person building the site must get a site, not an error message
        per featured project saying it does not live in the section where it does live. */
     const site = SITE_WITH_A_CAPITALIZED_WORK_SECTION_PARAM_AND_ITS_PROJECTS;
@@ -3557,8 +3557,8 @@ test.describe('home page of another site, whose workSection param names the sect
       const link = section.getByRole('link', { name: 'Toutes les réalisations', exact: true });
       await expect(link).toHaveCount(1);
       await link.click();
-      await expect(page).toHaveURL(`${site.origin}/fr/realisations/`);
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Réalisations');
+      await expect(page).toHaveURL(`${site.origin}/fr/creations/`);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Créations');
     } finally {
       removeDirectory(siteDirectory);
     }
@@ -3568,15 +3568,15 @@ test.describe('home page of another site, whose workSection param names the sect
 test.describe('featured project outside the section named by the workSection param: build failure', () => {
   runBuildTestsInOneProjectOnly();
 
-  test('with the workSection site param set to realisations, a home page that features a project of the work section makes the site build fail, with an error message that names that entry and the configured section, realisations, never the default section, work, as the section', () => {
+  test('with the workSection site param set to creations, a home page that features a project of the work section makes the site build fail, with an error message that names that entry and the configured section, creations, never the default section, work, as the section', () => {
     /* tests/fixtures/project-outside-the-configured-section/hugo.toml sets workSection =
-       'realisations'; its content/_index.md features 'realisations/pendule-de-voyage', then the
+       'creations'; its content/_index.md features 'creations/pendule-de-voyage', then the
        example site's 'work/restauration-pendule'. The site said its projects live in
-       realisations: the person building it must be told that section, the one the project should
+       creations: the person building it must be told that section, the one the project should
        move to, not the theme's default, work. The message is the one line naming the entry, as
        written in the front matter; the section is looked for as the word "section" and the token
-       realisations, which neither a word nor a page path under realisations/ continues, so that
-       the reference 'realisations/pendule-de-voyage' does not pass for it. Nor may the message
+       creations, which neither a word nor a page path under creations/ continues, so that
+       the reference 'creations/pendule-de-voyage' does not pass for it. Nor may the message
        name the default section, work, as the section, which would send the person to the wrong
        one: it is looked for as in the default-section case, with NAMES_THE_WORK_SECTION, which
        the entry 'work/restauration-pendule' does not pass for. That project of the configured
@@ -3584,13 +3584,13 @@ test.describe('featured project outside the section named by the workSection par
     const entry = 'work/restauration-pendule';
     const build = tryToBuildSite(SITE_WITH_A_PROJECT_OUTSIDE_THE_CONFIGURED_SECTION);
     expect(build.succeeded, 'the site build should fail').toBe(false);
-    expect(build.errors, 'no error message should name the featured project of realisations/').not.toContain(
-      'realisations/pendule-de-voyage',
+    expect(build.errors, 'no error message should name the featured project of creations/').not.toContain(
+      'creations/pendule-de-voyage',
     );
     const messages = build.errors.split('\n').filter((line) => line.includes(entry));
     expect(messages, `one error message naming the entry ${entry}, in:\n${build.errors}`).toHaveLength(1);
-    expect(messages[0], 'the error message should name the configured section, realisations').toMatch(
-      /^(?=.*\bsection\b)(?=.*(?<![\w-])realisations(?![\w-]|\/[\w-])).*$/u,
+    expect(messages[0], 'the error message should name the configured section, creations').toMatch(
+      /^(?=.*\bsection\b)(?=.*(?<![\w-])creations(?![\w-]|\/[\w-])).*$/u,
     );
     expect(messages[0], 'the error message should not name the default section, work, as the section').not.toMatch(
       NAMES_THE_WORK_SECTION,
@@ -3610,7 +3610,7 @@ test.describe('workSection site param that is not a text or is empty: build fail
 
   test('a workSection site param that is not a text (a number, a list) or is empty (an empty text, spaces only) makes the site build fail, with an error message that names the param and says it must be a text, or that it is empty, without a template execution error after it', () => {
     /* tests/fixtures/section-param-as-a-number/hugo.toml sets workSection = 42,
-       tests/fixtures/section-param-as-a-list/hugo.toml workSection = ['realisations'],
+       tests/fixtures/section-param-as-a-list/hugo.toml workSection = ['creations'],
        tests/fixtures/unfilled-section-param/hugo.toml workSection = '' and
        tests/fixtures/section-param-of-spaces/hugo.toml workSection = '   '; all four keep the
        example site's home pages, which feature projects of work/. None names a section: rather
@@ -3659,15 +3659,15 @@ test.describe('workSection site param that is not a text or is empty: build fail
 
   test('a workSection site param that is not a text, on a site whose featured projects live in another section than work, makes the site build fail with the error message about the param alone, without an error message per featured project', () => {
     /* tests/fixtures/number-param-with-entries-elsewhere/hugo.toml sets workSection = 42; its
-       content/_index.md features 'realisations/pendule-de-voyage' and
-       'realisations/horloge-de-parquet', two projects of content/realisations/, the section the
+       content/_index.md features 'creations/pendule-de-voyage' and
+       'creations/horloge-de-parquet', two projects of content/creations/, the section the
        person building the site meant to name. The param names no section, so the theme cannot
        tell where featured projects must live: the person must get the error message saying
        workSection must be a text, and no error message per featured project saying it does
        not live in projects, a section they never chose and that would send them moving projects
        that are where they should be. The messages are looked for as the lines naming an entry, as
        written in the front matter. */
-    const entries = ['realisations/pendule-de-voyage', 'realisations/horloge-de-parquet'];
+    const entries = ['creations/pendule-de-voyage', 'creations/horloge-de-parquet'];
     const build = tryToBuildSite(SITE_WITH_A_WORK_SECTION_PARAM_AS_A_NUMBER_AND_PROJECTS_ELSEWHERE);
     expect(build.succeeded, 'the site build should fail').toBe(false);
     expect(build.errors, 'the error message should say workSection must be a text').toMatch(
@@ -3681,15 +3681,15 @@ test.describe('workSection site param that is not a text or is empty: build fail
 
   test('an empty workSection site param, on a site whose featured projects live in another section than work, makes the site build fail with the error message about the param alone, without an error message per featured project', () => {
     /* tests/fixtures/unfilled-param-with-entries-elsewhere/hugo.toml sets workSection = '';
-       its content/_index.md features 'realisations/pendule-de-voyage' and
-       'realisations/horloge-de-parquet', two projects of content/realisations/, the section the
+       its content/_index.md features 'creations/pendule-de-voyage' and
+       'creations/horloge-de-parquet', two projects of content/creations/, the section the
        person building the site meant to name. The param names no section, so the theme cannot
        tell where featured projects must live: the person must get the error message saying
        workSection is empty, and no error message per featured project saying it does not
        live in a section, an unnamed one or projects, that they never chose and that would send
        them moving projects that are where they should be. The messages are looked for as the
        lines naming an entry, as written in the front matter. */
-    const entries = ['realisations/pendule-de-voyage', 'realisations/horloge-de-parquet'];
+    const entries = ['creations/pendule-de-voyage', 'creations/horloge-de-parquet'];
     const build = tryToBuildSite(SITE_WITH_AN_EMPTY_WORK_SECTION_PARAM_AND_PROJECTS_ELSEWHERE);
     expect(build.succeeded, 'the site build should fail').toBe(false);
     expect(build.errors, 'the error message should say workSection is empty').toMatch(WORK_SECTION_IS_EMPTY);
@@ -3737,17 +3737,17 @@ test.describe('workSection site param with whitespace at its start or end: build
 
   test('a workSection site param with whitespace at its start or end, on a site whose featured projects live in the section it names, makes the site build fail with the error message about the param alone, without an error message per featured project', () => {
     /* tests/fixtures/padded-param-with-entries-elsewhere/hugo.toml sets workSection =
-       'realisations ', with a trailing space; its content/_index.md features
-       'realisations/pendule-de-voyage' and 'realisations/horloge-de-parquet', two projects of
-       content/realisations/, the section the person building the site meant to name. Hugo does
+       'creations ', with a trailing space; its content/_index.md features
+       'creations/pendule-de-voyage' and 'creations/horloge-de-parquet', two projects of
+       content/creations/, the section the person building the site meant to name. Hugo does
        not trim the whitespace, so the param names no section exactly and the theme cannot tell
        where featured projects must live: the person must get the error message saying the param
        has whitespace, and no error message per featured project saying it does not live in a
        section, the padded one or projects, that they never chose and that would send them moving
        projects that are where they should be. The param's message is looked for as in the test
        above, the others as the lines naming an entry, as written in the front matter. */
-    const entries = ['realisations/pendule-de-voyage', 'realisations/horloge-de-parquet'];
-    const quoted = '"realisations "';
+    const entries = ['creations/pendule-de-voyage', 'creations/horloge-de-parquet'];
+    const quoted = '"creations "';
     const build = tryToBuildSite(SITE_WITH_A_PADDED_WORK_SECTION_PARAM_AND_PROJECTS_ELSEWHERE);
     expect(build.succeeded, 'the site build should fail').toBe(false);
     const paramMessages = build.errors
@@ -3769,17 +3769,17 @@ test.describe('workSection site param that names no section: build failure', () 
 
   test('a workSection site param that names no section of the site, on a site whose featured projects live in another section, makes the site build fail with an error message that names the param and quotes its value, without an error message per featured project', () => {
     /* tests/fixtures/misspelled-param-with-entries-elsewhere/hugo.toml sets workSection =
-       'realisatons', a typo; its content/_index.md features 'realisations/pendule-de-voyage' and
-       'realisations/horloge-de-parquet', two projects of content/realisations/, the section the
+       'creatons', a typo; its content/_index.md features 'creations/pendule-de-voyage' and
+       'creations/horloge-de-parquet', two projects of content/creations/, the section the
        person building the site meant to name. The param is a well-formed text, but no section of
        the site has that name: the person must get an error message that names the workSection
-       param and quotes its value as Go's %q does ("realisatons"), so that they see the typo, and no
+       param and quotes its value as Go's %q does ("creatons"), so that they see the typo, and no
        error message per featured project saying it does not live in a section that does not
        exist, which would send them moving projects that are where they meant them. The param's
        message is looked for as the lines naming workSection and quoting its value, the others
        as the lines naming an entry, as written in the front matter. */
-    const entries = ['realisations/pendule-de-voyage', 'realisations/horloge-de-parquet'];
-    const quoted = '"realisatons"';
+    const entries = ['creations/pendule-de-voyage', 'creations/horloge-de-parquet'];
+    const quoted = '"creatons"';
     const build = tryToBuildSite(SITE_WITH_A_WORK_SECTION_PARAM_NAMING_NO_SECTION_AND_PROJECTS_ELSEWHERE);
     expect(build.succeeded, 'the site build should fail').toBe(false);
     const paramMessages = build.errors
@@ -3940,7 +3940,7 @@ test.describe('workSection site param that names no section, a subsection or has
        home page being built shows once per language, a repetition that suggests to the person
        building the site that each language has its own mistake to fix, and a language that the
        param, written once for the whole site, does not have. The sites are those of the tests
-       above: tests/fixtures/misspelled-param-with-entries-elsewhere ('realisatons', no section),
+       above: tests/fixtures/misspelled-param-with-entries-elsewhere ('creatons', no section),
        tests/fixtures/nested-param-with-its-entries ('work/horlogerie', a subsection),
        tests/fixtures/section-param-with-leading-separator ('/work') and
        tests/fixtures/section-param-with-trailing-separator ('work/'). The param's message is
@@ -3952,7 +3952,7 @@ test.describe('workSection site param that names no section, a subsection or has
       {
         name: 'a param that names no section',
         site: SITE_WITH_A_WORK_SECTION_PARAM_NAMING_NO_SECTION_AND_PROJECTS_ELSEWHERE,
-        quoted: '"realisatons"',
+        quoted: '"creatons"',
       },
       {
         name: 'a param that names a subsection',
@@ -3988,14 +3988,14 @@ test.describe('workSection site param that names no section, a subsection or has
        it to tell which section is the projects list: with an invalid value, they must not quietly
        fall back to projects, so they check it as the home pages do. On the bilingual example site,
        that makes four pages checking the same param: the person building the site must still get
-       a single error message about it. Two sites, with the same invalid value, 'realisatons', a
+       a single error message about it. Two sites, with the same invalid value, 'creatons', a
        typo that names no section: tests/fixtures/misspelled-param-with-entries-elsewhere, whose
        two home pages and two section pages are rendered, and
        tests/fixtures/unrendered-homes-with-a-misspelled-param, whose home pages declare
        [build] render = 'never', so that only the two section pages of work/ are left to check
        the param. The build must fail on both, and the param's problem is looked for as the lines
        naming workSection and quoting its value as Go's %q does: there must be exactly one. */
-    const quoted = '"realisatons"';
+    const quoted = '"creatons"';
     const cases: { name: string; site: BuiltSite }[] = [
       {
         name: 'home pages and section pages rendered',
@@ -4675,9 +4675,9 @@ test.describe('featured project content errors: build failure', () => {
     /* Without the workSection site param, featured projects must live in the theme's default
        section, work, the one the "Toutes les réalisations" link opens.
        tests/fixtures/entries-in-another-section/content/_index.md features a single
-       project, 'realisations/pendule-de-voyage', of another published section, realisations/;
+       project, 'creations/pendule-de-voyage', of another published section, creations/;
        tests/fixtures/entries-in-two-sections/content/_index.md features
-       'work/restauration-pendule', then 'realisations/coucou-de-chalet', of that same other
+       'work/restauration-pendule', then 'creations/coucou-de-chalet', of that same other
        section. Rather than a section whose cards come from anywhere, the person building the site
        must get a failure whose message, on one line, names the entry as written in the front
        matter, the section the project must live in, work, and the home page's language by its
@@ -4690,15 +4690,15 @@ test.describe('featured project content errors: build failure', () => {
        other word follows. */
     const cases: { name: string; site: BuiltSite; entry: string; language: string }[] = [
       {
-        name: 'a French home page featuring a project of realisations/ alone',
+        name: 'a French home page featuring a project of creations/ alone',
         site: SITE_WITH_PROJECTS_IN_ANOTHER_SECTION,
-        entry: 'realisations/pendule-de-voyage',
+        entry: 'creations/pendule-de-voyage',
         language: 'fr',
       },
       {
-        name: 'a French home page featuring a project of work/, then one of realisations/',
+        name: 'a French home page featuring a project of work/, then one of creations/',
         site: SITE_WITH_PROJECTS_IN_TWO_SECTIONS,
-        entry: 'realisations/coucou-de-chalet',
+        entry: 'creations/coucou-de-chalet',
         language: 'fr',
       },
     ];

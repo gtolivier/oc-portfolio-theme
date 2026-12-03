@@ -9,7 +9,7 @@ label = 'Voir les pièces'
 pageRef = '/work'
 
 [[params.hero.actions]]
-label = 'Voir les projets'
+label = 'Voir les réalisations'
 url = ''
 pageRef = '/work'
 +++

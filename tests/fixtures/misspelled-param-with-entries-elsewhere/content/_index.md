@@ -3,11 +3,11 @@ title = 'Accueil'
 
 [params]
 work = [
-  'realisations/pendule-de-voyage',
-  'realisations/horloge-de-parquet',
+  'creations/pendule-de-voyage',
+  'creations/horloge-de-parquet',
 ]
 +++
 
 Accueil fictif d’un site dont les projets mis en avant sont rangés dans la
-section « Réalisations », que son paramètre workSection nomme avec une
+section « Créations », que son paramètre workSection nomme avec une
 faute de frappe.

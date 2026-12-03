@@ -1,5 +1,5 @@
 +++
-title = 'Projects'
+title = 'Work'
 description = 'Imaginary clocks, regulators and complications, restored or designed for the demo.'
 +++
 
