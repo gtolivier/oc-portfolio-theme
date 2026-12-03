@@ -1,7 +1,7 @@
 {{ define "main" }}
-  {{- if partial "projects/is-project.html" . }}
-  {{- $allProjectsLink := partial "projects/all-projects-link.html" . }}
-  {{ partial "page-hero.html" (dict "page" . "class" "project-hero" "lead" (partial "inline/project-hero-lead.html" (dict "allProjectsLink" $allProjectsLink))) }}
+  {{- if partial "work/is-entry.html" . }}
+  {{- $allWorkLink := partial "work/all-work-link.html" . }}
+  {{ partial "page-hero.html" (dict "page" . "class" "work-hero" "lead" (partial "inline/work-hero-lead.html" (dict "allWorkLink" $allWorkLink))) }}
   {{- $facts := slice
     (dict "param" "client" "label" "client")
     (dict "param" "agency" "label" "agency")
@@ -46,14 +46,14 @@
   {{- $filledFacts = $filledFacts | append (dict "label" .label "value" $fact) }}
   {{- end }}
   {{- end }}
-  <div class="project-page">
+  <div class="work-page">
     {{- /* Nothing to show beside the body: no facts column. */}}
     {{- if or $logos $filledFacts .Params.stack }}
-    <div class="project-facts">
+    <div class="work-facts">
       {{- with $logos }}
-      <div class="project-logos">
+      <div class="work-logos">
         {{- range . }}
-        <div class="project-logo-{{ .ownerParam }}">
+        <div class="work-logo-{{ .ownerParam }}">
           <p>{{ i18n .ownerParam }}</p>
           <img src="{{ .image.RelPermalink }}" alt="{{ .owner }}">
         </div>
@@ -69,22 +69,22 @@
       </dl>
       {{- end }}
       {{- with .Params.stack }}
-      <p class="project-stack">{{ delimit . (partial "stack-separator.html") }}</p>
+      <p class="work-stack">{{ delimit . (partial "stack-separator.html") }}</p>
       {{- end }}
     </div>
     {{- end }}
-    <div class="project-main">
+    <div class="work-main">
       {{- with .Content }}
-      <div class="project-body">
+      <div class="work-body">
         {{ . }}
       </div>
       {{- end }}
       {{- /* No links row without a link in it. */}}
-      {{- if or $allProjectsLink $contact }}
-      <div class="project-links">
-        {{ $allProjectsLink }}
+      {{- if or $allWorkLink $contact }}
+      <div class="work-links">
+        {{ $allWorkLink }}
         {{- with $contact }}
-        <a class="project-contact-link" href="#contact">{{ i18n "discussSimilarProject" }} <span aria-hidden="true">→</span></a>
+        <a class="work-contact-link" href="#contact">{{ i18n "discussSimilarProject" }} <span aria-hidden="true">→</span></a>
         {{- end }}
       </div>
       {{- end }}
@@ -98,7 +98,7 @@
 {{ end }}
 
 {{- /* What a project's hero shows before its title: the link back to the projects list, already rendered, and the kicker. */}}
-{{- define "_partials/inline/project-hero-lead.html" }}
-    {{ .allProjectsLink }}
-    <p class="project-kicker">{{ i18n "caseStudy" }}</p>
+{{- define "_partials/inline/work-hero-lead.html" }}
+    {{ .allWorkLink }}
+    <p class="work-kicker">{{ i18n "caseStudy" }}</p>
 {{- end }}

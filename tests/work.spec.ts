@@ -1691,7 +1691,7 @@ test.describe('home page of another site, featuring projects whose page is not p
     await serveSite(context, SITE_WITH_PROJECTS_WITHOUT_PUBLISHED_PAGES, siteDirectory);
     await page.goto(`${SITE_WITH_PROJECTS_WITHOUT_PUBLISHED_PAGES.origin}/fr/`);
     const section = projectsSection(page);
-    /* In tests/fixtures/projects-without-published-pages/content/projects/, horloge-comtoise.md
+    /* In tests/fixtures/entries-without-published-pages/content/projects/, horloge-comtoise.md
        declares [build] render = 'link' and sablier-de-marine.md [build] render = false: neither
        has a published page. Their cards are still shown, with no link at all, not even an empty
        one. */
@@ -2877,7 +2877,7 @@ test.describe('projects section of another site, holding several weighted projec
   });
 
   test('within each group, projects follow their weight', async ({ page, context }) => {
-    /* tests/fixtures/weighted-projects/content/vitrines/ holds three engagements and three short
+    /* tests/fixtures/weighted-entries/content/vitrines/ holds three engagements and three short
        projects, listed below in ascending front-matter weight. Within each group, that order is
        neither the order of their titles, nor of their file names, nor of their dates, in either
        direction. A group heading is found by its name, the only handle it has; the titles under it
@@ -2925,7 +2925,7 @@ test.describe('projects section of another site, holding short projects only, fo
     page,
     context,
   }) => {
-    /* tests/fixtures/short-projects-and-contact/content/ateliers/ holds two short projects and no
+    /* tests/fixtures/projects-and-contact/content/ateliers/ holds two short projects and no
        engagement, and its home page declares a contact intro: the list shows the short projects'
        group, the first numbered section, then the contact section. The group heading is found by
        its name, the only handle it has. */
@@ -2964,7 +2964,7 @@ test.describe('projects section of another site, holding no project, followed by
     page,
     context,
   }) => {
-    /* tests/fixtures/empty-projects-list-and-contact/content/ateliers/ holds no project, and its
+    /* tests/fixtures/empty-work-list-and-contact/content/ateliers/ holds no project, and its
        home page declares a contact intro: the list shows no project group, only the contact
        section, which is then the first numbered section. */
     const site = SITE_WITH_AN_EMPTY_PROJECTS_LIST_AND_CONTACT;
@@ -3141,7 +3141,7 @@ test.describe('projects section of another site, whose list Hugo does not write,
     browser,
     viewport,
   }) => {
-    /* In tests/fixtures/unwritten-projects-list/content/projects/, the French list declares
+    /* In tests/fixtures/unwritten-work-list/content/projects/, the French list declares
        render = 'never' (no address: a redirect there would only reload the subsection's page,
        again and again) and the English one render = 'link' (an address, but nothing written
        there: a redirect would lead to a missing page). The subsection marqueterie/ then has
@@ -3192,7 +3192,7 @@ test.describe('projects section of another site, holding projects whose page Hug
     page,
     context,
   }) => {
-    /* In tests/fixtures/projects-listed-without-pages/content/projects/, a short project and an
+    /* In tests/fixtures/entries-listed-without-pages/content/projects/, a short project and an
        engagement declare render = 'never' (no address), and a short project and an engagement
        render = 'link' (an address, but nothing written there). Each is still listed, its title
        shown, with no link at all: none in its title, not even an empty one, and none anywhere on
@@ -3245,7 +3245,7 @@ test.describe('projects section of another site, holding projects whose page Hug
     page,
     context,
   }) => {
-    /* In tests/fixtures/projects-listed-without-pages/content/projects/, a short project and an
+    /* In tests/fixtures/entries-listed-without-pages/content/projects/, a short project and an
        engagement declare render = 'never' (no address) and a short project and an engagement
        render = 'link' (an address, but nothing written there): their entries are listed, but a
        "Voir le détail" link would lead nowhere, so none ends them. The example site's short
@@ -3290,7 +3290,7 @@ test.describe('projects section content errors: build failure', () => {
   runBuildTestsInOneProjectOnly();
 
   test('a project of the projects section’s list that declares no kind, or a kind other than "engagement" or "short", makes the site build fail, with an error message that names that project and its language', () => {
-    /* In tests/fixtures/projects-without-a-valid-kind/content/projects/, pendule-sans-genre.md, in
+    /* In tests/fixtures/entries-without-a-valid-kind/content/projects/, pendule-sans-genre.md, in
        French only, declares no kind, and comtoise-mal-classee.en.md, in English only, declares
        kind = 'Short', with a capital letter. Rather than a list that silently leaves them out, the
        person building the site must get a failure with, for each of them, a message that names the
@@ -3331,11 +3331,11 @@ test.describe('projects section content errors: build failure', () => {
 
   test('with projectsSection naming another section, a project of that section without a kind makes the site build fail, with an error message that names that project and its language, while a project without a kind in a projects/ section that is not the configured one breaks nothing', () => {
     /* Both sites name ateliers/ in projectsSection and feature no projects on their home pages.
-       In tests/fixtures/kindless-project-in-the-configured-section/content/ateliers/,
+       In tests/fixtures/kindless-entry-in-the-configured-section/content/ateliers/,
        sablier-sans-genre.md, in French only, declares no kind: it is on the projects list, and the
        person building the site must get a failure with a message that names it, through its file
        name, and the language of its page by its code. In
-       tests/fixtures/kindless-project-outside-the-configured-section/content/, the one project of
+       tests/fixtures/kindless-entry-outside-the-configured-section/content/, the one project of
        ateliers/ declares a valid kind, and it is projects/sablier-sans-genre.md, of a section the
        site no longer uses for its projects, that declares none: no list holds it, so the site must
        build. Both halves, so that a check left on projects/ alone, or one that drops the check,
@@ -3445,7 +3445,7 @@ test.describe('home page of another site, featuring only projects of one subsect
   }) => {
     const site = SITE_WITH_PROJECTS_IN_A_SUBSECTION;
     await serveSite(context, site, siteDirectory);
-    /* tests/fixtures/projects-in-a-subsection/content/_index.md features two projects, both in
+    /* tests/fixtures/entries-in-a-subsection/content/_index.md features two projects, both in
        content/projects/horlogerie/ (title "Horlogerie", published at /fr/projets/horlogerie/). */
     /* The subsection's page redirects to the projects list with a meta refresh: opened in a page
        of its own, closed before the next navigation, its refresh cannot interrupt that one. */
@@ -3480,7 +3480,7 @@ test.describe('home page of another site, featuring projects of the projects sec
   }) => {
     const site = SITE_WITH_PROJECTS_IN_THE_SECTION_AND_A_SUBSECTION;
     await serveSite(context, site, siteDirectory);
-    /* tests/fixtures/projects-in-the-section-and-a-subsection/content/_index.md features one
+    /* tests/fixtures/entries-in-the-section-and-a-subsection/content/_index.md features one
        project of content/projects/ and one of content/projects/marine/ (title "Marine", published
        at /fr/projets/marine/). */
     const subsectionResponse = await page.goto(`${site.origin}/fr/projets/marine/`);
@@ -3502,7 +3502,7 @@ test.describe('home page of another site, whose projectsSection param names the 
     page,
     context,
   }) => {
-    /* tests/fixtures/projects-in-the-configured-section/hugo.toml sets projectsSection =
+    /* tests/fixtures/entries-in-the-configured-section/hugo.toml sets projectsSection =
        'realisations'; its content/_index.md features two projects of content/realisations/ (title
        "Réalisations", published at /fr/realisations/). The site, not the theme, says where its
        projects live: the person building it must get a site, not a build error. */
@@ -3529,7 +3529,7 @@ test.describe('home page of another site, whose projectsSection param names the 
     page,
     context,
   }) => {
-    /* tests/fixtures/capitalized-param-with-its-projects/hugo.toml sets projectsSection =
+    /* tests/fixtures/capitalized-param-with-its-entries/hugo.toml sets projectsSection =
        'Realisations'; its content/_index.md features two projects of content/Realisations/ (title
        "Réalisations", published at /fr/realisations/, Hugo lowercasing the address). The param is
        written as the folder is: the person building the site must get a site, not an error message
@@ -3647,7 +3647,7 @@ test.describe('projectsSection site param that is not a text or is empty: build 
   });
 
   test('a projectsSection site param that is not a text, on a site whose featured projects live in another section than projects, makes the site build fail with the error message about the param alone, without an error message per featured project', () => {
-    /* tests/fixtures/number-param-with-projects-elsewhere/hugo.toml sets projectsSection = 42; its
+    /* tests/fixtures/number-param-with-entries-elsewhere/hugo.toml sets projectsSection = 42; its
        content/_index.md features 'realisations/pendule-de-voyage' and
        'realisations/horloge-de-parquet', two projects of content/realisations/, the section the
        person building the site meant to name. The param names no section, so the theme cannot
@@ -3669,7 +3669,7 @@ test.describe('projectsSection site param that is not a text or is empty: build 
   });
 
   test('an empty projectsSection site param, on a site whose featured projects live in another section than projects, makes the site build fail with the error message about the param alone, without an error message per featured project', () => {
-    /* tests/fixtures/unfilled-param-with-projects-elsewhere/hugo.toml sets projectsSection = '';
+    /* tests/fixtures/unfilled-param-with-entries-elsewhere/hugo.toml sets projectsSection = '';
        its content/_index.md features 'realisations/pendule-de-voyage' and
        'realisations/horloge-de-parquet', two projects of content/realisations/, the section the
        person building the site meant to name. The param names no section, so the theme cannot
@@ -3725,7 +3725,7 @@ test.describe('projectsSection site param with whitespace at its start or end: b
   });
 
   test('a projectsSection site param with whitespace at its start or end, on a site whose featured projects live in the section it names, makes the site build fail with the error message about the param alone, without an error message per featured project', () => {
-    /* tests/fixtures/padded-param-with-projects-elsewhere/hugo.toml sets projectsSection =
+    /* tests/fixtures/padded-param-with-entries-elsewhere/hugo.toml sets projectsSection =
        'realisations ', with a trailing space; its content/_index.md features
        'realisations/pendule-de-voyage' and 'realisations/horloge-de-parquet', two projects of
        content/realisations/, the section the person building the site meant to name. Hugo does
@@ -3757,7 +3757,7 @@ test.describe('projectsSection site param that names no section: build failure',
   runBuildTestsInOneProjectOnly();
 
   test('a projectsSection site param that names no section of the site, on a site whose featured projects live in another section, makes the site build fail with an error message that names the param and quotes its value, without an error message per featured project', () => {
-    /* tests/fixtures/misspelled-param-with-projects-elsewhere/hugo.toml sets projectsSection =
+    /* tests/fixtures/misspelled-param-with-entries-elsewhere/hugo.toml sets projectsSection =
        'realisatons', a typo; its content/_index.md features 'realisations/pendule-de-voyage' and
        'realisations/horloge-de-parquet', two projects of content/realisations/, the section the
        person building the site meant to name. The param is a well-formed text, but no section of
@@ -3785,7 +3785,7 @@ test.describe('projectsSection site param that names no section: build failure',
   });
 
   test('a projectsSection site param that leads to a section without being its name, on a site whose featured projects live in that section, makes the site build fail with the error message that it names no section and quotes its value, without an error message per featured project', () => {
-    /* tests/fixtures/extension-param-with-its-projects/hugo.toml sets projectsSection =
+    /* tests/fixtures/extension-param-with-its-entries/hugo.toml sets projectsSection =
        'projects.md', the file name of a page rather than the name of a section; its
        content/_index.md features 'projects/horloge-astronomique' and 'projects/regulateur-noyer',
        two projects of the example site's projects/ section. Hugo's GetPage resolves '/projects.md'
@@ -3849,7 +3849,7 @@ test.describe('projectsSection site param that names a subsection: build failure
   runBuildTestsInOneProjectOnly();
 
   test('a projectsSection site param that names a subsection, on a site whose featured projects live in that subsection, makes the site build fail with an error message that names the param, quotes its value and says it must name a top-level section, without an error message per featured project', () => {
-    /* tests/fixtures/nested-param-with-its-projects/hugo.toml sets projectsSection =
+    /* tests/fixtures/nested-param-with-its-entries/hugo.toml sets projectsSection =
        'projects/horlogerie', a subsection of projects/; its content/_index.md features
        'projects/horlogerie/pendule-de-voyage' and 'projects/horlogerie/horloge-comtoise', two
        projects of that subsection. Featured projects are compared with the param through their
@@ -3931,8 +3931,8 @@ test.describe('projectsSection site param that names no section, a subsection or
        home page being built shows once per language, a repetition that suggests to the person
        building the site that each language has its own mistake to fix, and a language that the
        param, written once for the whole site, does not have. The sites are those of the tests
-       above: tests/fixtures/misspelled-param-with-projects-elsewhere ('realisatons', no section),
-       tests/fixtures/nested-param-with-its-projects ('projects/horlogerie', a subsection),
+       above: tests/fixtures/misspelled-param-with-entries-elsewhere ('realisatons', no section),
+       tests/fixtures/nested-param-with-its-entries ('projects/horlogerie', a subsection),
        tests/fixtures/section-param-with-leading-separator ('/projects') and
        tests/fixtures/section-param-with-trailing-separator ('projects/'). The param's message is
        looked for as the lines naming projectsSection and quoting its value as Go's %q does: there
@@ -3982,7 +3982,7 @@ test.describe('projectsSection site param that names no section, a subsection or
        fall back to projects, so they check it as the home pages do. On the bilingual example site,
        that makes four pages checking the same param: the person building the site must still get
        a single error message about it. Two sites, with the same invalid value, 'realisatons', a
-       typo that names no section: tests/fixtures/misspelled-param-with-projects-elsewhere, whose
+       typo that names no section: tests/fixtures/misspelled-param-with-entries-elsewhere, whose
        two home pages and two section pages are rendered, and
        tests/fixtures/unrendered-homes-with-a-misspelled-param, whose home pages declare
        [build] render = 'never', so that only the two section pages of projects/ are left to check
@@ -4047,7 +4047,7 @@ test.describe('home pages of other sites, featuring a project whose section has 
       await serveSite(context, site, siteDirectories[index]);
     }
     for (const { site, sectionPath, projectTitle, projectHasDetailLink } of sites) {
-      /* tests/fixtures/unpublished-projects-section/content/carnets/_index.md declares
+      /* tests/fixtures/unpublished-work-section/content/carnets/_index.md declares
          [cascade.build] render = 'never', tests/fixtures/unpublished-section-page/content/ebauches/_index.md
          [build] render = 'never': nothing is published at the section's address… */
       const sectionResponse = await page.goto(`${site.origin}${sectionPath}`);
@@ -4666,9 +4666,9 @@ test.describe('featured project content errors: build failure', () => {
   test("a home page that features a project living in a top-level section other than projects makes the site build fail, with an error message that names that entry, the projects section and the home page's language, without a template execution error after it", () => {
     /* Without the projectsSection site param, featured projects must live in the theme's default
        section, projects, the one the "Tous les projets" link opens.
-       tests/fixtures/projects-in-another-section/content/_index.md features a single
+       tests/fixtures/entries-in-another-section/content/_index.md features a single
        project, 'realisations/pendule-de-voyage', of another published section, realisations/;
-       tests/fixtures/projects-in-two-sections/content/_index.md features
+       tests/fixtures/entries-in-two-sections/content/_index.md features
        'projects/restauration-pendule', then 'realisations/coucou-de-chalet', of that same other
        section. Rather than a section whose cards come from anywhere, the person building the site
        must get a failure whose message, on one line, names the entry as written in the front
@@ -4721,7 +4721,7 @@ test.describe('featured project content errors: build failure', () => {
     /* Without the projectsSection site param, featured projects must live in the theme's default
        section, projects, the one the "Tous les projets" link opens: a page at the root of the
        content, in no section at all, does not either.
-       tests/fixtures/project-at-the-root/content/_index.md features a single project,
+       tests/fixtures/entry-at-the-root/content/_index.md features a single project,
        'pendule-murale', a page at the root of the content. Rather than a section with a card of
        that page, the person building the site must get the same failure as for a project of
        another section: a message that, on one line, names the entry as written in the front

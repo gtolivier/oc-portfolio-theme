@@ -483,10 +483,10 @@ h1 {
 @media (hover: hover) {
   .site-header nav a:not([aria-current]):hover,
   .site-footer .home-link:hover,
-  :is(.engagement, .short-project) h3 a:hover,
-  .project-hero .project-back-link:hover,
+  :is(.engagement, .project) h3 a:hover,
+  .work-hero .work-back-link:hover,
   .not-found-home-link:hover,
-  .project-links a:hover {
+  .work-links a:hover {
     text-decoration: underline;
     text-decoration-color: var(--color-accent);
     text-underline-offset: 5px;
@@ -494,10 +494,10 @@ h1 {
 }
 
 .site-footer .home-link:focus-visible,
-:is(.engagement, .short-project) h3 a:focus-visible,
-.project-hero .project-back-link:focus-visible,
+:is(.engagement, .project) h3 a:focus-visible,
+.work-hero .work-back-link:focus-visible,
 .not-found-home-link:focus-visible,
-.project-links a:focus-visible {
+.work-links a:focus-visible {
   text-decoration: underline;
   text-decoration-color: var(--color-accent);
   text-underline-offset: 5px;
@@ -938,18 +938,18 @@ tick-field > canvas {
 /* The frame the home page's sections share, the projects list page's groups
    and a project page's body: the page gutter, wider on a screen wide enough
    to centre the content within the sections' maximum width. */
-.projects,
+.selected-work,
 .background,
 .contact,
 .engagements,
-.short-projects,
-.project-page {
+.projects,
+.work-page {
   --section-max-width: 1280px;
   padding: 56px max(var(--page-gutter), (100% - var(--section-max-width)) / 2);
 }
 
 @media (min-width: 768px) {
-  .projects,
+  .selected-work,
   .background {
     padding-block: 96px;
   }
@@ -959,7 +959,7 @@ tick-field > canvas {
   }
 }
 
-.projects h2,
+.selected-work h2,
 .background > h2 {
   font-family: var(--font-mono);
   font-size: clamp(28px, 3vw, 44px);
@@ -976,11 +976,11 @@ main {
   counter-reset: page-section;
 }
 
-.projects-header > h2::before,
+.selected-work-header > h2::before,
 .background > h2::before,
 .contact > h2::before,
 .engagements > h2::before,
-.short-projects > h2::before {
+.projects > h2::before {
   counter-increment: page-section;
   content: counter(page-section, decimal-leading-zero) ' // ' / '';
   color: var(--section-number-color);
@@ -1200,30 +1200,30 @@ main {
 
 /* Light section: dark cards on the paper background. The header takes a
    line of its own, then the cards fill one line each, two from 1024 px. */
-.projects {
+.selected-work {
   --section-number-color: var(--color-accent-dark);
   /* Between two cards, and between two lines of the section. */
-  --projects-gap: 24px;
+  --selected-work-gap: 24px;
   /* From the header to the first card. */
-  --projects-header-space: 40px;
+  --selected-work-header-space: 40px;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--projects-gap);
+  gap: var(--selected-work-gap);
   background: var(--color-paper);
   color: var(--color-ink);
 }
 
 /* The heading and the link wrap like words: they share a line when there is
    room. The margin adds to the gap below to make the header space. */
-.projects-header {
+.selected-work-header {
   flex: 1 1 100%;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--projects-gap);
-  margin-bottom: calc(var(--projects-header-space) - var(--projects-gap));
+  gap: var(--selected-work-gap);
+  margin-bottom: calc(var(--selected-work-header-space) - var(--selected-work-gap));
 }
 
-.projects h2 {
+.selected-work h2 {
   /* A line of its own on a phone: the link goes below it. */
   flex: 1 1 100%;
   align-self: baseline;
@@ -1235,8 +1235,8 @@ main {
    minimum target size (WCAG 2.5.8). The text sits at the bottom of that
    height, so the underline stays 2px below it. The projects list's entries
    end with the cards' link. */
-.all-projects-link,
-:is(.project-card, .engagement, .short-project) > .project-link {
+.all-work-link,
+:is(.work-card, .engagement, .project) > .work-link {
   --link-underline-width: 1px;
   /* On hover and keyboard focus, the underline thickens to this width. */
   --link-underline-active-width: 2px;
@@ -1248,7 +1248,7 @@ main {
   padding-bottom: calc(var(--link-underline-room) - var(--link-underline-width));
 }
 
-.all-projects-link {
+.all-work-link {
   align-self: baseline;
   border-bottom: var(--link-underline-width) solid var(--color-accent-dark);
   font-family: var(--font-mono);
@@ -1260,30 +1260,30 @@ main {
 /* Hover only on devices that can hover: on a touch screen, it would stay
    on after a tap. Keyboard focus gets the same colours. */
 @media (hover: hover) {
-  .all-projects-link:hover {
+  .all-work-link:hover {
     color: var(--color-ink);
     border-color: var(--color-accent);
     --link-underline-width: var(--link-underline-active-width);
   }
 }
 
-.all-projects-link:focus-visible {
+.all-work-link:focus-visible {
   color: var(--color-ink);
   border-color: var(--color-accent);
   --link-underline-width: var(--link-underline-active-width);
 }
 
-.project-card {
+.work-card {
   /* Space around the text; the top one is below the tick pattern. */
-  --project-card-padding-top: 24px;
-  --project-card-padding-inline: 20px;
-  --project-card-padding-bottom: 24px;
-  --project-card-gap: 14px;
+  --work-card-padding-top: 24px;
+  --work-card-padding-inline: 20px;
+  --work-card-padding-bottom: 24px;
+  --work-card-gap: 14px;
   flex: 0 0 100%;
   min-width: 0;
   background: var(--color-ink);
   color: var(--color-paper);
-  padding: 0 var(--project-card-padding-inline) var(--project-card-padding-bottom);
+  padding: 0 var(--work-card-padding-inline) var(--work-card-padding-bottom);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   /* One named row per item, so a missing item leaves an empty row. The
@@ -1293,37 +1293,37 @@ main {
 }
 
 /* Margins rather than a row gap, which an empty row would double. */
-.project-card > * {
-  margin: var(--project-card-gap) 0 0;
+.work-card > * {
+  margin: var(--work-card-gap) 0 0;
 }
 
 /* A long unbreakable word in the content wraps rather than leaving the
    card. */
-.project-card > h3,
-.project-card > .project-role,
-.project-card > .project-description,
-.project-card > .project-stack {
+.work-card > h3,
+.work-card > .work-role,
+.work-card > .work-description,
+.work-card > .work-stack {
   overflow-wrap: anywhere;
 }
 
 /* Without a script, tick-pattern draws nothing: the band stays empty. */
-.project-pattern {
+.work-pattern {
   grid-row: pattern;
   display: block;
   height: 96px;
   /* Edge to edge: cancels the card's padding on the sides. */
-  margin: 0 calc(-1 * var(--project-card-padding-inline)) var(--project-card-padding-top);
+  margin: 0 calc(-1 * var(--work-card-padding-inline)) var(--work-card-padding-top);
 }
 
 /* A canvas is a replaced element: it is stretched to the box explicitly, and
    displayed as a block so that no line-box gap shows under it. */
-.project-pattern > canvas {
+.work-pattern > canvas {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-.project-card > h3 {
+.work-card > h3 {
   grid-row: title;
   margin-top: 0;
   font-family: var(--font-mono);
@@ -1331,7 +1331,7 @@ main {
   font-weight: 600;
 }
 
-.project-card > .project-role {
+.work-card > .work-role {
   grid-row: role;
   font-family: var(--font-mono);
   font-size: 13px;
@@ -1340,7 +1340,7 @@ main {
   color: rgb(var(--color-paper-channels) / 0.75);
 }
 
-.project-card > .project-description {
+.work-card > .work-description {
   grid-row: description;
   font-size: 15px;
   line-height: 1.6;
@@ -1348,7 +1348,7 @@ main {
   color: rgb(var(--color-paper-channels) / 0.85);
 }
 
-.project-card > .project-stack {
+.work-card > .work-stack {
   grid-row: stack;
   font-family: var(--font-mono);
   font-size: 12.5px;
@@ -1358,7 +1358,7 @@ main {
 
 /* As wide as its text, so is its underline, both in the colour of the text
    around it: paper on a card or a short project, ink on an engagement. */
-:is(.project-card, .engagement, .short-project) > .project-link {
+:is(.work-card, .engagement, .project) > .work-link {
   justify-self: start;
   border-bottom: var(--link-underline-width) solid currentColor;
   font-family: var(--font-mono);
@@ -1367,48 +1367,48 @@ main {
   text-decoration: none;
 }
 
-.project-card > .project-link {
+.work-card > .work-link {
   grid-row: link;
-  margin-top: calc(var(--project-card-gap) + 4px);
+  margin-top: calc(var(--work-card-gap) + 4px);
 }
 
 @media (hover: hover) {
-  :is(.project-card, .engagement, .short-project) > .project-link:hover {
+  :is(.work-card, .engagement, .project) > .work-link:hover {
     border-color: var(--color-accent);
     --link-underline-width: var(--link-underline-active-width);
   }
 }
 
-:is(.project-card, .engagement, .short-project) > .project-link:focus-visible {
+:is(.work-card, .engagement, .project) > .work-link:focus-visible {
   border-color: var(--color-accent);
   --link-underline-width: var(--link-underline-active-width);
 }
 
 @media (min-width: 768px) {
-  .projects {
-    --projects-gap: 28px;
-    --projects-header-space: 56px;
+  .selected-work {
+    --selected-work-gap: 28px;
+    --selected-work-header-space: 56px;
   }
 
   /* The heading starts at half the line, so the link fits beside it, and
      grows to fill what the link leaves: the link stays on the heading's
      line, pushed to its right end, as wide as its text. */
-  .projects h2 {
+  .selected-work h2 {
     flex-basis: 50%;
   }
 
-  .project-card {
-    --project-card-padding-top: 28px;
-    --project-card-padding-inline: 32px;
-    --project-card-padding-bottom: 32px;
+  .work-card {
+    --work-card-padding-top: 28px;
+    --work-card-padding-inline: 32px;
+    --work-card-padding-bottom: 32px;
   }
 }
 
 /* Two cards per line, of equal width, once each gets the design's 420 px
    minimum. */
 @media (min-width: 1024px) {
-  .project-card {
-    flex-basis: calc((100% - var(--projects-gap)) / 2);
+  .work-card {
+    flex-basis: calc((100% - var(--selected-work-gap)) / 2);
   }
 }
 
@@ -1743,7 +1743,7 @@ main {
 }
 
 .engagements h2,
-.short-projects h2 {
+.projects h2 {
   margin: 0 0 48px;
   font-family: var(--font-mono);
   font-size: clamp(24px, 2.6vw, 36px);
@@ -1756,7 +1756,7 @@ main {
   color: var(--color-ink);
 }
 
-.short-projects {
+.projects {
   --section-number-color: var(--color-accent);
   background: var(--color-ink);
   color: var(--color-paper);
@@ -1767,7 +1767,7 @@ main {
     padding-block: 80px;
   }
 
-  .short-projects {
+  .projects {
     padding-block: 88px;
   }
 }
@@ -1775,43 +1775,43 @@ main {
 /* The contact section that ends the projects list keeps the home page's look,
    a little tighter from 768 px, as in the mockup; on a phone, the home page's
    values. The section follows the list's hero, even when the list is empty;
-   a project page's hero is project-hero. */
+   a project page's hero is work-hero. */
 @media (min-width: 768px) {
-  .page-hero:not(.project-hero) ~ .contact {
+  .page-hero:not(.work-hero) ~ .contact {
     padding-block: 96px;
   }
 
-  .page-hero:not(.project-hero) ~ .contact > h2 {
+  .page-hero:not(.work-hero) ~ .contact > h2 {
     margin-bottom: 20px;
   }
 
-  .page-hero:not(.project-hero) ~ .contact :is(.contact-intro, .contact-sent, .contact-status) {
+  .page-hero:not(.work-hero) ~ .contact :is(.contact-intro, .contact-sent, .contact-status) {
     font-size: 19px;
   }
 }
 
 /* A project's title links to its page in the colour of the text, underlined
    like the header's links when hovered or focused. */
-:is(.engagement, .short-project) h3 a {
+:is(.engagement, .project) h3 a {
   color: inherit;
   text-decoration: none;
 }
 
 /* The "See details" link that ends a list entry looks like the home cards'
    (above), a little apart from the text above it. */
-.engagement > .project-link {
+.engagement > .work-link {
   margin-top: 8px;
 }
 
 /* In a short project, a flex column, it ends the card whatever fields come
    before it, so that the links of one row line up, and stays as wide as its
    text. */
-.short-project > .project-link {
+.project > .work-link {
   align-self: start;
   margin-top: auto;
 }
 
-.short-project > :has(+ .project-link) {
+.project > :has(+ .work-link) {
   margin-bottom: 8px;
 }
 
@@ -1921,7 +1921,7 @@ main {
      link's row takes the extra height and the link stays at its top, close to
      the details. A browser without :has() leaves the link to the grid, which
      puts it in a new row below the facts. */
-  .engagement:has(> .project-link) {
+  .engagement:has(> .work-link) {
     grid-template-areas:
       'facts title'
       'facts details'
@@ -1929,7 +1929,7 @@ main {
     grid-template-rows: auto auto 1fr;
   }
 
-  .engagement:has(> .project-link) > .project-link {
+  .engagement:has(> .work-link) > .work-link {
     grid-area: link;
     align-self: start;
   }
@@ -1950,7 +1950,7 @@ main {
 /* Short projects: cards on a grid, 1 px lines between and around them. The
    grid's 1 px gap and padding only leave room for the lines, which the cards
    draw themselves (below); the grid paints nothing. */
-.short-project-grid {
+.project-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
   gap: 1px;
@@ -1960,7 +1960,7 @@ main {
 /* Each card draws its own lines, in an opaque colour so that the lines of
    two neighbours, which overlap in the gap, do not darken: the empty cells
    of a partly filled last row stay unpainted. */
-.short-project {
+.project {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1970,7 +1970,7 @@ main {
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-paper) 18%, var(--color-ink));
 }
 
-.short-project h3 {
+.project h3 {
   margin: 0;
   font-family: var(--font-mono);
   font-size: 17px;
@@ -1978,7 +1978,7 @@ main {
   overflow-wrap: anywhere;
 }
 
-.short-project-description {
+.project-description {
   flex: 1;
   margin: 0;
   font-size: 14px;
@@ -1987,7 +1987,7 @@ main {
   color: rgb(var(--color-paper-channels) / 0.75);
 }
 
-.short-project-stack {
+.project-stack {
   margin: 0;
   font-family: var(--font-mono);
   font-size: 12px;
@@ -1999,7 +1999,7 @@ main {
    then the facts and the body on paper, then the contact section on ink.
    The error page's link home, below its message, looks like the project
    page's link back. */
-.project-hero .project-back-link,
+.work-hero .work-back-link,
 .not-found-home-link {
   display: inline-block;
   font-family: var(--font-mono);
@@ -2009,7 +2009,7 @@ main {
   text-decoration: none;
 }
 
-.project-kicker {
+.work-kicker {
   margin: 36px 0 16px;
   font-family: var(--font-mono);
   font-size: 14px;
@@ -2019,34 +2019,34 @@ main {
 
 /* Decorative, as the page eyebrow's marker is: assistive technologies get
    the words alone. */
-.project-kicker::before {
+.work-kicker::before {
   content: '// ' / '';
 }
 
-.project-hero h1 {
+.work-hero h1 {
   max-width: 900px;
   font-size: clamp(38px, 4.8vw, 76px);
   line-height: 1.04;
 }
 
-.project-hero .page-intro {
+.work-hero .page-intro {
   max-width: 620px;
   margin-top: 26px;
 }
 
 /* The facts above the body on a phone, in a column to the left of the body
    on wider screens. */
-.project-page {
-  --project-facts-width: 300px;
-  --project-logos-padding: 24px;
+.work-page {
+  --work-facts-width: 300px;
+  --work-logos-padding: 24px;
   /* Between the facts column and the body. */
-  --project-page-column-gap: 64px;
+  --work-page-column-gap: 64px;
   padding-block: 48px 64px;
   background: var(--color-paper);
   color: var(--color-ink);
 }
 
-.project-facts {
+.work-facts {
   display: flex;
   flex-direction: column;
   gap: 28px;
@@ -2054,16 +2054,16 @@ main {
 }
 
 /* The logos, each under its label, in a framed box above the facts. */
-.project-logos {
+.work-logos {
   display: flex;
   flex-direction: column;
   gap: 20px;
-  padding: var(--project-logos-padding);
+  padding: var(--work-logos-padding);
   border: 1px solid rgb(var(--color-ink-channels) / 0.2);
 }
 
-.project-logos p,
-.project-facts dt {
+.work-logos p,
+.work-facts dt {
   font-family: var(--font-mono);
   font-size: 11.5px;
   letter-spacing: 0.14em;
@@ -2071,12 +2071,12 @@ main {
   color: rgb(var(--color-ink-channels) / 0.7);
 }
 
-.project-logos p {
+.work-logos p {
   margin: 0 0 8px;
   line-height: 1.4;
 }
 
-.project-logos img {
+.work-logos img {
   display: block;
   width: 100%;
   height: 72px;
@@ -2085,26 +2085,26 @@ main {
   background: rgb(var(--color-ink-channels) / 0.05);
 }
 
-.project-logo-agency img {
+.work-logo-agency img {
   height: 56px;
 }
 
-.project-facts dl {
+.work-facts dl {
   margin: 0;
   font-size: 14px;
 }
 
-.project-facts dd {
+.work-facts dd {
   margin: 4px 0 0;
   line-height: 1.5;
   color: rgb(var(--color-ink-channels) / 0.9);
 }
 
-.project-facts dd + dt {
+.work-facts dd + dt {
   margin-top: 18px;
 }
 
-.project-stack {
+.work-stack {
   margin: 0;
   padding-top: 18px;
   border-top: 1px solid rgb(var(--color-ink-channels) / 0.15);
@@ -2117,28 +2117,28 @@ main {
 
 /* The body: its sections numbered from 01, as the home page's are, and its
    blocks spaced by their top margin alone. */
-.project-body {
-  counter-reset: project-section;
+.work-body {
+  counter-reset: work-section;
 }
 
-.project-body > * {
+.work-body > * {
   margin: 0;
 }
 
-.project-body > * + * {
+.work-body > * + * {
   margin-top: 24px;
 }
 
-.project-body > * + h2 {
+.work-body > * + h2 {
   margin-top: 56px;
 }
 
-.project-body > h2 + * {
+.work-body > h2 + * {
   margin-top: 20px;
 }
 
-.project-body h2 {
-  counter-increment: project-section;
+.work-body h2 {
+  counter-increment: work-section;
   font-family: var(--font-mono);
   font-size: 24px;
   font-weight: 600;
@@ -2147,12 +2147,12 @@ main {
 
 /* The section number is decorative, as on the home page: its empty
    alternative text keeps it out of the heading's accessible name. */
-.project-body h2::before {
-  content: counter(project-section, decimal-leading-zero) ' // ' / '';
+.work-body h2::before {
+  content: counter(work-section, decimal-leading-zero) ' // ' / '';
   color: var(--color-accent);
 }
 
-.project-body p {
+.work-body p {
   max-width: 680px;
   font-size: 16px;
   line-height: 1.7;
@@ -2160,42 +2160,42 @@ main {
   color: rgb(var(--color-ink-channels) / 0.88);
 }
 
-.project-body :is(ul, ol) {
+.work-body :is(ul, ol) {
   display: flex;
   flex-direction: column;
   gap: 12px;
   max-width: 680px;
 }
 
-.project-body ul {
+.work-body ul {
   padding: 0;
   list-style: none;
 }
 
 /* A numbered list keeps its numbers, in place of the ">" markers. */
-.project-body ol {
+.work-body ol {
   padding-left: 1.5em;
 }
 
-.project-body li {
+.work-body li {
   font-size: 15px;
   line-height: 1.6;
   color: rgb(var(--color-ink-channels) / 0.85);
 }
 
-.project-body li > :is(ul, ol) {
+.work-body li > :is(ul, ol) {
   margin-top: 12px;
 }
 
 /* The marker is set in the item's padding rather than as a flex item, so that
    the item's text and its inline elements stay on one line box. */
-.project-body ul > li {
+.work-body ul > li {
   position: relative;
   padding-left: 18px;
 }
 
 /* Decorative, as the projects list page's markers are. */
-.project-body ul > li::before {
+.work-body ul > li::before {
   content: '>' / '';
   position: absolute;
   left: 0;
@@ -2205,17 +2205,17 @@ main {
 
 /* Captures take the body's whole width; two in one paragraph sit side by
    side when there is room for both. */
-.project-body p:has(> img) {
+.work-body p:has(> img) {
   max-width: none;
 }
 
-.project-body p:has(> img + img) {
+.work-body p:has(> img + img) {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 20px;
 }
 
-.project-body img {
+.work-body img {
   display: block;
   width: 100%;
   height: auto;
@@ -2223,7 +2223,7 @@ main {
 
 /* After the body: the link back to the projects list, and the link to the
    contact section at the other end of the row. */
-.project-links {
+.work-links {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -2235,42 +2235,42 @@ main {
   font-size: 14px;
 }
 
-.project-links a {
+.work-links a {
   color: var(--color-accent-dark);
   text-decoration: none;
 }
 
 /* Alone in the row, the link to the contact section keeps its end. */
-.project-links .project-contact-link {
+.work-links .work-contact-link {
   margin-inline-start: auto;
 }
 
 /* Without a body above it, the row has nothing to set apart from. */
-.project-links:first-child {
+.work-links:first-child {
   margin-top: 0;
   padding-top: 0;
   border-top: 0;
 }
 
 @media (min-width: 768px) {
-  .project-page {
+  .work-page {
     padding-block: 72px 80px;
   }
 }
 
 @media (min-width: 900px) {
   /* Without a facts column, the body keeps the whole width. */
-  .project-page:has(> .project-facts) {
+  .work-page:has(> .work-facts) {
     display: grid;
-    grid-template-columns: var(--project-facts-width) minmax(0, 1fr);
-    gap: var(--project-page-column-gap);
+    grid-template-columns: var(--work-facts-width) minmax(0, 1fr);
+    gap: var(--work-page-column-gap);
     align-items: start;
   }
 
   /* The facts stay in view beside a long body, below the sticky header.
      On a short window, the column scrolls on its own rather than hiding
      its last facts below the window. */
-  .project-facts {
+  .work-facts {
     position: sticky;
     top: var(--sticky-header-clearance);
     max-height: calc(100vh - var(--sticky-header-clearance));
@@ -2280,25 +2280,25 @@ main {
 
   /* The body's first line faces the first logo label, not the box border
      above it, so that the first heading and the first logo face each other. */
-  .project-page:has(.project-logos) .project-main {
-    padding-top: var(--project-logos-padding);
+  .work-page:has(.work-logos) .work-main {
+    padding-top: var(--work-logos-padding);
   }
 }
 
 /* The contact section that ends a project page is on ink, below the paper
    body, with a small label as its heading. */
-.project-page ~ .contact {
+.work-page ~ .contact {
   background: var(--color-ink);
   color: var(--color-paper);
 }
 
 @media (min-width: 768px) {
-  .project-page ~ .contact {
+  .work-page ~ .contact {
     padding-block: 88px;
   }
 }
 
-.project-page ~ .contact > h2 {
+.work-page ~ .contact > h2 {
   margin: 0 0 20px;
   font-size: 14px;
   color: inherit;
@@ -2306,47 +2306,47 @@ main {
 
 /* Decorative, as the home page's section numbers are. Shows no number, so
    does not count. */
-.project-page ~ .contact > h2::before {
+.work-page ~ .contact > h2::before {
   counter-increment: none;
   content: '// ' / '';
   color: inherit;
 }
 
-.project-page ~ .contact :is(.contact-intro, .contact-sent, .contact-status) {
+.work-page ~ .contact :is(.contact-intro, .contact-sent, .contact-status) {
   font-size: 19px;
 }
 
-.project-page ~ .contact :is(.contact-sent, .contact-status),
-.project-page ~ .contact .contact-intro::after,
-.project-page ~ .contact .contact-sent::after,
-.project-page ~ .contact.is-confirmed .contact-status::after {
+.work-page ~ .contact :is(.contact-sent, .contact-status),
+.work-page ~ .contact .contact-intro::after,
+.work-page ~ .contact .contact-sent::after,
+.work-page ~ .contact.is-confirmed .contact-status::after {
   color: var(--color-paper);
 }
 
-.project-page ~ .contact .contact-error {
+.work-page ~ .contact .contact-error {
   border-left-color: var(--color-accent);
 }
 
-.project-page ~ .contact .contact-fields label {
+.work-page ~ .contact .contact-fields label {
   color: rgb(var(--color-paper-channels) / 0.75);
 }
 
-.project-page ~ .contact .contact-fields :is(input, textarea) {
+.work-page ~ .contact .contact-fields :is(input, textarea) {
   border-color: rgb(var(--color-paper-channels) / 0.6);
   background: rgb(var(--color-paper-channels) / 0.1);
   color: var(--color-paper);
 }
 
-.project-page ~ .contact .contact-fields :is(input, textarea)::placeholder {
+.work-page ~ .contact .contact-fields :is(input, textarea)::placeholder {
   color: rgb(var(--color-paper-channels) / 0.75);
 }
 
-.project-page ~ .contact .contact-fields :is(input, textarea):focus {
+.work-page ~ .contact .contact-fields :is(input, textarea):focus {
   border-color: var(--color-paper);
   background: rgb(var(--color-paper-channels) / 0.14);
 }
 
-.project-page ~ .contact .contact-fields button {
+.work-page ~ .contact .contact-fields button {
   background: var(--color-paper);
   color: var(--color-ink);
 }
