@@ -1916,22 +1916,26 @@ main {
   }
 
   /* An engagement whose page is written ends with its link, in a row of its
-     own below its details. Only such an engagement has that row: without a
-     link, it ends right below its details. */
+     own right below its details. Only such an engagement has that row: without
+     a link, it ends right below its details. When its facts are taller, the
+     link's row takes the extra height and the link stays at its top, close to
+     the details. A browser without :has() leaves the link to the grid, which
+     puts it in a new row below the facts. */
   .engagement:has(> .project-link) {
     grid-template-areas:
       'facts title'
       'facts details'
       'facts link';
-    grid-template-rows: auto 1fr auto;
+    grid-template-rows: auto auto 1fr;
+  }
+
+  .engagement:has(> .project-link) > .project-link {
+    grid-area: link;
+    align-self: start;
   }
 
   .engagement h3 {
     grid-area: title;
-  }
-
-  .engagement > .project-link {
-    grid-area: link;
   }
 
   .engagement-facts {
