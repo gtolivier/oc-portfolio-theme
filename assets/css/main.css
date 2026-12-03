@@ -1792,8 +1792,9 @@ main {
   text-decoration: none;
 }
 
-/* The "See details" link of a list entry. Minimum target size (WCAG 2.5.8):
-   an inline link ignores min-height, hence inline-flex. */
+/* The "See details" link of a list entry, a grid or flex item, so min-height
+   applies: minimum target size (WCAG 2.5.8). Flex centres its text in that
+   height. */
 :is(.engagement, .short-project) > .project-link {
   display: inline-flex;
   align-items: center;
