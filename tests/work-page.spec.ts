@@ -1183,7 +1183,7 @@ test.describe('pages of another site, whose projectsSection param names the sect
     page,
     context,
   }) => {
-    /* tests/fixtures/projects-in-the-configured-section/hugo.toml sets projectsSection =
+    /* tests/fixtures/entries-in-the-configured-section/hugo.toml sets projectsSection =
        'realisations'; its content/realisations/ holds two projects, published at
        /fr/realisations/<page>/. The example site's projects/ section is still built: its pages
        are no longer project pages, so the link back to the projects list has no place there. */
@@ -1219,7 +1219,7 @@ test.describe('pages of another site, whose projects are filed in a subsection o
     page,
     context,
   }) => {
-    /* tests/fixtures/projects-in-a-subsection/content/projects/horlogerie/ holds two projects, in
+    /* tests/fixtures/entries-in-a-subsection/content/projects/horlogerie/ holds two projects, in
        a subsection titled "Horlogerie" and published at /fr/projets/horlogerie/. The projects list
        is the example site's content/projects/, titled "Projets" and published at /fr/projets/. */
     const site = SITE_WITH_PROJECTS_IN_A_SUBSECTION;
@@ -1256,7 +1256,7 @@ test.describe('pages of another site, whose projects list Hugo does not publish'
     page,
     context,
   }) => {
-    /* In tests/fixtures/unwritten-projects-list/content/projects/, the French list declares
+    /* In tests/fixtures/unwritten-work-list/content/projects/, the French list declares
        render = 'never' (no address at all) and the English one render = 'link' (an address, but
        nothing written there). The example site's projects still sit directly in projects/, with
        their pages: a link back to the list would lead nowhere, or to a missing page. */

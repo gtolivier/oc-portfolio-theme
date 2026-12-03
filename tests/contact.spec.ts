@@ -1368,7 +1368,7 @@ test.describe('home page of another site, with featured projects and a contact s
     await serveSite(context, SITE_WITH_PROJECTS_AND_CONTACT_WITHOUT_BACKGROUND, siteDirectory);
     await page.goto(`${SITE_WITH_PROJECTS_AND_CONTACT_WITHOUT_BACKGROUND.origin}/fr/`);
     const main = page.getByRole('main');
-    /* tests/fixtures/projects-and-contact-without-background/content/_index.md declares featured
+    /* tests/fixtures/work-and-contact-without-background/content/_index.md declares featured
        projects and a contact intro, and no background: the main content holds two sections, the
        featured projects, then "Contact". */
     const section = contactSection(page);
@@ -1400,7 +1400,7 @@ test.describe('home page of another site, with a background and a contact sectio
     await serveSite(context, SITE_WITH_BACKGROUND_AND_CONTACT_WITHOUT_PROJECTS, siteDirectory);
     await page.goto(`${SITE_WITH_BACKGROUND_AND_CONTACT_WITHOUT_PROJECTS.origin}/fr/`);
     const main = page.getByRole('main');
-    /* tests/fixtures/background-and-contact-without-projects/content/_index.md declares a background
+    /* tests/fixtures/background-and-contact-without-work/content/_index.md declares a background
        and a contact intro, and no featured projects: the main content holds two sections, "Parcours",
        then "Contact". */
     const section = contactSection(page);

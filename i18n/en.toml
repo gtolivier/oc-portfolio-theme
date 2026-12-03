@@ -43,10 +43,10 @@ other = 'Thanks — I reply within 48 business hours.'
 [contactError]
 other = 'The message could not be sent. Please try again in a moment.'
 
-[selectedProjects]
+[selectedWork]
 other = 'Selected projects'
 
-[allProjects]
+[allWork]
 other = 'All projects'
 
 [discussSimilarProject]
@@ -58,7 +58,7 @@ other = 'Case study'
 [seeDetail]
 other = 'See details'
 
-[shortProjects]
+[projects]
 other = 'Short & interactive projects'
 
 [engagements]
