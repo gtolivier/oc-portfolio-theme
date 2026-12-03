@@ -123,3 +123,77 @@ test('the page title (IBM Plex Mono bold, 700) and the header language switcher 
   expect(styles).toEqual([expected, expected]);
   expect(await loadedMonoWeights(page)).toContain('600');
 });
+
+test('on a work page, every arrow (the regular "←" of the link back to all the work and "→" of the link to the contact section, the semibold "→" of the contact form’s send button) is drawn with one of the theme’s IBM Plex Mono web fonts, never a system fallback font, the send button’s with another face than the regular arrows', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(
+    browserName !== 'chromium',
+    'only Chromium reports which font actually draws a text (CSS.getPlatformFontsForNode of the DevTools Protocol)',
+  );
+
+  await page.goto('/fr/realisations/horloge-astronomique/');
+  const main = page.locator('main');
+  const backLinks = main.getByRole('link', { name: /^(←\s*)?Toutes les réalisations$/ });
+  /* Inside main: the header's Contact link leads to #contact as well. */
+  const contactLink = main.locator('a[href="#contact"]');
+  const sendButton = main.getByRole('form').getByRole('button');
+  await expect(contactLink).toHaveCount(1);
+  await expect(sendButton).toHaveCount(1);
+  const backLinkCount = await backLinks.count();
+  expect(backLinkCount).toBeGreaterThan(0);
+
+  /* Mark each arrow (the decorative, aria-hidden part of its link or button) so that the
+     DevTools Protocol can find it, the send button's last. */
+  const owners = [...(await backLinks.all()), contactLink, sendButton];
+  for (const [index, owner] of owners.entries()) {
+    await owner.evaluate((element, mark) => {
+      element.querySelector('[aria-hidden="true"]')!.setAttribute('data-arrow-under-test', String(mark));
+    }, index);
+  }
+  await page.evaluate(() => document.fonts.ready);
+
+  const session = await page.context().newCDPSession(page);
+  await session.send('DOM.enable');
+  await session.send('CSS.enable');
+  const { root } = await session.send('DOM.getDocument');
+  const { nodeIds } = await session.send('DOM.querySelectorAll', {
+    nodeId: root.nodeId,
+    selector: '[data-arrow-under-test]',
+  });
+  expect(nodeIds).toHaveLength(owners.length);
+
+  const arrows: { arrow: string; fonts: { familyName: string; postScriptName: string; isCustomFont: boolean }[] }[] =
+    [];
+  for (const nodeId of nodeIds) {
+    const { outerHTML } = await session.send('DOM.getOuterHTML', { nodeId });
+    const { fonts } = await session.send('CSS.getPlatformFontsForNode', { nodeId });
+    arrows.push({
+      arrow: outerHTML.replace(/<[^>]*>/g, '').trim(),
+      fonts: fonts
+        .filter((font) => font.glyphCount > 0)
+        .map(({ familyName, postScriptName, isCustomFont }) => ({ familyName, postScriptName, isCustomFont })),
+    });
+  }
+  await session.detach();
+
+  /* Each arrow is drawn by a single font, a web font of the IBM Plex Mono family: the family
+     name a font file stores varies with its weight ("IBM Plex Mono", "IBM Plex Mono SmBld"…). */
+  const plexMonoWebFont = {
+    familyName: expect.stringMatching(/^IBM Plex Mono/),
+    postScriptName: expect.any(String),
+    isCustomFont: true,
+  };
+  expect(arrows).toEqual([
+    ...Array.from({ length: backLinkCount }, () => ({ arrow: '←', fonts: [plexMonoWebFont] })),
+    { arrow: '→', fonts: [plexMonoWebFont] },
+    { arrow: '→', fonts: [plexMonoWebFont] },
+  ]);
+
+  /* The regular arrows share one face; the send button's semibold arrow is drawn by its own. */
+  const faces = arrows.map(({ fonts }) => fonts[0].postScriptName);
+  const regularFaces = [...new Set(faces.slice(0, -1))];
+  expect(regularFaces).toHaveLength(1);
+  expect(faces.at(-1)).not.toBe(regularFaces[0]);
+});
