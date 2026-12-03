@@ -47,10 +47,9 @@ The roadmap (one conversation per feature) lives in the private repository
   `static/fonts/`, where they are committed: the theme is imported as a
   Hugo module, without npm. The symbol files come from the official
   `@ibm/plex-mono` package, which installs IBM Telemetry: it sends usage
-  metrics to IBM from CI runs, so every
-  workflow that installs the npm dependencies sets
-  `IBM_TELEMETRY_DISABLED: 'true'`, as `.github/workflows/playwright.yml`
-  does.
+  metrics to IBM from CI runs, so every workflow that installs the npm
+  dependencies sets `IBM_TELEMETRY_DISABLED: 'true'`, as
+  `.github/workflows/playwright.yml` does.
 
 ## Rules
 
