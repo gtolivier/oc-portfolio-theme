@@ -44,10 +44,10 @@ other = 'Thanks — I reply within 48 business hours.'
 other = 'The message could not be sent. Please try again in a moment.'
 
 [selectedWork]
-other = 'Selected projects'
+other = 'Selected work'
 
 [allWork]
-other = 'All projects'
+other = 'All work'
 
 [discussSimilarProject]
 other = 'Discuss a similar project'
@@ -59,10 +59,10 @@ other = 'Case study'
 other = 'See details'
 
 [projects]
-other = 'Short & interactive projects'
+other = 'Projects'
 
 [engagements]
-other = 'Engagements & business applications'
+other = 'Engagements'
 
 [language]
 other = 'Language'
