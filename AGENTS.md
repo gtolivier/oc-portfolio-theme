@@ -43,6 +43,14 @@ The roadmap (one conversation per feature) lives in the private repository
   Prettier would break, the fictional content of `exampleSite/content/`,
   the Markdown of the test fixtures and `package-lock.json`, which npm
   writes.
+- `npm run fonts`: copies the IBM Plex font files from `node_modules/` to
+  `static/fonts/`, where they are committed: the theme is imported as a
+  Hugo module, without npm. The symbol files come from the official
+  `@ibm/plex-mono` package, which installs IBM Telemetry: it sends usage
+  metrics to IBM from CI runs, so every
+  workflow that installs the npm dependencies sets
+  `IBM_TELEMETRY_DISABLED: 'true'`, as `.github/workflows/playwright.yml`
+  does.
 
 ## Rules
 
