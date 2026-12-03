@@ -17,22 +17,22 @@ import {
   SITE_WITH_PROJECTS_IN_THE_SECTION_AND_A_SUBSECTION,
   SITE_WITH_PROJECTS_IN_THE_CONFIGURED_SECTION,
   SITE_WITH_A_PROJECT_OUTSIDE_THE_CONFIGURED_SECTION,
-  SITE_WITH_A_PROJECTS_SECTION_PARAM_AS_A_NUMBER,
-  SITE_WITH_A_PROJECTS_SECTION_PARAM_AS_A_LIST,
-  SITE_WITH_AN_EMPTY_PROJECTS_SECTION_PARAM,
-  SITE_WITH_A_WHITESPACE_ONLY_PROJECTS_SECTION_PARAM,
-  SITE_WITH_A_PROJECTS_SECTION_PARAM_WITH_A_TRAILING_SPACE,
-  SITE_WITH_A_PROJECTS_SECTION_PARAM_WITH_A_LEADING_TAB,
-  SITE_WITH_A_PROJECTS_SECTION_PARAM_AS_A_NUMBER_AND_PROJECTS_ELSEWHERE,
-  SITE_WITH_AN_EMPTY_PROJECTS_SECTION_PARAM_AND_PROJECTS_ELSEWHERE,
-  SITE_WITH_A_PADDED_PROJECTS_SECTION_PARAM_AND_PROJECTS_ELSEWHERE,
-  SITE_WITH_A_PROJECTS_SECTION_PARAM_NAMING_NO_SECTION_AND_PROJECTS_ELSEWHERE,
-  SITE_WITH_A_PROJECTS_SECTION_PARAM_LEADING_TO_A_SECTION_WITHOUT_NAMING_IT,
-  SITE_WITH_A_PROJECTS_SECTION_PARAM_LEADING_TO_A_SECTION_THROUGH_A_PATH,
-  SITE_WITH_A_PROJECTS_SECTION_PARAM_NAMING_A_SUBSECTION_AND_ITS_PROJECTS,
-  SITE_WITH_A_PROJECTS_SECTION_PARAM_WITH_A_LEADING_SLASH,
-  SITE_WITH_A_PROJECTS_SECTION_PARAM_WITH_A_TRAILING_SLASH,
-  SITE_WITH_A_CAPITALIZED_PROJECTS_SECTION_PARAM_AND_ITS_PROJECTS,
+  SITE_WITH_A_WORK_SECTION_PARAM_AS_A_NUMBER,
+  SITE_WITH_A_WORK_SECTION_PARAM_AS_A_LIST,
+  SITE_WITH_AN_EMPTY_WORK_SECTION_PARAM,
+  SITE_WITH_A_WHITESPACE_ONLY_WORK_SECTION_PARAM,
+  SITE_WITH_A_WORK_SECTION_PARAM_WITH_A_TRAILING_SPACE,
+  SITE_WITH_A_WORK_SECTION_PARAM_WITH_A_LEADING_TAB,
+  SITE_WITH_A_WORK_SECTION_PARAM_AS_A_NUMBER_AND_PROJECTS_ELSEWHERE,
+  SITE_WITH_AN_EMPTY_WORK_SECTION_PARAM_AND_PROJECTS_ELSEWHERE,
+  SITE_WITH_A_PADDED_WORK_SECTION_PARAM_AND_PROJECTS_ELSEWHERE,
+  SITE_WITH_A_WORK_SECTION_PARAM_NAMING_NO_SECTION_AND_PROJECTS_ELSEWHERE,
+  SITE_WITH_A_WORK_SECTION_PARAM_LEADING_TO_A_SECTION_WITHOUT_NAMING_IT,
+  SITE_WITH_A_WORK_SECTION_PARAM_LEADING_TO_A_SECTION_THROUGH_A_PATH,
+  SITE_WITH_A_WORK_SECTION_PARAM_NAMING_A_SUBSECTION_AND_ITS_PROJECTS,
+  SITE_WITH_A_WORK_SECTION_PARAM_WITH_A_LEADING_SLASH,
+  SITE_WITH_A_WORK_SECTION_PARAM_WITH_A_TRAILING_SLASH,
+  SITE_WITH_A_CAPITALIZED_WORK_SECTION_PARAM_AND_ITS_PROJECTS,
   SITE_WITH_PROJECTS_AS_TEXT,
   SITE_WITH_AN_ENGLISH_HOME_WITH_PROJECTS_AS_TEXT,
   SITE_WITH_PROJECTS_AS_AN_EMPTY_TEXT,
@@ -69,7 +69,7 @@ import {
   SITE_WITH_A_KINDLESS_PROJECT_OUTSIDE_THE_CONFIGURED_SECTION,
   SITE_WITH_LISTED_PROJECT_STACKS_AS_A_TEXT,
   SITE_WITH_AN_UNRENDERED_HOME_FEATURING_A_PROJECT_STACK_AS_A_TEXT,
-  SITE_WITH_A_PROJECTS_SECTION_PARAM_NAMING_NO_SECTION_AND_UNRENDERED_HOME_PAGES,
+  SITE_WITH_A_WORK_SECTION_PARAM_NAMING_NO_SECTION_AND_UNRENDERED_HOME_PAGES,
   SITE_WITH_A_PROJECTS_LIST_WITHOUT_CONTACT_INTRO,
   SITE_WITH_HOME_PAGES_WITHOUT_CONTACT_INTRO,
   SITE_WITH_A_SECTION_SETTING_A_CONTACT_INTRO,
@@ -2752,7 +2752,7 @@ test.describe('section of another site that is not the projects list, setting a 
   });
 });
 
-test.describe('projects section of another site, named by its projectsSection site param instead of projects, holding projects of one kind only in each language', () => {
+test.describe('projects section of another site, named by its workSection site param instead of projects, holding projects of one kind only in each language', () => {
   let siteDirectory: string;
   test.beforeAll(() => {
     siteDirectory = buildSite(SITE_WITH_PROJECTS_OF_ONE_KIND_PER_LANGUAGE);
@@ -2801,11 +2801,11 @@ test.describe('projects section of another site, named by its projectsSection si
     }
   });
 
-  test('with projectsSection naming another section, that section’s page is the projects list, and the page of the projects/ section, no longer the configured one, lists no project', async ({
+  test('with workSection naming another section, that section’s page is the projects list, and the page of the projects/ section, no longer the configured one, lists no project', async ({
     page,
     context,
   }) => {
-    /* tests/fixtures/one-kind-per-language/hugo.toml names ateliers/ in projectsSection; the
+    /* tests/fixtures/one-kind-per-language/hugo.toml names ateliers/ in workSection; the
        example site's projects/ section, whose projects all declare a valid kind, is still built,
        in both languages. Only the configured section's page is the projects list: there, its
        project is shown under a group heading, so that a site with no list at all does not pass.
@@ -3340,8 +3340,8 @@ test.describe('projects section content errors: build failure', () => {
     }
   });
 
-  test('with projectsSection naming another section, a project of that section without a kind makes the site build fail, with an error message that names that project and its language, while a project without a kind in a projects/ section that is not the configured one breaks nothing', () => {
-    /* Both sites name ateliers/ in projectsSection and feature no projects on their home pages.
+  test('with workSection naming another section, a project of that section without a kind makes the site build fail, with an error message that names that project and its language, while a project without a kind in a projects/ section that is not the configured one breaks nothing', () => {
+    /* Both sites name ateliers/ in workSection and feature no projects on their home pages.
        In tests/fixtures/kindless-entry-in-the-configured-section/content/ateliers/,
        sablier-sans-genre.md, in French only, declares no kind: it is on the projects list, and the
        person building the site must get a failure with a message that names it, through its file
@@ -3508,12 +3508,12 @@ test.describe('home page of another site, featuring projects of the projects sec
   });
 });
 
-test.describe('home page of another site, whose projectsSection param names the section of its projects', () => {
-  test('a home page featuring projects of the section named by the projectsSection site param builds, and its "Toutes les réalisations" link opens that section', async ({
+test.describe('home page of another site, whose workSection param names the section of its projects', () => {
+  test('a home page featuring projects of the section named by the workSection site param builds, and its "Toutes les réalisations" link opens that section', async ({
     page,
     context,
   }) => {
-    /* tests/fixtures/entries-in-the-configured-section/hugo.toml sets projectsSection =
+    /* tests/fixtures/entries-in-the-configured-section/hugo.toml sets workSection =
        'realisations'; its content/_index.md features two projects of content/realisations/ (title
        "Réalisations", published at /fr/realisations/). The site, not the theme, says where its
        projects live: the person building it must get a site, not a build error. */
@@ -3536,16 +3536,16 @@ test.describe('home page of another site, whose projectsSection param names the 
     }
   });
 
-  test('a projectsSection site param written with capitals, naming a section whose folder has the same capitals, lets the home page featuring projects of that section build, and its "Toutes les réalisations" link opens that section', async ({
+  test('a workSection site param written with capitals, naming a section whose folder has the same capitals, lets the home page featuring projects of that section build, and its "Toutes les réalisations" link opens that section', async ({
     page,
     context,
   }) => {
-    /* tests/fixtures/capitalized-param-with-its-entries/hugo.toml sets projectsSection =
+    /* tests/fixtures/capitalized-param-with-its-entries/hugo.toml sets workSection =
        'Realisations'; its content/_index.md features two projects of content/Realisations/ (title
        "Réalisations", published at /fr/realisations/, Hugo lowercasing the address). The param is
        written as the folder is: the person building the site must get a site, not an error message
        per featured project saying it does not live in the section where it does live. */
-    const site = SITE_WITH_A_CAPITALIZED_PROJECTS_SECTION_PARAM_AND_ITS_PROJECTS;
+    const site = SITE_WITH_A_CAPITALIZED_WORK_SECTION_PARAM_AND_ITS_PROJECTS;
     const build = tryToBuildSite(site);
     expect(build.succeeded, `the site build should succeed, Hugo said:\n${build.errors}`).toBe(true);
     const siteDirectory = buildSite(site);
@@ -3565,11 +3565,11 @@ test.describe('home page of another site, whose projectsSection param names the 
   });
 });
 
-test.describe('featured project outside the section named by the projectsSection param: build failure', () => {
+test.describe('featured project outside the section named by the workSection param: build failure', () => {
   runBuildTestsInOneProjectOnly();
 
-  test('with the projectsSection site param set to realisations, a home page that features a project of the projects section makes the site build fail, with an error message that names that entry and the configured section, realisations, never the default section, projects, as the section', () => {
-    /* tests/fixtures/project-outside-the-configured-section/hugo.toml sets projectsSection =
+  test('with the workSection site param set to realisations, a home page that features a project of the projects section makes the site build fail, with an error message that names that entry and the configured section, realisations, never the default section, projects, as the section', () => {
+    /* tests/fixtures/project-outside-the-configured-section/hugo.toml sets workSection =
        'realisations'; its content/_index.md features 'realisations/pendule-de-voyage', then the
        example site's 'projects/restauration-pendule'. The site said its projects live in
        realisations: the person building it must be told that section, the one the project should
@@ -3598,53 +3598,53 @@ test.describe('featured project outside the section named by the projectsSection
   });
 });
 
-/* A message saying, on one line, that the projectsSection param must be a text, whatever the rest
+/* A message saying, on one line, that the workSection param must be a text, whatever the rest
    of the wording. */
-const PROJECTS_SECTION_MUST_BE_A_TEXT = /\bprojectsSection\b.*\b(?:must|should)\s+be\b.*\btext\b/i;
+const WORK_SECTION_MUST_BE_A_TEXT = /\bworkSection\b.*\b(?:must|should)\s+be\b.*\btext\b/i;
 
-/* A message saying, on one line, that the projectsSection param is empty or blank. */
-const PROJECTS_SECTION_IS_EMPTY = /\bprojectsSection\b.*\b(?:empty|blank)\b/i;
+/* A message saying, on one line, that the workSection param is empty or blank. */
+const WORK_SECTION_IS_EMPTY = /\bworkSection\b.*\b(?:empty|blank)\b/i;
 
-test.describe('projectsSection site param that is not a text or is empty: build failure', () => {
+test.describe('workSection site param that is not a text or is empty: build failure', () => {
   runBuildTestsInOneProjectOnly();
 
-  test('a projectsSection site param that is not a text (a number, a list) or is empty (an empty text, spaces only) makes the site build fail, with an error message that names the param and says it must be a text, or that it is empty, without a template execution error after it', () => {
-    /* tests/fixtures/section-param-as-a-number/hugo.toml sets projectsSection = 42,
-       tests/fixtures/section-param-as-a-list/hugo.toml projectsSection = ['realisations'],
-       tests/fixtures/unfilled-section-param/hugo.toml projectsSection = '' and
-       tests/fixtures/section-param-of-spaces/hugo.toml projectsSection = '   '; all four keep the
+  test('a workSection site param that is not a text (a number, a list) or is empty (an empty text, spaces only) makes the site build fail, with an error message that names the param and says it must be a text, or that it is empty, without a template execution error after it', () => {
+    /* tests/fixtures/section-param-as-a-number/hugo.toml sets workSection = 42,
+       tests/fixtures/section-param-as-a-list/hugo.toml workSection = ['realisations'],
+       tests/fixtures/unfilled-section-param/hugo.toml workSection = '' and
+       tests/fixtures/section-param-of-spaces/hugo.toml workSection = '   '; all four keep the
        example site's home pages, which feature projects of projects/. None names a section: rather
        than a site that quietly falls back to projects, a message saying every project lives outside
        a section "42" or "   ", or a Go template execution error, the person building the site must
-       get an error message that names the projectsSection param and says, on that same line, that
+       get an error message that names the workSection param and says, on that same line, that
        it must be a text (for a number or a list) or that it is empty (for an empty text or spaces),
        whatever the rest of the wording, and no Go template execution error that would follow it
        and bury it in technical jargon. Two values of each kind, so that a check, or a message,
        made for a single type or a single empty value does not pass. */
     const cases: { name: string; site: BuiltSite; message: RegExp; description: string }[] = [
       {
-        name: 'a number as projectsSection',
-        site: SITE_WITH_A_PROJECTS_SECTION_PARAM_AS_A_NUMBER,
-        message: PROJECTS_SECTION_MUST_BE_A_TEXT,
-        description: 'projectsSection must be a text',
+        name: 'a number as workSection',
+        site: SITE_WITH_A_WORK_SECTION_PARAM_AS_A_NUMBER,
+        message: WORK_SECTION_MUST_BE_A_TEXT,
+        description: 'workSection must be a text',
       },
       {
-        name: 'a list as projectsSection',
-        site: SITE_WITH_A_PROJECTS_SECTION_PARAM_AS_A_LIST,
-        message: PROJECTS_SECTION_MUST_BE_A_TEXT,
-        description: 'projectsSection must be a text',
+        name: 'a list as workSection',
+        site: SITE_WITH_A_WORK_SECTION_PARAM_AS_A_LIST,
+        message: WORK_SECTION_MUST_BE_A_TEXT,
+        description: 'workSection must be a text',
       },
       {
-        name: 'an empty text as projectsSection',
-        site: SITE_WITH_AN_EMPTY_PROJECTS_SECTION_PARAM,
-        message: PROJECTS_SECTION_IS_EMPTY,
-        description: 'projectsSection is empty',
+        name: 'an empty text as workSection',
+        site: SITE_WITH_AN_EMPTY_WORK_SECTION_PARAM,
+        message: WORK_SECTION_IS_EMPTY,
+        description: 'workSection is empty',
       },
       {
-        name: 'spaces only as projectsSection',
-        site: SITE_WITH_A_WHITESPACE_ONLY_PROJECTS_SECTION_PARAM,
-        message: PROJECTS_SECTION_IS_EMPTY,
-        description: 'projectsSection is empty',
+        name: 'spaces only as workSection',
+        site: SITE_WITH_A_WHITESPACE_ONLY_WORK_SECTION_PARAM,
+        message: WORK_SECTION_IS_EMPTY,
+        description: 'workSection is empty',
       },
     ];
     for (const { name, site, message, description } of cases) {
@@ -3657,21 +3657,21 @@ test.describe('projectsSection site param that is not a text or is empty: build 
     }
   });
 
-  test('a projectsSection site param that is not a text, on a site whose featured projects live in another section than projects, makes the site build fail with the error message about the param alone, without an error message per featured project', () => {
-    /* tests/fixtures/number-param-with-entries-elsewhere/hugo.toml sets projectsSection = 42; its
+  test('a workSection site param that is not a text, on a site whose featured projects live in another section than projects, makes the site build fail with the error message about the param alone, without an error message per featured project', () => {
+    /* tests/fixtures/number-param-with-entries-elsewhere/hugo.toml sets workSection = 42; its
        content/_index.md features 'realisations/pendule-de-voyage' and
        'realisations/horloge-de-parquet', two projects of content/realisations/, the section the
        person building the site meant to name. The param names no section, so the theme cannot
        tell where featured projects must live: the person must get the error message saying
-       projectsSection must be a text, and no error message per featured project saying it does
+       workSection must be a text, and no error message per featured project saying it does
        not live in projects, a section they never chose and that would send them moving projects
        that are where they should be. The messages are looked for as the lines naming an entry, as
        written in the front matter. */
     const entries = ['realisations/pendule-de-voyage', 'realisations/horloge-de-parquet'];
-    const build = tryToBuildSite(SITE_WITH_A_PROJECTS_SECTION_PARAM_AS_A_NUMBER_AND_PROJECTS_ELSEWHERE);
+    const build = tryToBuildSite(SITE_WITH_A_WORK_SECTION_PARAM_AS_A_NUMBER_AND_PROJECTS_ELSEWHERE);
     expect(build.succeeded, 'the site build should fail').toBe(false);
-    expect(build.errors, 'the error message should say projectsSection must be a text').toMatch(
-      PROJECTS_SECTION_MUST_BE_A_TEXT,
+    expect(build.errors, 'the error message should say workSection must be a text').toMatch(
+      WORK_SECTION_MUST_BE_A_TEXT,
     );
     for (const entry of entries) {
       const messages = build.errors.split('\n').filter((line) => line.includes(entry));
@@ -3679,20 +3679,20 @@ test.describe('projectsSection site param that is not a text or is empty: build 
     }
   });
 
-  test('an empty projectsSection site param, on a site whose featured projects live in another section than projects, makes the site build fail with the error message about the param alone, without an error message per featured project', () => {
-    /* tests/fixtures/unfilled-param-with-entries-elsewhere/hugo.toml sets projectsSection = '';
+  test('an empty workSection site param, on a site whose featured projects live in another section than projects, makes the site build fail with the error message about the param alone, without an error message per featured project', () => {
+    /* tests/fixtures/unfilled-param-with-entries-elsewhere/hugo.toml sets workSection = '';
        its content/_index.md features 'realisations/pendule-de-voyage' and
        'realisations/horloge-de-parquet', two projects of content/realisations/, the section the
        person building the site meant to name. The param names no section, so the theme cannot
        tell where featured projects must live: the person must get the error message saying
-       projectsSection is empty, and no error message per featured project saying it does not
+       workSection is empty, and no error message per featured project saying it does not
        live in a section, an unnamed one or projects, that they never chose and that would send
        them moving projects that are where they should be. The messages are looked for as the
        lines naming an entry, as written in the front matter. */
     const entries = ['realisations/pendule-de-voyage', 'realisations/horloge-de-parquet'];
-    const build = tryToBuildSite(SITE_WITH_AN_EMPTY_PROJECTS_SECTION_PARAM_AND_PROJECTS_ELSEWHERE);
+    const build = tryToBuildSite(SITE_WITH_AN_EMPTY_WORK_SECTION_PARAM_AND_PROJECTS_ELSEWHERE);
     expect(build.succeeded, 'the site build should fail').toBe(false);
-    expect(build.errors, 'the error message should say projectsSection is empty').toMatch(PROJECTS_SECTION_IS_EMPTY);
+    expect(build.errors, 'the error message should say workSection is empty').toMatch(WORK_SECTION_IS_EMPTY);
     for (const entry of entries) {
       const messages = build.errors.split('\n').filter((line) => line.includes(entry));
       expect(messages, `no error message should name the featured project ${entry}, in:\n${build.errors}`).toEqual([]);
@@ -3700,43 +3700,43 @@ test.describe('projectsSection site param that is not a text or is empty: build 
   });
 });
 
-test.describe('projectsSection site param with whitespace at its start or end: build failure', () => {
+test.describe('workSection site param with whitespace at its start or end: build failure', () => {
   runBuildTestsInOneProjectOnly();
 
-  test('a projectsSection site param with whitespace at its start or end makes the site build fail, with an error message that names the param, quotes its value and says it has whitespace', () => {
-    /* tests/fixtures/section-param-with-trailing-space/hugo.toml sets projectsSection =
+  test('a workSection site param with whitespace at its start or end makes the site build fail, with an error message that names the param, quotes its value and says it has whitespace', () => {
+    /* tests/fixtures/section-param-with-trailing-space/hugo.toml sets workSection =
        'projects ', with a trailing space, and tests/fixtures/section-param-with-leading-tab/hugo.toml
-       projectsSection = "\tprojects", with a leading tab; both keep the example site's home pages,
+       workSection = "\tprojects", with a leading tab; both keep the example site's home pages,
        which feature projects of projects/. Hugo does not trim the whitespace: a message saying every
        featured project does not live in that section would show the person building the site a
        section name that looks right, the whitespace being invisible in it. The message must name the
-       projectsSection param, quote its value as Go's %q does, which shows the whitespace
+       workSection param, quote its value as Go's %q does, which shows the whitespace
        ("projects ", "\tprojects"), and say, on that same line, that it has whitespace, whatever the
        rest of the wording. A trailing space and a leading tab, so that checking only one end, or
        only the space character, does not pass. */
     const cases: { name: string; site: BuiltSite; quoted: string }[] = [
       {
         name: 'a trailing space',
-        site: SITE_WITH_A_PROJECTS_SECTION_PARAM_WITH_A_TRAILING_SPACE,
+        site: SITE_WITH_A_WORK_SECTION_PARAM_WITH_A_TRAILING_SPACE,
         quoted: '"projects "',
       },
-      { name: 'a leading tab', site: SITE_WITH_A_PROJECTS_SECTION_PARAM_WITH_A_LEADING_TAB, quoted: '"\\tprojects"' },
+      { name: 'a leading tab', site: SITE_WITH_A_WORK_SECTION_PARAM_WITH_A_LEADING_TAB, quoted: '"\\tprojects"' },
     ];
     for (const { name, site, quoted } of cases) {
       const build = tryToBuildSite(site);
       expect(build.succeeded, `with ${name}, the site build should fail`).toBe(false);
       const messages = build.errors
         .split('\n')
-        .filter((line) => line.includes(quoted) && /\bprojectsSection\b/.test(line) && /\bwhitespace\b/i.test(line));
+        .filter((line) => line.includes(quoted) && /\bworkSection\b/.test(line) && /\bwhitespace\b/i.test(line));
       expect(
         messages,
-        `with ${name}, error messages that name projectsSection, quote its value as ${quoted} and say it has whitespace, in:\n${build.errors}`,
+        `with ${name}, error messages that name workSection, quote its value as ${quoted} and say it has whitespace, in:\n${build.errors}`,
       ).not.toEqual([]);
     }
   });
 
-  test('a projectsSection site param with whitespace at its start or end, on a site whose featured projects live in the section it names, makes the site build fail with the error message about the param alone, without an error message per featured project', () => {
-    /* tests/fixtures/padded-param-with-entries-elsewhere/hugo.toml sets projectsSection =
+  test('a workSection site param with whitespace at its start or end, on a site whose featured projects live in the section it names, makes the site build fail with the error message about the param alone, without an error message per featured project', () => {
+    /* tests/fixtures/padded-param-with-entries-elsewhere/hugo.toml sets workSection =
        'realisations ', with a trailing space; its content/_index.md features
        'realisations/pendule-de-voyage' and 'realisations/horloge-de-parquet', two projects of
        content/realisations/, the section the person building the site meant to name. Hugo does
@@ -3748,14 +3748,14 @@ test.describe('projectsSection site param with whitespace at its start or end: b
        above, the others as the lines naming an entry, as written in the front matter. */
     const entries = ['realisations/pendule-de-voyage', 'realisations/horloge-de-parquet'];
     const quoted = '"realisations "';
-    const build = tryToBuildSite(SITE_WITH_A_PADDED_PROJECTS_SECTION_PARAM_AND_PROJECTS_ELSEWHERE);
+    const build = tryToBuildSite(SITE_WITH_A_PADDED_WORK_SECTION_PARAM_AND_PROJECTS_ELSEWHERE);
     expect(build.succeeded, 'the site build should fail').toBe(false);
     const paramMessages = build.errors
       .split('\n')
-      .filter((line) => line.includes(quoted) && /\bprojectsSection\b/.test(line) && /\bwhitespace\b/i.test(line));
+      .filter((line) => line.includes(quoted) && /\bworkSection\b/.test(line) && /\bwhitespace\b/i.test(line));
     expect(
       paramMessages,
-      `error messages that name projectsSection, quote its value as ${quoted} and say it has whitespace, in:\n${build.errors}`,
+      `error messages that name workSection, quote its value as ${quoted} and say it has whitespace, in:\n${build.errors}`,
     ).not.toEqual([]);
     for (const entry of entries) {
       const messages = build.errors.split('\n').filter((line) => line.includes(entry));
@@ -3764,30 +3764,30 @@ test.describe('projectsSection site param with whitespace at its start or end: b
   });
 });
 
-test.describe('projectsSection site param that names no section: build failure', () => {
+test.describe('workSection site param that names no section: build failure', () => {
   runBuildTestsInOneProjectOnly();
 
-  test('a projectsSection site param that names no section of the site, on a site whose featured projects live in another section, makes the site build fail with an error message that names the param and quotes its value, without an error message per featured project', () => {
-    /* tests/fixtures/misspelled-param-with-entries-elsewhere/hugo.toml sets projectsSection =
+  test('a workSection site param that names no section of the site, on a site whose featured projects live in another section, makes the site build fail with an error message that names the param and quotes its value, without an error message per featured project', () => {
+    /* tests/fixtures/misspelled-param-with-entries-elsewhere/hugo.toml sets workSection =
        'realisatons', a typo; its content/_index.md features 'realisations/pendule-de-voyage' and
        'realisations/horloge-de-parquet', two projects of content/realisations/, the section the
        person building the site meant to name. The param is a well-formed text, but no section of
-       the site has that name: the person must get an error message that names the projectsSection
+       the site has that name: the person must get an error message that names the workSection
        param and quotes its value as Go's %q does ("realisatons"), so that they see the typo, and no
        error message per featured project saying it does not live in a section that does not
        exist, which would send them moving projects that are where they meant them. The param's
-       message is looked for as the lines naming projectsSection and quoting its value, the others
+       message is looked for as the lines naming workSection and quoting its value, the others
        as the lines naming an entry, as written in the front matter. */
     const entries = ['realisations/pendule-de-voyage', 'realisations/horloge-de-parquet'];
     const quoted = '"realisatons"';
-    const build = tryToBuildSite(SITE_WITH_A_PROJECTS_SECTION_PARAM_NAMING_NO_SECTION_AND_PROJECTS_ELSEWHERE);
+    const build = tryToBuildSite(SITE_WITH_A_WORK_SECTION_PARAM_NAMING_NO_SECTION_AND_PROJECTS_ELSEWHERE);
     expect(build.succeeded, 'the site build should fail').toBe(false);
     const paramMessages = build.errors
       .split('\n')
-      .filter((line) => line.includes(quoted) && /\bprojectsSection\b/.test(line));
+      .filter((line) => line.includes(quoted) && /\bworkSection\b/.test(line));
     expect(
       paramMessages,
-      `error messages that name projectsSection and quote its value as ${quoted}, in:\n${build.errors}`,
+      `error messages that name workSection and quote its value as ${quoted}, in:\n${build.errors}`,
     ).not.toEqual([]);
     for (const entry of entries) {
       const messages = build.errors.split('\n').filter((line) => line.includes(entry));
@@ -3795,31 +3795,29 @@ test.describe('projectsSection site param that names no section: build failure',
     }
   });
 
-  test('a projectsSection site param that leads to a section without being its name, on a site whose featured projects live in that section, makes the site build fail with the error message that it names no section and quotes its value, without an error message per featured project', () => {
-    /* tests/fixtures/extension-param-with-its-entries/hugo.toml sets projectsSection =
+  test('a workSection site param that leads to a section without being its name, on a site whose featured projects live in that section, makes the site build fail with the error message that it names no section and quotes its value, without an error message per featured project', () => {
+    /* tests/fixtures/extension-param-with-its-entries/hugo.toml sets workSection =
        'projects.md', the file name of a page rather than the name of a section; its
        content/_index.md features 'projects/horloge-astronomique' and 'projects/regulateur-noyer',
        two projects of the example site's projects/ section. Hugo's GetPage resolves '/projects.md'
        to the projects section, but the param is not that section's name, and featured projects are
        compared with the param through their section's name: the person building the site must get
-       the error message that names the projectsSection param, quotes its value as Go's %q does
+       the error message that names the workSection param, quotes its value as Go's %q does
        ("projects.md") and says it names no section, whatever the rest of the wording, and no error
        message per featured project saying it does not live in a section it does live in. The
-       param's message is looked for as the lines naming projectsSection, quoting its value and
+       param's message is looked for as the lines naming workSection, quoting its value and
        saying "names no section", the others as the lines naming an entry, as written in the front
        matter. */
     const entries = ['projects/horloge-astronomique', 'projects/regulateur-noyer'];
     const quoted = '"projects.md"';
-    const build = tryToBuildSite(SITE_WITH_A_PROJECTS_SECTION_PARAM_LEADING_TO_A_SECTION_WITHOUT_NAMING_IT);
+    const build = tryToBuildSite(SITE_WITH_A_WORK_SECTION_PARAM_LEADING_TO_A_SECTION_WITHOUT_NAMING_IT);
     expect(build.succeeded, 'the site build should fail').toBe(false);
     const paramMessages = build.errors
       .split('\n')
-      .filter(
-        (line) => line.includes(quoted) && /\bprojectsSection\b/.test(line) && /\bnames no section\b/i.test(line),
-      );
+      .filter((line) => line.includes(quoted) && /\bworkSection\b/.test(line) && /\bnames no section\b/i.test(line));
     expect(
       paramMessages,
-      `error messages that name projectsSection, quote its value as ${quoted} and say it names no section, in:\n${build.errors}`,
+      `error messages that name workSection, quote its value as ${quoted} and say it names no section, in:\n${build.errors}`,
     ).not.toEqual([]);
     for (const entry of entries) {
       const messages = build.errors.split('\n').filter((line) => line.includes(entry));
@@ -3827,26 +3825,26 @@ test.describe('projectsSection site param that names no section: build failure',
     }
   });
 
-  test('a projectsSection site param that leads to a top-level section through a path makes the site build fail with the error message that it names no section and quotes its value, and no error message saying it names a subsection', () => {
-    /* tests/fixtures/index-file-param/hugo.toml sets projectsSection = 'projects/_index.md', the
+  test('a workSection site param that leads to a top-level section through a path makes the site build fail with the error message that it names no section and quotes its value, and no error message saying it names a subsection', () => {
+    /* tests/fixtures/index-file-param/hugo.toml sets workSection = 'projects/_index.md', the
        path of the projects section's own page rather than the name of a section, and keeps the
        example site's home pages, which feature projects of projects/. Hugo's GetPage resolves
        '/projects/_index.md' to the top-level projects section, so the value holds a slash without
        naming a subsection: telling the person building the site that it names one, and that it
        must name a top-level section, would leave them puzzled, since projects is one. The message
-       must name the projectsSection param, quote its value as Go's %q does ("projects/_index.md")
+       must name the workSection param, quote its value as Go's %q does ("projects/_index.md")
        and say, on that same line, that it names no section, whatever the rest of the wording; no
        error line may say the param names a subsection. */
     const quoted = '"projects/_index.md"';
-    const build = tryToBuildSite(SITE_WITH_A_PROJECTS_SECTION_PARAM_LEADING_TO_A_SECTION_THROUGH_A_PATH);
+    const build = tryToBuildSite(SITE_WITH_A_WORK_SECTION_PARAM_LEADING_TO_A_SECTION_THROUGH_A_PATH);
     expect(build.succeeded, 'the site build should fail').toBe(false);
     const lines = build.errors.split('\n');
     const paramMessages = lines.filter(
-      (line) => line.includes(quoted) && /\bprojectsSection\b/.test(line) && /\bnames no section\b/i.test(line),
+      (line) => line.includes(quoted) && /\bworkSection\b/.test(line) && /\bnames no section\b/i.test(line),
     );
     expect(
       paramMessages,
-      `error messages that name projectsSection, quote its value as ${quoted} and say it names no section, in:\n${build.errors}`,
+      `error messages that name workSection, quote its value as ${quoted} and say it names no section, in:\n${build.errors}`,
     ).not.toEqual([]);
     const subsectionMessages = lines.filter((line) => /\bsubsections?\b/i.test(line));
     expect(
@@ -3856,31 +3854,31 @@ test.describe('projectsSection site param that names no section: build failure',
   });
 });
 
-test.describe('projectsSection site param that names a subsection: build failure', () => {
+test.describe('workSection site param that names a subsection: build failure', () => {
   runBuildTestsInOneProjectOnly();
 
-  test('a projectsSection site param that names a subsection, on a site whose featured projects live in that subsection, makes the site build fail with an error message that names the param, quotes its value and says it must name a top-level section, without an error message per featured project', () => {
-    /* tests/fixtures/nested-param-with-its-entries/hugo.toml sets projectsSection =
+  test('a workSection site param that names a subsection, on a site whose featured projects live in that subsection, makes the site build fail with an error message that names the param, quotes its value and says it must name a top-level section, without an error message per featured project', () => {
+    /* tests/fixtures/nested-param-with-its-entries/hugo.toml sets workSection =
        'projects/horlogerie', a subsection of projects/; its content/_index.md features
        'projects/horlogerie/pendule-de-voyage' and 'projects/horlogerie/horloge-comtoise', two
        projects of that subsection. Featured projects are compared with the param through their
        top-level section, so a param naming a subsection can never match: rather than an error
        message per featured project saying it does not live in the section where it does live,
-       the person building the site must get an error message that names the projectsSection
+       the person building the site must get an error message that names the workSection
        param, quotes its value as Go's %q does ("projects/horlogerie") and says, on that same line,
        that it must be a top-level section, whatever the rest of the wording. The param's message
-       is looked for as the lines naming projectsSection, quoting its value and saying top-level,
+       is looked for as the lines naming workSection, quoting its value and saying top-level,
        the others as the lines naming an entry, as written in the front matter. */
     const entries = ['projects/horlogerie/pendule-de-voyage', 'projects/horlogerie/horloge-comtoise'];
     const quoted = '"projects/horlogerie"';
-    const build = tryToBuildSite(SITE_WITH_A_PROJECTS_SECTION_PARAM_NAMING_A_SUBSECTION_AND_ITS_PROJECTS);
+    const build = tryToBuildSite(SITE_WITH_A_WORK_SECTION_PARAM_NAMING_A_SUBSECTION_AND_ITS_PROJECTS);
     expect(build.succeeded, 'the site build should fail').toBe(false);
     const paramMessages = build.errors
       .split('\n')
-      .filter((line) => line.includes(quoted) && /\bprojectsSection\b/.test(line) && /\btop[- ]level\b/i.test(line));
+      .filter((line) => line.includes(quoted) && /\bworkSection\b/.test(line) && /\btop[- ]level\b/i.test(line));
     expect(
       paramMessages,
-      `error messages that name projectsSection, quote its value as ${quoted} and say it must be a top-level section, in:\n${build.errors}`,
+      `error messages that name workSection, quote its value as ${quoted} and say it must be a top-level section, in:\n${build.errors}`,
     ).not.toEqual([]);
     for (const entry of entries) {
       const messages = build.errors.split('\n').filter((line) => line.includes(entry));
@@ -3889,25 +3887,25 @@ test.describe('projectsSection site param that names a subsection: build failure
   });
 });
 
-test.describe('projectsSection site param with a slash at its start or end: build failure', () => {
+test.describe('workSection site param with a slash at its start or end: build failure', () => {
   runBuildTestsInOneProjectOnly();
 
-  test('a projectsSection site param with a slash at its start or end makes the site build fail, with an error message that names the param, quotes its value and says something about a slash, and no error message saying it names a subsection', () => {
-    /* tests/fixtures/section-param-with-leading-separator/hugo.toml sets projectsSection =
+  test('a workSection site param with a slash at its start or end makes the site build fail, with an error message that names the param, quotes its value and says something about a slash, and no error message saying it names a subsection', () => {
+    /* tests/fixtures/section-param-with-leading-separator/hugo.toml sets workSection =
        '/projects', as a path from the content root, and
-       tests/fixtures/section-param-with-trailing-separator/hugo.toml projectsSection = 'projects/', as
+       tests/fixtures/section-param-with-trailing-separator/hugo.toml workSection = 'projects/', as
        a folder; both keep the example site's home pages, which feature projects of projects/. Either
        value holds a slash, but names no subsection: telling the person building the site that it
        does, and that it must name a top-level section, would leave them puzzled, since projects is
-       one. The message must name the projectsSection param, quote its value as Go's %q does
+       one. The message must name the workSection param, quote its value as Go's %q does
        ("/projects", "projects/") and say, on that same line, something about a slash, whatever the
        rest of the wording; no error line may say the param names a subsection. A slash at each end,
        so that checking only one of them does not pass. */
     const cases: { name: string; site: BuiltSite; quoted: string }[] = [
-      { name: 'a leading slash', site: SITE_WITH_A_PROJECTS_SECTION_PARAM_WITH_A_LEADING_SLASH, quoted: '"/projects"' },
+      { name: 'a leading slash', site: SITE_WITH_A_WORK_SECTION_PARAM_WITH_A_LEADING_SLASH, quoted: '"/projects"' },
       {
         name: 'a trailing slash',
-        site: SITE_WITH_A_PROJECTS_SECTION_PARAM_WITH_A_TRAILING_SLASH,
+        site: SITE_WITH_A_WORK_SECTION_PARAM_WITH_A_TRAILING_SLASH,
         quoted: '"projects/"',
       },
     ];
@@ -3916,11 +3914,11 @@ test.describe('projectsSection site param with a slash at its start or end: buil
       expect(build.succeeded, `with ${name}, the site build should fail`).toBe(false);
       const lines = build.errors.split('\n');
       const messages = lines.filter(
-        (line) => line.includes(quoted) && /\bprojectsSection\b/.test(line) && /\bslash/i.test(line),
+        (line) => line.includes(quoted) && /\bworkSection\b/.test(line) && /\bslash/i.test(line),
       );
       expect(
         messages,
-        `with ${name}, error messages that name projectsSection, quote its value as ${quoted} and say something about a slash, in:\n${build.errors}`,
+        `with ${name}, error messages that name workSection, quote its value as ${quoted} and say something about a slash, in:\n${build.errors}`,
       ).not.toEqual([]);
       const subsectionMessages = lines.filter((line) => /\bsubsections?\b/i.test(line));
       expect(
@@ -3931,11 +3929,11 @@ test.describe('projectsSection site param with a slash at its start or end: buil
   });
 });
 
-test.describe('projectsSection site param that names no section, a subsection or has a slash at one end: one error message on a bilingual site', () => {
+test.describe('workSection site param that names no section, a subsection or has a slash at one end: one error message on a bilingual site', () => {
   runBuildTestsInOneProjectOnly();
 
-  test('a projectsSection site param that names no section, names a subsection, or has a slash at its start or end makes the site build fail with a single error message about the param, that names no language, as the other projectsSection error messages do', () => {
-    /* The projectsSection param is a site param, the same for every language, but its checks run
+  test('a workSection site param that names no section, names a subsection, or has a slash at its start or end makes the site build fail with a single error message about the param, that names no language, as the other workSection error messages do', () => {
+    /* The workSection param is a site param, the same for every language, but its checks run
        once per home page, and the example site is bilingual (fr, en). Hugo prints an identical
        error line only once: the messages saying the param is not a text, is empty or has
        whitespace name no language and show once, while a message that names the language of the
@@ -3946,49 +3944,47 @@ test.describe('projectsSection site param that names no section, a subsection or
        tests/fixtures/nested-param-with-its-entries ('projects/horlogerie', a subsection),
        tests/fixtures/section-param-with-leading-separator ('/projects') and
        tests/fixtures/section-param-with-trailing-separator ('projects/'). The param's message is
-       looked for as the lines naming projectsSection and quoting its value as Go's %q does: there
+       looked for as the lines naming workSection and quoting its value as Go's %q does: there
        must be exactly one, and it must name no language code (fr, en), looked for as a word that
        no other word follows. Each of the three checks, so that fixing only one of them does not
        pass. */
     const cases: { name: string; site: BuiltSite; quoted: string }[] = [
       {
         name: 'a param that names no section',
-        site: SITE_WITH_A_PROJECTS_SECTION_PARAM_NAMING_NO_SECTION_AND_PROJECTS_ELSEWHERE,
+        site: SITE_WITH_A_WORK_SECTION_PARAM_NAMING_NO_SECTION_AND_PROJECTS_ELSEWHERE,
         quoted: '"realisatons"',
       },
       {
         name: 'a param that names a subsection',
-        site: SITE_WITH_A_PROJECTS_SECTION_PARAM_NAMING_A_SUBSECTION_AND_ITS_PROJECTS,
+        site: SITE_WITH_A_WORK_SECTION_PARAM_NAMING_A_SUBSECTION_AND_ITS_PROJECTS,
         quoted: '"projects/horlogerie"',
       },
-      { name: 'a leading slash', site: SITE_WITH_A_PROJECTS_SECTION_PARAM_WITH_A_LEADING_SLASH, quoted: '"/projects"' },
+      { name: 'a leading slash', site: SITE_WITH_A_WORK_SECTION_PARAM_WITH_A_LEADING_SLASH, quoted: '"/projects"' },
       {
         name: 'a trailing slash',
-        site: SITE_WITH_A_PROJECTS_SECTION_PARAM_WITH_A_TRAILING_SLASH,
+        site: SITE_WITH_A_WORK_SECTION_PARAM_WITH_A_TRAILING_SLASH,
         quoted: '"projects/"',
       },
     ];
     for (const { name, site, quoted } of cases) {
       const build = tryToBuildSite(site);
       expect(build.succeeded, `with ${name}, the site build should fail`).toBe(false);
-      const messages = build.errors
-        .split('\n')
-        .filter((line) => line.includes(quoted) && /\bprojectsSection\b/.test(line));
+      const messages = build.errors.split('\n').filter((line) => line.includes(quoted) && /\bworkSection\b/.test(line));
       expect(
         messages,
-        `with ${name}, one error message naming projectsSection and quoting its value as ${quoted}, in:\n${build.errors}`,
+        `with ${name}, one error message naming workSection and quoting its value as ${quoted}, in:\n${build.errors}`,
       ).toHaveLength(1);
       expect(
         messages.filter((line) =>
           ['fr', 'en'].some((language) => new RegExp(languageCodePattern(language), 'u').test(line)),
         ),
-        `with ${name}, projectsSection error messages that name a language`,
+        `with ${name}, workSection error messages that name a language`,
       ).toEqual([]);
     }
   });
 
-  test('an invalid projectsSection site param is reported once for the whole build, although both home pages and both list pages check it, and still once when no home page is rendered to check it', () => {
-    /* The projectsSection param belongs to the site, not to a language, and the section pages use
+  test('an invalid workSection site param is reported once for the whole build, although both home pages and both list pages check it, and still once when no home page is rendered to check it', () => {
+    /* The workSection param belongs to the site, not to a language, and the section pages use
        it to tell which section is the projects list: with an invalid value, they must not quietly
        fall back to projects, so they check it as the home pages do. On the bilingual example site,
        that makes four pages checking the same param: the person building the site must still get
@@ -3998,27 +3994,25 @@ test.describe('projectsSection site param that names no section, a subsection or
        tests/fixtures/unrendered-homes-with-a-misspelled-param, whose home pages declare
        [build] render = 'never', so that only the two section pages of projects/ are left to check
        the param. The build must fail on both, and the param's problem is looked for as the lines
-       naming projectsSection and quoting its value as Go's %q does: there must be exactly one. */
+       naming workSection and quoting its value as Go's %q does: there must be exactly one. */
     const quoted = '"realisatons"';
     const cases: { name: string; site: BuiltSite }[] = [
       {
         name: 'home pages and section pages rendered',
-        site: SITE_WITH_A_PROJECTS_SECTION_PARAM_NAMING_NO_SECTION_AND_PROJECTS_ELSEWHERE,
+        site: SITE_WITH_A_WORK_SECTION_PARAM_NAMING_NO_SECTION_AND_PROJECTS_ELSEWHERE,
       },
       {
         name: 'section pages rendered, home pages not',
-        site: SITE_WITH_A_PROJECTS_SECTION_PARAM_NAMING_NO_SECTION_AND_UNRENDERED_HOME_PAGES,
+        site: SITE_WITH_A_WORK_SECTION_PARAM_NAMING_NO_SECTION_AND_UNRENDERED_HOME_PAGES,
       },
     ];
     for (const { name, site } of cases) {
       const build = tryToBuildSite(site);
       expect(build.succeeded, `with ${name}, the site build should fail`).toBe(false);
-      const messages = build.errors
-        .split('\n')
-        .filter((line) => line.includes(quoted) && /\bprojectsSection\b/.test(line));
+      const messages = build.errors.split('\n').filter((line) => line.includes(quoted) && /\bworkSection\b/.test(line));
       expect(
         messages,
-        `with ${name}, one error message naming projectsSection and quoting its value as ${quoted}, in:\n${build.errors}`,
+        `with ${name}, one error message naming workSection and quoting its value as ${quoted}, in:\n${build.errors}`,
       ).toHaveLength(1);
     }
   });
@@ -4678,7 +4672,7 @@ test.describe('featured project content errors: build failure', () => {
   });
 
   test("a home page that features a project living in a top-level section other than projects makes the site build fail, with an error message that names that entry, the projects section and the home page's language, without a template execution error after it", () => {
-    /* Without the projectsSection site param, featured projects must live in the theme's default
+    /* Without the workSection site param, featured projects must live in the theme's default
        section, projects, the one the "Toutes les réalisations" link opens.
        tests/fixtures/entries-in-another-section/content/_index.md features a single
        project, 'realisations/pendule-de-voyage', of another published section, realisations/;
@@ -4732,7 +4726,7 @@ test.describe('featured project content errors: build failure', () => {
   });
 
   test("a home page that features a project living at the content root, outside any section, makes the site build fail, with an error message that names that entry, the projects section and the home page's language, without a template execution error after it", () => {
-    /* Without the projectsSection site param, featured projects must live in the theme's default
+    /* Without the workSection site param, featured projects must live in the theme's default
        section, projects, the one the "Toutes les réalisations" link opens: a page at the root of the
        content, in no section at all, does not either.
        tests/fixtures/entry-at-the-root/content/_index.md features a single project,

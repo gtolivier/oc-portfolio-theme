@@ -1075,7 +1075,7 @@ export const SITE_WITH_PROJECTS_IN_A_SUBSECTION = testSite('entries-in-a-subsect
 export const SITE_WITH_PROJECTS_IN_THE_SECTION_AND_A_SUBSECTION = testSite('entries-in-the-section-and-a-subsection');
 
 /* The example site's featured projects live in projects/, the section the theme expects when the
-   site does not name another: this site names realisations/ in its projectsSection site param
+   site does not name another: this site names realisations/ in its workSection site param
    (see tests/fixtures/entries-in-the-configured-section/hugo.toml) and replaces the French home
    page with the one of tests/fixtures/entries-in-the-configured-section/content, without a hero
    nor clients, which features "Pendule de voyage" and "Horloge de parquet", two fictional
@@ -1084,25 +1084,25 @@ export const SITE_WITH_PROJECTS_IN_THE_SECTION_AND_A_SUBSECTION = testSite('entr
    section is still built. */
 export const SITE_WITH_PROJECTS_IN_THE_CONFIGURED_SECTION = testSite('entries-in-the-configured-section');
 
-/* Like the site above, this one names realisations/ in its projectsSection site param (see
+/* Like the site above, this one names realisations/ in its workSection site param (see
    tests/fixtures/project-outside-the-configured-section/hugo.toml), but its French home page
    features "Pendule de voyage", a fictional project of realisations/, then the example site's
    'projects/restauration-pendule', which lives outside the configured section. Its English home
    page features no projects. */
 export const SITE_WITH_A_PROJECT_OUTSIDE_THE_CONFIGURED_SECTION = testSite('project-outside-the-configured-section');
 
-/* The example site leaves out the projectsSection site param: these sites keep its content and set
-   that param to a value that names no section: a number, projectsSection = 42 (see
-   tests/fixtures/section-param-as-a-number/hugo.toml), a list, projectsSection = ['realisations']
-   (tests/fixtures/section-param-as-a-list/hugo.toml), an empty text, projectsSection = ''
+/* The example site leaves out the workSection site param: these sites keep its content and set
+   that param to a value that names no section: a number, workSection = 42 (see
+   tests/fixtures/section-param-as-a-number/hugo.toml), a list, workSection = ['realisations']
+   (tests/fixtures/section-param-as-a-list/hugo.toml), an empty text, workSection = ''
    (tests/fixtures/unfilled-section-param/hugo.toml), and a text of spaces only,
-   projectsSection = '   ' (tests/fixtures/section-param-of-spaces/hugo.toml). Their folder names
-   avoid the words projectsSection, text, empty and blank, which the error-message assertions look
+   workSection = '   ' (tests/fixtures/section-param-of-spaces/hugo.toml). Their folder names
+   avoid the words workSection, text, empty and blank, which the error-message assertions look
    for. */
-export const SITE_WITH_A_PROJECTS_SECTION_PARAM_AS_A_NUMBER = testSite('section-param-as-a-number');
-export const SITE_WITH_A_PROJECTS_SECTION_PARAM_AS_A_LIST = testSite('section-param-as-a-list');
-export const SITE_WITH_AN_EMPTY_PROJECTS_SECTION_PARAM = testSite('unfilled-section-param');
-export const SITE_WITH_A_WHITESPACE_ONLY_PROJECTS_SECTION_PARAM = testSite('section-param-of-spaces');
+export const SITE_WITH_A_WORK_SECTION_PARAM_AS_A_NUMBER = testSite('section-param-as-a-number');
+export const SITE_WITH_A_WORK_SECTION_PARAM_AS_A_LIST = testSite('section-param-as-a-list');
+export const SITE_WITH_AN_EMPTY_WORK_SECTION_PARAM = testSite('unfilled-section-param');
+export const SITE_WITH_A_WHITESPACE_ONLY_WORK_SECTION_PARAM = testSite('section-param-of-spaces');
 
 /* The example site's French home page writes its hero tagline under [params.hero], before its
    buttons: this site replaces that home page with the one of
@@ -1150,61 +1150,61 @@ export const SITE_WITH_A_HERO_BUTTON_PAGE_REF_WRITTEN_IN_LOWERCASE = testSite('l
    which the error-message assertions look for. */
 export const SITE_WITH_A_SECOND_HERO_BUTTON_WITH_AN_EMPTY_LABEL = testSite('caption-left-unfilled');
 
-/* The example site leaves out the projectsSection site param: these sites keep its content and set
+/* The example site leaves out the workSection site param: these sites keep its content and set
    that param to the name of its section of projects with whitespace around it, which Hugo does not
-   trim: a trailing space, projectsSection = 'projects ' (see
+   trim: a trailing space, workSection = 'projects ' (see
    tests/fixtures/section-param-with-trailing-space/hugo.toml), and a leading tab,
-   projectsSection = "\tprojects" (tests/fixtures/section-param-with-leading-tab/hugo.toml). Their
-   folder names avoid the words projectsSection, whitespace and projects, which the error-message
+   workSection = "\tprojects" (tests/fixtures/section-param-with-leading-tab/hugo.toml). Their
+   folder names avoid the words workSection, whitespace and projects, which the error-message
    assertions look for. */
-export const SITE_WITH_A_PROJECTS_SECTION_PARAM_WITH_A_TRAILING_SPACE = testSite('section-param-with-trailing-space');
-export const SITE_WITH_A_PROJECTS_SECTION_PARAM_WITH_A_LEADING_TAB = testSite('section-param-with-leading-tab');
+export const SITE_WITH_A_WORK_SECTION_PARAM_WITH_A_TRAILING_SPACE = testSite('section-param-with-trailing-space');
+export const SITE_WITH_A_WORK_SECTION_PARAM_WITH_A_LEADING_TAB = testSite('section-param-with-leading-tab');
 
 /* Like SITE_WITH_PROJECTS_IN_THE_CONFIGURED_SECTION, this site replaces both home pages with those
    of tests/fixtures/number-param-with-entries-elsewhere/content, whose French one features
    "realisations/pendule-de-voyage" and "realisations/horloge-de-parquet", two fictional projects
-   added in French only in realisations/, but its projectsSection site param is a number,
-   projectsSection = 42 (see tests/fixtures/number-param-with-entries-elsewhere/hugo.toml), rather
+   added in French only in realisations/, but its workSection site param is a number,
+   workSection = 42 (see tests/fixtures/number-param-with-entries-elsewhere/hugo.toml), rather
    than the name of that section. Its English home page features no projects. Its folder name
-   avoids the words projectsSection, text and realisations, which the error-message
+   avoids the words workSection, text and realisations, which the error-message
    assertions look for. */
-export const SITE_WITH_A_PROJECTS_SECTION_PARAM_AS_A_NUMBER_AND_PROJECTS_ELSEWHERE = testSite(
+export const SITE_WITH_A_WORK_SECTION_PARAM_AS_A_NUMBER_AND_PROJECTS_ELSEWHERE = testSite(
   'number-param-with-entries-elsewhere',
 );
 
 /* Like the site above, this one replaces both home pages with those of
    tests/fixtures/unfilled-param-with-entries-elsewhere/content, whose French one features
    "realisations/pendule-de-voyage" and "realisations/horloge-de-parquet", two fictional projects
-   added in French only in realisations/, but its projectsSection site param is an empty text,
-   projectsSection = '' (see tests/fixtures/unfilled-param-with-entries-elsewhere/hugo.toml),
+   added in French only in realisations/, but its workSection site param is an empty text,
+   workSection = '' (see tests/fixtures/unfilled-param-with-entries-elsewhere/hugo.toml),
    rather than the name of that section. Its English home page features no projects. Its folder
-   name avoids the words projectsSection, empty, blank and realisations, which the
+   name avoids the words workSection, empty, blank and realisations, which the
    error-message assertions look for. */
-export const SITE_WITH_AN_EMPTY_PROJECTS_SECTION_PARAM_AND_PROJECTS_ELSEWHERE = testSite(
+export const SITE_WITH_AN_EMPTY_WORK_SECTION_PARAM_AND_PROJECTS_ELSEWHERE = testSite(
   'unfilled-param-with-entries-elsewhere',
 );
 
 /* Like the two sites above, this one replaces both home pages with those of
    tests/fixtures/padded-param-with-entries-elsewhere/content, whose French one features
    "realisations/pendule-de-voyage" and "realisations/horloge-de-parquet", two fictional projects
-   added in French only in realisations/, but its projectsSection site param names that section
-   with a trailing space, projectsSection = 'realisations ' (see
+   added in French only in realisations/, but its workSection site param names that section
+   with a trailing space, workSection = 'realisations ' (see
    tests/fixtures/padded-param-with-entries-elsewhere/hugo.toml), which Hugo does not trim. Its
-   English home page features no projects. Its folder name avoids the words projectsSection,
+   English home page features no projects. Its folder name avoids the words workSection,
    whitespace and realisations, which the error-message assertions look for. */
-export const SITE_WITH_A_PADDED_PROJECTS_SECTION_PARAM_AND_PROJECTS_ELSEWHERE = testSite(
+export const SITE_WITH_A_PADDED_WORK_SECTION_PARAM_AND_PROJECTS_ELSEWHERE = testSite(
   'padded-param-with-entries-elsewhere',
 );
 
 /* Like the three sites above, this one replaces both home pages with those of
    tests/fixtures/misspelled-param-with-entries-elsewhere/content, whose French one features
    "realisations/pendule-de-voyage" and "realisations/horloge-de-parquet", two fictional projects
-   added in French only in realisations/, but its projectsSection site param is a well-formed text
-   that names no section of the site, projectsSection = 'realisatons', a typo (see
+   added in French only in realisations/, but its workSection site param is a well-formed text
+   that names no section of the site, workSection = 'realisatons', a typo (see
    tests/fixtures/misspelled-param-with-entries-elsewhere/hugo.toml). Its English home page
-   features no projects. Its folder name avoids the words projectsSection, realisatons
+   features no projects. Its folder name avoids the words workSection, realisatons
    and realisations, which the error-message assertions look for. */
-export const SITE_WITH_A_PROJECTS_SECTION_PARAM_NAMING_NO_SECTION_AND_PROJECTS_ELSEWHERE = testSite(
+export const SITE_WITH_A_WORK_SECTION_PARAM_NAMING_NO_SECTION_AND_PROJECTS_ELSEWHERE = testSite(
   'misspelled-param-with-entries-elsewhere',
 );
 
@@ -1212,11 +1212,11 @@ export const SITE_WITH_A_PROJECTS_SECTION_PARAM_NAMING_NO_SECTION_AND_PROJECTS_E
    tests/fixtures/nested-param-with-its-entries/content, whose French one features
    "projects/horlogerie/pendule-de-voyage" and "projects/horlogerie/horloge-comtoise", two fictional
    projects added in French only in one subsection of projects/, horlogerie/, but its
-   projectsSection site param names that subsection, projectsSection = 'projects/horlogerie' (see
+   workSection site param names that subsection, workSection = 'projects/horlogerie' (see
    tests/fixtures/nested-param-with-its-entries/hugo.toml), rather than a top-level section. Its
-   English home page features no projects. Its folder name avoids the words projectsSection,
+   English home page features no projects. Its folder name avoids the words workSection,
    top-level and horlogerie, which the error-message assertions look for. */
-export const SITE_WITH_A_PROJECTS_SECTION_PARAM_NAMING_A_SUBSECTION_AND_ITS_PROJECTS = testSite(
+export const SITE_WITH_A_WORK_SECTION_PARAM_NAMING_A_SUBSECTION_AND_ITS_PROJECTS = testSite(
   'nested-param-with-its-entries',
 );
 
@@ -1225,11 +1225,11 @@ export const SITE_WITH_A_PROJECTS_SECTION_PARAM_NAMING_A_SUBSECTION_AND_ITS_PROJ
    French one features "Realisations/pendule-de-voyage" and "Realisations/horloge-de-parquet", two
    fictional projects added in French only in a section whose folder is written with a capital,
    Realisations/, titled "Réalisations" and published at /fr/realisations/, Hugo lowercasing its
-   address. Its projectsSection site param names that section with the same capital,
-   projectsSection = 'Realisations' (see tests/fixtures/capitalized-param-with-its-entries/hugo.toml).
+   address. Its workSection site param names that section with the same capital,
+   workSection = 'Realisations' (see tests/fixtures/capitalized-param-with-its-entries/hugo.toml).
    Its English home page features no projects. Its folder name avoids the words realisations
    and Réalisations, which the assertions look for. */
-export const SITE_WITH_A_CAPITALIZED_PROJECTS_SECTION_PARAM_AND_ITS_PROJECTS = testSite(
+export const SITE_WITH_A_CAPITALIZED_WORK_SECTION_PARAM_AND_ITS_PROJECTS = testSite(
   'capitalized-param-with-its-entries',
 );
 
@@ -1259,17 +1259,15 @@ export const SITE_WITH_A_HERO_BUTTON_LABEL_WRITTEN_CAPITALIZED = testSite('capit
    assertions look for. */
 export const SITE_WITH_A_HERO_BUTTON_ONLY_LINKED_BY_A_CAPITALIZED_URL = testSite('capitalized-address-alone');
 
-/* The example site leaves out the projectsSection site param: these sites keep its content and set
+/* The example site leaves out the workSection site param: these sites keep its content and set
    that param to the name of its section of projects with a slash at one end: at its start,
-   projectsSection = '/projects', as a path from the content root (see
+   workSection = '/projects', as a path from the content root (see
    tests/fixtures/section-param-with-leading-separator/hugo.toml), and at its end,
-   projectsSection = 'projects/', as a folder (tests/fixtures/section-param-with-trailing-separator/hugo.toml).
-   Their folder names avoid the words projectsSection, slash, subsection and projects, which the
+   workSection = 'projects/', as a folder (tests/fixtures/section-param-with-trailing-separator/hugo.toml).
+   Their folder names avoid the words workSection, slash, subsection and projects, which the
    error-message assertions look for. */
-export const SITE_WITH_A_PROJECTS_SECTION_PARAM_WITH_A_LEADING_SLASH = testSite('section-param-with-leading-separator');
-export const SITE_WITH_A_PROJECTS_SECTION_PARAM_WITH_A_TRAILING_SLASH = testSite(
-  'section-param-with-trailing-separator',
-);
+export const SITE_WITH_A_WORK_SECTION_PARAM_WITH_A_LEADING_SLASH = testSite('section-param-with-leading-separator');
+export const SITE_WITH_A_WORK_SECTION_PARAM_WITH_A_TRAILING_SLASH = testSite('section-param-with-trailing-separator');
 
 /* The example site's featured projects live in its section of projects, projects/: this site
    replaces the French home page with the one of
@@ -1299,26 +1297,26 @@ export const SITE_WITH_A_PROJECT_STACK_LEFT_BLANK_IN_YAML = testSite('materials-
    look for. */
 export const SITE_WITH_A_SECOND_HERO_BUTTON_WITH_A_LABEL_LEFT_BLANK_IN_YAML = testSite('caption-without-a-yaml-value');
 
-/* Like SITE_WITH_A_PROJECTS_SECTION_PARAM_NAMING_NO_SECTION_AND_PROJECTS_ELSEWHERE, this site
+/* Like SITE_WITH_A_WORK_SECTION_PARAM_NAMING_NO_SECTION_AND_PROJECTS_ELSEWHERE, this site
    replaces both home pages with those of tests/fixtures/extension-param-with-its-entries/content,
    whose French one features "projects/horloge-astronomique" and "projects/regulateur-noyer", two
-   projects of the example site's projects/ section, but its projectsSection site param is the file
-   name of a page rather than a section's name, projectsSection = 'projects.md' (see
+   projects of the example site's projects/ section, but its workSection site param is the file
+   name of a page rather than a section's name, workSection = 'projects.md' (see
    tests/fixtures/extension-param-with-its-entries/hugo.toml), which Hugo's GetPage still
    resolves to the projects section. Its English home page features no projects. Its folder name
-   avoids the words projectsSection, md and section, which the error-message assertions
+   avoids the words workSection, md and section, which the error-message assertions
    look for. */
-export const SITE_WITH_A_PROJECTS_SECTION_PARAM_LEADING_TO_A_SECTION_WITHOUT_NAMING_IT = testSite(
+export const SITE_WITH_A_WORK_SECTION_PARAM_LEADING_TO_A_SECTION_WITHOUT_NAMING_IT = testSite(
   'extension-param-with-its-entries',
 );
 
-/* The example site leaves out the projectsSection site param: this site keeps its content, whose
+/* The example site leaves out the workSection site param: this site keeps its content, whose
    featured projects live in projects/, and sets that param to the path of that section's own page,
-   projectsSection = 'projects/_index.md' (see tests/fixtures/index-file-param/hugo.toml), which
+   workSection = 'projects/_index.md' (see tests/fixtures/index-file-param/hugo.toml), which
    holds a slash without naming a subsection: Hugo's GetPage resolves it to the top-level projects
-   section. Its folder name avoids the words projectsSection, projects, md, section and subsection,
+   section. Its folder name avoids the words workSection, projects, md, section and subsection,
    which the error-message assertions look for. */
-export const SITE_WITH_A_PROJECTS_SECTION_PARAM_LEADING_TO_A_SECTION_THROUGH_A_PATH = testSite('index-file-param');
+export const SITE_WITH_A_WORK_SECTION_PARAM_LEADING_TO_A_SECTION_THROUGH_A_PATH = testSite('index-file-param');
 
 /* The example site's French home page declares a clockmaker's contact intro: this site replaces
    that home page with the one of tests/fixtures/other-contact/content, without a hero, clients,
@@ -1340,7 +1338,7 @@ export const SITE_WITH_ANOTHER_CONTACT_ACTION = testSite('other-contact-address'
 export const SITE_WITHOUT_CONTACT_ACTION = testSite('unaddressed-form');
 
 /* The example site's projects section holds projects of both kinds in each language: this site
-   names ateliers/ in its projectsSection site param (see
+   names ateliers/ in its workSection site param (see
    tests/fixtures/one-kind-per-language/hugo.toml), replaces both home pages with ones that
    feature no projects, and adds that section, titled "Ateliers" and "Workshops", published at
    /fr/ateliers/ and /en/ateliers/. In French it holds a single short project, "Coucou de chalet"
@@ -1350,7 +1348,7 @@ export const SITE_WITHOUT_CONTACT_ACTION = testSite('unaddressed-form');
 export const SITE_WITH_PROJECTS_OF_ONE_KIND_PER_LANGUAGE = testSite('one-kind-per-language');
 
 /* The example site's projects section holds a single project of each kind per language: this site
-   names vitrines/ in its projectsSection site param (see tests/fixtures/weighted-entries/hugo.toml),
+   names vitrines/ in its workSection site param (see tests/fixtures/weighted-entries/hugo.toml),
    replaces both home pages with ones that feature no projects, and adds that section, titled
    "Vitrines", in French only, published at /fr/vitrines/. It holds three engagements and three
    short projects, each with a front-matter weight and date, chosen so that, within each group, the
@@ -1419,17 +1417,17 @@ export const SITE_WITH_AN_UNRENDERED_HOME_FEATURING_A_PROJECT_STACK_AS_A_TEXT = 
   'unrendered-home-featuring-a-stack-as-text',
 );
 
-/* Like SITE_WITH_A_PROJECTS_SECTION_PARAM_NAMING_NO_SECTION_AND_PROJECTS_ELSEWHERE, this site sets
-   projectsSection = 'realisatons', a typo that names no section of the site, but Hugo renders
+/* Like SITE_WITH_A_WORK_SECTION_PARAM_NAMING_NO_SECTION_AND_PROJECTS_ELSEWHERE, this site sets
+   workSection = 'realisatons', a typo that names no section of the site, but Hugo renders
    neither of its home pages: tests/fixtures/unrendered-homes-with-a-misspelled-param/content
    replaces both with pages that declare [build] render = 'never'. The section pages of the example
    site's projects/ section, in both languages, are left to check the param. */
-export const SITE_WITH_A_PROJECTS_SECTION_PARAM_NAMING_NO_SECTION_AND_UNRENDERED_HOME_PAGES = testSite(
+export const SITE_WITH_A_WORK_SECTION_PARAM_NAMING_NO_SECTION_AND_UNRENDERED_HOME_PAGES = testSite(
   'unrendered-homes-with-a-misspelled-param',
 );
 
 /* The example site's projects/ section is its projects section, and its projects all declare a
-   kind: this site names ateliers/ in its projectsSection site param (see
+   kind: this site names ateliers/ in its workSection site param (see
    tests/fixtures/kindless-entry-in-the-configured-section/hugo.toml), replaces both home pages
    with ones that feature no projects, and adds that section, whose one project, in French only,
    "Sablier sans genre" (ateliers/sablier-sans-genre.md), declares no kind. */
@@ -1438,7 +1436,7 @@ export const SITE_WITH_A_KINDLESS_PROJECT_IN_THE_CONFIGURED_SECTION = testSite(
 );
 
 /* Like SITE_WITH_A_KINDLESS_PROJECT_IN_THE_CONFIGURED_SECTION, this site names ateliers/ in its
-   projectsSection site param and replaces both home pages with ones that feature no projects, but
+   workSection site param and replaces both home pages with ones that feature no projects, but
    the one project of ateliers/, "Coucou de chalet", in French only, declares kind = 'project'; it
    is the example site's projects/ section, no longer the configured one, that gets, in French
    only, a project that declares no kind, "Sablier sans genre" (projects/sablier-sans-genre.md). */
@@ -1546,7 +1544,7 @@ export const SITE_WITH_A_SECTION_SETTING_A_CONTACT_INTRO = testSite('section-wit
 export const SITE_WITH_PROJECTS_AND_CONTACT_WITHOUT_BACKGROUND = testSite('work-and-contact-without-background');
 
 /* The example site's projects list holds engagements, then short projects, then its contact
-   section: this site names ateliers/ in its projectsSection site param (see
+   section: this site names ateliers/ in its workSection site param (see
    tests/fixtures/projects-and-contact/hugo.toml), replaces both home pages with ones that
    feature no projects but declare a fictional clockmaker's contact intro, and adds that section,
    titled "Ateliers" and published at /fr/ateliers/, which holds, in French only, two short
@@ -1555,7 +1553,7 @@ export const SITE_WITH_PROJECTS_AND_CONTACT_WITHOUT_BACKGROUND = testSite('work-
    still built. */
 export const SITE_WITH_SHORT_PROJECTS_ONLY_AND_CONTACT = testSite('projects-and-contact');
 
-/* Like SITE_WITH_SHORT_PROJECTS_ONLY_AND_CONTACT, this site names ateliers/ in its projectsSection
+/* Like SITE_WITH_SHORT_PROJECTS_ONLY_AND_CONTACT, this site names ateliers/ in its workSection
    site param (see tests/fixtures/empty-work-list-and-contact/hugo.toml) and replaces both home
    pages with ones that feature no projects but declare a fictional clockmaker's contact intro; but
    the section it adds, titled "Ateliers" and published at /fr/ateliers/, holds no project at all:
@@ -1563,7 +1561,7 @@ export const SITE_WITH_SHORT_PROJECTS_ONLY_AND_CONTACT = testSite('projects-and-
    site's projects/ section is still built. */
 export const SITE_WITH_AN_EMPTY_PROJECTS_LIST_AND_CONTACT = testSite('empty-work-list-and-contact');
 
-/* Like SITE_WITH_SHORT_PROJECTS_ONLY_AND_CONTACT, this site names ateliers/ in its projectsSection
+/* Like SITE_WITH_SHORT_PROJECTS_ONLY_AND_CONTACT, this site names ateliers/ in its workSection
    site param (see tests/fixtures/engagements-and-contact/hugo.toml) and replaces both home pages
    with ones that feature no projects but declare a fictional clockmaker's contact intro; but the
    section it adds, titled "Ateliers" and published at /fr/ateliers/, holds, in French only, two

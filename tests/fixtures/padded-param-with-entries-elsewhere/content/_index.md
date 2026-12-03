@@ -9,5 +9,5 @@ work = [
 +++
 
 Accueil fictif d’un site dont les projets mis en avant sont rangés dans la
-section « Réalisations », que son paramètre projectsSection nomme avec une
+section « Réalisations », que son paramètre workSection nomme avec une
 espace de trop à la fin.

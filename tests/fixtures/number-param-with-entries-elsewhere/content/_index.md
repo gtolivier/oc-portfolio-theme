@@ -9,4 +9,4 @@ work = [
 +++
 
 Accueil fictif d’un site dont les projets mis en avant sont rangés dans la
-section « Réalisations », que son paramètre projectsSection voulait nommer.
+section « Réalisations », que son paramètre workSection voulait nommer.

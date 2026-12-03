@@ -10,4 +10,4 @@ work = [
 
 Accueil fictif d’un site dont les projets mis en avant sont rangés dans la
 section « Réalisations », dont le dossier porte une majuscule, comme le nom
-que lui donne son paramètre projectsSection.
+que lui donne son paramètre workSection.

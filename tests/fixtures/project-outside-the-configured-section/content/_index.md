@@ -8,6 +8,6 @@ work = [
 ]
 +++
 
-Accueil fictif d’un site dont le paramètre projectsSection nomme la section
+Accueil fictif d’un site dont le paramètre workSection nomme la section
 « Réalisations », mais qui met aussi en avant un projet de la section
 « Projets ».

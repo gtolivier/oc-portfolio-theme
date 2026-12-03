@@ -1180,12 +1180,12 @@ test('a page outside the projects section keeps the plain layout, without a link
   );
 });
 
-test.describe('pages of another site, whose projectsSection param names the section of its projects', () => {
-  test('the pages of the section named by the projectsSection param open with the link back to the projects list, and the pages of the projects/ section do not', async ({
+test.describe('pages of another site, whose workSection param names the section of its projects', () => {
+  test('the pages of the section named by the workSection param open with the link back to the projects list, and the pages of the projects/ section do not', async ({
     page,
     context,
   }) => {
-    /* tests/fixtures/entries-in-the-configured-section/hugo.toml sets projectsSection =
+    /* tests/fixtures/entries-in-the-configured-section/hugo.toml sets workSection =
        'realisations'; its content/realisations/ holds two projects, published at
        /fr/realisations/<page>/. The example site's projects/ section is still built: its pages
        are no longer project pages, so the link back to the projects list has no place there. */
