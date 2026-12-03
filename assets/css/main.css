@@ -1798,14 +1798,21 @@ main {
 }
 
 /* The "See details" link that ends a list entry looks like the home cards'
-   (above), a little apart from the text above it. In a short project, a flex
-   column, it stays as wide as its text. */
-:is(.engagement, .short-project) > .project-link {
+   (above), a little apart from the text above it. */
+.engagement > .project-link {
   margin-top: 8px;
 }
 
+/* In a short project, a flex column, it ends the card whatever fields come
+   before it, so that the links of one row line up, and stays as wide as its
+   text. */
 .short-project > .project-link {
   align-self: start;
+  margin-top: auto;
+}
+
+.short-project > :has(+ .project-link) {
+  margin-bottom: 8px;
 }
 
 /* An engagement: on a phone, its title, its facts and its details one below
@@ -1903,10 +1910,20 @@ main {
     grid-template-columns: 220px minmax(0, 1fr);
     grid-template-areas:
       'facts title'
+      'facts details';
+    grid-template-rows: auto 1fr;
+    column-gap: 40px;
+  }
+
+  /* An engagement whose page is written ends with its link, in a row of its
+     own below its details. Only such an engagement has that row: without a
+     link, it ends right below its details. */
+  .engagement:has(> .project-link) {
+    grid-template-areas:
+      'facts title'
       'facts details'
       'facts link';
     grid-template-rows: auto 1fr auto;
-    column-gap: 40px;
   }
 
   .engagement h3 {
