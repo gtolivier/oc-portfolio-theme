@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 import { EXAMPLE_SITE_UNDER_PORTFOLIO } from './helpers/built-site';
 
 function isAFont(resourceType: string, url: string): boolean {
@@ -23,6 +23,51 @@ async function loadedMonoWeights(page: Page): Promise<string[]> {
       .filter((face) => face.status === 'loaded' && face.family.replace(/["']/g, '') === 'IBM Plex Mono')
       .map((face) => face.weight);
   });
+}
+
+const ARROW_MARK = 'data-arrow-under-test';
+
+type DrawingFont = { familyName: string; postScriptName: string; isCustomFont: boolean };
+type DrawnArrow = { arrow: string; fonts: DrawingFont[] };
+
+/* The arrow of each link or button (its decorative, aria-hidden part), in document order, with
+   the fonts that actually draw its glyphs, as only Chromium reports them
+   (CSS.getPlatformFontsForNode of the DevTools Protocol). */
+async function fontsDrawingArrowsOf(page: Page, owners: Locator[]): Promise<DrawnArrow[]> {
+  /* Mark each arrow so that the DevTools Protocol can find it. */
+  for (const [index, owner] of owners.entries()) {
+    await owner.evaluate(
+      (element, { attribute, mark }) => {
+        element.querySelector('[aria-hidden="true"]')!.setAttribute(attribute, String(mark));
+      },
+      { attribute: ARROW_MARK, mark: index },
+    );
+  }
+  await page.evaluate(() => document.fonts.ready);
+
+  const session = await page.context().newCDPSession(page);
+  await session.send('DOM.enable');
+  await session.send('CSS.enable');
+  const { root } = await session.send('DOM.getDocument');
+  const { nodeIds } = await session.send('DOM.querySelectorAll', {
+    nodeId: root.nodeId,
+    selector: `[${ARROW_MARK}]`,
+  });
+  expect(nodeIds).toHaveLength(owners.length);
+
+  const arrows: DrawnArrow[] = [];
+  for (const nodeId of nodeIds) {
+    const { outerHTML } = await session.send('DOM.getOuterHTML', { nodeId });
+    const { fonts } = await session.send('CSS.getPlatformFontsForNode', { nodeId });
+    arrows.push({
+      arrow: outerHTML.replace(/<[^>]*>/g, '').trim(),
+      fonts: fonts
+        .filter((font) => font.glyphCount > 0)
+        .map(({ familyName, postScriptName, isCustomFont }) => ({ familyName, postScriptName, isCustomFont })),
+    });
+  }
+  await session.detach();
+  return arrows;
 }
 
 test('body text is in IBM Plex Sans and the header text (logo and navigation) in IBM Plex Mono, fonts actually loaded from the site itself and never from another domain', async ({
@@ -144,39 +189,8 @@ test('on a work page, every arrow (the regular "←" of the link back to all the
   const backLinkCount = await backLinks.count();
   expect(backLinkCount).toBeGreaterThan(0);
 
-  /* Mark each arrow (the decorative, aria-hidden part of its link or button) so that the
-     DevTools Protocol can find it, the send button's last. */
-  const owners = [...(await backLinks.all()), contactLink, sendButton];
-  for (const [index, owner] of owners.entries()) {
-    await owner.evaluate((element, mark) => {
-      element.querySelector('[aria-hidden="true"]')!.setAttribute('data-arrow-under-test', String(mark));
-    }, index);
-  }
-  await page.evaluate(() => document.fonts.ready);
-
-  const session = await page.context().newCDPSession(page);
-  await session.send('DOM.enable');
-  await session.send('CSS.enable');
-  const { root } = await session.send('DOM.getDocument');
-  const { nodeIds } = await session.send('DOM.querySelectorAll', {
-    nodeId: root.nodeId,
-    selector: '[data-arrow-under-test]',
-  });
-  expect(nodeIds).toHaveLength(owners.length);
-
-  const arrows: { arrow: string; fonts: { familyName: string; postScriptName: string; isCustomFont: boolean }[] }[] =
-    [];
-  for (const nodeId of nodeIds) {
-    const { outerHTML } = await session.send('DOM.getOuterHTML', { nodeId });
-    const { fonts } = await session.send('CSS.getPlatformFontsForNode', { nodeId });
-    arrows.push({
-      arrow: outerHTML.replace(/<[^>]*>/g, '').trim(),
-      fonts: fonts
-        .filter((font) => font.glyphCount > 0)
-        .map(({ familyName, postScriptName, isCustomFont }) => ({ familyName, postScriptName, isCustomFont })),
-    });
-  }
-  await session.detach();
+  /* The send button's arrow last. */
+  const arrows = await fontsDrawingArrowsOf(page, [...(await backLinks.all()), contactLink, sendButton]);
 
   /* Each arrow is drawn by a single font, a web font of the IBM Plex Mono family: the family
      name a font file stores varies with its weight ("IBM Plex Mono", "IBM Plex Mono SmBld"…). */
