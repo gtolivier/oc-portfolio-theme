@@ -9,7 +9,7 @@ import {
   SITE_WITH_PROJECTS_IN_ANOTHER_SECTION,
   SITE_WITH_A_SECTION_WITHOUT_DETAIL_PAGES,
   SITE_WITH_PROJECTS_WITHOUT_PUBLISHED_PAGES,
-  SITE_WITH_AN_UNPUBLISHED_PROJECTS_SECTION,
+  SITE_WITH_AN_UNPUBLISHED_WORK_SECTION,
   SITE_WITH_AN_UNPUBLISHED_SECTION_PAGE,
   SITE_WITH_A_PROJECT_IN_AN_UNPUBLISHED_SUBSECTION_OF_ANOTHER_SECTION,
   SITE_WITH_PROJECTS_IN_TWO_SECTIONS,
@@ -33,10 +33,10 @@ import {
   SITE_WITH_A_WORK_SECTION_PARAM_WITH_A_LEADING_SLASH,
   SITE_WITH_A_WORK_SECTION_PARAM_WITH_A_TRAILING_SLASH,
   SITE_WITH_A_CAPITALIZED_WORK_SECTION_PARAM_AND_ITS_PROJECTS,
-  SITE_WITH_PROJECTS_AS_TEXT,
-  SITE_WITH_AN_ENGLISH_HOME_WITH_PROJECTS_AS_TEXT,
-  SITE_WITH_PROJECTS_AS_AN_EMPTY_TEXT,
-  SITE_WITH_PROJECTS_AS_FALSE,
+  SITE_WITH_WORK_AS_TEXT,
+  SITE_WITH_AN_ENGLISH_HOME_WITH_WORK_AS_TEXT,
+  SITE_WITH_WORK_AS_AN_EMPTY_TEXT,
+  SITE_WITH_WORK_AS_FALSE,
   SITE_WITH_A_FEATURED_PROJECT_AS_MAP,
   SITE_WITH_AN_EMPTY_FEATURED_PROJECT_REF,
   SITE_WITH_A_WHITESPACE_ONLY_FEATURED_PROJECT_REF,
@@ -58,23 +58,23 @@ import {
   SITE_WITH_PROJECT_STACKS_AS_AN_EMPTY_TEXT_AND_FALSE,
   SITE_WITH_A_PROJECT_STACK_LEFT_BLANK_IN_YAML,
   SITE_WITH_AN_ENGLISH_HOME_FEATURING_BAD_ENTRIES,
-  SITE_WITH_PROJECTS_UNDER_THE_HERO,
+  SITE_WITH_WORK_UNDER_THE_HERO,
   SITE_WITH_PROJECTS_OF_ONE_KIND_PER_LANGUAGE,
   SITE_WITH_PROJECTS_ORDERED_BY_WEIGHT,
-  SITE_WITH_A_SUBSECTION_OF_THE_PROJECTS_SECTION_WITH_A_CASCADED_KIND,
-  SITE_WITH_A_SUBSECTION_OF_AN_UNWRITTEN_PROJECTS_LIST,
-  SITE_WITH_PROJECTS_LISTED_WITHOUT_WRITTEN_PAGES,
+  SITE_WITH_A_SUBSECTION_OF_THE_WORK_SECTION_WITH_A_CASCADED_KIND,
+  SITE_WITH_A_SUBSECTION_OF_AN_UNWRITTEN_WORK_LIST,
+  SITE_WITH_WORK_LISTED_WITHOUT_WRITTEN_PAGES,
   SITE_WITH_PROJECTS_WITHOUT_A_VALID_KIND,
   SITE_WITH_A_KINDLESS_PROJECT_IN_THE_CONFIGURED_SECTION,
   SITE_WITH_A_KINDLESS_PROJECT_OUTSIDE_THE_CONFIGURED_SECTION,
   SITE_WITH_LISTED_PROJECT_STACKS_AS_A_TEXT,
   SITE_WITH_AN_UNRENDERED_HOME_FEATURING_A_PROJECT_STACK_AS_A_TEXT,
   SITE_WITH_A_WORK_SECTION_PARAM_NAMING_NO_SECTION_AND_UNRENDERED_HOME_PAGES,
-  SITE_WITH_A_PROJECTS_LIST_WITHOUT_CONTACT_INTRO,
+  SITE_WITH_A_WORK_LIST_WITHOUT_CONTACT_INTRO,
   SITE_WITH_HOME_PAGES_WITHOUT_CONTACT_INTRO,
   SITE_WITH_A_SECTION_SETTING_A_CONTACT_INTRO,
-  SITE_WITH_SHORT_PROJECTS_ONLY_AND_CONTACT,
-  SITE_WITH_AN_EMPTY_PROJECTS_LIST_AND_CONTACT,
+  SITE_WITH_PROJECTS_ONLY_AND_CONTACT,
+  SITE_WITH_AN_EMPTY_WORK_LIST_AND_CONTACT,
   SITE_WITH_ENGAGEMENTS_ONLY_AND_CONTACT,
   TEMPLATE_EXECUTION_ERROR,
   type BuiltSite,
@@ -181,7 +181,7 @@ const FEATURED_PROJECTS_IN_ENGLISH = [
   },
 ];
 
-/* A short project and an engagement the projects section's page lists, whose pages are written:
+/* A project and an engagement the work section's page lists, whose pages are written:
    exampleSite/content/work/regulateur-noyer.fr.md (kind = 'project') and
    restauration-pendule.fr.md (kind = 'engagement'), each with the address of its page; their slug
    is their file name. */
@@ -191,7 +191,7 @@ const LISTED_PROJECTS_WITH_WRITTEN_PAGES = [
 ];
 
 /* The same projects, from their English twins (regulateur-noyer.en.md, restauration-pendule.en.md),
-   as the English projects section's page lists them. */
+   as the English work section's page lists them. */
 const LISTED_PROJECTS_WITH_WRITTEN_PAGES_IN_ENGLISH = [
   { title: 'Walnut floor regulator', address: '/en/work/regulateur-noyer/' },
   { title: 'Restoration of a mantel clock', address: '/en/work/restauration-pendule/' },
@@ -207,7 +207,7 @@ const WIDE_WINDOW = { width: 1280, height: 800 };
 const TABS_TO_REACH_THE_PROJECTS_LINKS = 60;
 
 /* The section "Réalisations sélectionnées" of the page's main content. */
-function projectsSection(page: Page): Locator {
+function selectedWorkSection(page: Page): Locator {
   return page.getByRole('main').getByRole('region', { name: 'Réalisations sélectionnées' });
 }
 
@@ -256,7 +256,7 @@ function containing(text: string): RegExp {
    ready: one per project the example site features. */
 async function cardsOnceLoaded(page: Page): Promise<Locator> {
   await page.evaluate(() => document.fonts.ready);
-  const cards = projectsSection(page).getByRole('article');
+  const cards = selectedWorkSection(page).getByRole('article');
   await expect(cards).toHaveCount(FEATURED_PROJECTS.length);
   return cards;
 }
@@ -381,7 +381,7 @@ test('on the French home page, the heading of the section "Réalisations sélect
   page,
 }) => {
   await page.goto('/fr/');
-  const section = projectsSection(page);
+  const section = selectedWorkSection(page);
   const heading = section.getByRole('heading', { level: 2 });
   await expect(heading).toBeVisible();
   /* On screen: the decorative number, then the title, and nothing else, whether the number is
@@ -398,7 +398,7 @@ test('on the French home page, the section "Réalisations sélectionnées" shows
   page,
 }) => {
   await page.goto('/fr/');
-  const section = projectsSection(page);
+  const section = selectedWorkSection(page);
   await expect(section.getByRole('heading', { level: 2, name: 'Réalisations sélectionnées' })).toBeVisible();
   /* An array makes the match exact: a missing, extra, repeated or misplaced project fails it. */
   await expect(section.getByRole('heading', { level: 3 })).toHaveText(
@@ -410,7 +410,7 @@ test('on the French home page, each featured project’s card gives the role, de
   page,
 }) => {
   await page.goto('/fr/');
-  const section = projectsSection(page);
+  const section = selectedWorkSection(page);
   for (const project of FEATURED_PROJECTS) {
     /* The card is the article headed by the project's title: its texts must be in it, not just
        somewhere in the section. */
@@ -431,7 +431,7 @@ test('on the French home page, each featured project’s card gives the role, de
 
 test('on the French home page, no featured project’s card shows the years its page declares', async ({ page }) => {
   await page.goto('/fr/');
-  const section = projectsSection(page);
+  const section = selectedWorkSection(page);
   for (const project of FEATURED_PROJECTS) {
     /* The card is there, headed by its title, so that a missing card cannot pass for one
        without years. */
@@ -451,7 +451,7 @@ test('on the French home page, each featured project’s card ends with a "Voir 
   for (const siteRoot of ['/', EXAMPLE_SITE_UNDER_PORTFOLIO]) {
     for (const project of FEATURED_PROJECTS) {
       await page.goto(`${siteRoot}fr/`);
-      const section = projectsSection(page);
+      const section = selectedWorkSection(page);
       const card = cardTitled(section, project.title);
       await expect(card).toHaveCount(1);
       /* The title is not itself the link. */
@@ -502,7 +502,7 @@ test('on the French home page, the cards of the section "Réalisations sélectio
   page,
 }) => {
   await page.goto('/fr/');
-  const section = projectsSection(page);
+  const section = selectedWorkSection(page);
   await expect(section).toBeVisible();
   const cards = section.getByRole('article');
   await expect(cards).toHaveCount(FEATURED_PROJECTS.length);
@@ -539,7 +539,7 @@ test('on the French home page, the "Toutes les réalisations" link and the "Voir
 }) => {
   await page.goto('/fr/');
   const cards = await cardsOnceLoaded(page);
-  const section = projectsSection(page);
+  const section = selectedWorkSection(page);
   /* In the order a keyboard visitor reaches them: the "Toutes les réalisations" link comes before the
      cards. */
   const links: { name: string; link: Locator }[] = [
@@ -667,7 +667,7 @@ test('on the French home page, the text of the "Toutes les réalisations" link a
 }) => {
   await page.goto('/fr/');
   const cards = await cardsOnceLoaded(page);
-  const section = projectsSection(page);
+  const section = selectedWorkSection(page);
   /* In the order a keyboard visitor reaches them: the "Toutes les réalisations" link comes before the
      cards. */
   const links: { name: string; link: Locator }[] = [
@@ -755,7 +755,7 @@ test('on the French home page, on a phone and on a wide window, each card of the
     await page.setViewportSize(viewport);
     await page.goto('/fr/');
     await cardsOnceLoaded(page);
-    const section = projectsSection(page);
+    const section = selectedWorkSection(page);
     for (const [index, project] of FEATURED_PROJECTS.entries()) {
       const where = `${viewport.width}px wide, ${cardName(index)}`;
       const card = cardTitled(section, project.title);
@@ -794,7 +794,7 @@ test('on a phone, the cards of the section "Réalisations sélectionnées" are s
 }) => {
   await page.setViewportSize(PHONE);
   await page.goto('/fr/');
-  const section = projectsSection(page);
+  const section = selectedWorkSection(page);
   await expect(section).toBeVisible();
   const cards = section.getByRole('article');
   await expect(cards).toHaveCount(FEATURED_PROJECTS.length);
@@ -839,7 +839,7 @@ test('on a wide window, the cards of the section "Réalisations sélectionnées"
 }) => {
   await page.setViewportSize(WIDE_WINDOW);
   await page.goto('/fr/');
-  const section = projectsSection(page);
+  const section = selectedWorkSection(page);
   await expect(section).toBeVisible();
   const cards = section.getByRole('article');
   await expect(cards).toHaveCount(FEATURED_PROJECTS.length);
@@ -893,7 +893,7 @@ test('on the French home page, the "Toutes les réalisations" link of the sectio
     await page.setViewportSize(viewport);
     await page.goto('/fr/');
     const cards = await cardsOnceLoaded(page);
-    const section = projectsSection(page);
+    const section = selectedWorkSection(page);
     const link = section.getByRole('link', { name: 'Toutes les réalisations', exact: true });
     await expect(link).toBeVisible();
     const where = `${viewport.width}px wide`;
@@ -947,7 +947,7 @@ test('on the French home page, on a phone and on a wide window, the "Voir le dé
     await page.setViewportSize(viewport);
     await page.goto('/fr/');
     await cardsOnceLoaded(page);
-    const section = projectsSection(page);
+    const section = selectedWorkSection(page);
     const where = `${viewport.width}px wide`;
     const links: Record<string, Locator> = {
       '"Toutes les réalisations" link': section.getByRole('link', { name: 'Toutes les réalisations', exact: true }),
@@ -982,7 +982,7 @@ test('on the French home page, with JavaScript and without, each card of the sec
       ['without JavaScript', await withoutJavaScript.newPage()],
     ] as const) {
       await tab.goto('/fr/');
-      const section = projectsSection(tab);
+      const section = selectedWorkSection(tab);
       const cards = section.getByRole('article');
       await expect(cards).toHaveCount(FEATURED_PROJECTS.length);
       for (const [index, project] of FEATURED_PROJECTS.entries()) {
@@ -1591,7 +1591,7 @@ test.describe('home page of another site, featuring other projects', () => {
   test('the section "Réalisations sélectionnées" shows one card per project this site features, in its order, and none of the example site’s', async ({
     page,
   }) => {
-    const section = projectsSection(page);
+    const section = selectedWorkSection(page);
     /* Featured in tests/fixtures/other-projects/content/_index.md, in an order that is neither
        alphabetical nor reverse alphabetical. An array makes the match exact. */
     await expect(section.getByRole('heading', { level: 3 })).toHaveText([
@@ -1604,7 +1604,7 @@ test.describe('home page of another site, featuring other projects', () => {
   test('a featured project whose page declares only a title and a description gets a card with just those: no empty slot for the role or stack, no stray separator', async ({
     page,
   }) => {
-    const section = projectsSection(page);
+    const section = selectedWorkSection(page);
     /* tests/fixtures/other-projects/content/work/barometre-mercure.md declares no [params]. */
     const title = 'Baromètre à mercure';
     const description = 'Baromètre à colonne de mercure remonté dans son cadre d’origine, avec une échelle regravée.';
@@ -1629,7 +1629,7 @@ test.describe('home page of another site, featuring other projects', () => {
   test('the card of a featured project without a detail page has no link, while the other cards keep theirs, and the site publishes no page at that project’s address', async ({
     page,
   }) => {
-    const section = projectsSection(page);
+    const section = selectedWorkSection(page);
     /* tests/fixtures/other-projects/content/work/chronometre-marine.md declares
        [build] render = 'never': its card is still shown, with no link at all, not even an empty one. */
     const card = cardTitled(section, 'Chronomètre de marine');
@@ -1661,7 +1661,7 @@ test.describe('home page of another site, featuring a project whose section give
   }) => {
     await serveSite(context, SITE_WITH_A_SECTION_WITHOUT_DETAIL_PAGES, siteDirectory);
     await page.goto(`${SITE_WITH_A_SECTION_WITHOUT_DETAIL_PAGES.origin}/fr/`);
-    const section = projectsSection(page);
+    const section = selectedWorkSection(page);
     /* tests/fixtures/section-without-detail-pages/content/esquisses/regulateur-de-parquet.md sets
        no [build] options: its section's _index.md declares [cascade.build] render = 'never'. Its
        card is still shown, with no link at all, not even an empty one. */
@@ -1696,7 +1696,7 @@ test.describe('home page of another site, featuring projects whose page is not p
   }) => {
     await serveSite(context, SITE_WITH_PROJECTS_WITHOUT_PUBLISHED_PAGES, siteDirectory);
     await page.goto(`${SITE_WITH_PROJECTS_WITHOUT_PUBLISHED_PAGES.origin}/fr/`);
-    const section = projectsSection(page);
+    const section = selectedWorkSection(page);
     /* In tests/fixtures/entries-without-published-pages/content/work/, horloge-comtoise.md
        declares [build] render = 'link' and sablier-de-marine.md [build] render = false: neither
        has a published page. Their cards are still shown, with no link at all, not even an empty
@@ -1743,7 +1743,7 @@ test.describe('home page of another site, featuring projects whose page declares
     ];
     for (const project of projects) {
       await page.goto(`${SITE_WITH_UNUSUAL_RENDER_VALUES.origin}/fr/`);
-      const card = cardTitled(projectsSection(page), project.title);
+      const card = cardTitled(selectedWorkSection(page), project.title);
       await expect(card).toHaveCount(1);
       const link = card.getByRole('link', { name: 'Voir le détail' });
       await expect(link, `"Voir le détail" link in the card of "${project.title}"`).toHaveCount(1);
@@ -1765,7 +1765,7 @@ test.describe('home page of another site, featuring projects whose page declares
     expect(response?.status()).toBe(404);
     /* …yet its card is still shown, with no link at all, not even an empty one. */
     await page.goto(`${SITE_WITH_UNUSUAL_RENDER_VALUES.origin}/fr/`);
-    const card = cardTitled(projectsSection(page), 'Montre de gousset');
+    const card = cardTitled(selectedWorkSection(page), 'Montre de gousset');
     await expect(card).toHaveCount(1);
     await expect(card).toBeVisible();
     await expect(card.locator('a')).toHaveCount(0);
@@ -1781,7 +1781,7 @@ test.describe('home page of another site, featuring projects whose page declares
        boolean false means 'never'; the string 'false' is a value it does not recognise, so it
        publishes the page as with 'always'. */
     await page.goto(`${SITE_WITH_UNUSUAL_RENDER_VALUES.origin}/fr/`);
-    const card = cardTitled(projectsSection(page), 'Carillon de bureau');
+    const card = cardTitled(selectedWorkSection(page), 'Carillon de bureau');
     await expect(card).toHaveCount(1);
     const link = card.getByRole('link', { name: 'Voir le détail' });
     await expect(link, '"Voir le détail" link in the card of "Carillon de bureau"').toHaveCount(1);
@@ -1823,7 +1823,7 @@ test.describe('featured project whose page declares a custom param named build: 
        project page per language: a message saying a featured project declares a custom build
        param that does not say which language's home page features it leaves the person building
        the site to look for it in every content/_index.<language>.md file and every translation of
-       that project. The other messages on the entries of the projects list already name the home
+       that project. The other messages on the entries of the work list already name the home
        page's language by its code (fr, en); this one must name it too, whatever the rest of the
        wording. The French home page comes from the fixture of the test of this message above,
        tests/fixtures/build-param-as-text/content; the English one, from
@@ -1938,7 +1938,7 @@ test('a featured project whose page, written with a YAML front matter, leaves it
     await page.goto(`${SITE_WITH_A_PROJECT_STACK_LEFT_BLANK_IN_YAML.origin}/fr/`);
     const title = 'Sablier de chapelle';
     const description = 'Sablier de chapelle en verre soufflé, monture de chêne ciré et sable de marbre tamisé.';
-    const card = cardTitled(projectsSection(page), title);
+    const card = cardTitled(selectedWorkSection(page), title);
     await expect(card).toHaveCount(1);
     await expect(card.getByText(description, { exact: true })).toHaveRole('paragraph');
     /* Outside links (the link to the project's page has its own text), the title and the
@@ -1975,7 +1975,7 @@ test.describe('home pages of the example site, served at the site root and under
     ];
     for (const site of sites) {
       await page.goto(site.home);
-      const section = projectsSection(page);
+      const section = selectedWorkSection(page);
       /* The arrow is decorative: the accessible name is the text alone. */
       const link = section.getByRole('link', { name: 'Toutes les réalisations', exact: true });
       await expect(link).toHaveCount(1);
@@ -1991,7 +1991,7 @@ test.describe('home pages of the example site, served at the site root and under
   });
 });
 
-test('the projects section’s page shows, in each language, the section’s title as its page heading and the section’s description as an intro paragraph', async ({
+test('the work section’s page shows, in each language, the section’s title as its page heading and the section’s description as an intro paragraph', async ({
   page,
 }) => {
   /* The title and description of exampleSite/content/work/_index.fr.md and _index.en.md. */
@@ -2042,7 +2042,7 @@ async function isUnderHeading(heading: Locator, element: Locator): Promise<boole
   }, target);
 }
 
-test('the projects section’s page shows, in each language, a short project (params.kind = "project") under the short-projects heading, with its title, its description and its stack joined by " · "', async ({
+test('the work section’s page shows, in each language, a project (params.kind = "project") under the short-projects heading, with its title, its description and its stack joined by " · "', async ({
   page,
 }) => {
   /* exampleSite/content/work/regulateur-noyer.fr.md and .en.md declare kind = 'project' under
@@ -2091,7 +2091,7 @@ test('the projects section’s page shows, in each language, a short project (pa
   }
 });
 
-test('the projects section’s page shows, in each language, an engagement (params.kind = "engagement") under the engagements heading, with its title, its years, its mode and its duration', async ({
+test('the work section’s page shows, in each language, an engagement (params.kind = "engagement") under the engagements heading, with its title, its years, its mode and its duration', async ({
   page,
 }) => {
   /* exampleSite/content/work/restauration-pendule.fr.md and .en.md declare kind = 'engagement'
@@ -2144,7 +2144,7 @@ test('the projects section’s page shows, in each language, an engagement (para
   }
 });
 
-test('the projects section’s page lists, in each language, an engagement’s parts ([[params.parts]]) under its description, in their front-matter order, each with its name and its description', async ({
+test('the work section’s page lists, in each language, an engagement’s parts ([[params.parts]]) under its description, in their front-matter order, each with its name and its description', async ({
   page,
 }) => {
   /* exampleSite/content/work/restauration-pendule.fr.md and .en.md give the engagement the
@@ -2216,7 +2216,7 @@ test('the projects section’s page lists, in each language, an engagement’s p
   }
 });
 
-test('the projects section’s page links, in each language, each project’s title to that project’s own page in the same language, for a short project and for an engagement', async ({
+test('the work section’s page links, in each language, each project’s title to that project’s own page in the same language, for a project and for an engagement', async ({
   page,
 }) => {
   const sections = [
@@ -2245,7 +2245,7 @@ test('the projects section’s page links, in each language, each project’s ti
   }
 });
 
-test('on the French projects list, a short project and an engagement whose pages are written each end with a "Voir le détail" link, separate from their title, whose accessible name names the project; following it opens that project’s page', async ({
+test('on the French work list, a project and an engagement whose pages are written each end with a "Voir le détail" link, separate from their title, whose accessible name names the project; following it opens that project’s page', async ({
   page,
 }) => {
   for (const project of LISTED_PROJECTS_WITH_WRITTEN_PAGES) {
@@ -2268,7 +2268,7 @@ test('on the French projects list, a short project and an engagement whose pages
   }
 });
 
-test('on the French projects list, on a phone and on a wide window, each "Voir le détail" link is at least 24 px high (WCAG 2.5.8)', async ({
+test('on the French work list, on a phone and on a wide window, each "Voir le détail" link is at least 24 px high (WCAG 2.5.8)', async ({
   page,
 }) => {
   for (const viewport of [PHONE, WIDE_WINDOW]) {
@@ -2276,7 +2276,7 @@ test('on the French projects list, on a phone and on a wide window, each "Voir l
     await page.goto('/fr/realisations/');
     const where = `${viewport.width}px wide`;
     const links = page.getByRole('main').getByRole('link', { name: 'Voir le détail' });
-    /* The example site's list holds at least a short project and an engagement whose pages are
+    /* The example site's list holds at least a project and an engagement whose pages are
        written, each ending with that link. */
     expect(await links.count(), `${where}: number of "Voir le détail" links on the list`).toBeGreaterThanOrEqual(2);
     for (const [index, link] of (await links.all()).entries()) {
@@ -2288,7 +2288,7 @@ test('on the French projects list, on a phone and on a wide window, each "Voir l
   }
 });
 
-test('on the English projects list, the same short project and engagement each end with a "See details" link whose accessible name names the project; following it opens that project’s English page', async ({
+test('on the English work list, the same project and engagement each end with a "See details" link whose accessible name names the project; following it opens that project’s English page', async ({
   page,
 }) => {
   for (const project of LISTED_PROJECTS_WITH_WRITTEN_PAGES_IN_ENGLISH) {
@@ -2309,7 +2309,7 @@ test('on the English projects list, the same short project and engagement each e
   }
 });
 
-test('the projects section’s page shows, in each language, the site’s author and its footer note above the page heading', async ({
+test('the work section’s page shows, in each language, the site’s author and its footer note above the page heading', async ({
   page,
 }) => {
   /* The author ([params] author) and the footer note of each language ([languages.<lang>.params]
@@ -2344,7 +2344,7 @@ test('the projects section’s page shows, in each language, the site’s author
   }
 });
 
-test('the line above the projects section’s page heading shows, in each language, the "//" marker before the site’s author and its footer note, while assistive technologies get the author and the footer note alone', async ({
+test('the line above the work section’s page heading shows, in each language, the "//" marker before the site’s author and its footer note, while assistive technologies get the author and the footer note alone', async ({
   page,
 }) => {
   /* The author ([params] author) and the footer note of each language ([languages.<lang>.params]
@@ -2374,16 +2374,16 @@ test('the line above the projects section’s page heading shows, in each langua
   }
 });
 
-test.describe('projects section’s page without JavaScript', () => {
+test.describe('work section’s page without JavaScript', () => {
   /* The theme rule: no JavaScript is required to read the content. A script may decode a
      scrambled text or reveal a component: without it, nothing may stay hidden. */
   test.use({ javaScriptEnabled: false });
 
-  test('without JavaScript, the projects section’s page shows, in each language, its title, its intro and the title of each of its projects, in clear and nothing left transparent', async ({
+  test('without JavaScript, the work section’s page shows, in each language, its title, its intro and the title of each of its projects, in clear and nothing left transparent', async ({
     page,
   }) => {
     /* The title and description of exampleSite/content/work/_index.fr.md and _index.en.md, and
-       the titles of the section's four projects in each language, short projects and
+       the titles of the section's four projects in each language, projects and
        engagements alike. */
     const sections = [
       {
@@ -2437,7 +2437,7 @@ test.describe('projects section’s page without JavaScript', () => {
     }
   });
 
-  test('the projects section’s page ends, in each language, with the contact section (anchor #contact) after its projects, showing the contactIntro its front matter sets instead of the home page’s intro, above a form that posts the email, the message and the page’s language to the address the site’s contactAction param gives', async ({
+  test('the work section’s page ends, in each language, with the contact section (anchor #contact) after its projects, showing the contactIntro its front matter sets instead of the home page’s intro, above a form that posts the email, the message and the page’s language to the address the site’s contactAction param gives', async ({
     page,
     baseURL,
   }) => {
@@ -2475,7 +2475,7 @@ test.describe('projects section’s page without JavaScript', () => {
       await expect(section, `contact section on ${address}`).toHaveCount(1);
       await expect(section, `anchor of the contact section on ${address}`).toHaveAttribute('id', 'contact');
 
-      /* It ends the page: after the projects, an engagement and a short project, and nothing of
+      /* It ends the page: after the projects, an engagement and a project, and nothing of
          the main content shows after it. */
       for (const title of projectTitles) {
         const projectHeading = await main.getByRole('heading', { level: 3, name: title, exact: true }).elementHandle();
@@ -2539,7 +2539,7 @@ test.describe('projects section’s page without JavaScript', () => {
   });
 });
 
-test('with JavaScript, sending the filled contact form from the projects section’s page posts it in the background to the contactAction address, without leaving the page, and on a successful answer shows the confirmation in place of the list’s contactIntro', async ({
+test('with JavaScript, sending the filled contact form from the work section’s page posts it in the background to the contactAction address, without leaving the page, and on a successful answer shows the confirmation in place of the list’s contactIntro', async ({
   page,
   baseURL,
 }) => {
@@ -2578,11 +2578,11 @@ test('with JavaScript, sending the filled contact form from the projects section
   ).toBe(true);
 });
 
-test('on the projects section’s page, in each language, the header’s "Contact" link leads to the page’s own contact section (#contact): following it keeps the visitor on the list and brings the heading of that section fully into view, below the sticky header', async ({
+test('on the work section’s page, in each language, the header’s "Contact" link leads to the page’s own contact section (#contact): following it keeps the visitor on the list and brings the heading of that section fully into view, below the sticky header', async ({
   page,
 }) => {
   /* exampleSite/hugo.toml's main menu points its Contact entry at the home page's #contact
-     ('/fr/#contact', '/en/#contact'); the projects list ends with its own contact section. */
+     ('/fr/#contact', '/en/#contact'); the work list ends with its own contact section. */
   for (const address of ['/fr/realisations/', '/en/work/']) {
     await page.goto(address);
     const heading = contactSection(page).getByRole('heading', { level: 2 });
@@ -2609,20 +2609,20 @@ test('on the projects section’s page, in each language, the header’s "Contac
   }
 });
 
-test.describe('projects section of another site, whose projects list sets no contactIntro', () => {
-  test('when the projects list sets no contactIntro param, its contact section shows, in each language, the intro the home page of its language declares', async ({
+test.describe('work section of another site, whose work list sets no contactIntro', () => {
+  test('when the work list sets no contactIntro param, its contact section shows, in each language, the intro the home page of its language declares', async ({
     page,
     context,
   }) => {
-    /* SITE_WITH_A_PROJECTS_LIST_WITHOUT_CONTACT_INTRO: neither projects list sets contactIntro;
+    /* SITE_WITH_A_WORK_LIST_WITHOUT_CONTACT_INTRO: neither work list sets contactIntro;
        each home page declares a violin maker's intro in its own language, unlike the example
        site's clockmaker's intros. */
-    const site = SITE_WITH_A_PROJECTS_LIST_WITHOUT_CONTACT_INTRO;
+    const site = SITE_WITH_A_WORK_LIST_WITHOUT_CONTACT_INTRO;
     const homeIntros = [
       'Ouvert aux commandes de violons et d’altos, neufs ou restaurés. Écrivez-moi pour une visite de l’atelier.',
       'Open to orders for new or restored violins and violas. Write to me to visit the workshop.',
     ];
-    /* The example site's intros: those of its home pages and those its projects list sets. */
+    /* The example site's intros: those of its home pages and those its work list sets. */
     const exampleSiteIntros = [
       'Disponible pour de nouvelles restaurations, à l’atelier ou à domicile. Parlons de votre pendule.',
       'Available for new restorations, at the workshop or at your home. Let us talk about your clock.',
@@ -2655,17 +2655,17 @@ test.describe('projects section of another site, whose projects list sets no con
   });
 });
 
-test.describe('projects section of another site, whose home pages declare no contact intro', () => {
-  test('when the home page of its language declares no contact intro, the projects list shows no contact section, in each language, even when it sets its own contactIntro param, and keeps its projects', async ({
+test.describe('work section of another site, whose home pages declare no contact intro', () => {
+  test('when the home page of its language declares no contact intro, the work list shows no contact section, in each language, even when it sets its own contactIntro param, and keeps its projects', async ({
     page,
     context,
   }) => {
     /* SITE_WITH_HOME_PAGES_WITHOUT_CONTACT_INTRO: the French home page has no contact params, the
-       English one contact params without an intro. The projects lists are the example site's,
+       English one contact params without an intro. The work lists are the example site's,
        whose content/work/_index.fr.md and _index.en.md each set a contactIntro, which must not
        bring the section back. */
     const site = SITE_WITH_HOME_PAGES_WITHOUT_CONTACT_INTRO;
-    /* The example site's intros: those of its home pages and those its projects lists set. */
+    /* The example site's intros: those of its home pages and those its work lists set. */
     const intros = [
       'Disponible pour de nouvelles restaurations, à l’atelier ou à domicile. Parlons de votre pendule.',
       'Available for new restorations, at the workshop or at your home. Let us talk about your clock.',
@@ -2707,14 +2707,14 @@ test.describe('projects section of another site, whose home pages declare no con
   });
 });
 
-test.describe('section of another site that is not the projects list, setting a contactIntro param', () => {
-  test('a section page other than the projects list shows no contact section, in each language, even when it sets its own contactIntro param, while the projects list of the same site shows one', async ({
+test.describe('section of another site that is not the work list, setting a contactIntro param', () => {
+  test('a section page other than the work list shows no contact section, in each language, even when it sets its own contactIntro param, while the work list of the same site shows one', async ({
     page,
     context,
   }) => {
     /* SITE_WITH_A_SECTION_SETTING_A_CONTACT_INTRO: the example site, whose home pages declare a
        contact intro, plus a journal/ section whose pages each set a contactIntro. Only the
-       absence of the contact section on the journal can tell it from the projects list. */
+       absence of the contact section on the journal can tell it from the work list. */
     const site = SITE_WITH_A_SECTION_SETTING_A_CONTACT_INTRO;
     const journalIntros = [
       'Une question sur ces notes ? Écrivez-moi depuis le journal.',
@@ -2727,7 +2727,7 @@ test.describe('section of another site that is not the projects list, setting a 
         { journal: '/fr/journal/', projectsList: '/fr/realisations/' },
         { journal: '/en/journal/', projectsList: '/en/work/' },
       ]) {
-        /* The projects list of the same site still ends with the contact section… */
+        /* The work list of the same site still ends with the contact section… */
         const listUrl = `${site.origin}${projectsList}`;
         expect((await page.goto(listUrl))?.status(), listUrl).toBe(200);
         await expect(contactSection(page), `contact section on ${listUrl}`).toHaveCount(1);
@@ -2752,7 +2752,7 @@ test.describe('section of another site that is not the projects list, setting a 
   });
 });
 
-test.describe('projects section of another site, named by its workSection site param instead of work, holding projects of one kind only in each language', () => {
+test.describe('work section of another site, named by its workSection site param instead of work, holding projects of one kind only in each language', () => {
   let siteDirectory: string;
   test.beforeAll(() => {
     siteDirectory = buildSite(SITE_WITH_PROJECTS_OF_ONE_KIND_PER_LANGUAGE);
@@ -2801,15 +2801,15 @@ test.describe('projects section of another site, named by its workSection site p
     }
   });
 
-  test('with workSection naming another section, that section’s page is the projects list, and the page of the work/ section, no longer the configured one, lists no project', async ({
+  test('with workSection naming another section, that section’s page is the work list, and the page of the work/ section, no longer the configured one, lists no project', async ({
     page,
     context,
   }) => {
     /* tests/fixtures/one-kind-per-language/hugo.toml names ateliers/ in workSection; the
        example site's work/ section, whose projects all declare a valid kind, is still built,
-       in both languages. Only the configured section's page is the projects list: there, its
+       in both languages. Only the configured section's page is the work list: there, its
        project is shown under a group heading, so that a site with no list at all does not pass.
-       The page of work/ is still published, with its own title, but is no projects list: no
+       The page of work/ is still published, with its own title, but is no work list: no
        group, no project, none of its pages' titles. Both languages, so that a list dropped in one
        language only does not pass. */
     const site = SITE_WITH_PROJECTS_OF_ONE_KIND_PER_LANGUAGE;
@@ -2873,7 +2873,7 @@ test.describe('projects section of another site, named by its workSection site p
   });
 });
 
-test.describe('projects section of another site, holding several weighted projects of each kind', () => {
+test.describe('work section of another site, holding several weighted projects of each kind', () => {
   let siteDirectory: string;
   test.beforeAll(() => {
     siteDirectory = buildSite(SITE_WITH_PROJECTS_ORDERED_BY_WEIGHT);
@@ -2918,24 +2918,24 @@ test.describe('projects section of another site, holding several weighted projec
   });
 });
 
-test.describe('projects section of another site, holding short projects only, followed by its contact section', () => {
+test.describe('work section of another site, holding projects only, followed by its contact section', () => {
   let siteDirectory: string;
   test.beforeAll(() => {
-    siteDirectory = buildSite(SITE_WITH_SHORT_PROJECTS_ONLY_AND_CONTACT);
+    siteDirectory = buildSite(SITE_WITH_PROJECTS_ONLY_AND_CONTACT);
   });
   test.afterAll(() => {
     removeDirectory(siteDirectory);
   });
 
-  test('on a projects list with only short projects, the heading of the group "Projets" shows the section number "01 //" and the heading of the contact section after it "02 //", while assistive technologies get the titles alone', async ({
+  test('on a work list with only projects, the heading of the group "Projets" shows the section number "01 //" and the heading of the contact section after it "02 //", while assistive technologies get the titles alone', async ({
     page,
     context,
   }) => {
-    /* tests/fixtures/projects-and-contact/content/ateliers/ holds two short projects and no
-       engagement, and its home page declares a contact intro: the list shows the short projects'
+    /* tests/fixtures/projects-and-contact/content/ateliers/ holds two projects and no
+       engagement, and its home page declares a contact intro: the list shows the projects'
        group, the first numbered section, then the contact section. The group heading is found by
        its name, the only handle it has. */
-    const site = SITE_WITH_SHORT_PROJECTS_ONLY_AND_CONTACT;
+    const site = SITE_WITH_PROJECTS_ONLY_AND_CONTACT;
     await serveSite(context, site, siteDirectory);
     await page.goto(`${site.origin}/fr/ateliers/`);
     const main = page.getByRole('main');
@@ -2947,7 +2947,7 @@ test.describe('projects section of another site, holding short projects only, fo
     /* On screen: the first number, then the group's title; the next number, then "Contact" (its
        case left to the stylesheet). For assistive technologies, the titles alone. */
     await expect
-      .poll(() => displayedText(groupHeading), 'text displayed by the short projects heading')
+      .poll(() => displayedText(groupHeading), 'text displayed by the projects heading')
       .toMatch(/^01 ?\/\/ ?Projets$/i);
     await expect
       .poll(() => displayedText(contactHeading), 'text displayed by the contact heading')
@@ -2957,23 +2957,23 @@ test.describe('projects section of another site, holding short projects only, fo
   });
 });
 
-test.describe('projects section of another site, holding no project, followed by its contact section', () => {
+test.describe('work section of another site, holding no project, followed by its contact section', () => {
   let siteDirectory: string;
   test.beforeAll(() => {
-    siteDirectory = buildSite(SITE_WITH_AN_EMPTY_PROJECTS_LIST_AND_CONTACT);
+    siteDirectory = buildSite(SITE_WITH_AN_EMPTY_WORK_LIST_AND_CONTACT);
   });
   test.afterAll(() => {
     removeDirectory(siteDirectory);
   });
 
-  test('on a projects list with no project, the heading of its contact section, the only numbered section, shows the section number "01 //", while assistive technologies get the title alone', async ({
+  test('on a work list with no project, the heading of its contact section, the only numbered section, shows the section number "01 //", while assistive technologies get the title alone', async ({
     page,
     context,
   }) => {
     /* tests/fixtures/empty-work-list-and-contact/content/ateliers/ holds no project, and its
        home page declares a contact intro: the list shows no project group, only the contact
        section, which is then the first numbered section. */
-    const site = SITE_WITH_AN_EMPTY_PROJECTS_LIST_AND_CONTACT;
+    const site = SITE_WITH_AN_EMPTY_WORK_LIST_AND_CONTACT;
     await serveSite(context, site, siteDirectory);
     await page.goto(`${site.origin}/fr/ateliers/`);
     const main = page.getByRole('main');
@@ -2992,7 +2992,7 @@ test.describe('projects section of another site, holding no project, followed by
   });
 });
 
-test.describe('projects section of another site, holding engagements only, followed by its contact section', () => {
+test.describe('work section of another site, holding engagements only, followed by its contact section', () => {
   let siteDirectory: string;
   test.beforeAll(() => {
     siteDirectory = buildSite(SITE_WITH_ENGAGEMENTS_ONLY_AND_CONTACT);
@@ -3001,7 +3001,7 @@ test.describe('projects section of another site, holding engagements only, follo
     removeDirectory(siteDirectory);
   });
 
-  test('on a projects list with engagements but no short projects, the heading of the contact section after the engagements shows the section number "02 //", while assistive technologies get the title alone', async ({
+  test('on a work list with engagements but no projects, the heading of the contact section after the engagements shows the section number "02 //", while assistive technologies get the title alone', async ({
     page,
     context,
   }) => {
@@ -3027,26 +3027,26 @@ test.describe('projects section of another site, holding engagements only, follo
   });
 });
 
-test.describe('projects section of another site, holding a subsection whose kind cascades to its pages', () => {
+test.describe('work section of another site, holding a subsection whose kind cascades to its pages', () => {
   let siteDirectory: string;
   test.beforeAll(() => {
-    siteDirectory = buildSite(SITE_WITH_A_SUBSECTION_OF_THE_PROJECTS_SECTION_WITH_A_CASCADED_KIND);
+    siteDirectory = buildSite(SITE_WITH_A_SUBSECTION_OF_THE_WORK_SECTION_WITH_A_CASCADED_KIND);
   });
   test.afterAll(() => {
     removeDirectory(siteDirectory);
   });
 
-  test('a page in a subsection of the projects section does not appear on the list', async ({ page, context }) => {
+  test('a page in a subsection of the work section does not appear on the list', async ({ page, context }) => {
     /* tests/fixtures/subsection-with-a-cascaded-kind/content/work/marqueterie/_index.md, titled
        "Pendules marquetées", gives kind = 'project' to itself and to its one page, "Pendule religieuse
        Boulle", through [cascade]. Only the projects that sit directly in work/ belong on the
        list: neither the subsection nor its page, although both carry a kind. The example site's
-       short project "Régulateur de parquet en noyer", directly in work/, is still listed, so
+       project "Régulateur de parquet en noyer", directly in work/, is still listed, so
        that an empty page does not pass. */
-    const site = SITE_WITH_A_SUBSECTION_OF_THE_PROJECTS_SECTION_WITH_A_CASCADED_KIND;
+    const site = SITE_WITH_A_SUBSECTION_OF_THE_WORK_SECTION_WITH_A_CASCADED_KIND;
     await serveSite(context, site, siteDirectory);
     const response = await page.goto(`${site.origin}/fr/realisations/`);
-    expect(response?.status(), 'status of the projects section’s page').toBe(200);
+    expect(response?.status(), 'status of the work section’s page').toBe(200);
     const main = page.getByRole('main');
     const directProject = main.getByRole('heading', { level: 3, name: 'Régulateur de parquet en noyer', exact: true });
     await expect(directProject, 'the title of a project directly in the section').toHaveCount(1);
@@ -3056,18 +3056,18 @@ test.describe('projects section of another site, holding a subsection whose kind
     }
   });
 
-  test('the page of a subsection of the projects section sends the visitor, without JavaScript, to the projects list of its language, and asks search engines not to index it', async ({
+  test('the page of a subsection of the work section sends the visitor, without JavaScript, to the work list of its language, and asks search engines not to index it', async ({
     page,
     context,
     browser,
     viewport,
   }) => {
     /* The subsection marqueterie/, titled "Pendules marquetées" in French and "Marquetry clocks"
-       in English, is not a list of its own: its page sends the visitor on to the projects list of
+       in English, is not a list of its own: its page sends the visitor on to the work list of
        its language, /fr/realisations/ or /en/work/, even without JavaScript. That list is
        recognised by a project sitting directly in work/, "Régulateur de parquet en noyer" or
        "Walnut floor regulator", so that landing on any other page does not pass. */
-    const site = SITE_WITH_A_SUBSECTION_OF_THE_PROJECTS_SECTION_WITH_A_CASCADED_KIND;
+    const site = SITE_WITH_A_SUBSECTION_OF_THE_WORK_SECTION_WITH_A_CASCADED_KIND;
     const languages = [
       {
         subsection: '/fr/realisations/marqueterie/',
@@ -3134,16 +3134,16 @@ test.describe('projects section of another site, holding a subsection whose kind
   });
 });
 
-test.describe('projects section of another site, whose list Hugo does not write, holding a subsection', () => {
+test.describe('work section of another site, whose list Hugo does not write, holding a subsection', () => {
   let siteDirectory: string;
   test.beforeAll(() => {
-    siteDirectory = buildSite(SITE_WITH_A_SUBSECTION_OF_AN_UNWRITTEN_PROJECTS_LIST);
+    siteDirectory = buildSite(SITE_WITH_A_SUBSECTION_OF_AN_UNWRITTEN_WORK_LIST);
   });
   test.afterAll(() => {
     removeDirectory(siteDirectory);
   });
 
-  test('when the projects list is not written ([build] render = "never" or "link"), the page of a subsection of the projects section does not send the visitor anywhere, even without JavaScript', async ({
+  test('when the work list is not written ([build] render = "never" or "link"), the page of a subsection of the work section does not send the visitor anywhere, even without JavaScript', async ({
     browser,
     viewport,
   }) => {
@@ -3153,7 +3153,7 @@ test.describe('projects section of another site, whose list Hugo does not write,
        there: a redirect would lead to a missing page). The subsection marqueterie/ then has
        nowhere to send the visitor: its page stays at its own address, loaded once, its title
        shown. */
-    const site = SITE_WITH_A_SUBSECTION_OF_AN_UNWRITTEN_PROJECTS_LIST;
+    const site = SITE_WITH_A_SUBSECTION_OF_AN_UNWRITTEN_WORK_LIST;
     const subsections = ['/fr/realisations/marqueterie/', '/en/work/marqueterie/'];
     const withoutJavaScript = await browser.newContext({ viewport, javaScriptEnabled: false });
     try {
@@ -3185,10 +3185,10 @@ test.describe('projects section of another site, whose list Hugo does not write,
   });
 });
 
-test.describe('projects section of another site, holding projects whose page Hugo does not write', () => {
+test.describe('work section of another site, holding projects whose page Hugo does not write', () => {
   let siteDirectory: string;
   test.beforeAll(() => {
-    siteDirectory = buildSite(SITE_WITH_PROJECTS_LISTED_WITHOUT_WRITTEN_PAGES);
+    siteDirectory = buildSite(SITE_WITH_WORK_LISTED_WITHOUT_WRITTEN_PAGES);
   });
   test.afterAll(() => {
     removeDirectory(siteDirectory);
@@ -3198,17 +3198,17 @@ test.describe('projects section of another site, holding projects whose page Hug
     page,
     context,
   }) => {
-    /* In tests/fixtures/entries-listed-without-pages/content/work/, a short project and an
-       engagement declare render = 'never' (no address), and a short project and an engagement
+    /* In tests/fixtures/entries-listed-without-pages/content/work/, a project and an
+       engagement declare render = 'never' (no address), and a project and an engagement
        render = 'link' (an address, but nothing written there). Each is still listed, its title
        shown, with no link at all: none in its title, not even an empty one, and none anywhere on
        the page to the address render = 'link' gives it. The example site's projects of both
        kinds, whose pages are written, keep the link in their title, so that a list without any
        link does not pass. */
-    const site = SITE_WITH_PROJECTS_LISTED_WITHOUT_WRITTEN_PAGES;
+    const site = SITE_WITH_WORK_LISTED_WITHOUT_WRITTEN_PAGES;
     await serveSite(context, site, siteDirectory);
     const response = await page.goto(`${site.origin}/fr/realisations/`);
-    expect(response?.status(), 'status of the projects section’s page').toBe(200);
+    expect(response?.status(), 'status of the work section’s page').toBe(200);
     const main = page.getByRole('main');
     const unwrittenProjects = [
       { title: 'Pendulette de voyage', render: 'never' },
@@ -3251,16 +3251,16 @@ test.describe('projects section of another site, holding projects whose page Hug
     page,
     context,
   }) => {
-    /* In tests/fixtures/entries-listed-without-pages/content/work/, a short project and an
-       engagement declare render = 'never' (no address) and a short project and an engagement
+    /* In tests/fixtures/entries-listed-without-pages/content/work/, a project and an
+       engagement declare render = 'never' (no address) and a project and an engagement
        render = 'link' (an address, but nothing written there): their entries are listed, but a
        "Voir le détail" link would lead nowhere, so none ends them. The example site's short
        project and engagement, whose pages are written, keep theirs, so that a list without any
        such link does not pass. */
-    const site = SITE_WITH_PROJECTS_LISTED_WITHOUT_WRITTEN_PAGES;
+    const site = SITE_WITH_WORK_LISTED_WITHOUT_WRITTEN_PAGES;
     await serveSite(context, site, siteDirectory);
     const response = await page.goto(`${site.origin}/fr/realisations/`);
-    expect(response?.status(), 'status of the projects section’s page').toBe(200);
+    expect(response?.status(), 'status of the work section’s page').toBe(200);
     const main = page.getByRole('main');
     const unwrittenProjects = [
       { title: 'Pendulette de voyage', render: 'never' },
@@ -3292,10 +3292,10 @@ test.describe('projects section of another site, holding projects whose page Hug
   });
 });
 
-test.describe('projects section content errors: build failure', () => {
+test.describe('work section content errors: build failure', () => {
   runBuildTestsInOneProjectOnly();
 
-  test('a project of the projects section’s list that declares no kind, or a kind other than "engagement" or "project", makes the site build fail, with an error message that names that project and its language, and gives "project" as a kind it may declare', () => {
+  test('a project of the work section’s list that declares no kind, or a kind other than "engagement" or "project", makes the site build fail, with an error message that names that project and its language, and gives "project" as a kind it may declare', () => {
     /* In tests/fixtures/entries-without-a-valid-kind/content/work/, pendule-sans-genre.md, in
        French only, declares no kind, and comtoise-mal-classee.en.md, in English only, declares
        kind = 'Project', with a capital letter. Rather than a list that silently leaves them out, the
@@ -3303,7 +3303,7 @@ test.describe('projects section content errors: build failure', () => {
        project, through its file name, which every way of referring to the page (its path, its
        file, its address) holds, and the language of its page by its code, as a word that no other
        word follows, whatever the rest of the wording. Each message must also give, in quotes, the
-       kind a short project declares, "project", so that the person knows what to write. Both cases,
+       kind a project declares, "project", so that the person knows what to write. Both cases,
        each in its own language, so that a check for only one of them, or a language written in the
        template, does not pass. Only the
        projects on the list are concerned: neither the page of the subsection atelier/,
@@ -3343,7 +3343,7 @@ test.describe('projects section content errors: build failure', () => {
   test('with workSection naming another section, a project of that section without a kind makes the site build fail, with an error message that names that project and its language, while a project without a kind in a work/ section that is not the configured one breaks nothing', () => {
     /* Both sites name ateliers/ in workSection and feature no projects on their home pages.
        In tests/fixtures/kindless-entry-in-the-configured-section/content/ateliers/,
-       sablier-sans-genre.md, in French only, declares no kind: it is on the projects list, and the
+       sablier-sans-genre.md, in French only, declares no kind: it is on the work list, and the
        person building the site must get a failure with a message that names it, through its file
        name, and the language of its page by its code. In
        tests/fixtures/kindless-entry-outside-the-configured-section/content/, the one project of
@@ -3377,9 +3377,9 @@ test.describe('projects section content errors: build failure', () => {
       .toBe(true);
   });
 
-  test('a short project of the projects section’s list, featured on neither home page, whose page writes its stack as a text rather than a list makes the site build fail, with an error message that names that project, says its stack must be a list and names its language', () => {
+  test('a project of the work section’s list, featured on neither home page, whose page writes its stack as a text rather than a list makes the site build fail, with an error message that names that project, says its stack must be a list and names its language', () => {
     /* In tests/fixtures/listed-materials-as-text/content/work/, carillon-de-poche.md, in French
-       only, and boussole-laiton.en.md, in English only, are short projects whose stack is a single
+       only, and boussole-laiton.en.md, in English only, are projects whose stack is a single
        text ('Laiton, Verre', 'Brass, Glass') rather than a list. Neither home page features them,
        so the check of the featured projects' cards cannot be what reports them: the projects
        section's list must. Rather than a list that shows the text as it is, the person building
@@ -3411,12 +3411,12 @@ test.describe('projects section content errors: build failure', () => {
     }
   });
 
-  test('a short project of the projects section’s list, featured on a home page that is not written, whose page writes its stack as a text rather than a list makes the site build fail, with an error message that names that project, says its stack must be a list and names its language, without a template execution error after it', () => {
+  test('a project of the work section’s list, featured on a home page that is not written, whose page writes its stack as a text rather than a list makes the site build fail, with an error message that names that project, says its stack must be a list and names its language, without a template execution error after it', () => {
     /* tests/fixtures/unrendered-home-featuring-a-stack-as-text/content/_index.en.md, the English
        home page, declares [build] render = 'never' and features work/sextant-laiton, an
-       English-only short project whose stack is a single text, 'Brass', rather than a list. The
+       English-only project whose stack is a single text, 'Brass', rather than a list. The
        home page being not written, the check of the featured projects' cards never runs: the
-       projects section's list must still report that stack. The person building the site must
+       work section's list must still report that stack. The person building the site must
        get a failure with a message, on one line, that names the project through its file name,
        says its stack must be a list, and names the language of its page, en, by its code,
        whatever the rest of the wording, and no Go template execution error that would follow it
@@ -3441,7 +3441,7 @@ test.describe('projects section content errors: build failure', () => {
   });
 });
 
-test.describe('home page of another site, featuring only projects of one subsection of the projects section', () => {
+test.describe('home page of another site, featuring only projects of one subsection of the work section', () => {
   let siteDirectory: string;
   test.beforeAll(() => {
     siteDirectory = buildSite(SITE_WITH_PROJECTS_IN_A_SUBSECTION);
@@ -3450,7 +3450,7 @@ test.describe('home page of another site, featuring only projects of one subsect
     removeDirectory(siteDirectory);
   });
 
-  test('the "Toutes les réalisations" link opens the projects section, not the subsection that holds every featured project', async ({
+  test('the "Toutes les réalisations" link opens the work section, not the subsection that holds every featured project', async ({
     page,
     context,
   }) => {
@@ -3458,14 +3458,14 @@ test.describe('home page of another site, featuring only projects of one subsect
     await serveSite(context, site, siteDirectory);
     /* tests/fixtures/entries-in-a-subsection/content/_index.md features two projects, both in
        content/work/horlogerie/ (title "Horlogerie", published at /fr/realisations/horlogerie/). */
-    /* The subsection's page redirects to the projects list with a meta refresh: opened in a page
+    /* The subsection's page redirects to the work list with a meta refresh: opened in a page
        of its own, closed before the next navigation, its refresh cannot interrupt that one. */
     const subsectionPage = await context.newPage();
     const subsectionResponse = await subsectionPage.goto(`${site.origin}/fr/realisations/horlogerie/`);
     await subsectionPage.close();
     expect(subsectionResponse?.status(), 'status of the subsection page').toBe(200);
     await page.goto(`${site.origin}/fr/`);
-    const section = projectsSection(page);
+    const section = selectedWorkSection(page);
     await expect(section.getByRole('article')).toHaveCount(2);
     const link = section.getByRole('link', { name: 'Toutes les réalisations', exact: true });
     await expect(link).toHaveCount(1);
@@ -3476,7 +3476,7 @@ test.describe('home page of another site, featuring only projects of one subsect
   });
 });
 
-test.describe('home page of another site, featuring projects of the projects section and of one of its subsections', () => {
+test.describe('home page of another site, featuring projects of the work section and of one of its subsections', () => {
   let siteDirectory: string;
   test.beforeAll(() => {
     siteDirectory = buildSite(SITE_WITH_PROJECTS_IN_THE_SECTION_AND_A_SUBSECTION);
@@ -3485,7 +3485,7 @@ test.describe('home page of another site, featuring projects of the projects sec
     removeDirectory(siteDirectory);
   });
 
-  test('with featured projects in the projects section and in one of its subsections, the "Toutes les réalisations" link shows and opens the projects section', async ({
+  test('with featured projects in the work section and in one of its subsections, the "Toutes les réalisations" link shows and opens the work section', async ({
     page,
     context,
   }) => {
@@ -3497,7 +3497,7 @@ test.describe('home page of another site, featuring projects of the projects sec
     const subsectionResponse = await page.goto(`${site.origin}/fr/realisations/marine/`);
     expect(subsectionResponse?.status(), 'status of the subsection page').toBe(200);
     await page.goto(`${site.origin}/fr/`);
-    const section = projectsSection(page);
+    const section = selectedWorkSection(page);
     await expect(section.getByRole('article')).toHaveCount(2);
     const link = section.getByRole('link', { name: 'Toutes les réalisations', exact: true });
     await expect(link).toHaveCount(1);
@@ -3524,7 +3524,7 @@ test.describe('home page of another site, whose workSection param names the sect
     try {
       await serveSite(context, site, siteDirectory);
       await page.goto(`${site.origin}/fr/`);
-      const section = projectsSection(page);
+      const section = selectedWorkSection(page);
       await expect(section.getByRole('article')).toHaveCount(2);
       const link = section.getByRole('link', { name: 'Toutes les réalisations', exact: true });
       await expect(link).toHaveCount(1);
@@ -3552,7 +3552,7 @@ test.describe('home page of another site, whose workSection param names the sect
     try {
       await serveSite(context, site, siteDirectory);
       await page.goto(`${site.origin}/fr/`);
-      const section = projectsSection(page);
+      const section = selectedWorkSection(page);
       await expect(section.getByRole('article')).toHaveCount(2);
       const link = section.getByRole('link', { name: 'Toutes les réalisations', exact: true });
       await expect(link).toHaveCount(1);
@@ -3800,7 +3800,7 @@ test.describe('workSection site param that names no section: build failure', () 
        'work.md', the file name of a page rather than the name of a section; its
        content/_index.md features 'work/horloge-astronomique' and 'work/regulateur-noyer',
        two projects of the example site's work/ section. Hugo's GetPage resolves '/work.md'
-       to the projects section, but the param is not that section's name, and featured projects are
+       to the work section, but the param is not that section's name, and featured projects are
        compared with the param through their section's name: the person building the site must get
        the error message that names the workSection param, quotes its value as Go's %q does
        ("work.md") and says it names no section, whatever the rest of the wording, and no error
@@ -3827,9 +3827,9 @@ test.describe('workSection site param that names no section: build failure', () 
 
   test('a workSection site param that leads to a top-level section through a path makes the site build fail with the error message that it names no section and quotes its value, and no error message saying it names a subsection', () => {
     /* tests/fixtures/index-file-param/hugo.toml sets workSection = 'work/_index.md', the
-       path of the projects section's own page rather than the name of a section, and keeps the
+       path of the work section's own page rather than the name of a section, and keeps the
        example site's home pages, which feature projects of work/. Hugo's GetPage resolves
-       '/work/_index.md' to the top-level projects section, so the value holds a slash without
+       '/work/_index.md' to the top-level work section, so the value holds a slash without
        naming a subsection: telling the person building the site that it names one, and that it
        must name a top-level section, would leave them puzzled, since projects is one. The message
        must name the workSection param, quote its value as Go's %q does ("work/_index.md")
@@ -3985,7 +3985,7 @@ test.describe('workSection site param that names no section, a subsection or has
 
   test('an invalid workSection site param is reported once for the whole build, although both home pages and both list pages check it, and still once when no home page is rendered to check it', () => {
     /* The workSection param belongs to the site, not to a language, and the section pages use
-       it to tell which section is the projects list: with an invalid value, they must not quietly
+       it to tell which section is the work list: with an invalid value, they must not quietly
        fall back to projects, so they check it as the home pages do. On the bilingual example site,
        that makes four pages checking the same param: the person building the site must still get
        a single error message about it. Two sites, with the same invalid value, 'creatons', a
@@ -4024,7 +4024,7 @@ test.describe('home pages of other sites, featuring a project whose section has 
      projects keep theirs. */
   const sites = [
     {
-      site: SITE_WITH_AN_UNPUBLISHED_PROJECTS_SECTION,
+      site: SITE_WITH_AN_UNPUBLISHED_WORK_SECTION,
       sectionPath: '/fr/carnets/',
       projectTitle: 'Pendule œil-de-bœuf',
       projectHasDetailLink: false,
@@ -4058,7 +4058,7 @@ test.describe('home pages of other sites, featuring a project whose section has 
       const sectionResponse = await page.goto(`${site.origin}${sectionPath}`);
       expect(sectionResponse?.status(), `status of ${site.origin}${sectionPath}`).toBe(404);
       await page.goto(`${site.origin}/fr/`);
-      const section = projectsSection(page);
+      const section = selectedWorkSection(page);
       /* …yet the home page still shows the section and the card of the project it features, with
          its "Voir le détail" link when the project's own page is published… */
       const card = cardTitled(section, projectTitle);
@@ -4082,7 +4082,7 @@ test.describe('home pages of other sites, featuring a project whose section has 
     page,
     context,
   }) => {
-    const siteWithoutLink = SITE_WITH_AN_UNPUBLISHED_PROJECTS_SECTION;
+    const siteWithoutLink = SITE_WITH_AN_UNPUBLISHED_WORK_SECTION;
     await serveSite(context, siteWithoutLink, siteDirectories[sites.findIndex(({ site }) => site === siteWithoutLink)]);
     await page.setViewportSize(PHONE);
     /* From the bottom of an element's box (the link's ends with its underline) to the top of the
@@ -4094,7 +4094,7 @@ test.describe('home pages of other sites, featuring a project whose section has 
     /* The example site's home page has the link, below the heading and above the first card. */
     await page.goto('/fr/');
     await page.evaluate(() => document.fonts.ready);
-    const sectionWithLink = projectsSection(page);
+    const sectionWithLink = selectedWorkSection(page);
     const link = sectionWithLink.getByRole('link', { name: 'Toutes les réalisations', exact: true });
     await expect(link).toBeVisible();
     const belowLink = await spaceAboveFirstCard(link, sectionWithLink.getByRole('article').first());
@@ -4102,7 +4102,7 @@ test.describe('home pages of other sites, featuring a project whose section has 
        first card comes right after the heading. */
     await page.goto(`${siteWithoutLink.origin}/fr/`);
     await page.evaluate(() => document.fonts.ready);
-    const section = projectsSection(page);
+    const section = selectedWorkSection(page);
     await expect(section.getByRole('link', { name: 'Toutes les réalisations' })).toHaveCount(0);
     const firstCard = section.getByRole('article').first();
     await expect(firstCard).toBeVisible();
@@ -4114,7 +4114,7 @@ test.describe('home pages of other sites, featuring a project whose section has 
   });
 });
 
-test.describe('home page of another site, featuring a project of an unpublished subsection of a section other than the projects section', () => {
+test.describe('home page of another site, featuring a project of an unpublished subsection of a section other than the work section', () => {
   let siteDirectory: string;
   test.beforeAll(() => {
     siteDirectory = buildSite(SITE_WITH_A_PROJECT_IN_AN_UNPUBLISHED_SUBSECTION_OF_ANOTHER_SECTION);
@@ -4123,7 +4123,7 @@ test.describe('home page of another site, featuring a project of an unpublished 
     removeDirectory(siteDirectory);
   });
 
-  test('the section "Réalisations sélectionnées" shows the card of the project but no "Toutes les réalisations" link, since the published section above its subsection is not the projects section', async ({
+  test('the section "Réalisations sélectionnées" shows the card of the project but no "Toutes les réalisations" link, since the published section above its subsection is not the work section', async ({
     page,
     context,
   }) => {
@@ -4136,11 +4136,11 @@ test.describe('home page of another site, featuring a project of an unpublished 
     const subsectionResponse = await page.goto(`${site.origin}/fr/archives/brouillons/`);
     expect(subsectionResponse?.status(), 'status of the brouillons subsection page').toBe(404);
     await page.goto(`${site.origin}/fr/`);
-    const section = projectsSection(page);
+    const section = selectedWorkSection(page);
     const card = cardTitled(section, 'Carillon de beffroi');
     await expect(card).toHaveCount(1);
     await expect(card).toBeVisible();
-    /* archives/ holds the featured project, but it is not the projects section, work/: no link
+    /* archives/ holds the featured project, but it is not the work section, work/: no link
        claims it lists all the projects. */
     await expect
       .soft(
@@ -4174,7 +4174,7 @@ test.describe('home page of another site, featuring no projects', () => {
     const main = page.getByRole('main');
     const homePageText = 'Accueil fictif sans hero : seul ce texte occupe le corps de la page.';
     await expect(main.getByText(homePageText)).toBeVisible();
-    /* …with no projects section, named or not, even empty, and none of the example site's projects. */
+    /* …with no work section, named or not, even empty, and none of the example site's projects. */
     await expect(page.getByRole('region', { name: 'Réalisations sélectionnées' })).toHaveCount(0);
     await expect(page.getByText('Réalisations sélectionnées')).toHaveCount(0);
     await expect(main.getByRole('region')).toHaveCount(0);
@@ -4235,7 +4235,7 @@ test.describe('home page of another site, featuring a project with long words', 
       description: 'Penduleastronomiqueàquantièmeperpétueléquationdutempsetphasesdelalune',
       stack: 'Laitonrecuitdoréàlamercurepuisrecouvertdunvernisàlagommelaque',
     };
-    const card = cardTitled(projectsSection(page), 'Pendule aux mots longs');
+    const card = cardTitled(selectedWorkSection(page), 'Pendule aux mots longs');
     await expect(card).toHaveCount(1);
     for (const [part, word] of Object.entries(longWords)) {
       await expect(card.getByText(word), `the ${part} holding "${word}"`).toBeVisible();
@@ -4287,7 +4287,7 @@ test.describe('home page of another site, featuring a project with a long title 
     const title = 'Penduleàrépétitiondesquartsetàsonneriegrandeetpetitesansannées';
     const description =
       'Remise en marche d’une Penduleastronomiqueàquantièmeperpétueléquationdutempsetphasesdelalune de l’atelier.';
-    const card = cardTitled(projectsSection(page), title);
+    const card = cardTitled(selectedWorkSection(page), title);
     await expect(card).toHaveCount(1);
     const heading = card.getByRole('heading', { level: 3, name: title, exact: true });
     const descriptionText = card.getByText(description, { exact: true });
@@ -4334,7 +4334,7 @@ test.describe('home page of another site, featuring a project with a long title 
    names the work parameter, in the style of the clients messages, which name the clients
    parameter, and no Go template execution error follows it and buries it in technical jargon.
    The context, if any, starts each assertion message ("with an empty reference"). */
-function expectProjectsBuildError(build: BuildAttempt, context = ''): void {
+function expectWorkBuildError(build: BuildAttempt, context = ''): void {
   const prefix = context ? `${context}, ` : '';
   expect(build.succeeded, `${prefix}the site build should fail`).toBe(false);
   expect(build.errors, `${prefix}the error message should name the work parameter`).toMatch(/\bwork\s+parameter\b/);
@@ -4365,7 +4365,7 @@ test.describe('featured project content errors: build failure', () => {
        front matter, whatever the rest of the wording, and no Go template execution error that
        would follow it and bury it in technical jargon. */
     const build = tryToBuildSite(SITE_WITH_A_FEATURED_PROJECT_NOT_FOUND);
-    expectProjectsBuildError(build);
+    expectWorkBuildError(build);
     expect(build.errors, 'the error message should name the missing page reference').toContain(
       'work/sablier-introuvable',
     );
@@ -4380,8 +4380,8 @@ test.describe('featured project content errors: build failure', () => {
        clients parameter, and says, on that same line, that it must be a list, whatever the rest
        of the wording, and no Go template execution error, about a range over a text, that would
        follow it and bury it in technical jargon. */
-    const build = tryToBuildSite(SITE_WITH_PROJECTS_AS_TEXT);
-    expectProjectsBuildError(build);
+    const build = tryToBuildSite(SITE_WITH_WORK_AS_TEXT);
+    expectWorkBuildError(build);
     expect(build.errors, 'the error message should say the work parameter must be a list').toMatch(
       /\bwork\s+parameter\b.*\blist\b/,
     );
@@ -4390,13 +4390,13 @@ test.describe('featured project content errors: build failure', () => {
   test('a home page whose work parameter is an empty text instead of a list makes the site build fail, with an error message that names the work parameter and says it must be a list, without a template execution error after it', () => {
     /* tests/fixtures/empty-text-instead-of-list/content/_index.md declares work = '', an
        empty text rather than a list of page references. Rather than a home page that quietly
-       leaves out the projects section, as if the parameter were absent, the person building the
+       leaves out the work section, as if the parameter were absent, the person building the
        site must get a failure whose message names the work parameter, in the style of the
        clients messages, which name the clients parameter, and says, on that same line, that it
        must be a list, whatever the rest of the wording, and no Go template execution error that
        would follow it and bury it in technical jargon. */
-    const build = tryToBuildSite(SITE_WITH_PROJECTS_AS_AN_EMPTY_TEXT);
-    expectProjectsBuildError(build);
+    const build = tryToBuildSite(SITE_WITH_WORK_AS_AN_EMPTY_TEXT);
+    expectWorkBuildError(build);
     expect(build.errors, 'the error message should say the work parameter must be a list').toMatch(
       /\bwork\s+parameter\b.*\blist\b/,
     );
@@ -4405,13 +4405,13 @@ test.describe('featured project content errors: build failure', () => {
   test('a home page whose work parameter is false instead of a list makes the site build fail, with an error message that names the work parameter and says it must be a list, without a template execution error after it', () => {
     /* tests/fixtures/false-instead-of-list/content/_index.md declares work = false, a
        boolean rather than a list of page references. Rather than a home page that quietly
-       leaves out the projects section, as if the parameter were absent, the person building the
+       leaves out the work section, as if the parameter were absent, the person building the
        site must get a failure whose message names the work parameter, in the style of the
        clients messages, which name the clients parameter, and says, on that same line, that it
        must be a list, whatever the rest of the wording, and no Go template execution error that
        would follow it and bury it in technical jargon. */
-    const build = tryToBuildSite(SITE_WITH_PROJECTS_AS_FALSE);
-    expectProjectsBuildError(build);
+    const build = tryToBuildSite(SITE_WITH_WORK_AS_FALSE);
+    expectWorkBuildError(build);
     expect(build.errors, 'the error message should say the work parameter must be a list').toMatch(
       /\bwork\s+parameter\b.*\blist\b/,
     );
@@ -4431,16 +4431,16 @@ test.describe('featured project content errors: build failure', () => {
        follows. A French home page and an English one, so that a language written in the template
        does not pass. */
     const cases: { name: string; site: BuiltSite; language: string }[] = [
-      { name: 'a French home page with projects as a text', site: SITE_WITH_PROJECTS_AS_TEXT, language: 'fr' },
+      { name: 'a French home page with work as a text', site: SITE_WITH_WORK_AS_TEXT, language: 'fr' },
       {
-        name: 'an English home page with projects as a text',
-        site: SITE_WITH_AN_ENGLISH_HOME_WITH_PROJECTS_AS_TEXT,
+        name: 'an English home page with work as a text',
+        site: SITE_WITH_AN_ENGLISH_HOME_WITH_WORK_AS_TEXT,
         language: 'en',
       },
     ];
     for (const { name, site, language } of cases) {
       const build = tryToBuildSite(site);
-      expectProjectsBuildError(build, `with ${name}`);
+      expectWorkBuildError(build, `with ${name}`);
       const messages = build.errors.split('\n').filter((line) => /\bwork\s+parameter\b/.test(line));
       expect(messages, `with ${name}, one error message naming the work parameter, in:\n${build.errors}`).toHaveLength(
         1,
@@ -4464,7 +4464,7 @@ test.describe('featured project content errors: build failure', () => {
        counted from 1, "entry 2" and "entry 4", as the clients messages do, so that whoever fills
        in the content finds them. Two tables, so that a hard-coded position does not pass. */
     const build = tryToBuildSite(SITE_WITH_A_FEATURED_PROJECT_AS_MAP);
-    expectProjectsBuildError(build);
+    expectWorkBuildError(build);
     expect(build.errors, 'the error message should give the position of the first table').toMatch(/\bentry\s+2\b/);
     expect(build.errors, 'the error message should give the position of the second table').toMatch(/\bentry\s+4\b/);
   });
@@ -4494,7 +4494,7 @@ test.describe('featured project content errors: build failure', () => {
     ];
     for (const { name, site, position } of cases) {
       const build = tryToBuildSite(site);
-      expectProjectsBuildError(build, `with ${name}`);
+      expectWorkBuildError(build, `with ${name}`);
       expect(build.errors, `with ${name}, the error message should give the position of the blank entry`).toMatch(
         position,
       );
@@ -4511,7 +4511,7 @@ test.describe('featured project content errors: build failure', () => {
        reference, whatever the rest of the wording. A trailing space and a leading tab, so that
        checking only one end, or only the space character, does not pass. */
     const build = tryToBuildSite(SITE_WITH_FEATURED_PROJECT_REFS_PADDED_WITH_WHITESPACE);
-    expectProjectsBuildError(build);
+    expectWorkBuildError(build);
     for (const { name, reference } of [
       { name: 'a trailing space', reference: 'work/restauration-pendule' },
       { name: 'a leading tab', reference: 'work/montre-grande-complication' },
@@ -4533,7 +4533,7 @@ test.describe('featured project content errors: build failure', () => {
        to, whatever the rest of the wording; two positions, so that a hard-coded position does not
        pass. */
     const build = tryToBuildSite(SITE_WITH_FEATURED_PROJECT_REFS_PADDED_WITH_WHITESPACE);
-    expectProjectsBuildError(build);
+    expectWorkBuildError(build);
     for (const { position, reference } of [
       { position: 1, reference: 'work/restauration-pendule' },
       { position: 2, reference: 'work/montre-grande-complication' },
@@ -4556,7 +4556,7 @@ test.describe('featured project content errors: build failure', () => {
        The entry, a lone '/', is looked for on the message's line as a token of its own, between
        spaces, quotes or punctuation, so that the slashes of a file path do not pass for it. */
     const build = tryToBuildSite(SITE_WITH_THE_HOME_PAGE_AS_FEATURED_PROJECT);
-    expectProjectsBuildError(build);
+    expectWorkBuildError(build);
     expect(build.errors, 'the error message should name the entry "/" as written in the front matter').toMatch(
       /\bwork\s+parameter\b.*(?:^|[\s:«"'‘“(])\/(?=$|[\s»"'’”),.;])/m,
     );
@@ -4574,18 +4574,18 @@ test.describe('featured project content errors: build failure', () => {
        file name nor a sentence's full stop pass for it, nor a full stop right after the entry
        for the entry followed by a full stop. */
     const build = tryToBuildSite(SITE_WITH_THE_HOME_PAGE_AS_FEATURED_PROJECT_WRITTEN_AS_A_DOT);
-    expectProjectsBuildError(build);
+    expectWorkBuildError(build);
     expect(build.errors, 'the error message should name the entry "." as written in the front matter').toMatch(
       /\bwork\s+parameter\b.*(?:^|[\s:«"'‘“(])\.(?=$|[\s»"'’”),;])/m,
     );
   });
 
-  test('a home page whose work list references a section page, such as "work", the projects section itself, makes the site build fail, with an error message that names the work parameter and that entry and says it is not a project, without a template execution error after it', () => {
+  test('a home page whose work list references a section page, such as "work", the work section itself, makes the site build fail, with an error message that names the work parameter and that entry and says it is not a project, without a template execution error after it', () => {
     /* tests/fixtures/section-ref/content/_index.md features 'work/restauration-pendule', then
-       'work': the example site's projects section, which exists, so that the check for a page
+       'work': the example site's work section, which exists, so that the check for a page
        not found lets it through, and is not the home page, so that the check for the home page
        lets it through too, but is a section page, no project. Rather than a section with a card
-       of the projects section, the person building the site must get a failure whose message
+       of the work section, the person building the site must get a failure whose message
        names the work parameter, in the style of the clients messages, which name the clients
        parameter, the entry as written in the front matter, and says that it is "not a project",
        whatever the rest of the wording. The entry, 'work', is looked for on the message's line
@@ -4593,7 +4593,7 @@ test.describe('featured project content errors: build failure', () => {
        page reference under work/ does not pass for it; "not a project" is looked for on that
        same line. */
     const build = tryToBuildSite(SITE_WITH_A_SECTION_AS_FEATURED_PROJECT);
-    expectProjectsBuildError(build);
+    expectWorkBuildError(build);
     expect(build.errors, 'the error message should name the entry "work" as written in the front matter').toMatch(
       /\bwork\s+parameter\b.*[«"'‘“]work[»"'’”]/m,
     );
@@ -4618,7 +4618,7 @@ test.describe('featured project content errors: build failure', () => {
        site also features 'tags', which the next test checks: since its own message says "not a
        project" too, both are looked for on the line that names this entry. */
     const build = tryToBuildSite(SITE_WITH_TAXONOMY_PAGES_AS_FEATURED_PROJECTS);
-    expectProjectsBuildError(build);
+    expectWorkBuildError(build);
     expect(
       build.errors,
       'the error message should name the entry "tags/horlogerie" as written in the front matter and say it is not a project',
@@ -4640,7 +4640,7 @@ test.describe('featured project content errors: build failure', () => {
        path such as 'tags/horlogerie' does not pass for it; "not a project" is looked for on that
        same line, not on the line of 'tags/horlogerie'. */
     const build = tryToBuildSite(SITE_WITH_TAXONOMY_PAGES_AS_FEATURED_PROJECTS);
-    expectProjectsBuildError(build);
+    expectWorkBuildError(build);
     expect(
       build.errors,
       'the error message should name the entry "tags" as written in the front matter and say it is not a project',
@@ -4662,7 +4662,7 @@ test.describe('featured project content errors: build failure', () => {
        punctuation other than a slash, so that a longer path ending or starting with it does not
        pass for it; "not a project" is looked for on that same line. */
     const build = tryToBuildSite(SITE_WITH_THE_404_PAGE_AS_FEATURED_PROJECT);
-    expectProjectsBuildError(build);
+    expectWorkBuildError(build);
     expect(build.errors, 'the error message should name the entry "/404" as written in the front matter').toMatch(
       /\bwork\s+parameter\b.*(?:^|[\s:«"'‘“(])\/404(?=$|[\s»"'’”),.;])/m,
     );
@@ -4786,7 +4786,7 @@ test.describe('featured project content errors: build failure', () => {
        directions, so that a message naming a language written in the template does not pass. */
     for (const { name, site, language } of HOME_PAGES_FEATURING_AN_UNTRANSLATED_PROJECT) {
       const build = tryToBuildSite(site);
-      expectProjectsBuildError(build, `with ${name}`);
+      expectWorkBuildError(build, `with ${name}`);
       expect(build.errors, `with ${name}, the error message should name the home page's language`).toMatch(
         new RegExp(languageCodePattern(language), 'u'),
       );
@@ -4861,7 +4861,7 @@ test.describe('featured project content errors: build failure', () => {
   ];
 
   test("a home page whose work list holds an entry that is not a reference, a blank one, a padded one, or one that references a page that is not a project makes the site build fail, with an error message that names the home page's language, for French home pages and for an English one", () => {
-    /* A bilingual site has a home page per language, each with its own projects list: an error
+    /* A bilingual site has a home page per language, each with its own work list: an error
        message that does not say which language's home page holds the bad entry leaves the person
        building the site to look for it in every content/_index.<language>.md file. The message
        for a page that cannot be found already names the home page's language by its code (fr,
@@ -4878,7 +4878,7 @@ test.describe('featured project content errors: build failure', () => {
       for (const { name, site, linePattern } of sites) {
         if (!builds.has(site)) builds.set(site, tryToBuildSite(site));
         const build = builds.get(site)!;
-        expectProjectsBuildError(build, `with ${name}`);
+        expectWorkBuildError(build, `with ${name}`);
         expect(
           build.errors,
           `with ${name}, the error message on that entry should name the home page's language, ${language}`,
@@ -4898,7 +4898,7 @@ test.describe('featured project content errors: build failure', () => {
        passed (expired) — whatever the rest of the wording, and no Go template execution error
        must follow it and bury it in technical jargon. */
     const build = tryToBuildSite(SITE_WITH_A_DRAFT_FEATURED_PROJECT);
-    expectProjectsBuildError(build);
+    expectWorkBuildError(build);
     expect(build.errors, 'the error message should name the unpublished page reference').toContain(
       'work/pendule-portique',
     );
@@ -4922,7 +4922,7 @@ test.describe('featured project content errors: build failure', () => {
        page), whatever the rest of the wording. "cannot be found" alone does not count: it states
        the failure, not its cause. */
     const build = tryToBuildSite(SITE_WITH_A_FEATURED_PROJECT_NOT_FOUND);
-    expectProjectsBuildError(build);
+    expectWorkBuildError(build);
     expect(build.errors, 'the error message should give a project that does not exist as a possible cause').toMatch(
       /\b(?:not|n['’]t)\s+exist|\bnon-?existent\b|\bno\s+such\b/i,
     );
@@ -4939,7 +4939,7 @@ test.describe('featured project content errors: build failure', () => {
        that same line, give a typo in the reference (typo, misspelled) as a possible cause,
        whatever the rest of the wording. */
     const build = tryToBuildSite(SITE_WITH_A_FEATURED_PROJECT_NOT_FOUND);
-    expectProjectsBuildError(build);
+    expectWorkBuildError(build);
     expect(
       build.errors,
       'the work error message that cites the missing reference should give a typo as a possible cause',
@@ -4955,7 +4955,7 @@ test.describe('featured project content errors: build failure', () => {
        [params.hero], whatever the rest of the wording, and no Go template execution error that
        would follow it and bury it in technical jargon. [params] is looked for as written, so that
        [params.hero] alone does not count for it. */
-    const build = tryToBuildSite(SITE_WITH_PROJECTS_UNDER_THE_HERO);
+    const build = tryToBuildSite(SITE_WITH_WORK_UNDER_THE_HERO);
     expect(build.succeeded, 'the site build should fail').toBe(false);
     expect(build.errors, 'one error message should say that work belongs to [params], before [params.hero]').toMatch(
       /^(?=.*\bwork\b)(?=.*\[params\])(?=.*\bbefore\s+\[params\.hero\]).*$/im,

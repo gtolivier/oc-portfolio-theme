@@ -7,7 +7,7 @@ import {
   SITE_WITH_LOGOS_THAT_ARE_NOT_IMAGES,
   SITE_WITH_PROJECT_FACTS_NOT_AS_TEXTS,
   SITE_WITH_PROJECT_FACTS_READ_AS_EMPTY,
-  SITE_WITH_A_SUBSECTION_OF_AN_UNWRITTEN_PROJECTS_LIST,
+  SITE_WITH_A_SUBSECTION_OF_AN_UNWRITTEN_WORK_LIST,
   SITE_WITH_PROJECTS_IN_A_SUBSECTION,
   SITE_WITH_PROJECTS_IN_THE_CONFIGURED_SECTION,
   SITE_WITH_PROJECTS_SHOWING_ONE_LOGO,
@@ -71,7 +71,7 @@ test('on the example site, a project page is served at /fr/realisations/<page>/ 
   }
 });
 
-test('a project page opens with a link back to the projects list of its language, before the project title', async ({
+test('a project page opens with a link back to the work list of its language, before the project title', async ({
   page,
 }) => {
   /* The link's arrow may be decorative: its name is the words alone, or the words after the arrow. */
@@ -853,7 +853,7 @@ test('on a desktop (1280 px), a project page without a logo, a fact or a stack s
   }
 });
 
-test('after its body, a project page shows a link back to the projects list of its language and a "Discuter d’un projet similaire" link (English: "Discuss a similar project") to the contact section of the page', async ({
+test('after its body, a project page shows a link back to the work list of its language and a "Discuter d’un projet similaire" link (English: "Discuss a similar project") to the contact section of the page', async ({
   page,
 }) => {
   /* The example site's horloge-astronomique ends its body with a capture. The links' arrows may be
@@ -881,7 +881,7 @@ test('after its body, a project page shows a link back to the projects list of i
     const comesAfterBody = (link: Element, image: Element | null) =>
       (image!.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 
-    /* The page already opens with a link back to the projects list: this one is the last. */
+    /* The page already opens with a link back to the work list: this one is the last. */
     const backLink = main.getByRole('link', { name: backName }).last();
     await backLink.scrollIntoViewIfNeeded();
     await expect(backLink, `back link after the body on ${url}`).toBeVisible();
@@ -1122,7 +1122,7 @@ test('on a project page, the heading of its contact section shows the marker "//
 });
 
 test.describe('project pages of another site, whose home pages declare no contact intro', () => {
-  test('when the home page of its language declares no contact intro, a project page shows neither the contact section nor the "Discuter d’un projet similaire" link (English: "Discuss a similar project"), even when it sets its own contactIntro param, and keeps its links back to the projects list', async ({
+  test('when the home page of its language declares no contact intro, a project page shows neither the contact section nor the "Discuter d’un projet similaire" link (English: "Discuss a similar project"), even when it sets its own contactIntro param, and keeps its links back to the work list', async ({
     page,
     context,
   }) => {
@@ -1150,7 +1150,7 @@ test.describe('project pages of another site, whose home pages declare no contac
         expect(response?.status(), url).toBe(200);
         const main = page.getByRole('main');
         await expect(main.getByRole('heading', { level: 1 }), `main heading on ${url}`).toBeVisible();
-        /* The page still opens and ends with its links back to the projects list… */
+        /* The page still opens and ends with its links back to the work list… */
         await expect(main.getByRole('link', { name: backName }), `back links on ${url}`).toHaveCount(2);
         /* …but offers no contact: no section, no form, no link to a #contact that would lead nowhere. */
         await expect(
@@ -1167,7 +1167,7 @@ test.describe('project pages of another site, whose home pages declare no contac
   });
 });
 
-test('a page outside the projects section keeps the plain layout, without a link back to the projects list', async ({
+test('a page outside the work section keeps the plain layout, without a link back to the work list', async ({
   page,
 }) => {
   const url = '/fr/page-longue/';
@@ -1181,14 +1181,14 @@ test('a page outside the projects section keeps the plain layout, without a link
 });
 
 test.describe('pages of another site, whose workSection param names the section of its projects', () => {
-  test('the pages of the section named by the workSection param open with the link back to the projects list, and the pages of the work/ section do not', async ({
+  test('the pages of the section named by the workSection param open with the link back to the work list, and the pages of the work/ section do not', async ({
     page,
     context,
   }) => {
     /* tests/fixtures/entries-in-the-configured-section/hugo.toml sets workSection =
        'creations'; its content/creations/ holds two projects, published at
        /fr/creations/<page>/. The example site's work/ section is still built: its pages
-       are no longer project pages, so the link back to the projects list has no place there. */
+       are no longer project pages, so the link back to the work list has no place there. */
     const site = SITE_WITH_PROJECTS_IN_THE_CONFIGURED_SECTION;
     const siteDirectory = buildSite(site);
     const name = /^(←\s*)?Toutes les réalisations$/;
@@ -1216,19 +1216,19 @@ test.describe('pages of another site, whose workSection param names the section 
   });
 });
 
-test.describe('pages of another site, whose projects are filed in a subsection of the projects section', () => {
-  test('the "Toutes les réalisations" link of a project filed in a subsection of the projects section leads to the projects list, not to the subsection', async ({
+test.describe('pages of another site, whose projects are filed in a subsection of the work section', () => {
+  test('the "Toutes les réalisations" link of a project filed in a subsection of the work section leads to the work list, not to the subsection', async ({
     page,
     context,
   }) => {
     /* tests/fixtures/entries-in-a-subsection/content/work/horlogerie/ holds two projects, in
-       a subsection titled "Horlogerie" and published at /fr/realisations/horlogerie/. The projects list
+       a subsection titled "Horlogerie" and published at /fr/realisations/horlogerie/. The work list
        is the example site's content/work/, titled "Réalisations" and published at /fr/realisations/. */
     const site = SITE_WITH_PROJECTS_IN_A_SUBSECTION;
     const siteDirectory = buildSite(site);
     try {
       await serveSite(context, site, siteDirectory);
-      /* The subsection's page redirects to the projects list with a meta refresh: opened in a page
+      /* The subsection's page redirects to the work list with a meta refresh: opened in a page
          of its own, closed before the next navigation, its refresh cannot interrupt that one. */
       const subsectionPage = await context.newPage();
       const subsectionResponse = await subsectionPage.goto(`${site.origin}/fr/realisations/horlogerie/`);
@@ -1242,7 +1242,7 @@ test.describe('pages of another site, whose projects are filed in a subsection o
         .getByRole('link', { name: /^(←\s*)?Toutes les réalisations$/ })
         .first();
       await expect(backLink, `back link on ${url}`).toBeVisible();
-      /* The link itself leads to the projects list: no stop on the subsection's page. */
+      /* The link itself leads to the work list: no stop on the subsection's page. */
       await expect(backLink, `back link on ${url}`).toHaveAttribute('href', '/fr/realisations/');
       await backLink.click();
       await expect(page).toHaveURL(`${site.origin}/fr/realisations/`);
@@ -1253,8 +1253,8 @@ test.describe('pages of another site, whose projects are filed in a subsection o
   });
 });
 
-test.describe('pages of another site, whose projects list Hugo does not publish', () => {
-  test('when the projects list is not published ([build] render = "never" or "link"), a project page shows no link back to the projects list, neither above its title nor after its body', async ({
+test.describe('pages of another site, whose work list Hugo does not publish', () => {
+  test('when the work list is not published ([build] render = "never" or "link"), a project page shows no link back to the work list, neither above its title nor after its body', async ({
     page,
     context,
   }) => {
@@ -1262,7 +1262,7 @@ test.describe('pages of another site, whose projects list Hugo does not publish'
        render = 'never' (no address at all) and the English one render = 'link' (an address, but
        nothing written there). The example site's projects still sit directly in work/, with
        their pages: a link back to the list would lead nowhere, or to a missing page. */
-    const site = SITE_WITH_A_SUBSECTION_OF_AN_UNWRITTEN_PROJECTS_LIST;
+    const site = SITE_WITH_A_SUBSECTION_OF_AN_UNWRITTEN_WORK_LIST;
     const siteDirectory = buildSite(site);
     try {
       await serveSite(context, site, siteDirectory);

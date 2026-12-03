@@ -4,13 +4,13 @@
 {{ partialCached "head/css.html" . }}
 {{ partialCached "head/js.html" . }}
 {{- $isErrorPage := partial "is-error-page.html" . }}
-{{- /* A subsection of the projects section is not a list of its own: it sends the visitor to the projects list. */}}
+{{- /* A subsection of the work section is not a list of its own: it sends the visitor to the work list. */}}
 {{- $isWorkSubsection := and .IsSection (not .Parent.IsHome) (eq .Section (partialCached "work/section.html" . site.Language.Lang).name) }}
-{{- /* Neither the error page nor a projects subsection has content of its own: both stay out of search engines. */}}
+{{- /* Neither the error page nor a work subsection has content of its own: both stay out of search engines. */}}
 {{- if or $isErrorPage $isWorkSubsection }}
 <meta name="robots" content="noindex">
 {{- end }}
-{{- /* Only a projects subsection sends the visitor to the projects list, and only when Hugo writes that list: otherwise there is nowhere to send them. */}}
+{{- /* Only a work subsection sends the visitor to the work list, and only when Hugo writes that list: otherwise there is nowhere to send them. */}}
 {{- if and $isWorkSubsection (partial "is-published.html" .FirstSection) }}
 <meta http-equiv="refresh" content="0; url={{ .FirstSection.RelPermalink }}">
 {{- end }}

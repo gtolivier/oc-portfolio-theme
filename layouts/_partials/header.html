@@ -6,7 +6,7 @@
 <nav>
   {{- $contactAnchor := "#contact" }}
   {{- $homeContactURL := printf "%s%s" site.Home.RelPermalink $contactAnchor }}
-  {{- /* The projects list and each project's page end with their own contact section, when contact.html renders one: the Contact entry pointing at the home page's contact section stays on the page. */}}
+  {{- /* The work list and each project's page end with their own contact section, when contact.html renders one: the Contact entry pointing at the home page's contact section stays on the page. */}}
   {{- $endsWithContactSection := or (partial "work/is-list.html" $page) (partial "work/is-entry.html" $page) }}
   {{- $hasOwnContactSection := and $endsWithContactSection (partialCached "contact.html" (dict "home" site.Home) site.Language.Lang) }}
   {{- range site.Menus.main }}

@@ -49,7 +49,7 @@ import {
   SITE_WITH_A_HERO_BUTTON_AS_A_SINGLE_TABLE,
   SITE_WITH_HERO_BUTTONS_AS_AN_EMPTY_TEXT,
   SITE_WITH_HERO_BUTTONS_AS_FALSE,
-  SITE_WITH_CLIENTS_AND_PROJECTS_UNDER_HERO_BUTTONS,
+  SITE_WITH_CLIENTS_AND_WORK_UNDER_HERO_BUTTONS,
   SITE_WITH_A_TEXT_AS_THE_SECOND_HERO_BUTTON,
   SITE_WITH_HERO_BUTTON_URLS_AS_A_NUMBER_AND_A_TABLE,
   SITE_WITH_HERO_BUTTON_LABELS_AS_A_NUMBER_AND_A_TABLE,
@@ -2834,7 +2834,7 @@ test.describe('hero content errors: build failure', () => {
        template execution error should follow them. [params] is looked for as written, so that
        [params.hero] alone does not count for it; the language as a word that no other word
        follows. */
-    const build = tryToBuildSite(SITE_WITH_CLIENTS_AND_PROJECTS_UNDER_HERO_BUTTONS);
+    const build = tryToBuildSite(SITE_WITH_CLIENTS_AND_WORK_UNDER_HERO_BUTTONS);
     expect(build.succeeded, 'the site build should fail').toBe(false);
     const cases = [
       { position: 1, key: 'clients', otherPosition: 2, otherKey: 'work' },

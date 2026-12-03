@@ -152,11 +152,11 @@ test('served under /portfolio/, the "Contact" link of the header leads to /portf
   }
 });
 
-test('served under /portfolio/, the "Contact" link of the header leads, on the projects list, to the list’s own contact section (#contact), and on the error page, to /portfolio/{lang}/#contact, in French and in English', async ({
+test('served under /portfolio/, the "Contact" link of the header leads, on the work list, to the list’s own contact section (#contact), and on the error page, to /portfolio/{lang}/#contact, in French and in English', async ({
   page,
 }) => {
   /* exampleSite/hugo.toml's main menu points its Contact entry at the home page's #contact
-     ('/fr/#contact', '/en/#contact'); the projects list ends with its own contact section,
+     ('/fr/#contact', '/en/#contact'); the work list ends with its own contact section,
      the error page has none. Under a subpath, `hugo server` answers every unknown address with
      the default language's error page, so the error pages are opened at their own addresses. */
   for (const { address, href, reached } of [
@@ -193,7 +193,7 @@ test('only the navigation link of the current page is marked as the current page
   }
 });
 
-test('on the projects list page, in French and in English, only the Work navigation link is marked as the current page', async ({
+test('on the work list page, in French and in English, only the Work navigation link is marked as the current page', async ({
   page,
 }) => {
   for (const { url, names, current } of [

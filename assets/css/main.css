@@ -935,7 +935,7 @@ tick-field > canvas {
   }
 }
 
-/* The frame the home page's sections share, the projects list page's groups
+/* The frame the home page's sections share, the work list page's groups
    and a project page's body: the page gutter, wider on a screen wide enough
    to centre the content within the sections' maximum width. */
 .selected-work,
@@ -971,7 +971,7 @@ tick-field > canvas {
    text keeps it out of the heading's accessible name, and so out of the
    region's. Only each section's own heading counts it, so that the sections
    are listed once and a heading nested further in does not shift them. Each
-   section, and each group of the projects list page, sets its colour. */
+   section, and each group of the work list page, sets its colour. */
 main {
   counter-reset: page-section;
 }
@@ -986,7 +986,7 @@ main {
   color: var(--section-number-color);
 }
 
-/* Dark section, below the light projects section. Each part is a direct
+/* Dark section, below the light work section. Each part is a direct
    child, spaced by its top margin, so that a part left out leaves no gap. */
 .background {
   --section-number-color: var(--color-accent);
@@ -1233,7 +1233,7 @@ main {
 
 /* Underlined links, each a flex or grid item, so min-height applies:
    minimum target size (WCAG 2.5.8). The text sits at the bottom of that
-   height, so the underline stays 2px below it. The projects list's entries
+   height, so the underline stays 2px below it. The work list's entries
    end with the cards' link. */
 .all-work-link,
 :is(.work-card, .engagement, .project) > .work-link {
@@ -1357,7 +1357,7 @@ main {
 }
 
 /* As wide as its text, so is its underline, both in the colour of the text
-   around it: paper on a card or a short project, ink on an engagement. */
+   around it: paper on a card or a project, ink on an engagement. */
 :is(.work-card, .engagement, .project) > .work-link {
   justify-self: start;
   border-bottom: var(--link-underline-width) solid currentColor;
@@ -1652,8 +1652,8 @@ main {
   white-space: nowrap;
 }
 
-/* The projects list page: a hero on the tick field, then the engagements on
-   paper and the short projects on ink. */
+/* The work list page: a hero on the tick field, then the engagements on
+   paper and the projects on ink. */
 .page-hero {
   display: block;
   padding: 48px var(--page-gutter) 56px;
@@ -1772,7 +1772,7 @@ main {
   }
 }
 
-/* The contact section that ends the projects list keeps the home page's look,
+/* The contact section that ends the work list keeps the home page's look,
    a little tighter from 768 px, as in the mockup; on a phone, the home page's
    values. The section follows the list's hero, even when the list is empty;
    a project page's hero is work-hero. */
@@ -1803,7 +1803,7 @@ main {
   margin-top: 8px;
 }
 
-/* In a short project, a flex column, it ends the card whatever fields come
+/* In a project, a flex column, it ends the card whatever fields come
    before it, so that the links of one row line up, and stays as wide as its
    text. */
 .project > .work-link {
@@ -1947,7 +1947,7 @@ main {
   }
 }
 
-/* Short projects: cards on a grid, 1 px lines between and around them. The
+/* Projects: cards on a grid, 1 px lines between and around them. The
    grid's 1 px gap and padding only leave room for the lines, which the cards
    draw themselves (below); the grid paints nothing. */
 .project-grid {
@@ -1995,7 +1995,7 @@ main {
   color: rgb(var(--color-paper-channels) / 0.75);
 }
 
-/* A project page: a hero on the tick field, like the projects list page's,
+/* A project page: a hero on the tick field, like the work list page's,
    then the facts and the body on paper, then the contact section on ink.
    The error page's link home, below its message, looks like the project
    page's link back. */
@@ -2194,7 +2194,7 @@ main {
   padding-left: 18px;
 }
 
-/* Decorative, as the projects list page's markers are. */
+/* Decorative, as the work list page's markers are. */
 .work-body ul > li::before {
   content: '>' / '';
   position: absolute;
@@ -2221,7 +2221,7 @@ main {
   height: auto;
 }
 
-/* After the body: the link back to the projects list, and the link to the
+/* After the body: the link back to the work list, and the link to the
    contact section at the other end of the row. */
 .work-links {
   display: flex;

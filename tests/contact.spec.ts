@@ -320,7 +320,7 @@ async function expectContactFieldBordersToStandOut(page: Page, address: string):
   }
 }
 
-test('on paper, on the home page and on the projects list, the border of each contact field contrasts at least 3:1 with the section’s background and with the field’s own background, at rest and when focused', async ({
+test('on paper, on the home page and on the work list, the border of each contact field contrasts at least 3:1 with the section’s background and with the field’s own background, at rest and when focused', async ({
   page,
 }) => {
   /* WCAG 1.4.11 (non-text contrast): a field's edge is what tells a visitor where to type, so it
@@ -393,7 +393,7 @@ async function expectContactFieldTextsToBeReadable(page: Page, address: string):
   }
 }
 
-test('on paper, on the home page and on the projects list, the label of each contact field contrasts at least 4.5:1 with the section’s background, and its placeholder and the text typed in it at least 4.5:1 with the field’s own background, at rest and when focused', async ({
+test('on paper, on the home page and on the work list, the label of each contact field contrasts at least 4.5:1 with the section’s background, and its placeholder and the text typed in it at least 4.5:1 with the field’s own background, at rest and when focused', async ({
   page,
 }) => {
   /* WCAG 1.4.3 (text contrast): a field's label, the example its placeholder gives and what the

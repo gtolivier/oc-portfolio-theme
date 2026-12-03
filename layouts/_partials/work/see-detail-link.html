@@ -1,4 +1,4 @@
-{{- /* The "see detail" link that ends a project's entry, on the home page and on the projects list, in one place so that every entry offers the same link. Its context is the project page. Every entry shows the same text, so its accessible name also names the project; the arrow is decorative. No link when Hugo does not write the project's page: it would lead nowhere. The output carries no surrounding whitespace: the caller places it. */ -}}
+{{- /* The "see detail" link that ends a project's entry, on the home page and on the work list, in one place so that every entry offers the same link. Its context is the project page. Every entry shows the same text, so its accessible name also names the project; the arrow is decorative. No link when Hugo does not write the project's page: it would lead nowhere. The output carries no surrounding whitespace: the caller places it. */ -}}
 {{- if partial "is-published.html" . -}}
 {{- $seeDetail := i18n "seeDetail" -}}
 <a class="work-link" href="{{ .RelPermalink }}" aria-label="{{ $seeDetail }} – {{ .Title }}">{{ $seeDetail }} <span aria-hidden="true">→</span></a>
