@@ -1886,7 +1886,7 @@ test.describe('featured project whose page writes its stack as a text: build fai
       messages,
       `one error message naming the project and saying its stack must be a list, in:\n${build.errors}`,
     ).toHaveLength(1);
-    expect(messages[0], 'the error message should be about the featured projects').toMatch(/\bprojects\b(?!\/)/);
+    expect(messages[0], 'the error message should be about the featured projects').toMatch(/\bwork\b(?!\/)/);
     expect(build.errors, 'no template execution error should follow the error message').not.toMatch(
       TEMPLATE_EXECUTION_ERROR,
     );
@@ -1915,7 +1915,7 @@ test.describe('featured projects whose pages write their stack as an empty text 
         `one error message naming ${project} and saying its stack must be a list, in:\n${build.errors}`,
       ).toHaveLength(1);
       expect(messages[0], `the error message about ${project} should be about the featured projects`).toMatch(
-        /\bprojects\b(?!\/)/,
+        /\bwork\b(?!\/)/,
       );
     }
   });
@@ -4589,7 +4589,7 @@ test.describe('featured project content errors: build failure', () => {
        names the work parameter, in the style of the clients messages, which name the clients
        parameter, the entry as written in the front matter, and says that it is "not a project",
        whatever the rest of the wording. The entry, 'work', is looked for on the message's line
-       between quotes, so that the word projects of the "projects:" prefix, a file path or another
+       between quotes, so that the word work of the "work:" prefix, a file path or another
        page reference under work/ does not pass for it; "not a project" is looked for on that
        same line. */
     const build = tryToBuildSite(SITE_WITH_A_SECTION_AS_FEATURED_PROJECT);
@@ -4933,17 +4933,17 @@ test.describe('featured project content errors: build failure', () => {
        'work/restauration-pendule', an existing page, then 'work/sablier-introuvable', which
        no page answers, in any language, published or not. A reference typed wrong is as common a
        cause as a project that does not exist, and the hero's message for a pageRef that matches
-       no page already names it: a projects message that leaves it out would send the person
+       no page already names it: a work message that leaves it out would send the person
        building the site looking for a missing project or a publishing setting, while the project
-       is right there under another name. The projects message that cites this reference must, on
+       is right there under another name. The work message that cites this reference must, on
        that same line, give a typo in the reference (typo, misspelled) as a possible cause,
        whatever the rest of the wording. */
     const build = tryToBuildSite(SITE_WITH_A_FEATURED_PROJECT_NOT_FOUND);
     expectProjectsBuildError(build);
     expect(
       build.errors,
-      'the projects error message that cites the missing reference should give a typo as a possible cause',
-    ).toMatch(/^(?=.*\bprojects:)(?=.*work\/sablier-introuvable)(?=.*(?:\btypo|\bmisspel)).*$/im);
+      'the work error message that cites the missing reference should give a typo as a possible cause',
+    ).toMatch(/^(?=.*\bwork:)(?=.*work\/sablier-introuvable)(?=.*(?:\btypo|\bmisspel)).*$/im);
   });
 
   test('a home page whose work key is written under [params.hero] makes the site build fail, with an error message that says the work parameter belongs to [params], before [params.hero], without a template execution error after it', () => {

@@ -26,8 +26,8 @@
   {{- with index $.Params .param }}
   {{- $file := . }}
   {{- $logo := $.Resources.Get $file }}
-  {{- if not $logo }}{{ errorf "projects: the %s param of the page %s names %s, which is not an image of its page bundle" $param $.Path $file }}
-  {{- else if ne $logo.MediaType.MainType "image" }}{{ errorf "projects: the %s param of the page %s names %s, which is not an image" $param $.Path $file }}
+  {{- if not $logo }}{{ errorf "work: the %s param of the page %s names %s, which is not an image of its page bundle" $param $.Path $file }}
+  {{- else if ne $logo.MediaType.MainType "image" }}{{ errorf "work: the %s param of the page %s names %s, which is not an image" $param $.Path $file }}
   {{- else }}
   {{- $logos = $logos | append (dict "ownerParam" $ownerParam "owner" $owner "image" $logo) }}
   {{- $shownLogoOwnerParams = $shownLogoOwnerParams | append $ownerParam }}
@@ -41,7 +41,7 @@
   {{- $param := .param }}
   {{- $fact := index $.Params $param }}
   {{- /* YAML reads a fact line left without a value as null, like an omitted key: a fact not filled in. */}}
-  {{- if and (ne $fact nil) (eq (partial "text-problem.html" $fact) "not-text") }}{{ errorf "projects: the %s param of the page %s must be a text (language: %s)" $param $.Path $.Language.Lang }}
+  {{- if and (ne $fact nil) (eq (partial "text-problem.html" $fact) "not-text") }}{{ errorf "work: the %s param of the page %s must be a text (language: %s)" $param $.Path $.Language.Lang }}
   {{- else if and $fact (not (in $shownLogoOwnerParams $param)) }}
   {{- $filledFacts = $filledFacts | append (dict "label" .label "value" $fact) }}
   {{- end }}
