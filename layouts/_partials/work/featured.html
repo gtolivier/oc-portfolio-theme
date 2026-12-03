@@ -17,7 +17,7 @@
 {{- if eq $entryProblem "padded" }}{{ errorf "work: entry %d of the home page's work parameter has a page reference with whitespace at its start or end, which Hugo does not trim (language: %s): %q" $entryNumber $lang $entry }}{{ continue }}{{ end }}
 {{- $page := $.GetPage $entry }}
 {{- if not $page }}{{ errorf "work: the home page's work parameter references a page that cannot be found (language: %s): %q. Possible causes: %s" $lang $entry (partial "page-not-found-causes.html") }}{{ continue }}{{ end }}
-{{- if not $page.IsPage }}{{ errorf "work: the home page's work parameter references %s, which is not a project (language: %s): %q" (index $nonEntryKindWords $page.Kind | default "a page of another type") $lang $entry }}{{ continue }}{{ end }}
+{{- if not $page.IsPage }}{{ errorf "work: the home page's work parameter references %s, which is not a work entry (language: %s): %q" (index $nonEntryKindWords $page.Kind | default "a page of another type") $lang $entry }}{{ continue }}{{ end }}
 {{- if and $sectionIsKnown (ne $page.Section $workSection.name) (partial "is-published.html" $page.Parent) }}{{ errorf "work: the page %q does not live in the %s section, which the home page's work parameter requires (language: %s)" $entry $workSection.asWritten $lang }}{{ continue }}{{ end }}
 {{- if partial "has-custom-build-param.html" $page }}{{ errorf "work: the page %q declares a custom parameter named build, which the theme reads as Hugo's build options (the [build] front matter): rename this parameter (language: %s)" $entry $lang }}{{ continue }}{{ end }}
 {{- if partial "work/report-invalid-stack.html" (dict "page" $page "reference" $entry) }}{{ continue }}{{ end }}

@@ -244,8 +244,8 @@ function entryPositionPattern(position: number): string {
   return `\\bentry\\s+${position}\\b`;
 }
 
-/* The pattern, for a RegExp, of the projects error message on a page that is no project. */
-const NOT_A_PROJECT_PATTERN = '\\bnot\\s+a\\s+project\\b';
+/* The pattern, for a RegExp, of the work error message on a page that is no work entry. */
+const NOT_A_WORK_ENTRY_PATTERN = '\\bnot\\s+a\\s+work\\s+entry\\b';
 
 /* A pattern that matches the text as written, wherever it appears. */
 function containing(text: string): RegExp {
@@ -4548,7 +4548,7 @@ test.describe('featured project content errors: build failure', () => {
   test('a home page whose work list references the home page itself, as "/", makes the site build fail, with an error message that names the work parameter and that entry, without a template execution error after it', () => {
     /* tests/fixtures/self-ref/content/_index.md features 'work/restauration-pendule', then '/':
        a reference to the home page itself, which exists, so that the check for a page not found
-       lets it through, but is no project. Rather than a section with a card of the home page, or
+       lets it through, but is no work entry. Rather than a section with a card of the home page, or
        the Go template execution error today's template raises when it looks up the parent of the
        home page, which has none, the person building the site must get a failure whose message
        names the work parameter, in the style of the clients messages, which name the clients
@@ -4580,94 +4580,94 @@ test.describe('featured project content errors: build failure', () => {
     );
   });
 
-  test('a home page whose work list references a section page, such as "work", the work section itself, makes the site build fail, with an error message that names the work parameter and that entry and says it is not a project, without a template execution error after it', () => {
+  test('a home page whose work list references a section page, such as "work", the work section itself, makes the site build fail, with an error message that names the work parameter and that entry and says it is not a work entry, without a template execution error after it', () => {
     /* tests/fixtures/section-ref/content/_index.md features 'work/restauration-pendule', then
        'work': the example site's work section, which exists, so that the check for a page
        not found lets it through, and is not the home page, so that the check for the home page
-       lets it through too, but is a section page, no project. Rather than a section with a card
+       lets it through too, but is a section page, no work entry. Rather than a section with a card
        of the work section, the person building the site must get a failure whose message
        names the work parameter, in the style of the clients messages, which name the clients
-       parameter, the entry as written in the front matter, and says that it is "not a project",
+       parameter, the entry as written in the front matter, and says that it is "not a work entry",
        whatever the rest of the wording. The entry, 'work', is looked for on the message's line
        between quotes, so that the word work of the "work:" prefix, a file path or another
-       page reference under work/ does not pass for it; "not a project" is looked for on that
+       page reference under work/ does not pass for it; "not a work entry" is looked for on that
        same line. */
     const build = tryToBuildSite(SITE_WITH_A_SECTION_AS_FEATURED_PROJECT);
     expectWorkBuildError(build);
     expect(build.errors, 'the error message should name the entry "work" as written in the front matter').toMatch(
       /\bwork\s+parameter\b.*[«"'‘“]work[»"'’”]/m,
     );
-    expect(build.errors, 'the error message should say that entry is not a project').toMatch(
-      /\bwork\s+parameter\b.*\bnot\s+a\s+project\b/im,
+    expect(build.errors, 'the error message should say that entry is not a work entry').toMatch(
+      /\bwork\s+parameter\b.*\bnot\s+a\s+work\s+entry\b/im,
     );
   });
 
-  test('a home page whose work list references a taxonomy term page, such as "tags/horlogerie", the page of a tag a project carries, makes the site build fail, with an error message that names the work parameter and that entry and says it is not a project, without a template execution error after it', () => {
+  test('a home page whose work list references a taxonomy term page, such as "tags/horlogerie", the page of a tag a project carries, makes the site build fail, with an error message that names the work parameter and that entry and says it is not a work entry, without a template execution error after it', () => {
     /* tests/fixtures/taxonomy-refs enables the tags taxonomy, which the example site disables,
        adds a project that carries the tag 'horlogerie', and its content/_index.md features
        'work/restauration-pendule', then 'tags/horlogerie': the page of that tag, which exists,
        so that the check for a page not found lets it through, and is neither the home page nor a
        section page, so that those checks let it through too, but is a taxonomy term page, no
-       project. Rather than a section with a card of that tag's page, the person building the site
+       work entry. Rather than a section with a card of that tag's page, the person building the site
        must get a failure whose message names the work parameter, in the style of the clients
        messages, which name the clients parameter, the entry as written in the front matter, and
-       says that it is "not a project", whatever the rest of the wording. The entry,
+       says that it is "not a work entry", whatever the rest of the wording. The entry,
        'tags/horlogerie', is looked for on the message's line as a token of its own, between
        spaces, quotes or punctuation other than a slash, so that a longer path ending or starting
-       with it does not pass for it; "not a project" is looked for on that same line. The same
+       with it does not pass for it; "not a work entry" is looked for on that same line. The same
        site also features 'tags', which the next test checks: since its own message says "not a
-       project" too, both are looked for on the line that names this entry. */
+       work entry" too, both are looked for on the line that names this entry. */
     const build = tryToBuildSite(SITE_WITH_TAXONOMY_PAGES_AS_FEATURED_PROJECTS);
     expectWorkBuildError(build);
     expect(
       build.errors,
-      'the error message should name the entry "tags/horlogerie" as written in the front matter and say it is not a project',
+      'the error message should name the entry "tags/horlogerie" as written in the front matter and say it is not a work entry',
     ).toMatch(
-      /^(?=.*\bwork\s+parameter\b)(?=.*(?:^|[\s:«"'‘“(])tags\/horlogerie(?=$|[\s»"'’”),.;]))(?=.*\bnot\s+a\s+project\b).*$/im,
+      /^(?=.*\bwork\s+parameter\b)(?=.*(?:^|[\s:«"'‘“(])tags\/horlogerie(?=$|[\s»"'’”),.;]))(?=.*\bnot\s+a\s+work\s+entry\b).*$/im,
     );
   });
 
-  test('a home page whose work list references a taxonomy page, such as "tags", the page listing every tag, makes the site build fail, with an error message that names the work parameter and that entry and says it is not a project, without a template execution error after it', () => {
+  test('a home page whose work list references a taxonomy page, such as "tags", the page listing every tag, makes the site build fail, with an error message that names the work parameter and that entry and says it is not a work entry, without a template execution error after it', () => {
     /* Same site as the test above, whose content/_index.md also features, third, 'tags': the
        page listing every tag, which exists, so that the check for a page not found lets it
        through, and is neither the home page, nor a section page, nor a tag's own page, so that
-       those checks let it through too, but is a taxonomy page, no project. Rather than a section
+       those checks let it through too, but is a taxonomy page, no work entry. Rather than a section
        with a card of that page, the person building the site must get a failure whose message
        names the work parameter, in the style of the clients messages, which name the clients
-       parameter, the entry as written in the front matter, and says that it is "not a project",
+       parameter, the entry as written in the front matter, and says that it is "not a work entry",
        whatever the rest of the wording. The entry, 'tags', is looked for on the message's line as
        a token of its own, between spaces, quotes or punctuation other than a slash, so that a
-       path such as 'tags/horlogerie' does not pass for it; "not a project" is looked for on that
+       path such as 'tags/horlogerie' does not pass for it; "not a work entry" is looked for on that
        same line, not on the line of 'tags/horlogerie'. */
     const build = tryToBuildSite(SITE_WITH_TAXONOMY_PAGES_AS_FEATURED_PROJECTS);
     expectWorkBuildError(build);
     expect(
       build.errors,
-      'the error message should name the entry "tags" as written in the front matter and say it is not a project',
+      'the error message should name the entry "tags" as written in the front matter and say it is not a work entry',
     ).toMatch(
-      /^(?=.*\bwork\s+parameter\b)(?=.*(?:^|[\s:«"'‘“(])tags(?=$|[\s»"'’”),.;]))(?=.*\bnot\s+a\s+project\b).*$/im,
+      /^(?=.*\bwork\s+parameter\b)(?=.*(?:^|[\s:«"'‘“(])tags(?=$|[\s»"'’”),.;]))(?=.*\bnot\s+a\s+work\s+entry\b).*$/im,
     );
   });
 
-  test('a home page whose work list references the 404 page, as "/404", makes the site build fail, with an error message that names the work parameter and that entry and says it is not a project, without a template execution error after it', () => {
+  test('a home page whose work list references the 404 page, as "/404", makes the site build fail, with an error message that names the work parameter and that entry and says it is not a work entry, without a template execution error after it', () => {
     /* tests/fixtures/error-page-ref/content/_index.md features 'work/restauration-pendule', then
        '/404': the site's 404 page, which Hugo creates even without a 404 template, so that the
        check for a page not found lets it through, and is neither the home page, nor a section
        page, nor a taxonomy or term page, so that those checks let it through too, but is no
-       project. Rather than a section with a card of the 404 page, the person building the site
+       work entry. Rather than a section with a card of the 404 page, the person building the site
        must get a failure whose message names the work parameter, in the style of the clients
        messages, which name the clients parameter, the entry as written in the front matter, and
-       says that it is "not a project", whatever the rest of the wording. The entry, '/404', is
+       says that it is "not a work entry", whatever the rest of the wording. The entry, '/404', is
        looked for on the message's line as a token of its own, between spaces, quotes or
        punctuation other than a slash, so that a longer path ending or starting with it does not
-       pass for it; "not a project" is looked for on that same line. */
+       pass for it; "not a work entry" is looked for on that same line. */
     const build = tryToBuildSite(SITE_WITH_THE_404_PAGE_AS_FEATURED_PROJECT);
     expectWorkBuildError(build);
     expect(build.errors, 'the error message should name the entry "/404" as written in the front matter').toMatch(
       /\bwork\s+parameter\b.*(?:^|[\s:«"'‘“(])\/404(?=$|[\s»"'’”),.;])/m,
     );
-    expect(build.errors, 'the error message should say that entry is not a project').toMatch(
-      /\bwork\s+parameter\b.*\bnot\s+a\s+project\b/im,
+    expect(build.errors, 'the error message should say that entry is not a work entry').toMatch(
+      /\bwork\s+parameter\b.*\bnot\s+a\s+work\s+entry\b/im,
     );
   });
 
@@ -4797,10 +4797,10 @@ test.describe('featured project content errors: build failure', () => {
     }
   });
 
-  /* Each bad entry the projects checks reject before looking its page up, or after finding a page
-     that is no project, with the pattern of the line of its own error message, as the tests above
-     find it: the position of the entry for a table, a blank or a padded reference, "not a project"
-     for a page that is no project. The French home pages come from the fixtures of the tests above;
+  /* Each bad entry the work checks reject before looking its page up, or after finding a page
+     that is no work entry, with the pattern of the line of its own error message, as the tests above
+     find it: the position of the entry for a table, a blank or a padded reference, "not a work entry"
+     for a page that is no work entry. The French home pages come from the fixtures of the tests above;
      the English one holds an entry of each kind, at positions 1 to 4. */
   const HOME_PAGES_WITH_BAD_PROJECT_ENTRIES = [
     {
@@ -4829,7 +4829,7 @@ test.describe('featured project content errors: build failure', () => {
         {
           name: 'a French home page with a section page',
           site: SITE_WITH_A_SECTION_AS_FEATURED_PROJECT,
-          linePattern: NOT_A_PROJECT_PATTERN,
+          linePattern: NOT_A_WORK_ENTRY_PATTERN,
         },
       ],
     },
@@ -4854,19 +4854,19 @@ test.describe('featured project content errors: build failure', () => {
         {
           name: 'an English home page with a section page',
           site: SITE_WITH_AN_ENGLISH_HOME_FEATURING_BAD_ENTRIES,
-          linePattern: NOT_A_PROJECT_PATTERN,
+          linePattern: NOT_A_WORK_ENTRY_PATTERN,
         },
       ],
     },
   ];
 
-  test("a home page whose work list holds an entry that is not a reference, a blank one, a padded one, or one that references a page that is not a project makes the site build fail, with an error message that names the home page's language, for French home pages and for an English one", () => {
+  test("a home page whose work list holds an entry that is not a reference, a blank one, a padded one, or one that references a page that is not a work entry makes the site build fail, with an error message that names the home page's language, for French home pages and for an English one", () => {
     /* A bilingual site has a home page per language, each with its own work list: an error
        message that does not say which language's home page holds the bad entry leaves the person
        building the site to look for it in every content/_index.<language>.md file. The message
        for a page that cannot be found already names the home page's language by its code (fr,
        en); the messages for a table instead of a reference, a blank reference, a reference with
-       whitespace at its start or end, and a reference to a page that is no project must name it
+       whitespace at its start or end, and a reference to a page that is no work entry must name it
        too, each on its own line, whatever the rest of the wording. The code is looked for, as in
        the test above, as a word that no other word follows, on the line of each error message,
        found by the pattern of its kind, so that every one of these messages must name it. A

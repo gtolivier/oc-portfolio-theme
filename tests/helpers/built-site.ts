@@ -568,8 +568,8 @@ export const SITE_WITH_A_PROJECT_STACK_AS_A_TEXT = testSite('card-materials-as-t
 /* The example site's French home page features only project pages: this site replaces that home
    page with the one of tests/fixtures/self-ref/content, without a hero nor clients, whose
    params.work is a list of texts, as expected, of 'work/restauration-pendule', then '/', a
-   reference to the home page itself, which exists but is no project. Its folder name avoids the
-   word projects, which the error-message assertion looks for. */
+   reference to the home page itself, which exists but is no work entry. Its folder name avoids the
+   word work, which the error-message assertion looks for. */
 export const SITE_WITH_THE_HOME_PAGE_AS_FEATURED_PROJECT = testSite('self-ref');
 
 /* Same as SITE_WITH_THE_HOME_PAGE_AS_FEATURED_PROJECT, with the home page of
@@ -581,7 +581,7 @@ export const SITE_WITH_THE_HOME_PAGE_AS_FEATURED_PROJECT_WRITTEN_AS_A_DOT = test
    page with the one of tests/fixtures/section-ref/content, without a hero nor clients, whose
    params.work is a list of texts, as expected, of 'work/restauration-pendule', then
    'work', a reference to the example site's work section itself, which exists but is a
-   section page, no project. Its folder name avoids the word work, which the error-message
+   section page, no work entry. Its folder name avoids the word work, which the error-message
    assertion looks for. */
 export const SITE_WITH_A_SECTION_AS_FEATURED_PROJECT = testSite('section-ref');
 
@@ -592,7 +592,7 @@ export const SITE_WITH_A_SECTION_AS_FEATURED_PROJECT = testSite('section-ref');
    tests/fixtures/taxonomy-refs/content, without a hero nor clients, whose params.work is a
    list of texts, as expected, of 'work/restauration-pendule', then 'tags/horlogerie', a
    reference to the page of that tag, a taxonomy term page, then 'tags', a reference to the page
-   listing every tag, a taxonomy page: both exist, but neither is a project. Its folder name
+   listing every tag, a taxonomy page: both exist, but neither is a work entry. Its folder name
    avoids the word work, which the error-message assertion looks for. */
 export const SITE_WITH_TAXONOMY_PAGES_AS_FEATURED_PROJECTS = testSite('taxonomy-refs');
 
@@ -600,7 +600,7 @@ export const SITE_WITH_TAXONOMY_PAGES_AS_FEATURED_PROJECTS = testSite('taxonomy-
    page with the one of tests/fixtures/error-page-ref/content, without a hero nor clients, whose
    params.work is a list of texts, as expected, of 'work/restauration-pendule', then '/404',
    a reference to the site's 404 page, which Hugo creates even without a 404 template, so that it
-   exists, but is no project. Its folder name avoids the word work and the number 404, which
+   exists, but is no work entry. Its folder name avoids the word work and the number 404, which
    the error-message assertions look for. */
 export const SITE_WITH_THE_404_PAGE_AS_FEATURED_PROJECT = testSite('error-page-ref');
 
@@ -626,7 +626,7 @@ export const SITE_WITH_A_PAGE_REF_TO_A_LINK_ONLY_PAGE = testSite('link-rendered-
    { path = 'work/restauration-pendule' }, instead of a page reference, as entry 1; an empty
    text, '', as entry 2; 'work/montre-grande-complication ', an existing page with a trailing
    space Hugo does not trim, as entry 3; and 'work', the work section itself, which exists
-   but is no project, as entry 4. The example site's French home page is unchanged. Its folder name
+   but is no work entry, as entry 4. The example site's French home page is unchanged. Its folder name
    avoids the words work and whitespace and the language codes, which the error-message
    assertions look for. */
 export const SITE_WITH_AN_ENGLISH_HOME_FEATURING_BAD_ENTRIES = testSite('english-home-bad-entries');
