@@ -1792,6 +1792,14 @@ main {
   text-decoration: none;
 }
 
+/* The "See details" link of a list entry: a target at least 24 px high. */
+:is(.engagement, .short-project) > .project-link {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 24px;
+}
+
 /* An engagement: on a phone, its title, its facts and its details one below
    the other; from 768 px, the facts in a column of their own on the left. */
 .engagement {
