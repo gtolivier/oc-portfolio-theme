@@ -136,9 +136,9 @@ test('for screen readers, the header logo link holds only the site name, without
 test('the header navigation lists the entries of the site main menu', async ({ page }) => {
   await page.goto('/fr/');
   const links = navigationLinks(page);
-  await expect(links).toHaveText(['Accueil', 'Projets', 'Contact']);
+  await expect(links).toHaveText(['Accueil', 'Réalisations', 'Contact']);
   await expect(links.nth(0)).toHaveAttribute('href', '/fr/');
-  await expect(links.nth(1)).toHaveAttribute('href', '/fr/projets/');
+  await expect(links.nth(1)).toHaveAttribute('href', '/fr/realisations/');
   await expect(links.nth(2)).toHaveAttribute('href', '/fr/#contact');
 });
 
@@ -152,16 +152,16 @@ test('served under /portfolio/, the "Contact" link of the header leads to /portf
   }
 });
 
-test('served under /portfolio/, the "Contact" link of the header leads, on the projects list, to the list’s own contact section (#contact), and on the error page, to /portfolio/{lang}/#contact, in French and in English', async ({
+test('served under /portfolio/, the "Contact" link of the header leads, on the work list, to the list’s own contact section (#contact), and on the error page, to /portfolio/{lang}/#contact, in French and in English', async ({
   page,
 }) => {
   /* exampleSite/hugo.toml's main menu points its Contact entry at the home page's #contact
-     ('/fr/#contact', '/en/#contact'); the projects list ends with its own contact section,
+     ('/fr/#contact', '/en/#contact'); the work list ends with its own contact section,
      the error page has none. Under a subpath, `hugo server` answers every unknown address with
      the default language's error page, so the error pages are opened at their own addresses. */
   for (const { address, href, reached } of [
-    { address: 'fr/projets/', href: '#contact', reached: 'fr/projets/#contact' },
-    { address: 'en/projects/', href: '#contact', reached: 'en/projects/#contact' },
+    { address: 'fr/realisations/', href: '#contact', reached: 'fr/realisations/#contact' },
+    { address: 'en/work/', href: '#contact', reached: 'en/work/#contact' },
     { address: 'fr/404.html', href: '/portfolio/fr/#contact', reached: 'fr/#contact' },
     { address: 'en/404.html', href: '/portfolio/en/#contact', reached: 'en/#contact' },
   ]) {
@@ -176,16 +176,16 @@ test('served under /portfolio/, the "Contact" link of the header leads, on the p
   }
 });
 
-test('only the navigation link of the current page is marked as the current page, on the home page and on the Projets page', async ({
+test('only the navigation link of the current page is marked as the current page, on the home page and on the Réalisations page', async ({
   page,
 }) => {
   for (const { url, current } of [
     { url: '/fr/', current: 'Accueil' },
-    { url: '/fr/projets/', current: 'Projets' },
+    { url: '/fr/realisations/', current: 'Réalisations' },
   ]) {
     await page.goto(url);
     const nav = page.locator('header nav');
-    for (const name of ['Accueil', 'Projets', 'Contact']) {
+    for (const name of ['Accueil', 'Réalisations', 'Contact']) {
       const link = nav.getByRole('link', { name, exact: true });
       if (name === current) await expect(link, `${name} on ${url}`).toHaveAttribute('aria-current', 'page');
       else await expect(link, `${name} on ${url}`).not.toHaveAttribute('aria-current');
@@ -193,12 +193,12 @@ test('only the navigation link of the current page is marked as the current page
   }
 });
 
-test('on the projects list page, in French and in English, only the Projects navigation link is marked as the current page', async ({
+test('on the work list page, in French and in English, only the Work navigation link is marked as the current page', async ({
   page,
 }) => {
   for (const { url, names, current } of [
-    { url: '/fr/projets/', names: ['Accueil', 'Projets', 'Contact'], current: 'Projets' },
-    { url: '/en/projects/', names: ['Home', 'Projects', 'Contact'], current: 'Projects' },
+    { url: '/fr/realisations/', names: ['Accueil', 'Réalisations', 'Contact'], current: 'Réalisations' },
+    { url: '/en/work/', names: ['Home', 'Work', 'Contact'], current: 'Work' },
   ]) {
     await page.goto(url);
     const links = navigationLinks(page);
@@ -226,17 +226,17 @@ test('in English, the header logo leads to the English home page and the navigat
   await page.goto('/en/');
   await expect(headerLogo(page)).toHaveAttribute('href', '/en/');
   const links = navigationLinks(page);
-  await expect(links).toHaveText(['Home', 'Projects', 'Contact']);
+  await expect(links).toHaveText(['Home', 'Work', 'Contact']);
   await expect(links.nth(0)).toHaveAttribute('href', '/en/');
-  await expect(links.nth(1)).toHaveAttribute('href', '/en/projects/');
+  await expect(links.nth(1)).toHaveAttribute('href', '/en/work/');
   await expect(links.nth(2)).toHaveAttribute('href', '/en/#contact');
 });
 
 test('the header "EN" and "FR" links lead to the translated page', async ({ page }) => {
   for (const { url, name, href } of [
     { url: '/fr/', name: 'EN', href: '/en/' },
-    { url: '/fr/projets/', name: 'EN', href: '/en/projects/' },
-    { url: '/en/projects/', name: 'FR', href: '/fr/projets/' },
+    { url: '/fr/realisations/', name: 'EN', href: '/en/work/' },
+    { url: '/en/work/', name: 'FR', href: '/fr/realisations/' },
   ]) {
     await page.goto(url);
     const link = page.locator('header').getByRole('link', { name, exact: true });
@@ -486,7 +486,7 @@ test('on a phone, down to 320 px wide, the header fits within the screen width: 
     expect(pageWidth, `width of the page content at ${width} px`).toBeLessThanOrEqual(width);
 
     await expect(page.locator('header').getByRole('link')).toHaveCount(5);
-    await expect(navigationLinks(page)).toHaveText(['Accueil', 'Projets', 'Contact']);
+    await expect(navigationLinks(page)).toHaveText(['Accueil', 'Réalisations', 'Contact']);
     const items: NamedItem[] = [
       ...(await headerItems(page)),
       ['language switch link', languageSwitcher(page, 'Langue').getByRole('link', { name: 'EN', exact: true })],
@@ -507,7 +507,7 @@ test('on a phone, the header logo and the language switcher share the first row,
   await page.setViewportSize(PHONE_VIEWPORT);
   await page.goto('/fr/');
   const links = navigationLinks(page);
-  await expect(links).toHaveText(['Accueil', 'Projets', 'Contact']);
+  await expect(links).toHaveText(['Accueil', 'Réalisations', 'Contact']);
   const logoBox = (await headerLogo(page).boundingBox())!;
   const switcherBox = (await languageSwitcher(page, 'Langue').boundingBox())!;
   const linkBoxes = await boxesOf(links);
@@ -539,7 +539,7 @@ test('on a phone, on a page where no menu link is current, the header keeps the 
   for (const url of ['/fr/', '/fr/page-longue/']) {
     await page.goto(url);
     const links = navigationLinks(page);
-    await expect(links, `navigation links on ${url}`).toHaveText(['Accueil', 'Projets', 'Contact']);
+    await expect(links, `navigation links on ${url}`).toHaveText(['Accueil', 'Réalisations', 'Contact']);
     await expect(links.and(page.locator('[aria-current]')), `current navigation links on ${url}`).toHaveCount(
       url === '/fr/' ? 1 : 0,
     );
@@ -568,7 +568,7 @@ test('from 768 px wide, the header sits on a single row, vertically centred: the
     await page.setViewportSize(viewport);
     await page.goto('/fr/');
     const links = navigationLinks(page);
-    await expect(links).toHaveText(['Accueil', 'Projets', 'Contact']);
+    await expect(links).toHaveText(['Accueil', 'Réalisations', 'Contact']);
     const items = await headerItems(page);
     expectCentredOnLogo(await verticalCentres(items), viewport.width);
     /* Each item ends before the next one starts, in document order, from left to right. */
@@ -608,7 +608,7 @@ test('after the window is widened from 375 px to 1280 px on the same page, the h
   await page.goto('/fr/');
   await page.evaluate(() => document.fonts.ready);
   const links = navigationLinks(page);
-  await expect(links).toHaveText(['Accueil', 'Projets', 'Contact']);
+  await expect(links).toHaveText(['Accueil', 'Réalisations', 'Contact']);
 
   /* Widened without reloading: the page lays itself out again. */
   await page.setViewportSize({ width: WIDE_DESKTOP_VIEWPORT.width, height });
@@ -644,8 +644,8 @@ test('from 768 px wide, a gap separates the header logo from the first navigatio
 }) => {
   const gaps: Record<string, number> = {};
   for (const { url, menu } of [
-    { url: '/fr/', menu: ['Accueil', 'Projets', 'Contact'] },
-    { url: '/en/', menu: ['Home', 'Projects', 'Contact'] },
+    { url: '/fr/', menu: ['Accueil', 'Réalisations', 'Contact'] },
+    { url: '/en/', menu: ['Home', 'Work', 'Contact'] },
   ]) {
     for (const viewport of DESKTOP_VIEWPORTS) {
       await page.setViewportSize(viewport);
@@ -674,7 +674,11 @@ test.describe('without JavaScript', () => {
       await page.setViewportSize(viewport);
       await page.goto('/fr/');
       const links = navigationLinks(page);
-      await expect(links, `navigation links at ${viewport.width} px`).toHaveText(['Accueil', 'Projets', 'Contact']);
+      await expect(links, `navigation links at ${viewport.width} px`).toHaveText([
+        'Accueil',
+        'Réalisations',
+        'Contact',
+      ]);
       const switcher = languageSwitcher(page, 'Langue');
       await expect(switcher, `language switcher at ${viewport.width} px`).toBeVisible();
       const items: NamedItem[] = [
@@ -733,7 +737,7 @@ test.describe('site with a long menu', () => {
     expect(pageWidth, 'width of the page content').toBeLessThanOrEqual(NARROWEST_PHONE_VIEWPORT.width);
 
     const links = navigationLinks(page);
-    await expect(links).toHaveText(['Accueil', 'Projets', 'Parcours', 'Compétences', 'Publications', 'Contact']);
+    await expect(links).toHaveText(['Accueil', 'Réalisations', 'Parcours', 'Compétences', 'Publications', 'Contact']);
     const headerBox = (await page.locator('header').boundingBox())!;
     const borderTop = bottomBorderTop(headerBox);
     /* Inside the header, between its 16 px side gutters. */
@@ -764,7 +768,7 @@ test.describe('site with a long menu', () => {
     await page.setViewportSize(NARROW_DESKTOP_VIEWPORT);
     await page.goto(`${SITE_WITH_A_LONG_MENU.origin}/fr/`);
     const links = navigationLinks(page);
-    await expect(links).toHaveText(['Accueil', 'Projets', 'Parcours', 'Compétences', 'Publications', 'Contact']);
+    await expect(links).toHaveText(['Accueil', 'Réalisations', 'Parcours', 'Compétences', 'Publications', 'Contact']);
     const logo = headerLogo(page);
     await expect(logo).toHaveText('| E ||| | X |||');
     const switcher = languageSwitcher(page, 'Langue');

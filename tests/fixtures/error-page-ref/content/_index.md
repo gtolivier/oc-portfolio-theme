@@ -2,8 +2,8 @@
 title = 'Accueil'
 
 [params]
-projects = [
-  'projects/restauration-pendule',
+work = [
+  'work/restauration-pendule',
   '/404',
 ]
 +++

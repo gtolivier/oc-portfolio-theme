@@ -44,10 +44,10 @@ other = 'Merci, je vous réponds sous 48 heures ouvrées.'
 other = 'Le message n’a pas pu être envoyé. Veuillez réessayer dans un instant.'
 
 [selectedWork]
-other = 'Projets sélectionnés'
+other = 'Réalisations sélectionnées'
 
 [allWork]
-other = 'Tous les projets'
+other = 'Toutes les réalisations'
 
 [discussSimilarProject]
 other = 'Discuter d’un projet similaire'
@@ -59,10 +59,10 @@ other = 'Étude de cas'
 other = 'Voir le détail'
 
 [projects]
-other = 'Projets courts & interactifs'
+other = 'Projets'
 
 [engagements]
-other = 'Missions & applications métier'
+other = 'Missions'
 
 [language]
 other = 'Langue'

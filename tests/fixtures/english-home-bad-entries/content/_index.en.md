@@ -2,11 +2,11 @@
 title = 'Home'
 
 [params]
-projects = [
-  { path = 'projects/restauration-pendule' },
+work = [
+  { path = 'work/restauration-pendule' },
   '',
-  'projects/montre-grande-complication ',
-  'projects',
+  'work/montre-grande-complication ',
+  'work',
 ]
 +++
 

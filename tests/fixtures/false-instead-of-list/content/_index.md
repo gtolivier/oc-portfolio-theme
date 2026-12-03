@@ -2,7 +2,7 @@
 title = 'Accueil'
 
 [params]
-projects = false
+work = false
 +++
 
 Accueil fictif dont la liste de projets mis en avant est remplie par erreur

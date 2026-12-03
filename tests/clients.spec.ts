@@ -925,7 +925,10 @@ async function expectBandBelowTheFoldOnArrival(page: Page, { width, height }: { 
   const size = `${width} × ${height}`;
   const hero = heroRegion(page);
   const heading = hero.getByRole('heading', { level: 1 });
-  const buttons = [hero.getByRole('link', { name: 'Voir les projets' }), hero.getByRole('link', { name: 'Contact' })];
+  const buttons = [
+    hero.getByRole('link', { name: 'Voir les réalisations' }),
+    hero.getByRole('link', { name: 'Contact' }),
+  ];
   await expect(heading, `heading at ${size}`).toBeVisible();
   for (const button of buttons) await expect(button, `button at ${size}`).toBeVisible();
   const headerBox = (await page.locator('header').boundingBox())!;
@@ -980,7 +983,7 @@ test('under prefers-reduced-motion: reduce, on a phone held in landscape (844 ×
     hero.getByRole('heading', { level: 1 }),
     hero.getByText('Montres mécaniques sur mesure — 20 ans d’atelier.'),
     hero.getByText('Laiton · Acier · Rubis · Émail', { exact: true }),
-    hero.getByRole('link', { name: 'Voir les projets' }),
+    hero.getByRole('link', { name: 'Voir les réalisations' }),
     hero.getByRole('link', { name: 'Contact' }),
   ];
   for (const part of content) await expect(part, `hero content at ${size}`).toBeVisible();

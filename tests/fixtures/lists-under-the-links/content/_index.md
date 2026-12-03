@@ -11,16 +11,16 @@ tagline = [
 stack = ['Laiton', 'Acier', 'Rubis']
 
 [[params.hero.actions]]
-label = 'Voir les projets'
-pageRef = '/projects'
+label = 'Voir les réalisations'
+pageRef = '/work'
 clients = ['Maison Delorme', 'Librairie Vasseur']
 
 [[params.hero.actions]]
 label = 'Contact'
 url = '#contact'
-projects = [
-  'projects/restauration-pendule',
-  'projects/horloge-astronomique',
+work = [
+  'work/restauration-pendule',
+  'work/horloge-astronomique',
 ]
 +++
 

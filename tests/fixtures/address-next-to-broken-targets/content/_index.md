@@ -5,18 +5,18 @@ title = 'Accueil'
 title = 'Horloger indépendant'
 
 [[params.hero.actions]]
-label = 'Voir les projets'
-pageRef = '/projects'
+label = 'Voir les réalisations'
+pageRef = '/work'
 
 [[params.hero.actions]]
 label = 'Contact'
 url = '#contact'
-pageRef = '/projects '
+pageRef = '/work '
 
 [[params.hero.actions]]
 label = 'Écrire'
 url = '#contact'
-pageRef = { path = '/projects' }
+pageRef = { path = '/work' }
 
 [[params.hero.actions]]
 label = 'Appeler'

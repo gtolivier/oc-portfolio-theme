@@ -2,8 +2,8 @@
 title = 'Home'
 
 [params]
-projects = [
-  'projects/sextant-laiton',
+work = [
+  'work/sextant-laiton',
 ]
 
 [build]

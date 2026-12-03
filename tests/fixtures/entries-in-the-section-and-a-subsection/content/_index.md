@@ -2,11 +2,11 @@
 title = 'Accueil'
 
 [params]
-projects = [
-  'projects/regulateur-noyer',
-  'projects/marine/chronometre-de-marine',
+work = [
+  'work/regulateur-noyer',
+  'work/marine/chronometre-de-marine',
 ]
 +++
 
 Accueil fictif d’un site dont les projets mis en avant sont rangés, l’un
-directement dans « Projets », l’autre dans sa sous-section « Marine ».
+directement dans « Réalisations », l’autre dans sa sous-section « Marine ».

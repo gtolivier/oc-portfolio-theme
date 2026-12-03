@@ -1,0 +1,7 @@
++++
+title = 'Work'
+description = 'Imaginary clocks, regulators and complications, restored or designed for the demo.'
+contactIntro = "A similar project in mind? Let's talk."
++++
+
+Fictional work of the demo site.

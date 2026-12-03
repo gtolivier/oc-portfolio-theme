@@ -91,10 +91,10 @@ test('served under a subpath (baseURL /portfolio/), the site still loads its IBM
 test('the page title (IBM Plex Mono bold, 700) and the header language switcher (IBM Plex Mono semibold, 600) use weights actually loaded from the site, not synthesized or replaced by the browser', async ({
   page,
 }) => {
-  await page.goto('/fr/projets/');
+  await page.goto('/fr/realisations/');
 
   const title = page.locator('h1');
-  await expect(title).toHaveText('Projets');
+  await expect(title).toHaveText('Réalisations');
   const titleStyle = await title.evaluate((h1) => {
     const style = getComputedStyle(h1);
     return {

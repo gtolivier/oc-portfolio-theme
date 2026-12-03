@@ -2,7 +2,7 @@
 title = 'Accueil'
 
 [params]
-projects = [
+work = [
   'archives/brouillons/carillon-de-beffroi',
 ]
 +++

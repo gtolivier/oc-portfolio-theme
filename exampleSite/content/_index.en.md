@@ -9,11 +9,11 @@ clients = [
   'Galerie Aubertin',
   'Maison Delorme',
 ]
-projects = [
-  'projects/restauration-pendule',
-  'projects/montre-grande-complication',
-  'projects/horloge-astronomique',
-  'projects/regulateur-noyer',
+work = [
+  'work/restauration-pendule',
+  'work/montre-grande-complication',
+  'work/horloge-astronomique',
+  'work/regulateur-noyer',
 ]
 
 [params.background]
@@ -56,8 +56,8 @@ tagline = [
 stack = ['Brass', 'Steel', 'Ruby', 'Enamel']
 
 [[params.hero.actions]]
-label = 'View projects'
-pageRef = '/projects'
+label = 'View work'
+pageRef = '/work'
 
 [[params.hero.actions]]
 label = 'Contact'

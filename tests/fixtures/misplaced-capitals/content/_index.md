@@ -10,12 +10,12 @@ tagline = [
 stack = ['Grès', 'Porcelaine', 'Émail']
 
 [[params.hero.actions]]
-label = 'Voir les projets'
-pageRef = '/projects'
+label = 'Voir les réalisations'
+pageRef = '/work'
 
 [[params.hero.actions]]
 label = 'Voir l’atelier'
-PageRef = '/projects'
+PageRef = '/work'
 
 [[params.hero.actions]]
 label = 'Contact'

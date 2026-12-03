@@ -5,16 +5,16 @@ title = 'Home'
 title = 'Independent clockmaker'
 
 [[params.hero.actions]]
-label = 'View projects'
-pageRef = { path = '/projects' }
+label = 'View work'
+pageRef = { path = '/work' }
 
 [[params.hero.actions]]
-label = 'View projects'
+label = 'View work'
 pageRef = ''
 
 [[params.hero.actions]]
-label = 'View projects'
-pageRef = '/projects '
+label = 'View work'
+pageRef = '/work '
 
 [[params.hero.actions]]
 label = 'See the workshop'
@@ -23,7 +23,7 @@ pageRef = '/shut-workshop'
 [[params.hero.actions]]
 label = 'Contact'
 url = '#contact'
-pageRef = '/projects'
+pageRef = '/work'
 
 [[params.hero.actions]]
 label = 'Contact'

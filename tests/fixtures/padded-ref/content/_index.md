@@ -2,9 +2,9 @@
 title = 'Accueil'
 
 [params]
-projects = [
-  'projects/restauration-pendule ',
-  "\tprojects/montre-grande-complication",
+work = [
+  'work/restauration-pendule ',
+  "\twork/montre-grande-complication",
 ]
 +++
 

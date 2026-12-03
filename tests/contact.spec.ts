@@ -320,12 +320,12 @@ async function expectContactFieldBordersToStandOut(page: Page, address: string):
   }
 }
 
-test('on paper, on the home page and on the projects list, the border of each contact field contrasts at least 3:1 with the section’s background and with the field’s own background, at rest and when focused', async ({
+test('on paper, on the home page and on the work list, the border of each contact field contrasts at least 3:1 with the section’s background and with the field’s own background, at rest and when focused', async ({
   page,
 }) => {
   /* WCAG 1.4.11 (non-text contrast): a field's edge is what tells a visitor where to type, so it
      stands out at least 3:1 from what surrounds it, outside and inside. */
-  for (const address of ['/fr/', '/fr/projets/']) await expectContactFieldBordersToStandOut(page, address);
+  for (const address of ['/fr/', '/fr/realisations/']) await expectContactFieldBordersToStandOut(page, address);
 });
 
 /* What a visitor sees of a text: its color, faded by its opacity, painted over what lies under it. */
@@ -393,12 +393,12 @@ async function expectContactFieldTextsToBeReadable(page: Page, address: string):
   }
 }
 
-test('on paper, on the home page and on the projects list, the label of each contact field contrasts at least 4.5:1 with the section’s background, and its placeholder and the text typed in it at least 4.5:1 with the field’s own background, at rest and when focused', async ({
+test('on paper, on the home page and on the work list, the label of each contact field contrasts at least 4.5:1 with the section’s background, and its placeholder and the text typed in it at least 4.5:1 with the field’s own background, at rest and when focused', async ({
   page,
 }) => {
   /* WCAG 1.4.3 (text contrast): a field's label, the example its placeholder gives and what the
      visitor types are text, read at least 4.5:1 from what lies under them. */
-  for (const address of ['/fr/', '/fr/projets/']) await expectContactFieldTextsToBeReadable(page, address);
+  for (const address of ['/fr/', '/fr/realisations/']) await expectContactFieldTextsToBeReadable(page, address);
 });
 
 test('on ink, on a project page, the border of each contact field contrasts at least 3:1 with the section’s background and with the field’s own background, at rest and when focused', async ({
@@ -407,7 +407,7 @@ test('on ink, on a project page, the border of each contact field contrasts at l
   /* WCAG 1.4.11 (non-text contrast), as on paper: the contact section that ends a project page
      sits on ink, and a field's edge still stands out at least 3:1 from what surrounds it, outside
      and inside. The example site's regulateur-noyer has a contact section. */
-  await expectContactFieldBordersToStandOut(page, '/fr/projets/regulateur-noyer/');
+  await expectContactFieldBordersToStandOut(page, '/fr/realisations/regulateur-noyer/');
 });
 
 test('on ink, on a project page, the label of each contact field contrasts at least 4.5:1 with the section’s background, and its placeholder and the text typed in it at least 4.5:1 with the field’s own background, at rest and when focused', async ({
@@ -417,7 +417,7 @@ test('on ink, on a project page, the label of each contact field contrasts at le
      a field's label, the example its placeholder gives and what the visitor types are still read
      at least 4.5:1 from what lies under them. The example site's regulateur-noyer has a contact
      section. */
-  await expectContactFieldTextsToBeReadable(page, '/fr/projets/regulateur-noyer/');
+  await expectContactFieldTextsToBeReadable(page, '/fr/realisations/regulateur-noyer/');
 });
 
 /* The address the example site's configuration gives the contact form to post to
@@ -1283,7 +1283,7 @@ test.describe('home page of another site, with another contact intro', () => {
        projects nor a background: the main content holds one section, "Contact". */
     const section = contactSection(page);
     await expect(section).toBeVisible();
-    await expect(main.getByRole('region', { name: 'Projets sélectionnés' })).toHaveCount(0);
+    await expect(main.getByRole('region', { name: 'Réalisations sélectionnées' })).toHaveCount(0);
     await expect(main.getByRole('region', { name: 'Parcours' })).toHaveCount(0);
     await expect(main.getByRole('region')).toHaveCount(1);
     /* On screen: the first number, then the title (its case left to the stylesheet); for assistive
@@ -1405,7 +1405,7 @@ test.describe('home page of another site, with a background and a contact sectio
        then "Contact". */
     const section = contactSection(page);
     await expect(section).toBeVisible();
-    await expect(main.getByRole('region', { name: 'Projets sélectionnés' })).toHaveCount(0);
+    await expect(main.getByRole('region', { name: 'Réalisations sélectionnées' })).toHaveCount(0);
     await expect(main.getByRole('region')).toHaveCount(2);
     await expect(main.getByRole('region').first()).toHaveAccessibleName('Parcours');
     await expect(main.getByRole('region').last()).toHaveAccessibleName('Contact');

@@ -26,7 +26,7 @@ test('on a French page, the first Tab focuses an "Aller au contenu" link, invisi
   await expect.poll(() => isVisibleOnScreen(link)).toBe(true);
 });
 
-test('activating "Aller au contenu" with the Enter key moves focus to the main content, and the next Tab reaches the first hero action button, "Voir les projets"', async ({
+test('activating "Aller au contenu" with the Enter key moves focus to the main content, and the next Tab reaches the first hero action button, "Voir les réalisations"', async ({
   page,
   browserName,
 }) => {
@@ -43,6 +43,6 @@ test('activating "Aller au contenu" with the Enter key moves focus to the main c
 
   await page.keyboard.press(tab);
   /* The hero, at the top of the main content, starts with its action
-     buttons: the first one is the "Voir les projets" link. */
-  await expect(content.getByRole('link', { name: 'Voir les projets', exact: true })).toBeFocused();
+     buttons: the first one is the "Voir les réalisations" link. */
+  await expect(content.getByRole('link', { name: 'Voir les réalisations', exact: true })).toBeFocused();
 });

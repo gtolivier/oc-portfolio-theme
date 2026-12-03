@@ -5,6 +5,6 @@ date = 2021-04-01
 weight = 3
 
 [params]
-  kind = 'short'
+  kind = 'project'
   stack = ['Chêne', 'Verre soufflé']
 +++

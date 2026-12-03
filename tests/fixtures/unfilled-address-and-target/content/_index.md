@@ -6,12 +6,12 @@ title = 'Céramiste'
 
 [[params.hero.actions]]
 label = 'Voir les pièces'
-pageRef = '/projects'
+pageRef = '/work'
 
 [[params.hero.actions]]
-label = 'Voir les projets'
+label = 'Voir les réalisations'
 url = ''
-pageRef = '/projects'
+pageRef = '/work'
 +++
 
 Accueil fictif dont le deuxième lien du bandeau garde une adresse laissée sans

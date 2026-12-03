@@ -9,11 +9,11 @@ clients = [
   'Galerie Aubertin',
   'Maison Delorme',
 ]
-projects = [
-  'projects/restauration-pendule',
-  'projects/montre-grande-complication',
-  'projects/horloge-astronomique',
-  'projects/regulateur-noyer',
+work = [
+  'work/restauration-pendule',
+  'work/montre-grande-complication',
+  'work/horloge-astronomique',
+  'work/regulateur-noyer',
 ]
 
 [params.background]
@@ -64,8 +64,8 @@ stack = ['Laiton', 'Acier', 'Rubis', 'Émail']
 #   /portfolio/fr/page-longue/ (et url = '/portfolio/…' à
 #   /portfolio/portfolio/…).
 [[params.hero.actions]]
-label = 'Voir les projets'
-pageRef = '/projects'
+label = 'Voir les réalisations'
+pageRef = '/work'
 
 [[params.hero.actions]]
 label = 'Contact'

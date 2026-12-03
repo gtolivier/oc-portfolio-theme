@@ -3,9 +3,9 @@ title = 'Accueil'
 
 [params.hero]
 title = 'Horloger indépendant'
-projects = [
-  'projects/restauration-pendule',
-  'projects/montre-grande-complication',
+work = [
+  'work/restauration-pendule',
+  'work/montre-grande-complication',
 ]
 +++
 

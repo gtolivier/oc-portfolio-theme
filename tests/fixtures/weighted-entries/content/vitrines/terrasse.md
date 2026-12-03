@@ -5,6 +5,6 @@ date = 2018-06-01
 weight = 2
 
 [params]
-  kind = 'short'
+  kind = 'project'
   stack = ['Ardoise', 'Bronze']
 +++

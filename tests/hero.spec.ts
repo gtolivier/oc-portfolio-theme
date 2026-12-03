@@ -49,7 +49,7 @@ import {
   SITE_WITH_A_HERO_BUTTON_AS_A_SINGLE_TABLE,
   SITE_WITH_HERO_BUTTONS_AS_AN_EMPTY_TEXT,
   SITE_WITH_HERO_BUTTONS_AS_FALSE,
-  SITE_WITH_CLIENTS_AND_PROJECTS_UNDER_HERO_BUTTONS,
+  SITE_WITH_CLIENTS_AND_WORK_UNDER_HERO_BUTTONS,
   SITE_WITH_A_TEXT_AS_THE_SECOND_HERO_BUTTON,
   SITE_WITH_HERO_BUTTON_URLS_AS_A_NUMBER_AND_A_TABLE,
   SITE_WITH_HERO_BUTTON_LABELS_AS_A_NUMBER_AND_A_TABLE,
@@ -279,7 +279,10 @@ async function heroHeadingAndButtons(
 ): Promise<{ hero: Locator; heading: Locator; buttons: Locator[] }> {
   const hero = heroRegion(page);
   const heading = hero.getByRole('heading', { level: 1 });
-  const buttons = [hero.getByRole('link', { name: 'Voir les projets' }), hero.getByRole('link', { name: 'Contact' })];
+  const buttons = [
+    hero.getByRole('link', { name: 'Voir les réalisations' }),
+    hero.getByRole('link', { name: 'Contact' }),
+  ];
   await expect(heading, `heading at ${size}`).toBeVisible();
   for (const button of buttons) await expect(button, `button at ${size}`).toBeVisible();
   return { hero, heading, buttons };
@@ -415,35 +418,35 @@ test('on the French home page, the hero displays the stack on one line, entries 
   await expect(main.getByText('Laiton · Acier · Rubis · Émail', { exact: true })).toBeVisible();
 });
 
-test('on the French home page, the first hero button, "Voir les projets", leads to the French Projets page', async ({
+test('on the French home page, the first hero button, "Voir les réalisations", leads to the French Réalisations page', async ({
   page,
 }) => {
   await page.goto('/fr/');
   /* The buttons come from the front matter of exampleSite/content/_index.fr.md,
-     [[params.hero.actions]] blocks; the first one has pageRef = '/projects'. */
+     [[params.hero.actions]] blocks; the first one has pageRef = '/work'. */
   const firstButton = firstHeroButton(page);
-  await expect(firstButton).toHaveText('Voir les projets');
-  await expect(firstButton).toHaveAttribute('href', '/fr/projets/');
+  await expect(firstButton).toHaveText('Voir les réalisations');
+  await expect(firstButton).toHaveAttribute('href', '/fr/realisations/');
   await firstButton.click();
-  await expect(page).toHaveURL('/fr/projets/');
+  await expect(page).toHaveURL('/fr/realisations/');
 });
 
-test('on the French home page, the first hero button displays an arrow "→" after "Voir les projets", which screen readers do not read', async ({
+test('on the French home page, the first hero button displays an arrow "→" after "Voir les réalisations", which screen readers do not read', async ({
   page,
 }) => {
   await page.goto('/fr/');
   /* On screen, the arrow follows the label; the accessible name of the link stays the label
      alone. */
   const firstButton = firstHeroButton(page);
-  await expect(firstButton).toHaveAccessibleName('Voir les projets');
-  expect(await displayedText(firstButton)).toMatch(/^Voir les projets ?→$/);
+  await expect(firstButton).toHaveAccessibleName('Voir les réalisations');
+  expect(await displayedText(firstButton)).toMatch(/^Voir les réalisations ?→$/);
 });
 
 test('the first hero button is filled, the second outlined', async ({ page }) => {
   await page.goto('/fr/');
   const firstButton = firstHeroButton(page);
   const secondButton = secondHeroButton(page);
-  await expect(firstButton).toHaveText(/^\s*Voir les projets/);
+  await expect(firstButton).toHaveText(/^\s*Voir les réalisations/);
   await expect(secondButton).toHaveText('Contact');
   const first = await buttonStyle(firstButton);
   const second = await buttonStyle(secondButton);
@@ -472,13 +475,13 @@ test('the first hero button is filled, the second outlined', async ({ page }) =>
   }
 });
 
-test('on the French home page, the second hero button, placed after "Voir les projets", is "Contact" and leads to #contact', async ({
+test('on the French home page, the second hero button, placed after "Voir les réalisations", is "Contact" and leads to #contact', async ({
   page,
 }) => {
   await page.goto('/fr/');
   /* The buttons come from the front matter of exampleSite/content/_index.fr.md,
      [[params.hero.actions]] blocks; the second one has url = '#contact'. */
-  await expect(firstHeroButton(page)).toHaveText('Voir les projets');
+  await expect(firstHeroButton(page)).toHaveText('Voir les réalisations');
   const secondButton = secondHeroButton(page);
   await expect(secondButton).toHaveText('Contact');
   await expect(secondButton).toHaveAttribute('href', '#contact');
@@ -492,7 +495,7 @@ test('on phone as on desktop, the second hero button, "Contact", reached by keyb
   /* Design reference: on keyboard focus, as on hover, text and border in accent #2A888D,
      opaque. Focus comes from the Tab key, as for a keyboard visitor. The colors are waited on
      to settle, in case a transition comes with the focus. */
-  await expect(firstHeroButton(page)).toHaveText(/^\s*Voir les projets/);
+  await expect(firstHeroButton(page)).toHaveText(/^\s*Voir les réalisations/);
   const secondButton = secondHeroButton(page);
   await expect(secondButton).toHaveText('Contact');
   await tabUntilFocused(secondButton, browserName);
@@ -517,7 +520,7 @@ test('on phone as on desktop, on a home page with clients, the hero starts right
   await expect(hero.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(hero.getByText('Montres mécaniques sur mesure — 20 ans d’atelier.')).toBeVisible();
   await expect(hero.getByText('Laiton · Acier · Rubis · Émail', { exact: true })).toBeVisible();
-  await expect(hero.getByRole('link', { name: 'Voir les projets' })).toBeVisible();
+  await expect(hero.getByRole('link', { name: 'Voir les réalisations' })).toBeVisible();
   await expect(hero.getByRole('link', { name: 'Contact' })).toBeVisible();
   /* Page scrolled to the top: the top of the hero touches the bottom of the header. */
   const headerBox = (await page.locator('header').boundingBox())!;
@@ -644,7 +647,7 @@ test('on phone as on desktop, the hero content lines up on the left with the hea
     'stack': main.getByText('Laiton · Acier · Rubis · Émail', { exact: true }),
     'first button': firstHeroButton(page),
   };
-  await expect(elements['first button']).toHaveText(/^\s*Voir les projets/);
+  await expect(elements['first button']).toHaveText(/^\s*Voir les réalisations/);
   await waitForHeroHeadingInClear(page);
   for (const [name, element] of Object.entries(elements)) {
     await expect(element, name).toBeVisible();
@@ -680,7 +683,7 @@ test('on a phone, the hero fits within the screen width: no horizontal scrolling
     'first button': firstHeroButton(page),
     'second button': secondHeroButton(page),
   };
-  await expect(elements['first button']).toHaveText(/^\s*Voir les projets/);
+  await expect(elements['first button']).toHaveText(/^\s*Voir les réalisations/);
   await expect(elements['second button']).toHaveText('Contact');
   await waitForHeroHeadingInClear(page);
   for (const [name, element] of Object.entries(elements)) {
@@ -696,10 +699,10 @@ test('on phone as on desktop, each hero button offers a target of at least 24 ×
 }) => {
   await page.goto('/fr/');
   const buttons = {
-    'first button, "Voir les projets"': firstHeroButton(page),
+    'first button, "Voir les réalisations"': firstHeroButton(page),
     'second button, "Contact"': secondHeroButton(page),
   };
-  await expect(buttons['first button, "Voir les projets"']).toHaveText(/^\s*Voir les projets/);
+  await expect(buttons['first button, "Voir les réalisations"']).toHaveText(/^\s*Voir les réalisations/);
   await expect(buttons['second button, "Contact"']).toHaveText('Contact');
   for (const [name, button] of Object.entries(buttons)) {
     await expect(button, name).toBeVisible();
@@ -721,7 +724,7 @@ test(
       'heading': hero.getByRole('heading', { level: 1 }),
       'tagline': hero.getByText('Montres mécaniques sur mesure — 20 ans d’atelier.'),
       'stack': hero.getByText('Laiton · Acier · Rubis · Émail', { exact: true }),
-      'first button, "Voir les projets"': hero.getByRole('link', { name: 'Voir les projets' }),
+      'first button, "Voir les réalisations"': hero.getByRole('link', { name: 'Voir les réalisations' }),
       'second button, "Contact"': hero.getByRole('link', { name: 'Contact' }),
     };
     for (const [name, element] of Object.entries(elements)) await expect(element, name).toBeVisible();
@@ -743,7 +746,7 @@ test(
      them there, any change at all counts as drawn. */
     const heroBox = (await hero.boundingBox())!;
     const buttonsBottom = await bottomOfButtons([
-      elements['first button, "Voir les projets"'],
+      elements['first button, "Voir les réalisations"'],
       elements['second button, "Contact"'],
     ]);
     const strip = {
@@ -780,7 +783,7 @@ test('on phone as on desktop, the hero’s tick field lies behind its text: at t
     'heading': hero.getByRole('heading', { level: 1 }),
     'tagline': hero.getByText('Montres mécaniques sur mesure — 20 ans d’atelier.'),
     'stack': hero.getByText('Laiton · Acier · Rubis · Émail', { exact: true }),
-    'first button, "Voir les projets"': hero.getByRole('link', { name: 'Voir les projets' }),
+    'first button, "Voir les réalisations"': hero.getByRole('link', { name: 'Voir les réalisations' }),
     'second button, "Contact"': hero.getByRole('link', { name: 'Contact' }),
   };
   for (const [name, element] of Object.entries(elements)) await expect(element, name).toBeVisible();
@@ -1096,7 +1099,7 @@ async function stillHero(page: Page): Promise<{ hero: Locator; text: Record<stri
     'heading': hero.getByRole('heading', { level: 1 }),
     'tagline': hero.getByText('Montres mécaniques sur mesure — 20 ans d’atelier.'),
     'stack': hero.getByText('Laiton · Acier · Rubis · Émail', { exact: true }),
-    'first button, "Voir les projets"': hero.getByRole('link', { name: 'Voir les projets' }),
+    'first button, "Voir les réalisations"': hero.getByRole('link', { name: 'Voir les réalisations' }),
     'second button, "Contact"': hero.getByRole('link', { name: 'Contact' }),
   };
   for (const [name, element] of Object.entries(text)) await expect(element, name).toBeVisible();
@@ -1149,7 +1152,7 @@ test(
     const heroBox = (await hero.boundingBox())!;
     const headingBox = (await text.heading.boundingBox())!;
     const buttonsBottom = await bottomOfButtons([
-      text['first button, "Voir les projets"'],
+      text['first button, "Voir les réalisations"'],
       text['second button, "Contact"'],
     ]);
     const textTop = headingBox.y - heroBox.y;
@@ -1350,15 +1353,15 @@ test(
   },
 );
 
-test('served under /portfolio/, the first hero button of the French home page, "Voir les projets", leads to /portfolio/fr/projets/', async ({
+test('served under /portfolio/, the first hero button of the French home page, "Voir les réalisations", leads to /portfolio/fr/realisations/', async ({
   page,
 }) => {
   await page.goto(`${EXAMPLE_SITE_UNDER_PORTFOLIO}fr/`);
   const firstButton = firstHeroButton(page);
-  await expect(firstButton).toHaveText('Voir les projets');
-  await expect(firstButton).toHaveAttribute('href', '/portfolio/fr/projets/');
+  await expect(firstButton).toHaveText('Voir les réalisations');
+  await expect(firstButton).toHaveAttribute('href', '/portfolio/fr/realisations/');
   await firstButton.click();
-  await expect(page).toHaveURL(`${EXAMPLE_SITE_UNDER_PORTFOLIO}fr/projets/`);
+  await expect(page).toHaveURL(`${EXAMPLE_SITE_UNDER_PORTFOLIO}fr/realisations/`);
 });
 
 test('served under /portfolio/, the second hero button of the French home page, declared by the anchor "#contact", still leads to "#contact", without a prefix', async ({
@@ -1367,13 +1370,13 @@ test('served under /portfolio/, the second hero button of the French home page, 
   await page.goto(`${EXAMPLE_SITE_UNDER_PORTFOLIO}fr/`);
   /* The second button of exampleSite/content/_index.fr.md declares url = '#contact': an anchor
      of the current page, which the site publication path must not prefix. */
-  await expect(firstHeroButton(page)).toHaveText('Voir les projets');
+  await expect(firstHeroButton(page)).toHaveText('Voir les réalisations');
   const secondButton = secondHeroButton(page);
   await expect(secondButton).toHaveText('Contact');
   await expect(secondButton).toHaveAttribute('href', '#contact');
 });
 
-test('on the English home page, the hero shows the English title, tagline and stack, and its first button, "View projects", leads to the English Projects page', async ({
+test('on the English home page, the hero shows the English title, tagline and stack, and its first button, "View work", leads to the English Work page', async ({
   page,
 }) => {
   await page.goto('/en/');
@@ -1388,14 +1391,14 @@ test('on the English home page, the hero shows the English title, tagline and st
     'of antique clocks and watches.',
   ]);
   await expect(main.getByText('Brass · Steel · Ruby · Enamel', { exact: true })).toBeVisible();
-  /* The English Projects page is at /en/projects/, from its folder's name,
-     exampleSite/content/projects/; only the French _index.fr.md carries slug = 'projets', so that
-     the French addresses stay /fr/projets/. */
+  /* The English Work page is at /en/work/, from its folder's name,
+     exampleSite/content/work/; only the French _index.fr.md carries slug = 'realisations', so that
+     the French addresses are /fr/realisations/. */
   const firstButton = firstHeroButton(page);
-  await expect(firstButton).toHaveText('View projects');
-  await expect(firstButton).toHaveAttribute('href', '/en/projects/');
+  await expect(firstButton).toHaveText('View work');
+  await expect(firstButton).toHaveAttribute('href', '/en/work/');
   await firstButton.click();
-  await expect(page).toHaveURL('/en/projects/');
+  await expect(page).toHaveURL('/en/work/');
 });
 
 test.describe('home page without JavaScript', () => {
@@ -1420,7 +1423,7 @@ test.describe('home page without JavaScript', () => {
       'tagline, line 2': hero.getByText('Conception, réparation et entretien'),
       'tagline, line 3': hero.getByText('de pendules et de montres anciennes.'),
       'stack': hero.getByText('Laiton · Acier · Rubis · Émail', { exact: true }),
-      'first button': hero.getByRole('link', { name: 'Voir les projets' }),
+      'first button': hero.getByRole('link', { name: 'Voir les réalisations' }),
       'second button': hero.getByRole('link', { name: 'Contact' }),
     };
     for (const [name, element] of Object.entries(elements)) {
@@ -1840,7 +1843,7 @@ test.describe('home page of a site with a long menu', () => {
     /* The menu is too long for a single line at 412 px: its links sit on two lines (three
        at 320 px). */
     const links = page.locator('header nav').getByRole('link');
-    await expect(links).toHaveText(['Accueil', 'Projets', 'Parcours', 'Compétences', 'Publications', 'Contact']);
+    await expect(links).toHaveText(['Accueil', 'Réalisations', 'Parcours', 'Compétences', 'Publications', 'Contact']);
     const { linkTops, lineCount } = await menuLines(links);
     expect(lineCount, `at ${size}, lines of the menu (top edges of its links: ${linkTops.join(', ')})`).toBe(2);
 
@@ -1874,7 +1877,7 @@ test.describe('home page of another site, with a different hero', () => {
     await expect(links).toHaveCount(1);
     await expect(links.first()).toHaveText('Écrire à Camille');
     await expect(links.first()).toHaveAttribute('href', 'mailto:camille@example.org');
-    await expect(main.getByRole('link', { name: 'Voir les projets' })).toHaveCount(0);
+    await expect(main.getByRole('link', { name: 'Voir les réalisations' })).toHaveCount(0);
     await expect(main.getByRole('link', { name: 'Contact' })).toHaveCount(0);
   });
 });
@@ -2271,7 +2274,7 @@ test.describe('hero content errors: build failure', () => {
 
   test('a home page where a hero button declares both a url and a pageRef makes the site build fail with a single hero error message, which cites both fields and, on that same line, says both are declared', () => {
     /* The second button of tests/fixtures/button-with-two-destinations/content/_index.md has a
-       label and declares both url = '#contact' and pageRef = '/projects', two valid
+       label and declares both url = '#contact' and pageRef = '/work', two valid
        destinations. Rather than a link where one of the two destinations would be silently
        ignored, the person building the site must get a failure whose message names the url
        and pageRef fields of the front matter and, on that same line, says that both are
@@ -2330,7 +2333,7 @@ test.describe('hero content errors: build failure', () => {
 
   test('a home page where a hero button declares a pageRef that is not a text but a table or a number makes the site build fail with a single hero error message that says the pageRef must be a page reference, without a template execution error after it', () => {
     /* The first button of tests/fixtures/table-as-button-target/content/_index.md declares
-       pageRef = { path = '/projects' }, a table, and that of
+       pageRef = { path = '/work' }, a table, and that of
        tests/fixtures/number-as-button-target/content/_index.md pageRef = 42, a number, rather
        than a page reference, a text. Rather than a Go template execution error about a function
        called with a table, or a message saying that the page "42" cannot be found, the person
@@ -2453,19 +2456,19 @@ test.describe('hero content errors: build failure', () => {
 
   test('a home page where a hero button declares a pageRef with whitespace at its start or end makes the site build fail with a single hero error message that quotes this pageRef and says it has whitespace, which Hugo does not trim', () => {
     /* The first button of tests/fixtures/button-target-with-trailing-space/content/_index.md
-       declares pageRef = '/projects ', with a trailing space, and that of
-       tests/fixtures/button-target-with-leading-tab/content/_index.md pageRef = "\t/projects",
-       with a leading tab: '/projects' exists, but Hugo does not trim the whitespace, so that it
+       declares pageRef = '/work ', with a trailing space, and that of
+       tests/fixtures/button-target-with-leading-tab/content/_index.md pageRef = "\t/work",
+       with a leading tab: '/work' exists, but Hugo does not trim the whitespace, so that it
        finds no page. A message that only says the pageRef matches no page would show the person
        building the site a reference that looks right, the whitespace being invisible in it: the
-       message must quote the pageRef as Go's %q does, which shows the whitespace ("/projects ",
-       "\t/projects"), and say, on that same line, that it has whitespace, whatever the rest of
+       message must quote the pageRef as Go's %q does, which shows the whitespace ("/work ",
+       "\t/work"), and say, on that same line, that it has whitespace, whatever the rest of
        the wording. Any other hero message, such as one saying the page cannot be found, would
        send them looking elsewhere: this one must be the only one. A trailing space and a leading
        tab, so that checking only one end, or only the space character, does not pass. */
     const cases: { name: string; site: BuiltSite; quoted: string }[] = [
-      { name: 'a trailing space', site: SITE_WITH_A_PAGE_REF_WITH_A_TRAILING_SPACE, quoted: '"/projects "' },
-      { name: 'a leading tab', site: SITE_WITH_A_PAGE_REF_WITH_A_LEADING_TAB, quoted: '"\\t/projects"' },
+      { name: 'a trailing space', site: SITE_WITH_A_PAGE_REF_WITH_A_TRAILING_SPACE, quoted: '"/work "' },
+      { name: 'a leading tab', site: SITE_WITH_A_PAGE_REF_WITH_A_LEADING_TAB, quoted: '"\\t/work"' },
     ];
     for (const { name, site, quoted } of cases) {
       const build = tryToBuildSite(site);
@@ -2817,11 +2820,11 @@ test.describe('hero content errors: build failure', () => {
     );
   });
 
-  test("a home page whose clients or projects key is written under a hero button makes the site build fail, with one error message per such key that names the button by its position, says the key belongs to [params], before [params.hero], and names the home page's language", () => {
+  test("a home page whose clients or work key is written under a hero button makes the site build fail, with one error message per such key that names the button by its position, says the key belongs to [params], before [params.hero], and names the home page's language", () => {
     /* tests/fixtures/lists-under-the-links/content/_index.md, a French home page, writes
-       clients = [...] after its first [[params.hero.actions]] header and projects = [...] after
+       clients = [...] after its first [[params.hero.actions]] header and work = [...] after
        its second one, so that TOML puts them in the first and second buttons' tables rather than
-       in params.clients and params.projects, where the theme reads them. Rather than a home page
+       in params.clients and params.work, where the theme reads them. Rather than a home page
        whose client band and featured projects silently disappear, the person building the site
        must get, for each such key, an error message that says, on one line, which button holds it
        by its position (button 1, button 2), that this key belongs to [params], written before
@@ -2831,11 +2834,11 @@ test.describe('hero content errors: build failure', () => {
        template execution error should follow them. [params] is looked for as written, so that
        [params.hero] alone does not count for it; the language as a word that no other word
        follows. */
-    const build = tryToBuildSite(SITE_WITH_CLIENTS_AND_PROJECTS_UNDER_HERO_BUTTONS);
+    const build = tryToBuildSite(SITE_WITH_CLIENTS_AND_WORK_UNDER_HERO_BUTTONS);
     expect(build.succeeded, 'the site build should fail').toBe(false);
     const cases = [
-      { position: 1, key: 'clients', otherPosition: 2, otherKey: 'projects' },
-      { position: 2, key: 'projects', otherPosition: 1, otherKey: 'clients' },
+      { position: 1, key: 'clients', otherPosition: 2, otherKey: 'work' },
+      { position: 2, key: 'work', otherPosition: 1, otherKey: 'clients' },
     ];
     for (const { position, key, otherPosition, otherKey } of cases) {
       const messages = build.errors
@@ -2948,8 +2951,8 @@ test.describe('hero content errors: build failure', () => {
 
   test('a home page whose hero buttons hold a key written in another case than the one the theme reads (PageRef, Tagline) makes the build fail, with one error message per such key that names its button by its position and the key as written', () => {
     /* tests/fixtures/misplaced-capitals/content/_index.md, a French home page, has three hero
-       buttons, each with a label: the first is well filled in, with pageRef = '/projects'; the
-       second writes PageRef = '/projects', capitalized, without a url; the third, well filled in
+       buttons, each with a label: the first is well filled in, with pageRef = '/work'; the
+       second writes PageRef = '/work', capitalized, without a url; the third, well filled in
        with a url, holds Tagline = [...], capitalized. The theme reads label, url and pageRef in
        exactly that case, and the hero's tagline under [params.hero]: a key written in another case
        is neither read nor, today, reported as a wrong key. The person building the site must get,
@@ -2987,8 +2990,8 @@ test.describe('hero content errors: build failure', () => {
 
   test('a home page whose hero button holds a pageref key written all in lowercase makes the build fail, with an error message that names that button by its position and the key as written', () => {
     /* tests/fixtures/lowercase-target/content/_index.md, a French home page, has two hero buttons,
-       each with a label: the first is well filled in, with pageRef = '/projects'; the second writes
-       pageref = '/projects', all in lowercase, without a url. The theme reads pageRef in exactly
+       each with a label: the first is well filled in, with pageRef = '/work'; the second writes
+       pageref = '/work', all in lowercase, without a url. The theme reads pageRef in exactly
        that case: a key written all in lowercase is neither read nor, today, reported as a key
        written in another case. The person building the site must get an error message that says,
        on one line, which button holds it by its position, button 2, and names that key in the case
@@ -3007,8 +3010,8 @@ test.describe('hero content errors: build failure', () => {
 
   test('a home page whose hero button is linked only by a PageRef key, written in another case than the one the theme reads, without a url, makes the build fail with an error message that names that button by its position and the key as written, and no error message saying the button has neither a url nor a pageRef', () => {
     /* tests/fixtures/capitalized-target-alone/content/_index.md, a French home page, has two hero
-       buttons, each with a label: the first is well filled in, with pageRef = '/projects'; the
-       second writes PageRef = '/projects', capitalized, and declares no url. The person building
+       buttons, each with a label: the first is well filled in, with pageRef = '/work'; the
+       second writes PageRef = '/work', capitalized, and declares no url. The person building
        the site must get an error message that says, on one line, which button holds that key by
        its position, button 2, and names it in the case written, PageRef, whatever the rest of the
        wording, and that line must not name the well filled-in first button. The button does
@@ -3028,8 +3031,8 @@ test.describe('hero content errors: build failure', () => {
 
   test('a home page whose hero button writes its label under a Label key, in another case than the one the theme reads, with a well filled-in url, makes the build fail with an error message that names that button by its position and the key as written, and no error message saying the button has no label field', () => {
     /* tests/fixtures/capitalized-caption/content/_index.md, a French home page, has two hero
-       buttons: the first is well filled in, with label = 'Voir les projets' and
-       pageRef = '/projects'; the second writes Label = 'Contact', capitalized, next to a well
+       buttons: the first is well filled in, with label = 'Voir les réalisations' and
+       pageRef = '/work'; the second writes Label = 'Contact', capitalized, next to a well
        filled-in url = '#contact'. The person building the site must get an error message that
        says, on one line, which button holds that key by its position, button 2, and names it in
        the case written, Label, whatever the rest of the wording, and that line must not name the
@@ -3062,7 +3065,7 @@ test.describe('hero content errors: build failure', () => {
 
   test('a home page whose hero button is linked only by a Url key, written in another case than the one the theme reads, without a pageRef, makes the build fail with an error message that names that button by its position and the key as written, and no error message saying the button has neither a url nor a pageRef', () => {
     /* tests/fixtures/capitalized-address-alone/content/_index.md, a French home page, has two hero
-       buttons, each with a label: the first is well filled in, with pageRef = '/projects'; the
+       buttons, each with a label: the first is well filled in, with pageRef = '/work'; the
        second writes Url = '#contact', capitalized, and declares no pageRef. The person building
        the site must get an error message that says, on one line, which button holds that key by
        its position, button 2, and names it in the case written, Url, whatever the rest of the
@@ -3110,7 +3113,7 @@ test.describe('hero content errors: build failure', () => {
 
   test("a home page where a hero button's url is not a text, a number or a table, makes the site build fail with one error message per such button, which names that button by its position, says its url must be a text and names the home page's language, without a template execution error after it", () => {
     /* tests/fixtures/address-as-figure-or-dict/content/_index.md, a French home page, has three
-       hero buttons, each with a label: the first is well filled in, with pageRef = '/projects'; the
+       hero buttons, each with a label: the first is well filled in, with pageRef = '/work'; the
        second declares a number, url = 42; the third a table, url = { href = '/contact' }. Neither
        is an address: rather than a link to "42", or a Go template execution error on the table,
        the person building the site must get, for each of these two buttons, a single error
@@ -3147,7 +3150,7 @@ test.describe('hero content errors: build failure', () => {
   test("a home page where a hero button's label is not a text, a number or a table, makes the site build fail with one error message per such button, which names that button by its position, says its label must be a text and names the home page's language, without a template execution error after it", () => {
     /* tests/fixtures/caption-as-figure-or-dict/content/_index.md, a French home page, has three
        hero buttons, each with a destination that is a text: the first is well filled in, with
-       label = 'Voir les projets'; the second declares a number, label = 42; the third a table,
+       label = 'Voir les réalisations'; the second declares a number, label = 42; the third a table,
        label = { text = 'Contact' }. Neither is a text a visitor can read: rather than a button
        reading "42", or one showing the table's raw content, the person building the site must
        get, for each of these two buttons, a single error message that says, on one line, which
@@ -3183,7 +3186,7 @@ test.describe('hero content errors: build failure', () => {
   test("a home page where a hero button's label has whitespace at its start or at its end makes the site build fail with one error message per such button, which names that button by its position, says its label has whitespace and names the home page's language", () => {
     /* tests/fixtures/caption-with-blank-edges/content/_index.md, a French home page, has three
        hero buttons, each with a destination that is a text: the first is well filled in, with
-       label = 'Voir les paniers'; the second's label has a leading space, ' Voir les projets';
+       label = 'Voir les paniers'; the second's label has a leading space, ' Voir les réalisations';
        the third's a trailing space, 'Contact '. The whitespace is invisible in the front matter
        and the visitor would see a button whose text is off-centre: the person building the site
        must get, for each of these two buttons, a single error message that says, on one line,
@@ -3216,7 +3219,7 @@ test.describe('hero content errors: build failure', () => {
   test("a home page where a hero button's label is made only of whitespace makes the site build fail with a single hero error message, which names that button by its position, says its label is empty and names the home page's language", () => {
     /* tests/fixtures/caption-of-spaces-only/content/_index.md, a French home page, has two hero
        buttons, each with a destination that is a text: the first is well filled in, with
-       label = 'Voir les projets'; the second declares label = " \t ", a space, a tab and a space,
+       label = 'Voir les réalisations'; the second declares label = " \t ", a space, a tab and a space,
        with a valid url = '#contact'. A visitor would see a button with no text to read: the
        person building the site must get a single hero error message that says, on one line,
        which button is at fault by its position, that its label is empty (or blank), and names the
@@ -3242,7 +3245,7 @@ test.describe('hero content errors: build failure', () => {
   test("a home page where a hero button's label is an empty text makes the site build fail with a single hero error message, which names that button by its position, says its label is empty and names the home page's language, rather than saying the button has no label field", () => {
     /* tests/fixtures/caption-left-unfilled/content/_index.md, a French home page, has two hero
        buttons, each with a destination that is a text: the first is well filled in, with
-       label = 'Voir les projets'; the second declares label = '', an empty text, with a valid
+       label = 'Voir les réalisations'; the second declares label = '', an empty text, with a valid
        url = '#contact'. A visitor would see a button with no text to read: the person building
        the site must get a single hero error message that says, on one line, which button is at
        fault by its position, that its label is empty (or blank), and names the home page's
@@ -3268,7 +3271,7 @@ test.describe('hero content errors: build failure', () => {
   test("a home page written with a YAML front matter where a hero button's label is left without a value makes the site build fail with a single hero error message, which names that button by its position, says its label is empty and names the home page's language, rather than saying it must be a text", () => {
     /* tests/fixtures/caption-without-a-yaml-value/content/_index.md, a French home page written
        with a YAML front matter, has two hero buttons, each with a destination that is a text: the
-       first is well filled in, with label: Voir les projets; the second declares a label: line
+       first is well filled in, with label: Voir les réalisations; the second declares a label: line
        left without a value, which YAML reads as null, with a valid url: '#contact'. The person
        building the site wrote the label field but left it unfilled, as with label = '' in TOML:
        they must get the same error, a single hero message that says, on one line, which button
@@ -3296,7 +3299,7 @@ test.describe('hero content errors: build failure', () => {
   test("a home page where a hero button's url is an empty text or made only of whitespace, without a pageRef, makes the site build fail with a single error message per such button, which names that button by its position, says its url is empty and names the home page's language, rather than saying the button has neither a url nor a pageRef", () => {
     /* tests/fixtures/addresses-unfilled-and-of-spaces/content/_index.md, a French home page, has
        three hero buttons, each with a label: the first is well filled in, with
-       pageRef = '/projects'; the second declares url = '', an empty text, and the third
+       pageRef = '/work'; the second declares url = '', an empty text, and the third
        url = " \t ", a space, a tab and a space, both without a pageRef. Neither is an address:
        rather than a link that leads nowhere, the person building the site must get, for each of
        these two buttons, a single error message that says, on one line, which button is at
@@ -3328,8 +3331,8 @@ test.describe('hero content errors: build failure', () => {
 
   test("a home page where a hero button declares an empty url next to a valid pageRef makes the site build fail with a single hero error message, which names that button by its position, cites both fields and, on that same line, says both are declared and names the home page's language", () => {
     /* tests/fixtures/unfilled-address-and-target/content/_index.md, a French home page, has two
-       hero buttons, each with a label: the first is well filled in, with pageRef = '/projects';
-       the second declares url = '', an empty text, next to a valid pageRef = '/projects'. Hugo
+       hero buttons, each with a label: the first is well filled in, with pageRef = '/work';
+       the second declares url = '', an empty text, next to a valid pageRef = '/work'. Hugo
        reads the url as false, but the button does declare a url next to its pageRef: the person
        building the site must get a single hero error message that says, on one line, which
        button is at fault by its position, names the url and pageRef fields of the front matter,
@@ -3357,8 +3360,8 @@ test.describe('hero content errors: build failure', () => {
   test("a home page where hero buttons declare a url next to a wrong pageRef (with whitespace at its end, a table, a number, one that matches no page, one to a page that is not published) makes the site build fail with a single hero error message per such button, the pageRef's own one, and no message saying both fields are declared", () => {
     /* tests/fixtures/address-next-to-broken-targets/content/_index.md, a French home page, has
        six hero buttons, each with a label: the first is well filled in, with
-       pageRef = '/projects'; each of the others declares a valid url = '#contact' next to a wrong
-       pageRef: the second '/projects ', with a trailing space; the third { path = '/projects' }, a
+       pageRef = '/work'; each of the others declares a valid url = '#contact' next to a wrong
+       pageRef: the second '/work ', with a trailing space; the third { path = '/work' }, a
        table; the fourth 42, a number, neither of which Hugo reads as false; the fifth
        '/page-fictive-introuvable', which matches no page; the sixth '/atelier-ferme', a page that
        declares [build] render = 'never'. The person building the site must first fix the
@@ -3376,7 +3379,7 @@ test.describe('hero content errors: build failure', () => {
     const cases: { position: number; isPageRefError: (line: string) => boolean; description: string }[] = [
       {
         position: 2,
-        isPageRefError: (line) => line.includes('"/projects "') && /\bwhitespace\b/i.test(line),
+        isPageRefError: (line) => line.includes('"/work "') && /\bwhitespace\b/i.test(line),
         description: 'quote the pageRef and say it has whitespace',
       },
       {
@@ -3417,7 +3420,7 @@ test.describe('hero content errors: build failure', () => {
   test("a home page written with a YAML front matter where a hero button's pageRef is null, without a url, makes the site build fail with a single hero error message, which names that button by its position, says its pageRef is empty and names the home page's language, rather than saying the button has neither a url nor a pageRef", () => {
     /* tests/fixtures/target-left-unset-in-yaml/content/_index.md, a French home page written
        with a YAML front matter, has two hero buttons, each with a label and no url: the first is
-       well filled in, with pageRef: /projects; the second declares pageRef: null, the YAML way of
+       well filled in, with pageRef: /work; the second declares pageRef: null, the YAML way of
        leaving a field without a value. The person building the site wrote the pageRef field but
        left it unfilled, as with pageRef = '' in TOML: they must get the same error, a single hero
        message that says, on one line, which button is at fault by its position, that its pageRef
@@ -3445,7 +3448,7 @@ test.describe('hero content errors: build failure', () => {
   test("a home page written with a YAML front matter where a hero button's url is null, without a pageRef, makes the site build fail with a single hero error message, which names that button by its position, says its url is empty and names the home page's language, rather than saying it must be a text or that the button has neither a url nor a pageRef", () => {
     /* tests/fixtures/address-left-unset-in-yaml/content/_index.md, a French home page written
        with a YAML front matter, has two hero buttons, each with a label: the first is well filled
-       in, with pageRef: /projects; the second declares url: null, the YAML way of leaving a field
+       in, with pageRef: /work; the second declares url: null, the YAML way of leaving a field
        without a value, and no pageRef. The person building the site wrote the url field but left
        it unfilled, as with url = '' in TOML: they must get the same error, a single hero message
        that says, on one line, which button is at fault by its position, that its url is empty (or
@@ -3472,7 +3475,7 @@ test.describe('hero content errors: build failure', () => {
   test("a home page where a hero button's pageRef points to a page that declares a custom param build = \"2020\", a text rather than a table, makes the site build fail with a single hero error message, which names that button by its position, quotes its pageRef, says the theme reads the page's build param as Hugo's build options and to rename it, and names the home page's language, without a template execution error after it", () => {
     /* tests/fixtures/target-with-a-year-option/content/_index.md, a French home page, has two
        hero buttons, each with a label and no url: the first is well filled in, with
-       pageRef = '/projects'; the second declares pageRef = '/atelier-millesime', a page of the same
+       pageRef = '/work'; the second declares pageRef = '/atelier-millesime', a page of the same
        fixture that sets no [build] options but declares under [params] a custom param
        build = '2020'. The theme reads the page's build param as Hugo's build options, the [build]
        front matter, to know whether Hugo publishes the page: a custom build param hides them, so
@@ -3508,7 +3511,7 @@ test.describe('hero content errors: build failure', () => {
 
   test("a home page where a hero button's url is a value Hugo reads as false (false, 0, an empty list), without a pageRef, makes the site build fail with a single hero error message per such button, which names that button by its position and says its url must be a text, rather than saying the button has neither a url nor a pageRef", () => {
     /* tests/fixtures/addresses-read-as-false/content/_index.md, a French home page, has four hero
-       buttons, each with a label: the first is well filled in, with pageRef = '/projects'; the
+       buttons, each with a label: the first is well filled in, with pageRef = '/work'; the
        others declare no pageRef and a url Hugo reads as false: the second false, the third 0, the
        fourth [], an empty list. None is an address, but each button does declare a url: the person
        building the site must get, for each of these three buttons, a single hero message that
@@ -3533,8 +3536,8 @@ test.describe('hero content errors: build failure', () => {
   test("a home page where a hero button's url is not a text, a number or a table, next to a valid pageRef, makes the site build fail with a single hero error message per such button, which names that button by its position and says its url must be a text, and no message saying both fields are declared", () => {
     /* tests/fixtures/figure-or-dict-address-and-target/content/_index.md, a French home page, has
        three hero buttons, each with a label: the first is well filled in, with
-       pageRef = '/projects'; the second declares a number, url = 42, and the third a table,
-       url = { href = '/contact' }, each next to a valid pageRef = '/projects'. The url is wrong in
+       pageRef = '/work'; the second declares a number, url = 42, and the third a table,
+       url = { href = '/contact' }, each next to a valid pageRef = '/work'. The url is wrong in
        itself: the person building the site must first fix it, so that they get, for each of these
        two buttons, a single hero message that says, on one line, which button is at fault by its
        position and that its url must be a text, whatever the rest of the wording. A message
@@ -3561,7 +3564,7 @@ test.describe('hero content errors: build failure', () => {
   test("a home page where a hero button's url has whitespace at its start or at its end, without a pageRef, makes the site build fail with a single error message per such button, which names that button by its position, says its url has whitespace and names the home page's language", () => {
     /* tests/fixtures/addresses-padded-at-the-edges/content/_index.md, a French home page, has
        three hero buttons, each with a label: the first is well filled in, with
-       pageRef = '/projects'; the second declares url = ' #contact', with a leading space, and the
+       pageRef = '/work'; the second declares url = ' #contact', with a leading space, and the
        third url = "/contact/\t", with a trailing tab, both without a pageRef. Hugo does not trim
        the whitespace, which ends up in the link's address, and it is invisible in the front
        matter: rather than a link that may lead elsewhere, the person building the site must get,
@@ -3591,8 +3594,8 @@ test.describe('hero content errors: build failure', () => {
   test("a home page where a hero button's url has whitespace at its start or at its end, next to a valid pageRef, makes the site build fail with a single hero error message per such button, the one a padded url alone gets, which names that button by its position, says its url has whitespace and names the home page's language, and no message saying both fields are declared", () => {
     /* tests/fixtures/padded-addresses-beside-targets/content/_index.md, a French home page, has
        three hero buttons, each with a label: the first is well filled in, with
-       pageRef = '/projects'; the second declares url = ' #contact', with a leading space, and the
-       third url = "/contact/\t", with a trailing tab, each next to a valid pageRef = '/projects'.
+       pageRef = '/work'; the second declares url = ' #contact', with a leading space, and the
+       third url = "/contact/\t", with a trailing tab, each next to a valid pageRef = '/work'.
        The url is wrong in itself, as it is without a pageRef: the person building the site must
        first fix it, so that they get, for each of these two buttons, the single hero message a
        padded url alone gets, which says, on one line, which button is at fault by its position,
