@@ -77,8 +77,8 @@ test('a project page opens with a link back to the projects list of its language
   /* The link's arrow may be decorative: its name is the words alone, or the words after the arrow. */
   for (const project of PROJECTS) {
     for (const { url, name, href } of [
-      { url: `/fr/projets/${project.slug}/`, name: /^(←\s*)?Tous les projets$/, href: '/fr/projets/' },
-      { url: `/en/projects/${project.englishSlug}/`, name: /^(←\s*)?All projects$/, href: '/en/projects/' },
+      { url: `/fr/projets/${project.slug}/`, name: /^(←\s*)?Toutes les réalisations$/, href: '/fr/projets/' },
+      { url: `/en/projects/${project.englishSlug}/`, name: /^(←\s*)?All work$/, href: '/en/projects/' },
     ]) {
       await page.goto(url);
       const main = page.getByRole('main');
@@ -862,14 +862,14 @@ test('after its body, a project page shows a link back to the projects list of i
   for (const { url, backName, discussName, href, lastCapture } of [
     {
       url: '/fr/projets/horloge-astronomique/',
-      backName: /^(←\s*)?Tous les projets$/,
+      backName: /^(←\s*)?Toutes les réalisations$/,
       discussName: /^Discuter d['’]un projet similaire(\s*→)?$/,
       href: '/fr/projets/',
       lastCapture: 'Rouages de l’équation du temps, vus de dos, la came en avant-plan',
     },
     {
       url: '/en/projects/astronomical-clock/',
-      backName: /^(←\s*)?All projects$/,
+      backName: /^(←\s*)?All work$/,
       discussName: /^Discuss a similar project(\s*→)?$/,
       href: '/en/projects/',
       lastCapture: 'The equation-of-time gearing, seen from the back, the cam in the foreground',
@@ -1136,12 +1136,12 @@ test.describe('project pages of another site, whose home pages declare no contac
       for (const { path: address, backName, discussName } of [
         ...['horloge-astronomique', 'regulateur-noyer'].map((slug) => ({
           path: `/fr/projets/${slug}/`,
-          backName: /^(←\s*)?Tous les projets$/,
+          backName: /^(←\s*)?Toutes les réalisations$/,
           discussName: /^Discuter d['’]un projet similaire(\s*→)?$/,
         })),
         ...['astronomical-clock', 'regulateur-noyer'].map((slug) => ({
           path: `/en/projects/${slug}/`,
-          backName: /^(←\s*)?All projects$/,
+          backName: /^(←\s*)?All work$/,
           discussName: /^Discuss a similar project(\s*→)?$/,
         })),
       ]) {
@@ -1175,7 +1175,9 @@ test('a page outside the projects section keeps the plain layout, without a link
   expect(response?.status(), url).toBe(200);
   const main = page.getByRole('main');
   await expect(main.getByRole('heading', { level: 1 }), `main heading on ${url}`).toBeVisible();
-  await expect(main.getByRole('link', { name: /^(←\s*)?Tous les projets$/ }), `back link on ${url}`).toHaveCount(0);
+  await expect(main.getByRole('link', { name: /^(←\s*)?Toutes les réalisations$/ }), `back link on ${url}`).toHaveCount(
+    0,
+  );
 });
 
 test.describe('pages of another site, whose projectsSection param names the section of its projects', () => {
@@ -1189,7 +1191,7 @@ test.describe('pages of another site, whose projectsSection param names the sect
        are no longer project pages, so the link back to the projects list has no place there. */
     const site = SITE_WITH_PROJECTS_IN_THE_CONFIGURED_SECTION;
     const siteDirectory = buildSite(site);
-    const name = /^(←\s*)?Tous les projets$/;
+    const name = /^(←\s*)?Toutes les réalisations$/;
     try {
       await serveSite(context, site, siteDirectory);
       for (const slug of ['pendule-de-voyage', 'horloge-de-parquet']) {
@@ -1215,7 +1217,7 @@ test.describe('pages of another site, whose projectsSection param names the sect
 });
 
 test.describe('pages of another site, whose projects are filed in a subsection of the projects section', () => {
-  test('the "Tous les projets" link of a project filed in a subsection of the projects section leads to the projects list, not to the subsection', async ({
+  test('the "Toutes les réalisations" link of a project filed in a subsection of the projects section leads to the projects list, not to the subsection', async ({
     page,
     context,
   }) => {
@@ -1237,7 +1239,7 @@ test.describe('pages of another site, whose projects are filed in a subsection o
       expect(response?.status(), url).toBe(200);
       const backLink = page
         .getByRole('main')
-        .getByRole('link', { name: /^(←\s*)?Tous les projets$/ })
+        .getByRole('link', { name: /^(←\s*)?Toutes les réalisations$/ })
         .first();
       await expect(backLink, `back link on ${url}`).toBeVisible();
       /* The link itself leads to the projects list: no stop on the subsection's page. */
@@ -1269,12 +1271,12 @@ test.describe('pages of another site, whose projects list Hugo does not publish'
           {
             url: `${site.origin}/fr/projets/${project.slug}/`,
             title: project.frenchTitle,
-            backName: /^(←\s*)?Tous les projets$/,
+            backName: /^(←\s*)?Toutes les réalisations$/,
           },
           {
             url: `${site.origin}/en/projects/${project.englishSlug}/`,
             title: project.englishTitle,
-            backName: /^(←\s*)?All projects$/,
+            backName: /^(←\s*)?All work$/,
           },
         ]) {
           const response = await page.goto(url);

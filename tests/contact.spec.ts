@@ -1283,7 +1283,7 @@ test.describe('home page of another site, with another contact intro', () => {
        projects nor a background: the main content holds one section, "Contact". */
     const section = contactSection(page);
     await expect(section).toBeVisible();
-    await expect(main.getByRole('region', { name: 'Projets sélectionnés' })).toHaveCount(0);
+    await expect(main.getByRole('region', { name: 'Réalisations sélectionnées' })).toHaveCount(0);
     await expect(main.getByRole('region', { name: 'Parcours' })).toHaveCount(0);
     await expect(main.getByRole('region')).toHaveCount(1);
     /* On screen: the first number, then the title (its case left to the stylesheet); for assistive
@@ -1405,7 +1405,7 @@ test.describe('home page of another site, with a background and a contact sectio
        then "Contact". */
     const section = contactSection(page);
     await expect(section).toBeVisible();
-    await expect(main.getByRole('region', { name: 'Projets sélectionnés' })).toHaveCount(0);
+    await expect(main.getByRole('region', { name: 'Réalisations sélectionnées' })).toHaveCount(0);
     await expect(main.getByRole('region')).toHaveCount(2);
     await expect(main.getByRole('region').first()).toHaveAccessibleName('Parcours');
     await expect(main.getByRole('region').last()).toHaveAccessibleName('Contact');
