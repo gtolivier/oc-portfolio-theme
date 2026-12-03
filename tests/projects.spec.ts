@@ -2267,6 +2267,34 @@ test('on the French projects list, a short project and an engagement whose pages
   }
 });
 
+test('on the English projects list, the same short project and engagement each end with a "See details" link whose accessible name names the project; following it opens that project’s English page', async ({
+  page,
+}) => {
+  /* exampleSite/content/projects/regulateur-noyer.en.md (kind = 'short') and
+     restauration-pendule.en.md (kind = 'engagement'), the English twins of the French projects
+     above; their slug is their file name. */
+  const projects = [
+    { title: 'Walnut floor regulator', address: '/en/projects/regulateur-noyer/' },
+    { title: 'Restoration of a mantel clock', address: '/en/projects/restauration-pendule/' },
+  ];
+  for (const project of projects) {
+    await page.goto('/en/projects/');
+    const card = cardTitled(page.getByRole('main'), project.title);
+    await expect(card, `the entry of ${project.title} on the list`).toHaveCount(1);
+    const link = card.getByRole('link', { name: 'See details' });
+    await expect(link, `the "See details" link of ${project.title}`).toHaveCount(1);
+    await expect(link).toBeVisible();
+    await expect(link).toContainText('See details');
+    /* It ends the entry: no link of the entry comes after it. */
+    await expect(card.getByRole('link').last()).toHaveAccessibleName(containing('See details'));
+    /* Every entry shows the same text: the accessible name also names the project. */
+    await expect(link).toHaveAccessibleName(containing(project.title));
+    await link.click();
+    await expect(page).toHaveURL(project.address);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(project.title);
+  }
+});
+
 test('the projects section’s page shows, in each language, the site’s author and its footer note above the page heading', async ({
   page,
 }) => {
