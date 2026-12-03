@@ -68,7 +68,7 @@ disableKinds = ['taxonomy', 'term']
       pageRef = '/'
       weight = 10
     [[languages.fr.menus.main]]
-      name = 'Projets'
+      name = 'Réalisations'
       pageRef = '/work'
       weight = 20
     [[languages.fr.menus.main]]
@@ -85,7 +85,7 @@ disableKinds = ['taxonomy', 'term']
       pageRef = '/'
       weight = 10
     [[languages.en.menus.main]]
-      name = 'Projects'
+      name = 'Work'
       pageRef = '/work'
       weight = 20
     [[languages.en.menus.main]]

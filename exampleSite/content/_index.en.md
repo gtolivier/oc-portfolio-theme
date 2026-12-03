@@ -56,7 +56,7 @@ tagline = [
 stack = ['Brass', 'Steel', 'Ruby', 'Enamel']
 
 [[params.hero.actions]]
-label = 'View projects'
+label = 'View work'
 pageRef = '/work'
 
 [[params.hero.actions]]

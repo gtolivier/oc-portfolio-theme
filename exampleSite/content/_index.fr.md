@@ -64,7 +64,7 @@ stack = ['Laiton', 'Acier', 'Rubis', 'Émail']
 #   /portfolio/fr/page-longue/ (et url = '/portfolio/…' à
 #   /portfolio/portfolio/…).
 [[params.hero.actions]]
-label = 'Voir les projets'
+label = 'Voir les réalisations'
 pageRef = '/work'
 
 [[params.hero.actions]]
