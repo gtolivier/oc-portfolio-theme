@@ -181,6 +181,22 @@ const FEATURED_PROJECTS_IN_ENGLISH = [
   },
 ];
 
+/* A short project and an engagement the projects section's page lists, whose pages are written:
+   exampleSite/content/projects/regulateur-noyer.fr.md (kind = 'short') and
+   restauration-pendule.fr.md (kind = 'engagement'), each with the address of its page; their slug
+   is their file name. */
+const LISTED_PROJECTS_WITH_WRITTEN_PAGES = [
+  { title: 'Régulateur de parquet en noyer', address: '/fr/projets/regulateur-noyer/' },
+  { title: 'Restauration d’une pendule de cheminée', address: '/fr/projets/restauration-pendule/' },
+];
+
+/* The same projects, from their English twins (regulateur-noyer.en.md, restauration-pendule.en.md),
+   as the English projects section's page lists them. */
+const LISTED_PROJECTS_WITH_WRITTEN_PAGES_IN_ENGLISH = [
+  { title: 'Walnut floor regulator', address: '/en/projects/regulateur-noyer/' },
+  { title: 'Restoration of a mantel clock', address: '/en/projects/restauration-pendule/' },
+];
+
 /* The window sizes the layout is checked at: a phone's, and a wide window's, where the cards sit
    two per row. */
 const PHONE = { width: 390, height: 844 };
@@ -2197,24 +2213,9 @@ test('the projects section’s page lists, in each language, an engagement’s p
 test('the projects section’s page links, in each language, each project’s title to that project’s own page in the same language, for a short project and for an engagement', async ({
   page,
 }) => {
-  /* exampleSite/content/projects/regulateur-noyer.fr.md (kind = 'short') and
-     restauration-pendule.fr.md (kind = 'engagement'), each with an .en.md translation; their slug
-     is their file name. */
   const sections = [
-    {
-      address: '/fr/projets/',
-      projects: [
-        { title: 'Régulateur de parquet en noyer', address: '/fr/projets/regulateur-noyer/' },
-        { title: 'Restauration d’une pendule de cheminée', address: '/fr/projets/restauration-pendule/' },
-      ],
-    },
-    {
-      address: '/en/projects/',
-      projects: [
-        { title: 'Walnut floor regulator', address: '/en/projects/regulateur-noyer/' },
-        { title: 'Restoration of a mantel clock', address: '/en/projects/restauration-pendule/' },
-      ],
-    },
+    { address: '/fr/projets/', projects: LISTED_PROJECTS_WITH_WRITTEN_PAGES },
+    { address: '/en/projects/', projects: LISTED_PROJECTS_WITH_WRITTEN_PAGES_IN_ENGLISH },
   ];
   for (const section of sections) {
     for (const project of section.projects) {
@@ -2241,13 +2242,7 @@ test('the projects section’s page links, in each language, each project’s ti
 test('on the French projects list, a short project and an engagement whose pages are written each end with a "Voir le détail" link, separate from their title, whose accessible name names the project; following it opens that project’s page', async ({
   page,
 }) => {
-  /* exampleSite/content/projects/regulateur-noyer.fr.md (kind = 'short') and
-     restauration-pendule.fr.md (kind = 'engagement'), both written; their slug is their file name. */
-  const projects = [
-    { title: 'Régulateur de parquet en noyer', address: '/fr/projets/regulateur-noyer/' },
-    { title: 'Restauration d’une pendule de cheminée', address: '/fr/projets/restauration-pendule/' },
-  ];
-  for (const project of projects) {
+  for (const project of LISTED_PROJECTS_WITH_WRITTEN_PAGES) {
     await page.goto('/fr/projets/');
     const card = cardTitled(page.getByRole('main'), project.title);
     await expect(card, `the entry of ${project.title} on the list`).toHaveCount(1);
@@ -2290,14 +2285,7 @@ test('on the French projects list, on a phone and on a wide window, each "Voir l
 test('on the English projects list, the same short project and engagement each end with a "See details" link whose accessible name names the project; following it opens that project’s English page', async ({
   page,
 }) => {
-  /* exampleSite/content/projects/regulateur-noyer.en.md (kind = 'short') and
-     restauration-pendule.en.md (kind = 'engagement'), the English twins of the French projects
-     above; their slug is their file name. */
-  const projects = [
-    { title: 'Walnut floor regulator', address: '/en/projects/regulateur-noyer/' },
-    { title: 'Restoration of a mantel clock', address: '/en/projects/restauration-pendule/' },
-  ];
-  for (const project of projects) {
+  for (const project of LISTED_PROJECTS_WITH_WRITTEN_PAGES_IN_ENGLISH) {
     await page.goto('/en/projects/');
     const card = cardTitled(page.getByRole('main'), project.title);
     await expect(card, `the entry of ${project.title} on the list`).toHaveCount(1);
