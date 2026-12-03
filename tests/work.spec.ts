@@ -2762,7 +2762,7 @@ test.describe('work section of another site, named by its workSection site param
   });
 
   test('a group with no project shows no heading', async ({ page, context }) => {
-    /* tests/fixtures/one-kind-per-language/content/ateliers/ holds, in French, a single short
+    /* tests/fixtures/one-kind-per-language/content/ateliers/ holds, in French, a single
        project and, in English, a single engagement. Each page must show its one project under the
        one group heading it calls for, and no heading for the group that has no project: neither
        the other group's heading, looked for by its name (the only handle a group heading has),
@@ -2883,7 +2883,7 @@ test.describe('work section of another site, holding several weighted projects o
   });
 
   test('within each group, projects follow their weight', async ({ page, context }) => {
-    /* tests/fixtures/weighted-entries/content/vitrines/ holds three engagements and three short
+    /* tests/fixtures/weighted-entries/content/vitrines/ holds three engagements and three
        projects, listed below in ascending front-matter weight. Within each group, that order is
        neither the order of their titles, nor of their file names, nor of their dates, in either
        direction. A group heading is found by its name, the only handle it has; the titles under it
@@ -3005,7 +3005,7 @@ test.describe('work section of another site, holding engagements only, followed 
     page,
     context,
   }) => {
-    /* tests/fixtures/engagements-and-contact/content/ateliers/ holds two engagements and no short
+    /* tests/fixtures/engagements-and-contact/content/ateliers/ holds two engagements and no
        project, and its home page declares a contact intro: the list shows the engagements' group,
        the first numbered section, then the contact section, the second one. The group heading is
        found by its name, the only handle it has. */
@@ -3254,7 +3254,7 @@ test.describe('work section of another site, holding projects whose page Hugo do
     /* In tests/fixtures/entries-listed-without-pages/content/work/, a project and an
        engagement declare render = 'never' (no address) and a project and an engagement
        render = 'link' (an address, but nothing written there): their entries are listed, but a
-       "Voir le détail" link would lead nowhere, so none ends them. The example site's short
+       "Voir le détail" link would lead nowhere, so none ends them. The example site's
        project and engagement, whose pages are written, keep theirs, so that a list without any
        such link does not pass. */
     const site = SITE_WITH_WORK_LISTED_WITHOUT_WRITTEN_PAGES;

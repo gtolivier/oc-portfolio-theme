@@ -1410,7 +1410,7 @@ export const SITE_WITH_LISTED_PROJECT_STACKS_AS_A_TEXT = testSite('listed-materi
 /* The example site's English home page is written and features projects whose stack is a list: this
    site replaces it with the one of tests/fixtures/unrendered-home-featuring-a-stack-as-text/content,
    which declares [build] render = 'never' and features a single project, which it adds to the
-   work section: "Brass sextant" (work/sextant-laiton.en.md), in English only, a short
+   work section: "Brass sextant" (work/sextant-laiton.en.md), in English only, a
    project whose stack is a single text, stack = 'Brass', rather than a list. With that home page
    not written, the check of the featured projects' cards never runs. */
 export const SITE_WITH_AN_UNRENDERED_HOME_FEATURING_A_PROJECT_STACK_AS_A_TEXT = testSite(
@@ -1547,7 +1547,7 @@ export const SITE_WITH_PROJECTS_AND_CONTACT_WITHOUT_BACKGROUND = testSite('work-
    section: this site names ateliers/ in its workSection site param (see
    tests/fixtures/projects-and-contact/hugo.toml), replaces both home pages with ones that
    feature no projects but declare a fictional clockmaker's contact intro, and adds that section,
-   titled "Ateliers" and published at /fr/ateliers/, which holds, in French only, two short
+   titled "Ateliers" and published at /fr/ateliers/, which holds, in French only, two
    projects (kind = 'project'), "Pendule de voyage" and "Coucou de chalet", and no engagement: its
    page shows the projects, then the contact section. The example site's work/ section is
    still built. */
@@ -1565,7 +1565,7 @@ export const SITE_WITH_AN_EMPTY_WORK_LIST_AND_CONTACT = testSite('empty-work-lis
    site param (see tests/fixtures/engagements-and-contact/hugo.toml) and replaces both home pages
    with ones that feature no projects but declare a fictional clockmaker's contact intro; but the
    section it adds, titled "Ateliers" and published at /fr/ateliers/, holds, in French only, two
-   engagements (kind = 'engagement'), "Horloge de clocher" and "Régulateur de gare", and no short
+   engagements (kind = 'engagement'), "Horloge de clocher" and "Régulateur de gare", and no
    project: its page shows the engagements, then the contact section. The example site's work/
    section is still built. */
 export const SITE_WITH_ENGAGEMENTS_ONLY_AND_CONTACT = testSite('engagements-and-contact');
