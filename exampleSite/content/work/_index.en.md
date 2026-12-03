@@ -4,4 +4,4 @@ description = 'Imaginary clocks, regulators and complications, restored or desig
 contactIntro = "A similar project in mind? Let's talk."
 +++
 
-Fictional projects of the demo site.
+Fictional work of the demo site.

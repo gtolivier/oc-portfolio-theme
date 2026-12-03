@@ -5,4 +5,4 @@ description = 'Pendules, régulateurs et complications imaginaires, restaurés o
 contactIntro = 'Un projet similaire ? Parlons-en.'
 +++
 
-Projets fictifs du site de démonstration.
+Réalisations fictives du site de démonstration.
