@@ -9,7 +9,7 @@ clients = [
   'Galerie Aubertin',
   'Maison Delorme',
 ]
-projects = [
+work = [
   'projects/restauration-pendule',
   'projects/montre-grande-complication',
   'projects/horloge-astronomique',

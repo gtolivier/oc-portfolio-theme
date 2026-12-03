@@ -5,7 +5,7 @@
   {{ $workSection := partialCached "work/section.html" . site.Language.Lang }}
   {{ $isWorkList := partial "work/is-list.html" . }}
   {{ $listedPages := cond $isWorkList .RegularPages slice }}
-  {{ $featuredReferences := site.Home.Params.projects }}
+  {{ $featuredReferences := site.Home.Params.work }}
   {{- /* A featured project's stack is already reported by the featured projects, when the home page that features it is written. */}}
   {{ $homeFeaturesWork := and (partial "is-published.html" site.Home) (reflect.IsSlice $featuredReferences) }}
   {{ range $listedPages }}
