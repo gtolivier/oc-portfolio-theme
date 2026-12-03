@@ -20,3 +20,12 @@ for (const [family, weights] of Object.entries(families)) {
   }
   copyFileSync(`${source}/LICENSE`, `${target}/${family}-LICENSE.txt`);
 }
+
+// The "Pi" files of the official @ibm/plex-mono package hold the symbols (arrows…)
+// that the latin subset above lacks.
+const pi = 'node_modules/@ibm/plex-mono';
+for (const weight of ['Regular', 'SemiBold']) {
+  const file = `IBMPlexMono-${weight}-Pi.woff2`;
+  copyFileSync(`${pi}/fonts/split/woff2/${file}`, `${target}/${file}`);
+}
+copyFileSync(`${pi}/LICENSE.txt`, `${target}/ibm-plex-mono-pi-LICENSE.txt`);
