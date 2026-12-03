@@ -181,6 +181,22 @@ const FEATURED_PROJECTS_IN_ENGLISH = [
   },
 ];
 
+/* A short project and an engagement the projects section's page lists, whose pages are written:
+   exampleSite/content/projects/regulateur-noyer.fr.md (kind = 'short') and
+   restauration-pendule.fr.md (kind = 'engagement'), each with the address of its page; their slug
+   is their file name. */
+const LISTED_PROJECTS_WITH_WRITTEN_PAGES = [
+  { title: 'Régulateur de parquet en noyer', address: '/fr/projets/regulateur-noyer/' },
+  { title: 'Restauration d’une pendule de cheminée', address: '/fr/projets/restauration-pendule/' },
+];
+
+/* The same projects, from their English twins (regulateur-noyer.en.md, restauration-pendule.en.md),
+   as the English projects section's page lists them. */
+const LISTED_PROJECTS_WITH_WRITTEN_PAGES_IN_ENGLISH = [
+  { title: 'Walnut floor regulator', address: '/en/projects/regulateur-noyer/' },
+  { title: 'Restoration of a mantel clock', address: '/en/projects/restauration-pendule/' },
+];
+
 /* The window sizes the layout is checked at: a phone's, and a wide window's, where the cards sit
    two per row. */
 const PHONE = { width: 390, height: 844 };
@@ -2197,24 +2213,9 @@ test('the projects section’s page lists, in each language, an engagement’s p
 test('the projects section’s page links, in each language, each project’s title to that project’s own page in the same language, for a short project and for an engagement', async ({
   page,
 }) => {
-  /* exampleSite/content/projects/regulateur-noyer.fr.md (kind = 'short') and
-     restauration-pendule.fr.md (kind = 'engagement'), each with an .en.md translation; their slug
-     is their file name. */
   const sections = [
-    {
-      address: '/fr/projets/',
-      projects: [
-        { title: 'Régulateur de parquet en noyer', address: '/fr/projets/regulateur-noyer/' },
-        { title: 'Restauration d’une pendule de cheminée', address: '/fr/projets/restauration-pendule/' },
-      ],
-    },
-    {
-      address: '/en/projects/',
-      projects: [
-        { title: 'Walnut floor regulator', address: '/en/projects/regulateur-noyer/' },
-        { title: 'Restoration of a mantel clock', address: '/en/projects/restauration-pendule/' },
-      ],
-    },
+    { address: '/fr/projets/', projects: LISTED_PROJECTS_WITH_WRITTEN_PAGES },
+    { address: '/en/projects/', projects: LISTED_PROJECTS_WITH_WRITTEN_PAGES_IN_ENGLISH },
   ];
   for (const section of sections) {
     for (const project of section.projects) {
@@ -2235,6 +2236,70 @@ test('the projects section’s page links, in each language, each project’s ti
       await expect(page).toHaveURL(project.address);
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(project.title);
     }
+  }
+});
+
+test('on the French projects list, a short project and an engagement whose pages are written each end with a "Voir le détail" link, separate from their title, whose accessible name names the project; following it opens that project’s page', async ({
+  page,
+}) => {
+  for (const project of LISTED_PROJECTS_WITH_WRITTEN_PAGES) {
+    await page.goto('/fr/projets/');
+    const card = cardTitled(page.getByRole('main'), project.title);
+    await expect(card, `the entry of ${project.title} on the list`).toHaveCount(1);
+    const link = card.getByRole('link', { name: 'Voir le détail' });
+    await expect(link, `the "Voir le détail" link of ${project.title}`).toHaveCount(1);
+    await expect(link).toBeVisible();
+    await expect(link).toContainText('Voir le détail');
+    /* Separate from the title: not inside its heading. */
+    await expect(card.getByRole('heading', { level: 3 }).getByRole('link', { name: 'Voir le détail' })).toHaveCount(0);
+    /* It ends the entry: no link of the entry comes after it. */
+    await expect(card.getByRole('link').last()).toHaveAccessibleName(containing('Voir le détail'));
+    /* Every entry shows the same text: the accessible name also names the project. */
+    await expect(link).toHaveAccessibleName(containing(project.title));
+    await link.click();
+    await expect(page).toHaveURL(project.address);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(project.title);
+  }
+});
+
+test('on the French projects list, on a phone and on a wide window, each "Voir le détail" link is at least 24 px high (WCAG 2.5.8)', async ({
+  page,
+}) => {
+  for (const viewport of [PHONE, WIDE_WINDOW]) {
+    await page.setViewportSize(viewport);
+    await page.goto('/fr/projets/');
+    const where = `${viewport.width}px wide`;
+    const links = page.getByRole('main').getByRole('link', { name: 'Voir le détail' });
+    /* The example site's list holds at least a short project and an engagement whose pages are
+       written, each ending with that link. */
+    expect(await links.count(), `${where}: number of "Voir le détail" links on the list`).toBeGreaterThanOrEqual(2);
+    for (const [index, link] of (await links.all()).entries()) {
+      const name = `"Voir le détail" link n° ${index + 1} of the list`;
+      await expect(link, `${where}: ${name}`).toBeVisible();
+      const box = (await link.boundingBox())!;
+      expect.soft(box.height, `${where}: target height of the ${name}`).toBeGreaterThanOrEqual(24);
+    }
+  }
+});
+
+test('on the English projects list, the same short project and engagement each end with a "See details" link whose accessible name names the project; following it opens that project’s English page', async ({
+  page,
+}) => {
+  for (const project of LISTED_PROJECTS_WITH_WRITTEN_PAGES_IN_ENGLISH) {
+    await page.goto('/en/projects/');
+    const card = cardTitled(page.getByRole('main'), project.title);
+    await expect(card, `the entry of ${project.title} on the list`).toHaveCount(1);
+    const link = card.getByRole('link', { name: 'See details' });
+    await expect(link, `the "See details" link of ${project.title}`).toHaveCount(1);
+    await expect(link).toBeVisible();
+    await expect(link).toContainText('See details');
+    /* It ends the entry: no link of the entry comes after it. */
+    await expect(card.getByRole('link').last()).toHaveAccessibleName(containing('See details'));
+    /* Every entry shows the same text: the accessible name also names the project. */
+    await expect(link).toHaveAccessibleName(containing(project.title));
+    await link.click();
+    await expect(page).toHaveURL(project.address);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(project.title);
   }
 });
 
@@ -3172,6 +3237,50 @@ test.describe('projects section of another site, holding projects whose page Hug
       await expect(
         projectHeading.getByRole('link', { name: title, exact: true }),
         `the link in the title of ${title}, whose page is written`,
+      ).toHaveCount(1);
+    }
+  });
+
+  test('a project whose page is not written ([build] render = "never" or "link") has no "Voir le détail" link, while the projects whose pages are written keep theirs', async ({
+    page,
+    context,
+  }) => {
+    /* In tests/fixtures/projects-listed-without-pages/content/projects/, a short project and an
+       engagement declare render = 'never' (no address) and a short project and an engagement
+       render = 'link' (an address, but nothing written there): their entries are listed, but a
+       "Voir le détail" link would lead nowhere, so none ends them. The example site's short
+       project and engagement, whose pages are written, keep theirs, so that a list without any
+       such link does not pass. */
+    const site = SITE_WITH_PROJECTS_LISTED_WITHOUT_WRITTEN_PAGES;
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/projets/`);
+    expect(response?.status(), 'status of the projects section’s page').toBe(200);
+    const main = page.getByRole('main');
+    const unwrittenProjects = [
+      { title: 'Pendulette de voyage', render: 'never' },
+      { title: 'Carillon de beffroi', render: 'never' },
+      { title: 'Horloge de gare', render: 'link' },
+      { title: 'Régulateur de marine', render: 'link' },
+    ];
+    /* The page is static and already loaded once an entry is found: the links are counted once,
+       rather than waited for, so that every project's failure is reported within the test's
+       timeout. */
+    for (const project of unwrittenProjects) {
+      const card = cardTitled(main, project.title);
+      await expect(card, `the entry of ${project.title} (render = "${project.render}")`).toHaveCount(1);
+      expect
+        .soft(
+          await card.getByRole('link', { name: 'Voir le détail' }).count(),
+          `"Voir le détail" links of ${project.title} (render = "${project.render}")`,
+        )
+        .toBe(0);
+    }
+    for (const title of ['Régulateur de parquet en noyer', 'Restauration d’une pendule de cheminée']) {
+      const card = cardTitled(main, title);
+      await expect(card, `the entry of ${title} on the list`).toHaveCount(1);
+      await expect(
+        card.getByRole('link', { name: 'Voir le détail' }),
+        `the "Voir le détail" link of ${title}, whose page is written`,
       ).toHaveCount(1);
     }
   });

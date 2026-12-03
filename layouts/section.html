@@ -38,6 +38,7 @@
               </ul>
             {{ end }}
           </div>
+          {{ partial "projects/see-detail-link.html" . }}
         </article>
       {{ end }}
     </section>
@@ -53,6 +54,7 @@
             <h3>{{ partial "projects/title.html" . }}</h3>
             {{ with .Description }}<p class="short-project-description">{{ . }}</p>{{ end }}
             {{ with .Params.stack }}<p class="short-project-stack">{{ delimit . $stackSeparator }}</p>{{ end }}
+            {{ partial "projects/see-detail-link.html" . }}
           </article>
         {{ end }}
       </div>

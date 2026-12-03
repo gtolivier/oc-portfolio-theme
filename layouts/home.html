@@ -108,10 +108,7 @@
       {{- with .Params.stack }}
       <p class="project-stack">{{ delimit . $stackSeparator }}</p>
       {{- end }}
-      {{- if partial "is-published.html" . }}
-      {{- $seeDetail := i18n "seeDetail" }}
-      <a class="project-link" href="{{ .RelPermalink }}" aria-label="{{ $seeDetail }} – {{ .Title }}">{{ $seeDetail }} <span aria-hidden="true">→</span></a>
-      {{- end }}
+      {{ partial "projects/see-detail-link.html" . }}
     </article>
     {{- end }}
   </section>
