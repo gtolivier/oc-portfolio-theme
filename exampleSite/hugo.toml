@@ -48,7 +48,7 @@ disableKinds = ['taxonomy', 'term']
   # The top-level section the home page's featured projects live in, and
   # that its all-projects link opens. Left out, it is projects; set it when
   # the projects live in another section, by its folder name.
-  # projectsSection = 'projects'
+  # workSection = 'projects'
 
 # The sample content may contain raw HTML (e.g. a positioned box on the
 # long page), as a project card or a figure would.
