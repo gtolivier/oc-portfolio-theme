@@ -1792,12 +1792,13 @@ main {
   text-decoration: none;
 }
 
-/* The "See details" link of a list entry: a target at least 24 px high. */
+/* The "See details" link of a list entry. Minimum target size (WCAG 2.5.8):
+   an inline link ignores min-height, hence inline-flex. */
 :is(.engagement, .short-project) > .project-link {
   display: inline-flex;
   align-items: center;
   justify-self: start;
-  min-height: 24px;
+  min-height: var(--min-target-size);
 }
 
 /* An engagement: on a phone, its title, its facts and its details one below
