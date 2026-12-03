@@ -1233,9 +1233,10 @@ main {
 
 /* Underlined links, each a flex or grid item, so min-height applies:
    minimum target size (WCAG 2.5.8). The text sits at the bottom of that
-   height, so the underline stays 2px below it. */
+   height, so the underline stays 2px below it. The projects list's entries
+   end with the cards' link. */
 .all-projects-link,
-.project-card > .project-link {
+:is(.project-card, .engagement, .short-project) > .project-link {
   --link-underline-width: 1px;
   /* On hover and keyboard focus, the underline thickens to this width. */
   --link-underline-active-width: 2px;
@@ -1355,26 +1356,30 @@ main {
   color: rgb(var(--color-paper-channels) / 0.62);
 }
 
-/* As wide as its text, so is its underline. */
-.project-card > .project-link {
-  grid-row: link;
+/* As wide as its text, so is its underline, both in the colour of the text
+   around it: paper on a card or a short project, ink on an engagement. */
+:is(.project-card, .engagement, .short-project) > .project-link {
   justify-self: start;
-  margin-top: calc(var(--project-card-gap) + 4px);
-  border-bottom: var(--link-underline-width) solid var(--color-paper);
+  border-bottom: var(--link-underline-width) solid currentColor;
   font-family: var(--font-mono);
   font-size: 14px;
-  color: var(--color-paper);
+  color: inherit;
   text-decoration: none;
 }
 
+.project-card > .project-link {
+  grid-row: link;
+  margin-top: calc(var(--project-card-gap) + 4px);
+}
+
 @media (hover: hover) {
-  .project-card > .project-link:hover {
+  :is(.project-card, .engagement, .short-project) > .project-link:hover {
     border-color: var(--color-accent);
     --link-underline-width: var(--link-underline-active-width);
   }
 }
 
-.project-card > .project-link:focus-visible {
+:is(.project-card, .engagement, .short-project) > .project-link:focus-visible {
   border-color: var(--color-accent);
   --link-underline-width: var(--link-underline-active-width);
 }
@@ -1792,14 +1797,15 @@ main {
   text-decoration: none;
 }
 
-/* The "See details" link of a list entry, a grid or flex item, so min-height
-   applies: minimum target size (WCAG 2.5.8). Flex centres its text in that
-   height. */
+/* The "See details" link that ends a list entry looks like the home cards'
+   (above), a little apart from the text above it. In a short project, a flex
+   column, it stays as wide as its text. */
 :is(.engagement, .short-project) > .project-link {
-  display: inline-flex;
-  align-items: center;
-  justify-self: start;
-  min-height: var(--min-target-size);
+  margin-top: 8px;
+}
+
+.short-project > .project-link {
+  align-self: start;
 }
 
 /* An engagement: on a phone, its title, its facts and its details one below
@@ -1897,13 +1903,18 @@ main {
     grid-template-columns: 220px minmax(0, 1fr);
     grid-template-areas:
       'facts title'
-      'facts details';
-    grid-template-rows: auto 1fr;
+      'facts details'
+      'facts link';
+    grid-template-rows: auto 1fr auto;
     column-gap: 40px;
   }
 
   .engagement h3 {
     grid-area: title;
+  }
+
+  .engagement > .project-link {
+    grid-area: link;
   }
 
   .engagement-facts {
