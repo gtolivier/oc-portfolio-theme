@@ -2267,6 +2267,26 @@ test('on the French projects list, a short project and an engagement whose pages
   }
 });
 
+test('on the French projects list, on a phone and on a wide window, each "Voir le détail" link is at least 24 px high (WCAG 2.5.8)', async ({
+  page,
+}) => {
+  for (const viewport of [PHONE, WIDE_WINDOW]) {
+    await page.setViewportSize(viewport);
+    await page.goto('/fr/projets/');
+    const where = `${viewport.width}px wide`;
+    const links = page.getByRole('main').getByRole('link', { name: 'Voir le détail' });
+    /* The example site's list holds at least a short project and an engagement whose pages are
+       written, each ending with that link. */
+    expect(await links.count(), `${where}: number of "Voir le détail" links on the list`).toBeGreaterThanOrEqual(2);
+    for (const [index, link] of (await links.all()).entries()) {
+      const name = `"Voir le détail" link n° ${index + 1} of the list`;
+      await expect(link, `${where}: ${name}`).toBeVisible();
+      const box = (await link.boundingBox())!;
+      expect.soft(box.height, `${where}: target height of the ${name}`).toBeGreaterThanOrEqual(24);
+    }
+  }
+});
+
 test('on the English projects list, the same short project and engagement each end with a "See details" link whose accessible name names the project; following it opens that project’s English page', async ({
   page,
 }) => {
