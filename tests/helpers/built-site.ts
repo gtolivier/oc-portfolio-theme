@@ -174,7 +174,7 @@ export const SITE_WITH_A_HERO_TITLE_AS_A_LIST = testSite('two-trades-heading');
 /* The example site's French home page has a hero whose every button has a
    single destination: this site replaces that home page with the one of
    tests/fixtures/button-with-two-destinations/content, whose second button
-   has a label and declares both url = '#contact' and pageRef = '/projects',
+   has a label and declares both url = '#contact' and pageRef = '/work',
    two valid destinations. */
 export const SITE_WITH_A_BUTTON_WITH_URL_AND_PAGE_REF = testSite('button-with-two-destinations');
 
@@ -192,7 +192,7 @@ export const SITE_WITH_A_BUTTON_WITH_URL_AND_FALSE_PAGE_REF = testSite('address-
 /* The example site's French home page has a hero whose every pageRef is a
    text, a page reference: these sites replace that home page with the one of
    tests/fixtures/table-as-button-target/content, whose first button declares
-   a table, pageRef = { path = '/projects' }, and with the one of
+   a table, pageRef = { path = '/work' }, and with the one of
    tests/fixtures/number-as-button-target/content, whose first button
    declares a number, pageRef = 42. Their folder names also avoid the words
    pageRef and page reference, which the error-message assertion looks for,
@@ -217,9 +217,9 @@ export const SITE_WITH_A_PAGE_REF_AS_FALSE = testSite('false-as-button-target');
 /* The example site's French home page has a hero whose every pageRef is written without
    whitespace around it: these sites replace that home page with the one of
    tests/fixtures/button-target-with-trailing-space/content, whose first button declares
-   pageRef = '/projects ', with a trailing space, and with the one of
+   pageRef = '/work ', with a trailing space, and with the one of
    tests/fixtures/button-target-with-leading-tab/content, whose first button declares
-   pageRef = "\t/projects", with a leading tab: '/projects' exists, but Hugo does not trim the
+   pageRef = "\t/work", with a leading tab: '/work' exists, but Hugo does not trim the
    whitespace. Their folder names avoid the word whitespace, which the error-message assertion
    looks for, and hero, whose error messages are counted. */
 export const SITE_WITH_A_PAGE_REF_WITH_A_TRAILING_SPACE = testSite('button-target-with-trailing-space');
@@ -358,7 +358,7 @@ export const SITE_WITH_CLIENTS_UNDER_THE_HERO = testSite('clientele-in-the-banne
 /* The example site's French home page features four projects: this site
    replaces that home page with the one of
    tests/fixtures/other-projects/content, without a hero nor clients, which
-   features three other fictional projects, added under projects/, in an
+   features three other fictional projects, added under work/, in an
    order that is neither alphabetical nor reverse alphabetical: "Coucou de
    la Forêt-Noire", "Baromètre à mercure", "Chronomètre de marine". The
    barometer's page declares a title and a description only, without role,
@@ -367,27 +367,27 @@ export const SITE_WITH_CLIENTS_UNDER_THE_HERO = testSite('clientele-in-the-banne
    /fr/projets/chronometre-marine/. */
 export const SITE_WITH_OTHER_PROJECTS = testSite('other-projects');
 
-/* The example site's French home page features projects of the projects/
+/* The example site's French home page features projects of the work/
    section, where featured projects must live: this site replaces that home
    page with the one of tests/fixtures/entries-in-another-section/content,
    without a hero nor clients, which features a single fictional project,
    'realisations/pendule-de-voyage', added in another section, realisations/,
    titled "Réalisations" and published at /fr/realisations/. The example
-   site's projects/ section is still built. */
+   site's work/ section is still built. */
 export const SITE_WITH_PROJECTS_IN_ANOTHER_SECTION = testSite('entries-in-another-section');
 
 /* The example site's French home page features only projects whose pages
    exist: this site replaces that home page with the one of
    tests/fixtures/featured-ref-without-page/content, without a hero nor
-   clients, which features an existing project, 'projects/restauration-pendule',
-   then 'projects/sablier-introuvable', a page that does not exist. Its folder
+   clients, which features an existing project, 'work/restauration-pendule',
+   then 'work/sablier-introuvable', a page that does not exist. Its folder
    name avoids that slug, which the error-message assertion looks for. */
 export const SITE_WITH_A_FEATURED_PROJECT_NOT_FOUND = testSite('featured-ref-without-page');
 
 /* The example site's featured projects each set their own [build] options, if any: this site
    replaces the French home page with the one of
    tests/fixtures/section-without-detail-pages/content, without a hero nor clients, which
-   features the example site's 'projects/restauration-pendule', then "Régulateur de parquet",
+   features the example site's 'work/restauration-pendule', then "Régulateur de parquet",
    added in another section, esquisses/. That project's page sets no [build] options of its own:
    its section's _index.md declares [cascade.build] render = 'never', so that Hugo publishes
    nothing at /fr/esquisses/regulateur-de-parquet/. */
@@ -396,13 +396,13 @@ export const SITE_WITH_A_SECTION_WITHOUT_DETAIL_PAGES = testSite('section-withou
 /* The example site's featured projects all have a published page: this site replaces the French
    home page with the one of tests/fixtures/entries-without-published-pages/content, without a
    hero nor clients, which features "Horloge comtoise", the example site's
-   'projects/restauration-pendule', then "Sablier de marine", both added under projects/. Neither
+   'work/restauration-pendule', then "Sablier de marine", both added under work/. Neither
    added project has a published page: the clock's declares [build] render = 'link', so that Hugo
    gives it an address, /fr/projets/horloge-comtoise/, but publishes nothing there; the
    hourglass's declares [build] render = false, so that it has no address at all. */
 export const SITE_WITH_PROJECTS_WITHOUT_PUBLISHED_PAGES = testSite('entries-without-published-pages');
 
-/* The example site's featured projects all live in a section, projects/, where featured projects
+/* The example site's featured projects all live in a section, work/, where featured projects
    must live: this site replaces the French home page with the one of
    tests/fixtures/entry-at-the-root/content, without a hero nor clients, which features a single
    fictional project, 'pendule-murale', added at the root of the content, outside any section
@@ -410,7 +410,7 @@ export const SITE_WITH_PROJECTS_WITHOUT_PUBLISHED_PAGES = testSite('entries-with
    for. */
 export const SITE_WITH_A_PROJECT_AT_THE_CONTENT_ROOT = testSite('entry-at-the-root');
 
-/* The example site's featured projects live in a published section, projects/: this site replaces
+/* The example site's featured projects live in a published section, work/: this site replaces
    the French home page with the one of tests/fixtures/unpublished-work-section/content,
    without a hero nor clients, which features a single fictional project, "Pendule œil-de-bœuf",
    added in another section, carnets/, whose _index.md declares [cascade.build] render = 'never':
@@ -425,24 +425,24 @@ export const SITE_WITH_AN_UNPUBLISHED_PROJECTS_SECTION = testSite('unpublished-w
    project's own page is still published, at /fr/ebauches/horloge-de-gare/. */
 export const SITE_WITH_AN_UNPUBLISHED_SECTION_PAGE = testSite('unpublished-section-page');
 
-/* The example site's French home page features projects of the projects/ section alone, where
+/* The example site's French home page features projects of the work/ section alone, where
    featured projects must live: this site replaces that home page with the one of
    tests/fixtures/entries-in-two-sections/content, without a hero nor clients, which features the
-   example site's 'projects/restauration-pendule', then 'realisations/coucou-de-chalet', added in
+   example site's 'work/restauration-pendule', then 'realisations/coucou-de-chalet', added in
    another section, realisations/, titled "Réalisations". Both sections are published, at
    /fr/projets/ and /fr/realisations/. */
 export const SITE_WITH_PROJECTS_IN_TWO_SECTIONS = testSite('entries-in-two-sections');
 
 /* The example site's French home page features its projects as a list of page references: this
    site replaces that home page with the one of tests/fixtures/single-ref-instead-of-list/content,
-   without a hero nor clients, whose params.work is a text, 'projects/restauration-pendule' (an
+   without a hero nor clients, whose params.work is a text, 'work/restauration-pendule' (an
    existing page of the example site), instead of a list. Its folder name avoids the word projects,
    which the error-message assertion looks for. */
 export const SITE_WITH_PROJECTS_AS_TEXT = testSite('single-ref-instead-of-list');
 
 /* The example site's English home page features its projects as a list of page references: this
    site replaces that home page with the one of tests/fixtures/english-home-single-ref/content,
-   without a hero nor clients, whose params.work is a text, 'projects/restauration-pendule',
+   without a hero nor clients, whose params.work is a text, 'work/restauration-pendule',
    instead of a list. The example site's French home page is unchanged. Its folder name avoids the
    words projects and list and the language codes, which the error-message assertions look for. */
 export const SITE_WITH_AN_ENGLISH_HOME_WITH_PROJECTS_AS_TEXT = testSite('english-home-single-ref');
@@ -460,51 +460,51 @@ export const SITE_WITH_PROJECTS_AS_FALSE = testSite('false-instead-of-list');
 /* The example site's French home page features its projects as a list of page references: this
    site replaces that home page with the one of tests/fixtures/table-instead-of-ref/content,
    without a hero nor clients, whose params.work is a list (so the check that work is a
-   list lets it through) of 'projects/restauration-pendule', then a table,
-   { path = 'projects/restauration-pendule' }, instead of a page reference, then
-   'projects/montre-grande-complication', then another table,
-   { path = 'projects/montre-grande-complication' }. Its folder name avoids the word projects,
+   list lets it through) of 'work/restauration-pendule', then a table,
+   { path = 'work/restauration-pendule' }, instead of a page reference, then
+   'work/montre-grande-complication', then another table,
+   { path = 'work/montre-grande-complication' }. Its folder name avoids the word projects,
    which the error-message assertion looks for. */
 export const SITE_WITH_A_FEATURED_PROJECT_AS_MAP = testSite('table-instead-of-ref');
 
 /* The example site's French home page features its projects as a list of page references: this
    site replaces that home page with the one of tests/fixtures/empty-ref/content, without a hero
    nor clients, whose params.work is a list of texts, as expected, of
-   'projects/restauration-pendule', then an empty text, '', instead of a page reference. Its folder
+   'work/restauration-pendule', then an empty text, '', instead of a page reference. Its folder
    name avoids the word projects, which the error-message assertion looks for. */
 export const SITE_WITH_AN_EMPTY_FEATURED_PROJECT_REF = testSite('empty-ref');
 
 /* Same as SITE_WITH_AN_EMPTY_FEATURED_PROJECT_REF, with the home page of
    tests/fixtures/whitespace-only-ref/content, whose third entry, after
-   'projects/restauration-pendule' and 'projects/montre-grande-complication', is a text made of
+   'work/restauration-pendule' and 'work/montre-grande-complication', is a text made of
    three spaces only, '   ', instead of a page reference. */
 export const SITE_WITH_A_WHITESPACE_ONLY_FEATURED_PROJECT_REF = testSite('whitespace-only-ref');
 
 /* Same as SITE_WITH_AN_EMPTY_FEATURED_PROJECT_REF, with the home page of
    tests/fixtures/padded-ref/content, whose two entries reference existing pages of the example
-   site but with whitespace Hugo does not trim: a trailing space, 'projects/restauration-pendule ',
-   then a leading tab, "\tprojects/montre-grande-complication". Its folder name avoids the word
+   site but with whitespace Hugo does not trim: a trailing space, 'work/restauration-pendule ',
+   then a leading tab, "\twork/montre-grande-complication". Its folder name avoids the word
    whitespace, which the error-message assertion looks for. */
 export const SITE_WITH_FEATURED_PROJECT_REFS_PADDED_WITH_WHITESPACE = testSite('padded-ref');
 
 /* The example site's home pages feature only projects translated in their own language: this site
    replaces the French home page with the one of tests/fixtures/english-only-project/content,
-   without a hero nor clients, which features the example site's 'projects/restauration-pendule',
-   then 'projects/carillon-westminster', a fictional project, "Westminster chime", added under
-   projects/ in English only (carillon-westminster.en.md, without a French page). */
+   without a hero nor clients, which features the example site's 'work/restauration-pendule',
+   then 'work/carillon-westminster', a fictional project, "Westminster chime", added under
+   work/ in English only (carillon-westminster.en.md, without a French page). */
 export const SITE_WITH_A_FRENCH_HOME_FEATURING_AN_ENGLISH_ONLY_PROJECT = testSite('english-only-project');
 
 /* The other way round: this site replaces the English home page with the one of
    tests/fixtures/french-only-project/content, without a hero nor clients, which features the
-   example site's 'projects/restauration-pendule', then 'projects/horloge-morbier', a fictional
-   project, "Horloge de Morbier", added under projects/ in French only (horloge-morbier.md, without
+   example site's 'work/restauration-pendule', then 'work/horloge-morbier', a fictional
+   project, "Horloge de Morbier", added under work/ in French only (horloge-morbier.md, without
    an English page). The example site's French home page is unchanged. */
 export const SITE_WITH_AN_ENGLISH_HOME_FEATURING_A_FRENCH_ONLY_PROJECT = testSite('french-only-project');
 
 /* The example site's French home page features only published projects: this site replaces that
    home page with the one of tests/fixtures/draft-ref/content, without a hero nor clients, which
-   features the example site's 'projects/restauration-pendule', then 'projects/pendule-portique', a
-   fictional project, "Pendule portique", added under projects/ in French only, whose page declares
+   features the example site's 'work/restauration-pendule', then 'work/pendule-portique', a
+   fictional project, "Pendule portique", added under work/ in French only, whose page declares
    draft = true: the production build leaves it out. Its folder name avoids that slug and the
    French words for a draft, a future date and an expired page, which the error-message assertions
    look for. */
@@ -513,15 +513,15 @@ export const SITE_WITH_A_DRAFT_FEATURED_PROJECT = testSite('draft-ref');
 /* The example site's featured projects declare roles, descriptions and stacks made of short
    words: this site replaces the French home page with the one of
    tests/fixtures/long-project-words/content, without a hero nor clients, which features the
-   example site's 'projects/restauration-pendule', then "Pendule aux mots longs", a fictional
-   project added under projects/ in French only, whose role, description and stack each hold a
+   example site's 'work/restauration-pendule', then "Pendule aux mots longs", a fictional
+   project added under work/ in French only, whose role, description and stack each hold a
    single word, without a hyphen nor a space, wider than a phone-sized card. */
 export const SITE_WITH_LONG_PROJECT_WORDS = testSite('long-project-words');
 
 /* The example site's featured projects all declare years: this site replaces the French home
    page with the one of tests/fixtures/long-project-title-without-years/content, without a hero
-   nor clients, which features the example site's 'projects/restauration-pendule', then a
-   fictional project added under projects/ in French only, whose page declares no years, and a
+   nor clients, which features the example site's 'work/restauration-pendule', then a
+   fictional project added under work/ in French only, whose page declares no years, and a
    title and a description that each hold a single word, without a hyphen nor a space, wider
    than a phone-sized card. */
 export const SITE_WITH_A_LONG_PROJECT_TITLE_WITHOUT_YEARS = testSite('long-project-title-without-years');
@@ -529,7 +529,7 @@ export const SITE_WITH_A_LONG_PROJECT_TITLE_WITHOUT_YEARS = testSite('long-proje
 /* The example site's featured projects set no [build] options: this site replaces the French home
    page with the one of tests/fixtures/unusual-render-values/content, without a hero nor clients,
    which features "Horloge à poids", "Pendulette d’officier", "Montre de gousset" and "Carillon de
-   bureau", all added under projects/ in French only. The first page declares [build] render =
+   bureau", all added under work/ in French only. The first page declares [build] render =
    'Always', capitalised, the second [build] render = 'nevr', a typo: Hugo recognises neither and
    treats a value it does not recognise as 'always', so that it publishes both pages, at
    /fr/projets/horloge-a-poids/ and /fr/projets/pendulette-officier/. The third declares [build]
@@ -541,16 +541,16 @@ export const SITE_WITH_UNUSUAL_RENDER_VALUES = testSite('unusual-render-values')
 
 /* The example site's featured projects declare no custom param named build: this site replaces
    the French home page with the one of tests/fixtures/build-param-as-text/content, without a hero
-   nor clients, which features the example site's 'projects/restauration-pendule', then "Pendule
-   squelette", a fictional project added under projects/ in French only, whose page sets no [build]
+   nor clients, which features the example site's 'work/restauration-pendule', then "Pendule
+   squelette", a fictional project added under work/ in French only, whose page sets no [build]
    options but declares, under [params], a custom param build = '2020', a text. Hugo publishes that
    page as any other, at /fr/projets/pendule-squelette/. */
 export const SITE_WITH_A_BUILD_PARAM_AS_TEXT = testSite('build-param-as-text');
 
 /* Same as SITE_WITH_A_BUILD_PARAM_AS_TEXT, for the English home page: this site replaces that home
    page with the one of tests/fixtures/english-home-year-param/content, without a hero nor clients,
-   which features the example site's 'projects/restauration-pendule', then "Skeleton clock", a
-   fictional project added under projects/ in English only, whose page sets no [build] options but
+   which features the example site's 'work/restauration-pendule', then "Skeleton clock", a
+   fictional project added under work/ in English only, whose page sets no [build] options but
    declares, under [params], a custom param build = '2020', a text. The example site's French home
    page is unchanged. Its folder name avoids the word build and the language codes, which the
    error-message assertions look for. */
@@ -558,8 +558,8 @@ export const SITE_WITH_AN_ENGLISH_HOME_FEATURING_A_BUILD_PARAM_AS_TEXT = testSit
 
 /* The example site's featured projects declare their stack as a list: this site replaces the
    French home page with the one of tests/fixtures/card-materials-as-text/content, without a hero
-   nor clients, which features the example site's 'projects/restauration-pendule', then "Lanterne
-   forgée", a fictional project added under projects/ in French only, whose page writes, under
+   nor clients, which features the example site's 'work/restauration-pendule', then "Lanterne
+   forgée", a fictional project added under work/ in French only, whose page writes, under
    [params], its stack as a single text, stack = 'Laiton, Acier', rather than a list. Its folder
    name avoids the words stack, list and projects, and the language codes, which the
    error-message assertions look for. */
@@ -567,7 +567,7 @@ export const SITE_WITH_A_PROJECT_STACK_AS_A_TEXT = testSite('card-materials-as-t
 
 /* The example site's French home page features only project pages: this site replaces that home
    page with the one of tests/fixtures/self-ref/content, without a hero nor clients, whose
-   params.work is a list of texts, as expected, of 'projects/restauration-pendule', then '/', a
+   params.work is a list of texts, as expected, of 'work/restauration-pendule', then '/', a
    reference to the home page itself, which exists but is no project. Its folder name avoids the
    word projects, which the error-message assertion looks for. */
 export const SITE_WITH_THE_HOME_PAGE_AS_FEATURED_PROJECT = testSite('self-ref');
@@ -579,18 +579,18 @@ export const SITE_WITH_THE_HOME_PAGE_AS_FEATURED_PROJECT_WRITTEN_AS_A_DOT = test
 
 /* The example site's French home page features only project pages: this site replaces that home
    page with the one of tests/fixtures/section-ref/content, without a hero nor clients, whose
-   params.work is a list of texts, as expected, of 'projects/restauration-pendule', then
-   'projects', a reference to the example site's projects section itself, which exists but is a
+   params.work is a list of texts, as expected, of 'work/restauration-pendule', then
+   'work', a reference to the example site's projects section itself, which exists but is a
    section page, no project. Its folder name avoids the word projects, which the error-message
    assertion looks for. */
 export const SITE_WITH_A_SECTION_AS_FEATURED_PROJECT = testSite('section-ref');
 
 /* The example site disables the taxonomy and term kinds, which the theme itself does not: this
    site enables them again (tests/fixtures/taxonomy-refs/hugo.toml), with Hugo's default tags
-   taxonomy, adds under projects/, in French only, a fictional project, "Pendule étiquetée", that
+   taxonomy, adds under work/, in French only, a fictional project, "Pendule étiquetée", that
    carries the tag 'horlogerie', and replaces the French home page with the one of
    tests/fixtures/taxonomy-refs/content, without a hero nor clients, whose params.work is a
-   list of texts, as expected, of 'projects/restauration-pendule', then 'tags/horlogerie', a
+   list of texts, as expected, of 'work/restauration-pendule', then 'tags/horlogerie', a
    reference to the page of that tag, a taxonomy term page, then 'tags', a reference to the page
    listing every tag, a taxonomy page: both exist, but neither is a project. Its folder name
    avoids the word projects, which the error-message assertion looks for. */
@@ -598,7 +598,7 @@ export const SITE_WITH_TAXONOMY_PAGES_AS_FEATURED_PROJECTS = testSite('taxonomy-
 
 /* The example site's French home page features only project pages: this site replaces that home
    page with the one of tests/fixtures/error-page-ref/content, without a hero nor clients, whose
-   params.work is a list of texts, as expected, of 'projects/restauration-pendule', then '/404',
+   params.work is a list of texts, as expected, of 'work/restauration-pendule', then '/404',
    a reference to the site's 404 page, which Hugo creates even without a 404 template, so that it
    exists, but is no project. Its folder name avoids the word projects and the number 404, which
    the error-message assertions look for. */
@@ -623,9 +623,9 @@ export const SITE_WITH_A_PAGE_REF_TO_A_LINK_ONLY_PAGE = testSite('link-rendered-
    this site replaces that home page with the one of tests/fixtures/english-home-bad-entries/content,
    without a hero nor clients, whose params.work is a list (so the check that work is a list
    lets it through) of four bad entries, one of each kind: a table,
-   { path = 'projects/restauration-pendule' }, instead of a page reference, as entry 1; an empty
-   text, '', as entry 2; 'projects/montre-grande-complication ', an existing page with a trailing
-   space Hugo does not trim, as entry 3; and 'projects', the projects section itself, which exists
+   { path = 'work/restauration-pendule' }, instead of a page reference, as entry 1; an empty
+   text, '', as entry 2; 'work/montre-grande-complication ', an existing page with a trailing
+   space Hugo does not trim, as entry 3; and 'work', the projects section itself, which exists
    but is no project, as entry 4. The example site's French home page is unchanged. Its folder name
    avoids the words projects and whitespace and the language codes, which the error-message
    assertions look for. */
@@ -641,9 +641,9 @@ export const SITE_WITH_PROJECTS_UNDER_THE_HERO = testSite('featured-list-in-the-
 /* The example site's English home page has a hero whose every button is well filled in: this site
    replaces that home page with the one of tests/fixtures/english-home-bad-buttons/content, whose
    seven hero buttons are each filled in wrong, one of each kind: a pageRef that is a table,
-   { path = '/projects' }; an empty pageRef, ''; a pageRef with a trailing space, '/projects ';
+   { path = '/work' }; an empty pageRef, ''; a pageRef with a trailing space, '/work ';
    pageRef = '/shut-workshop', a page of the same fixture that exists but declares
-   [build] render = 'never'; both url = '#contact' and pageRef = '/projects'; a label but neither
+   [build] render = 'never'; both url = '#contact' and pageRef = '/work'; a label but neither
    url nor pageRef; and url = '#contact' but no label. The example site's French home page is
    unchanged. Its folder name and that page reference avoid the words label, author, url,
    published and whitespace and the language codes, which the error-message assertions look
@@ -654,15 +654,15 @@ export const SITE_WITH_AN_ENGLISH_HOME_WITH_BAD_BUTTONS = testSite('english-home
    sites replace that home page with one whose bad button is at the other position than in the
    fixtures above, the other button being well filled in. The second button is the bad one in
    tests/fixtures/table-as-second-target/content, whose pageRef is a table,
-   { path = '/projects' }; in tests/fixtures/second-target-left-unfilled/content, an empty
+   { path = '/work' }; in tests/fixtures/second-target-left-unfilled/content, an empty
    pageRef, ''; in tests/fixtures/second-target-with-trailing-space/content, a pageRef with a
-   trailing space, '/projects '; and in tests/fixtures/second-target-never-rendered/content,
+   trailing space, '/work '; and in tests/fixtures/second-target-never-rendered/content,
    pageRef = '/atelier-clos', a page of the same fixture that exists but declares
    [build] render = 'never'. The first button is the bad one in
    tests/fixtures/first-with-two-destinations/content, with both url = '#contact' and
-   pageRef = '/projects'; in tests/fixtures/first-without-destination/content, with a label but
+   pageRef = '/work'; in tests/fixtures/first-without-destination/content, with a label but
    neither url nor pageRef; and in tests/fixtures/first-button-unnamed/content, with
-   pageRef = '/projects' but no label. Their folder names and that page reference avoid the
+   pageRef = '/work' but no label. Their folder names and that page reference avoid the
    words label, author, url, published and whitespace, which the error-message assertions look
    for, and the word button followed by a number, which the position assertion looks for. */
 export const SITE_WITH_A_PAGE_REF_AS_TABLE_ON_THE_SECOND_BUTTON = testSite('table-as-second-target');
@@ -709,7 +709,7 @@ export const SITE_WITH_CLIENTS_AND_PROJECTS_UNDER_HERO_BUTTONS = testSite('lists
    replaces that home page with the one of tests/fixtures/link-written-without-braces/content,
    without clients nor projects, whose hero buttons are a TOML array written inline, actions = [...],
    whose first entry is a well filled-in button, an inline table with a label and
-   pageRef = '/projects', and whose second entry is a mere text, 'Contact', rather than a table. Its
+   pageRef = '/work', and whose second entry is a mere text, 'Contact', rather than a table. Its
    folder name avoids the words button, hero, table, must and be, the numbers and the language
    codes, which the error-message assertions look for. */
 export const SITE_WITH_A_TEXT_AS_THE_SECOND_HERO_BUTTON = testSite('link-written-without-braces');
@@ -717,7 +717,7 @@ export const SITE_WITH_A_TEXT_AS_THE_SECOND_HERO_BUTTON = testSite('link-written
 /* The example site's French home page gives each hero button a url or a pageRef that is a text:
    this site replaces that home page with the one of tests/fixtures/address-as-figure-or-dict/content,
    without clients nor projects, whose hero has three buttons, written [[params.hero.actions]], each
-   with a label: the first is well filled in, with pageRef = '/projects'; the second declares a
+   with a label: the first is well filled in, with pageRef = '/work'; the second declares a
    number, url = 42; the third a table, url = { href = '/contact' }. Its folder name avoids the
    words button, hero, url, text, must and be, the numbers and the language codes, which the
    error-message assertions look for. */
@@ -727,7 +727,7 @@ export const SITE_WITH_HERO_BUTTON_URLS_AS_A_NUMBER_AND_A_TABLE = testSite('addr
    replaces that home page with the one of tests/fixtures/caption-as-figure-or-dict/content,
    without clients nor projects, whose hero has three buttons, written [[params.hero.actions]],
    each with a destination that is a text: the first is well filled in, with label = 'Voir les
-   projets' and pageRef = '/projects'; the second declares a number, label = 42, with
+   projets' and pageRef = '/work'; the second declares a number, label = 42, with
    url = 'tel:+33100000000'; the third a table, label = { text = 'Contact' }, with
    url = '/contact/'. Its folder name avoids the words button, hero, label, text, must and be, the
    numbers and the language codes, which the error-message assertions look for. */
@@ -737,7 +737,7 @@ export const SITE_WITH_HERO_BUTTON_LABELS_AS_A_NUMBER_AND_A_TABLE = testSite('ca
    ends: this site replaces that home page with the one of
    tests/fixtures/caption-with-blank-edges/content, without clients nor projects, whose hero has
    three buttons, written [[params.hero.actions]], each with a destination that is a text: the
-   first is well filled in, with label = 'Voir les paniers' and pageRef = '/projects'; the second
+   first is well filled in, with label = 'Voir les paniers' and pageRef = '/work'; the second
    declares a label with a leading space, label = ' Voir les projets', with
    url = 'tel:+33100000000'; the third a label with a trailing space, label = 'Contact ', with
    url = '/contact/'. Its folder name avoids the words button, hero, label, whitespace, start and
@@ -747,7 +747,7 @@ export const SITE_WITH_HERO_BUTTON_LABELS_WITH_A_LEADING_AND_A_TRAILING_SPACE = 
 /* The example site's French home page gives each hero button a label a visitor can read: this
    site replaces that home page with the one of tests/fixtures/caption-of-spaces-only/content,
    whose hero has two buttons, written [[params.hero.actions]], each with a destination that is a
-   text: the first is well filled in, with label = 'Voir les projets' and pageRef = '/projects';
+   text: the first is well filled in, with label = 'Voir les projets' and pageRef = '/work';
    the second declares label = " \t ", a space, a tab and a space, with url = '#contact'. Its
    folder name avoids the words button, hero, label, empty, blank, whitespace, the numbers and the
    language codes, which the error-message assertions look for. */
@@ -927,7 +927,7 @@ export const SITE_WITH_AN_ENGLISH_HOME_WITH_BACKGROUND_PARTS_NOT_AS_LISTS = test
    destination: this site replaces that home page with the one of
    tests/fixtures/addresses-unfilled-and-of-spaces/content, whose hero has three buttons, written
    [[params.hero.actions]], each with a label and no pageRef but the first: the first is well
-   filled in, with pageRef = '/projects'; the second declares url = '', an empty text; the third
+   filled in, with pageRef = '/work'; the second declares url = '', an empty text; the third
    url = " \t ", a space, a tab and a space. Its folder name avoids the words button, hero, url,
    empty, blank, whitespace, neither, nor, destination, the numbers and the language codes, which
    the error-message assertions look for. */
@@ -936,8 +936,8 @@ export const SITE_WITH_HERO_BUTTON_URLS_EMPTY_AND_WHITESPACE_ONLY = testSite('ad
 /* The example site's French home page gives each hero button a single destination: this site
    replaces that home page with the one of tests/fixtures/unfilled-address-and-target/content,
    whose hero has two buttons, written [[params.hero.actions]], each with a label: the first is
-   well filled in, with pageRef = '/projects'; the second declares url = '', an empty text, next to
-   a valid pageRef = '/projects'. Its folder name avoids the words button, hero, url, pageRef,
+   well filled in, with pageRef = '/work'; the second declares url = '', an empty text, next to
+   a valid pageRef = '/work'. Its folder name avoids the words button, hero, url, pageRef,
    both, only, one, empty, the numbers and the language codes, which the error-message assertions
    look for. */
 export const SITE_WITH_A_SECOND_HERO_BUTTON_WITH_AN_EMPTY_URL_AND_A_PAGE_REF = testSite('unfilled-address-and-target');
@@ -945,9 +945,9 @@ export const SITE_WITH_A_SECOND_HERO_BUTTON_WITH_AN_EMPTY_URL_AND_A_PAGE_REF = t
 /* The example site's French home page gives each hero button a single destination: this site
    replaces that home page with the one of tests/fixtures/address-next-to-broken-targets/content,
    whose hero has six buttons, written [[params.hero.actions]], each with a label: the first is
-   well filled in, with pageRef = '/projects'; each of the others declares a valid url = '#contact'
-   next to a wrong pageRef: the second '/projects ', with a trailing space; the third
-   { path = '/projects' }, a table; the fourth 42, a number; the fifth '/page-fictive-introuvable',
+   well filled in, with pageRef = '/work'; each of the others declares a valid url = '#contact'
+   next to a wrong pageRef: the second '/work ', with a trailing space; the third
+   { path = '/work' }, a table; the fourth 42, a number; the fifth '/page-fictive-introuvable',
    which matches no page; the sixth '/atelier-ferme', a page of the same fixture that declares
    [build] render = 'never', so that Hugo publishes nothing for it. Its folder name avoids the
    words button, hero, url, pageRef, both, only, one, empty, whitespace, published, the numbers
@@ -957,7 +957,7 @@ export const SITE_WITH_HERO_BUTTONS_WITH_A_URL_NEXT_TO_A_WRONG_PAGE_REF = testSi
 /* The example site's French home page gives each hero button a single destination: this site
    replaces that home page with the one of tests/fixtures/target-left-unset-in-yaml/content,
    written with a YAML front matter, whose hero has two buttons, each with a label and no url:
-   the first is well filled in, with pageRef: /projects; the second declares pageRef: null, the
+   the first is well filled in, with pageRef: /work; the second declares pageRef: null, the
    YAML way of leaving a field without a value. Its folder name avoids the words button, hero,
    url, pageRef, both, empty, blank, null, neither, nor, the numbers and the language codes,
    which the error-message assertions look for. */
@@ -966,7 +966,7 @@ export const SITE_WITH_A_SECOND_HERO_BUTTON_WITH_A_NULL_PAGE_REF = testSite('tar
 /* The example site's French home page gives each hero button a single destination: this site
    replaces that home page with the one of tests/fixtures/address-left-unset-in-yaml/content,
    written with a YAML front matter, whose hero has two buttons, each with a label: the first is
-   well filled in, with pageRef: /projects; the second declares url: null, the YAML way of leaving
+   well filled in, with pageRef: /work; the second declares url: null, the YAML way of leaving
    a field without a value, and no pageRef. Its folder name avoids the words button, hero, url,
    pageRef, both, empty, blank, null, text, neither, nor, the numbers and the language codes,
    which the error-message assertions look for. */
@@ -976,7 +976,7 @@ export const SITE_WITH_A_SECOND_HERO_BUTTON_WITH_A_NULL_URL = testSite('address-
    build param: this site replaces that home page with the one of
    tests/fixtures/target-with-a-year-option/content, whose hero has two buttons, written
    [[params.hero.actions]], each with a label and no url: the first is well filled in, with
-   pageRef = '/projects'; the second declares pageRef = '/atelier-millesime', a page of the same
+   pageRef = '/work'; the second declares pageRef = '/atelier-millesime', a page of the same
    fixture that sets no [build] options but declares under [params] a custom param
    build = '2020', a text rather than a table. Its folder name avoids the words build, param,
    table, text, theme, Hugo, button, hero, url, pageRef, the numbers and the language codes,
@@ -986,7 +986,7 @@ export const SITE_WITH_A_HERO_BUTTON_TO_A_PAGE_WITH_A_BUILD_PARAM_AS_TEXT = test
 /* The example site's French home page gives each hero button a url or a pageRef that is a text:
    this site replaces that home page with the one of tests/fixtures/addresses-read-as-false/content,
    without clients nor projects, whose hero has four buttons, written [[params.hero.actions]], each
-   with a label: the first is well filled in, with pageRef = '/projects'; the others declare no
+   with a label: the first is well filled in, with pageRef = '/work'; the others declare no
    pageRef and a url Hugo reads as false: the second false, the third 0, the fourth [], an empty
    list. Its folder name avoids the words button, hero, url, pageRef, text, must, be, neither, nor,
    both, missing, the numbers and the language codes, which the error-message assertions look
@@ -997,8 +997,8 @@ export const SITE_WITH_HERO_BUTTON_URLS_AS_FALSE_ZERO_AND_AN_EMPTY_LIST = testSi
    site replaces that home page with the one of
    tests/fixtures/figure-or-dict-address-and-target/content, without clients nor projects, whose
    hero has three buttons, written [[params.hero.actions]], each with a label: the first is well
-   filled in, with pageRef = '/projects'; the second declares a number, url = 42, and the third a
-   table, url = { href = '/contact' }, each next to a valid pageRef = '/projects'. Its folder name
+   filled in, with pageRef = '/work'; the second declares a number, url = 42, and the third a
+   table, url = { href = '/contact' }, each next to a valid pageRef = '/work'. Its folder name
    avoids the words button, hero, url, pageRef, text, must, be, both, only, one, the numbers and
    the language codes, which the error-message assertions look for. */
 export const SITE_WITH_HERO_BUTTON_URLS_AS_A_NUMBER_AND_A_TABLE_NEXT_TO_A_PAGE_REF = testSite(
@@ -1009,7 +1009,7 @@ export const SITE_WITH_HERO_BUTTON_URLS_AS_A_NUMBER_AND_A_TABLE_NEXT_TO_A_PAGE_R
    whitespace around it: this site replaces that home page with the one of
    tests/fixtures/addresses-padded-at-the-edges/content, whose hero has three buttons, written
    [[params.hero.actions]], each with a label and no pageRef but the first: the first is well
-   filled in, with pageRef = '/projects'; the second declares url = ' #contact', with a leading
+   filled in, with pageRef = '/work'; the second declares url = ' #contact', with a leading
    space; the third url = "/contact/\t", with a trailing tab. Its folder name avoids the words
    button, hero, url, whitespace, empty, blank, the numbers and the language codes, which the
    error-message assertions look for. */
@@ -1021,8 +1021,8 @@ export const SITE_WITH_HERO_BUTTON_URLS_WITH_A_LEADING_SPACE_AND_A_TRAILING_TAB 
    whitespace around it: this site replaces that home page with the one of
    tests/fixtures/padded-addresses-beside-targets/content, whose hero has three buttons, written
    [[params.hero.actions]], each with a label: the first is well filled in, with
-   pageRef = '/projects'; the second declares url = ' #contact', with a leading space, and the
-   third url = "/contact/\t", with a trailing tab, each next to a valid pageRef = '/projects'. Its
+   pageRef = '/work'; the second declares url = ' #contact', with a leading space, and the
+   third url = "/contact/\t", with a trailing tab, each next to a valid pageRef = '/work'. Its
    folder name avoids the words button, hero, url, pageRef, whitespace, both, only, one, the
    numbers and the language codes, which the error-message assertions look for. */
 export const SITE_WITH_HERO_BUTTON_URLS_WITH_A_LEADING_SPACE_AND_A_TRAILING_TAB_NEXT_TO_A_PAGE_REF = testSite(
@@ -1050,44 +1050,44 @@ export const SITE_WITH_A_MISSPELLED_KEY_IN_THE_SECOND_HERO_BUTTON = testSite('mi
 
 /* The example site's featured projects declare their stack as a list: this site replaces the
    French home page with the one of tests/fixtures/materials-left-blank-or-false/content, without
-   a hero nor clients, which features the example site's 'projects/restauration-pendule', then
-   "Cadran solaire" and "Girouette en cuivre", two fictional projects added under projects/ in
+   a hero nor clients, which features the example site's 'work/restauration-pendule', then
+   "Cadran solaire" and "Girouette en cuivre", two fictional projects added under work/ in
    French only, whose pages write, under [params], their stack as an empty text, stack = '', and
    as the boolean false, stack = false, rather than a list. Its folder name avoids the words
    stack, list and projects, and the language codes, which the error-message assertions look
    for. */
 export const SITE_WITH_PROJECT_STACKS_AS_AN_EMPTY_TEXT_AND_FALSE = testSite('materials-left-blank-or-false');
 
-/* The example site's French home page features projects that sit directly in the projects/
+/* The example site's French home page features projects that sit directly in the work/
    section: this site replaces that home page with the one of
    tests/fixtures/entries-in-a-subsection/content, without a hero nor clients, which features
    "Pendule de voyage" and "Horloge comtoise", two fictional projects added in French only in
-   one subsection of projects/, horlogerie/, titled "Horlogerie" and published at
+   one subsection of work/, horlogerie/, titled "Horlogerie" and published at
    /fr/projets/horlogerie/. */
 export const SITE_WITH_PROJECTS_IN_A_SUBSECTION = testSite('entries-in-a-subsection');
 
 /* This site replaces the example site's French home page with the one of
    tests/fixtures/entries-in-the-section-and-a-subsection/content, without a hero nor clients,
    which features two projects: "Régulateur de parquet en noyer", one of the example site's
-   projects, which sits directly in projects/, and "Chronomètre de marine", a fictional project
-   added in French only in one subsection of projects/, marine/, titled "Marine" and published at
+   projects, which sits directly in work/, and "Chronomètre de marine", a fictional project
+   added in French only in one subsection of work/, marine/, titled "Marine" and published at
    /fr/projets/marine/. */
 export const SITE_WITH_PROJECTS_IN_THE_SECTION_AND_A_SUBSECTION = testSite('entries-in-the-section-and-a-subsection');
 
-/* The example site's featured projects live in projects/, the section the theme expects when the
+/* The example site's featured projects live in work/, the section the theme expects when the
    site does not name another: this site names realisations/ in its workSection site param
    (see tests/fixtures/entries-in-the-configured-section/hugo.toml) and replaces the French home
    page with the one of tests/fixtures/entries-in-the-configured-section/content, without a hero
    nor clients, which features "Pendule de voyage" and "Horloge de parquet", two fictional
    projects added in French only in realisations/, titled "Réalisations" and published at
-   /fr/realisations/. Its English home page features no projects. The example site's projects/
+   /fr/realisations/. Its English home page features no projects. The example site's work/
    section is still built. */
 export const SITE_WITH_PROJECTS_IN_THE_CONFIGURED_SECTION = testSite('entries-in-the-configured-section');
 
 /* Like the site above, this one names realisations/ in its workSection site param (see
    tests/fixtures/project-outside-the-configured-section/hugo.toml), but its French home page
    features "Pendule de voyage", a fictional project of realisations/, then the example site's
-   'projects/restauration-pendule', which lives outside the configured section. Its English home
+   'work/restauration-pendule', which lives outside the configured section. Its English home
    page features no projects. */
 export const SITE_WITH_A_PROJECT_OUTSIDE_THE_CONFIGURED_SECTION = testSite('project-outside-the-configured-section');
 
@@ -1144,7 +1144,7 @@ export const SITE_WITH_A_HERO_BUTTON_PAGE_REF_WRITTEN_IN_LOWERCASE = testSite('l
 /* The example site's French home page gives each hero button a label a visitor can read: this
    site replaces that home page with the one of tests/fixtures/caption-left-unfilled/content,
    whose hero has two buttons, written [[params.hero.actions]], each with a destination that is a
-   text: the first is well filled in, with label = 'Voir les projets' and pageRef = '/projects';
+   text: the first is well filled in, with label = 'Voir les projets' and pageRef = '/work';
    the second declares label = '', an empty text, with url = '#contact'. Its folder name avoids
    the words button, hero, label, empty, blank, missing, the numbers and the language codes,
    which the error-message assertions look for. */
@@ -1152,9 +1152,9 @@ export const SITE_WITH_A_SECOND_HERO_BUTTON_WITH_AN_EMPTY_LABEL = testSite('capt
 
 /* The example site leaves out the workSection site param: these sites keep its content and set
    that param to the name of its section of projects with whitespace around it, which Hugo does not
-   trim: a trailing space, workSection = 'projects ' (see
+   trim: a trailing space, workSection = 'work ' (see
    tests/fixtures/section-param-with-trailing-space/hugo.toml), and a leading tab,
-   workSection = "\tprojects" (tests/fixtures/section-param-with-leading-tab/hugo.toml). Their
+   workSection = "\twork" (tests/fixtures/section-param-with-leading-tab/hugo.toml). Their
    folder names avoid the words workSection, whitespace and projects, which the error-message
    assertions look for. */
 export const SITE_WITH_A_WORK_SECTION_PARAM_WITH_A_TRAILING_SPACE = testSite('section-param-with-trailing-space');
@@ -1210,9 +1210,9 @@ export const SITE_WITH_A_WORK_SECTION_PARAM_NAMING_NO_SECTION_AND_PROJECTS_ELSEW
 
 /* Like the four sites above, this one replaces both home pages with those of
    tests/fixtures/nested-param-with-its-entries/content, whose French one features
-   "projects/horlogerie/pendule-de-voyage" and "projects/horlogerie/horloge-comtoise", two fictional
-   projects added in French only in one subsection of projects/, horlogerie/, but its
-   workSection site param names that subsection, workSection = 'projects/horlogerie' (see
+   "work/horlogerie/pendule-de-voyage" and "work/horlogerie/horloge-comtoise", two fictional
+   projects added in French only in one subsection of work/, horlogerie/, but its
+   workSection site param names that subsection, workSection = 'work/horlogerie' (see
    tests/fixtures/nested-param-with-its-entries/hugo.toml), rather than a top-level section. Its
    English home page features no projects. Its folder name avoids the words workSection,
    top-level and horlogerie, which the error-message assertions look for. */
@@ -1261,15 +1261,15 @@ export const SITE_WITH_A_HERO_BUTTON_ONLY_LINKED_BY_A_CAPITALIZED_URL = testSite
 
 /* The example site leaves out the workSection site param: these sites keep its content and set
    that param to the name of its section of projects with a slash at one end: at its start,
-   workSection = '/projects', as a path from the content root (see
+   workSection = '/work', as a path from the content root (see
    tests/fixtures/section-param-with-leading-separator/hugo.toml), and at its end,
-   workSection = 'projects/', as a folder (tests/fixtures/section-param-with-trailing-separator/hugo.toml).
+   workSection = 'work/', as a folder (tests/fixtures/section-param-with-trailing-separator/hugo.toml).
    Their folder names avoid the words workSection, slash, subsection and projects, which the
    error-message assertions look for. */
 export const SITE_WITH_A_WORK_SECTION_PARAM_WITH_A_LEADING_SLASH = testSite('section-param-with-leading-separator');
 export const SITE_WITH_A_WORK_SECTION_PARAM_WITH_A_TRAILING_SLASH = testSite('section-param-with-trailing-separator');
 
-/* The example site's featured projects live in its section of projects, projects/: this site
+/* The example site's featured projects live in its section of projects, work/: this site
    replaces the French home page with the one of
    tests/fixtures/unpublished-subsection-of-another-section/content, without a hero nor clients,
    which features a single fictional project, "Carillon de beffroi", added in archives/brouillons/,
@@ -1281,8 +1281,8 @@ export const SITE_WITH_A_PROJECT_IN_AN_UNPUBLISHED_SUBSECTION_OF_ANOTHER_SECTION
 
 /* The example site's featured projects declare their stack as a list: this site replaces the
    French home page with the one of tests/fixtures/materials-left-unset-in-yaml/content, without a
-   hero nor clients, which features the example site's 'projects/restauration-pendule', then
-   "Sablier de chapelle", a fictional project added under projects/ in French only, whose page,
+   hero nor clients, which features the example site's 'work/restauration-pendule', then
+   "Sablier de chapelle", a fictional project added under work/ in French only, whose page,
    written with a YAML front matter, declares only a title, a description and, under params, a
    stack: line left without a value, which YAML reads as null. */
 export const SITE_WITH_A_PROJECT_STACK_LEFT_BLANK_IN_YAML = testSite('materials-left-unset-in-yaml');
@@ -1290,7 +1290,7 @@ export const SITE_WITH_A_PROJECT_STACK_LEFT_BLANK_IN_YAML = testSite('materials-
 /* The example site's French home page gives each hero button a label a visitor can read: this
    site replaces that home page with the one of tests/fixtures/caption-without-a-yaml-value/content,
    written with a YAML front matter, whose hero has two buttons, each with a destination that is a
-   text: the first is well filled in, with label: Voir les projets and pageRef: /projects; the
+   text: the first is well filled in, with label: Voir les projets and pageRef: /work; the
    second declares a label: line left without a value, which YAML reads as null, with
    url: '#contact'. Its folder name avoids the words button, hero, label, empty, blank, null,
    text, must, missing, the numbers and the language codes, which the error-message assertions
@@ -1299,9 +1299,9 @@ export const SITE_WITH_A_SECOND_HERO_BUTTON_WITH_A_LABEL_LEFT_BLANK_IN_YAML = te
 
 /* Like SITE_WITH_A_WORK_SECTION_PARAM_NAMING_NO_SECTION_AND_PROJECTS_ELSEWHERE, this site
    replaces both home pages with those of tests/fixtures/extension-param-with-its-entries/content,
-   whose French one features "projects/horloge-astronomique" and "projects/regulateur-noyer", two
-   projects of the example site's projects/ section, but its workSection site param is the file
-   name of a page rather than a section's name, workSection = 'projects.md' (see
+   whose French one features "work/horloge-astronomique" and "work/regulateur-noyer", two
+   projects of the example site's work/ section, but its workSection site param is the file
+   name of a page rather than a section's name, workSection = 'work.md' (see
    tests/fixtures/extension-param-with-its-entries/hugo.toml), which Hugo's GetPage still
    resolves to the projects section. Its English home page features no projects. Its folder name
    avoids the words workSection, md and section, which the error-message assertions
@@ -1311,10 +1311,10 @@ export const SITE_WITH_A_WORK_SECTION_PARAM_LEADING_TO_A_SECTION_WITHOUT_NAMING_
 );
 
 /* The example site leaves out the workSection site param: this site keeps its content, whose
-   featured projects live in projects/, and sets that param to the path of that section's own page,
-   workSection = 'projects/_index.md' (see tests/fixtures/index-file-param/hugo.toml), which
+   featured projects live in work/, and sets that param to the path of that section's own page,
+   workSection = 'work/_index.md' (see tests/fixtures/index-file-param/hugo.toml), which
    holds a slash without naming a subsection: Hugo's GetPage resolves it to the top-level projects
-   section. Its folder name avoids the words workSection, projects, md, section and subsection,
+   section. Its folder name avoids the words workSection, work, md, section and subsection,
    which the error-message assertions look for. */
 export const SITE_WITH_A_WORK_SECTION_PARAM_LEADING_TO_A_SECTION_THROUGH_A_PATH = testSite('index-file-param');
 
@@ -1343,7 +1343,7 @@ export const SITE_WITHOUT_CONTACT_ACTION = testSite('unaddressed-form');
    feature no projects, and adds that section, titled "Ateliers" and "Workshops", published at
    /fr/ateliers/ and /en/ateliers/. In French it holds a single short project, "Coucou de chalet"
    (kind = 'project', French page only); in English a single engagement, "Railway station clock"
-   (kind = 'engagement', English page only). The example site's projects/ section is still
+   (kind = 'engagement', English page only). The example site's work/ section is still
    built. */
 export const SITE_WITH_PROJECTS_OF_ONE_KIND_PER_LANGUAGE = testSite('one-kind-per-language');
 
@@ -1353,18 +1353,18 @@ export const SITE_WITH_PROJECTS_OF_ONE_KIND_PER_LANGUAGE = testSite('one-kind-pe
    "Vitrines", in French only, published at /fr/vitrines/. It holds three engagements and three
    short projects, each with a front-matter weight and date, chosen so that, within each group, the
    weight order is neither the order of their titles nor of their file names, in either direction,
-   nor the order of their dates, in either direction. The example site's projects/ section is still
+   nor the order of their dates, in either direction. The example site's work/ section is still
    built. */
 export const SITE_WITH_PROJECTS_ORDERED_BY_WEIGHT = testSite('weighted-entries');
 
 /* The example site's projects section holds its projects directly, without subsections: this
    site adds, in French and in English, the pages of
-   tests/fixtures/subsection-with-a-cascaded-kind/content: a subsection of projects/,
+   tests/fixtures/subsection-with-a-cascaded-kind/content: a subsection of work/,
    marqueterie/, titled "Pendules marquetées" ("Marquetry clocks" in English), whose _index.md
    gives kind = 'project' to its whole tree through [cascade] [cascade.params] (its own page
    included), and one page inside it, "Pendule religieuse Boulle" ("Boulle religieuse clock").
    The example site's projects, such as its short project "Régulateur de parquet en noyer"
-   ("Walnut floor regulator"), still sit directly in projects/. */
+   ("Walnut floor regulator"), still sit directly in work/. */
 export const SITE_WITH_A_SUBSECTION_OF_THE_PROJECTS_SECTION_WITH_A_CASCADED_KIND = testSite(
   'subsection-with-a-cascaded-kind',
 );
@@ -1373,11 +1373,11 @@ export const SITE_WITH_A_SUBSECTION_OF_THE_PROJECTS_SECTION_WITH_A_CASCADED_KIND
    languages: this site replaces that section's pages with those of
    tests/fixtures/unwritten-work-list/content, whose French one declares a plain [build]
    render = 'never' (no address at all) and whose English one render = 'link' (an address,
-   /en/projects/, but no page written there), and adds a subsection of projects/, marqueterie/,
+   /en/work/, but no page written there), and adds a subsection of work/, marqueterie/,
    titled "Pendules marquetées" ("Marquetry clocks" in English), whose own page is written, at
-   /fr/projets/marqueterie/ and /en/projects/marqueterie/. Both home pages are replaced with ones
+   /fr/projets/marqueterie/ and /en/work/marqueterie/. Both home pages are replaced with ones
    without a hero nor featured projects, whose buttons and links would lead to the unwritten list.
-   The example site's projects still sit directly in projects/, with their pages. */
+   The example site's projects still sit directly in work/, with their pages. */
 export const SITE_WITH_A_SUBSECTION_OF_AN_UNWRITTEN_PROJECTS_LIST = testSite('unwritten-work-list');
 
 /* Every project of the example site's projects section has a page: this site adds to that
@@ -1393,24 +1393,24 @@ export const SITE_WITH_PROJECTS_LISTED_WITHOUT_WRITTEN_PAGES = testSite('entries
 /* Every project of the example site's projects section declares a kind, 'engagement' or 'project':
    this site adds to that section the pages of tests/fixtures/entries-without-a-valid-kind/content,
    a French-only project that declares no kind, "Pendule sans genre"
-   (projects/pendule-sans-genre.md), and an English-only project whose kind is 'Short', with a
-   capital letter, "Misfiled Comtoise clock" (projects/comtoise-mal-classee.en.md). It also adds,
-   in French only, a subsection of projects/, atelier/, whose one page, "Cartel hors liste"
-   (projects/atelier/cartel-hors-liste.md), declares no kind either, and no kind cascades to it. */
+   (work/pendule-sans-genre.md), and an English-only project whose kind is 'Short', with a
+   capital letter, "Misfiled Comtoise clock" (work/comtoise-mal-classee.en.md). It also adds,
+   in French only, a subsection of work/, atelier/, whose one page, "Cartel hors liste"
+   (work/atelier/cartel-hors-liste.md), declares no kind either, and no kind cascades to it. */
 export const SITE_WITH_PROJECTS_WITHOUT_A_VALID_KIND = testSite('entries-without-a-valid-kind');
 
 /* Every project of the example site's projects section writes its stack as a list: this site adds
    to that section the pages of tests/fixtures/listed-materials-as-text/content, two short projects
    that neither home page features and whose stack is a single text rather than a list: a
-   French-only one, "Carillon de poche" (projects/carillon-de-poche.md, stack = 'Laiton, Verre'),
-   and an English-only one, "Brass compass" (projects/boussole-laiton.en.md,
+   French-only one, "Carillon de poche" (work/carillon-de-poche.md, stack = 'Laiton, Verre'),
+   and an English-only one, "Brass compass" (work/boussole-laiton.en.md,
    stack = 'Brass, Glass'). */
 export const SITE_WITH_LISTED_PROJECT_STACKS_AS_A_TEXT = testSite('listed-materials-as-text');
 
 /* The example site's English home page is written and features projects whose stack is a list: this
    site replaces it with the one of tests/fixtures/unrendered-home-featuring-a-stack-as-text/content,
    which declares [build] render = 'never' and features a single project, which it adds to the
-   projects section: "Brass sextant" (projects/sextant-laiton.en.md), in English only, a short
+   projects section: "Brass sextant" (work/sextant-laiton.en.md), in English only, a short
    project whose stack is a single text, stack = 'Brass', rather than a list. With that home page
    not written, the check of the featured projects' cards never runs. */
 export const SITE_WITH_AN_UNRENDERED_HOME_FEATURING_A_PROJECT_STACK_AS_A_TEXT = testSite(
@@ -1421,12 +1421,12 @@ export const SITE_WITH_AN_UNRENDERED_HOME_FEATURING_A_PROJECT_STACK_AS_A_TEXT = 
    workSection = 'realisatons', a typo that names no section of the site, but Hugo renders
    neither of its home pages: tests/fixtures/unrendered-homes-with-a-misspelled-param/content
    replaces both with pages that declare [build] render = 'never'. The section pages of the example
-   site's projects/ section, in both languages, are left to check the param. */
+   site's work/ section, in both languages, are left to check the param. */
 export const SITE_WITH_A_WORK_SECTION_PARAM_NAMING_NO_SECTION_AND_UNRENDERED_HOME_PAGES = testSite(
   'unrendered-homes-with-a-misspelled-param',
 );
 
-/* The example site's projects/ section is its projects section, and its projects all declare a
+/* The example site's work/ section is its projects section, and its projects all declare a
    kind: this site names ateliers/ in its workSection site param (see
    tests/fixtures/kindless-entry-in-the-configured-section/hugo.toml), replaces both home pages
    with ones that feature no projects, and adds that section, whose one project, in French only,
@@ -1438,8 +1438,8 @@ export const SITE_WITH_A_KINDLESS_PROJECT_IN_THE_CONFIGURED_SECTION = testSite(
 /* Like SITE_WITH_A_KINDLESS_PROJECT_IN_THE_CONFIGURED_SECTION, this site names ateliers/ in its
    workSection site param and replaces both home pages with ones that feature no projects, but
    the one project of ateliers/, "Coucou de chalet", in French only, declares kind = 'project'; it
-   is the example site's projects/ section, no longer the configured one, that gets, in French
-   only, a project that declares no kind, "Sablier sans genre" (projects/sablier-sans-genre.md). */
+   is the example site's work/ section, no longer the configured one, that gets, in French
+   only, a project that declares no kind, "Sablier sans genre" (work/sablier-sans-genre.md). */
 export const SITE_WITH_A_KINDLESS_PROJECT_OUTSIDE_THE_CONFIGURED_SECTION = testSite(
   'kindless-entry-outside-the-configured-section',
 );
@@ -1455,18 +1455,18 @@ export const SITE_WITH_UNWRITTEN_HOME_PAGES = testSite('unwritten-home-pages');
    holds: this site adds to its projects section the French-only page bundles of
    tests/fixtures/logos-missing-from-the-bundle/content, two short projects whose logo params each
    name, once, an image their bundle does not hold. "Carillon du beffroi"
-   (projects/carillon-beffroi/) sets clientLogo = 'logo-ville.png' while its bundle holds
+   (work/carillon-beffroi/) sets clientLogo = 'logo-ville.png' while its bundle holds
    logo-ville.svg, and agencyLogo = 'logo-fonderie.svg', which it holds; "Chronomètre de marine"
-   (projects/chronometre-marine/) sets clientLogo = 'logo-port.svg', which it holds, and
+   (work/chronometre-marine/) sets clientLogo = 'logo-port.svg', which it holds, and
    agencyLogo = 'logo-atelier-naval.svg', which it does not. */
 export const SITE_WITH_LOGOS_MISSING_FROM_THE_PAGE_BUNDLE = testSite('logos-missing-from-the-bundle');
 
 /* Like SITE_WITH_LOGOS_MISSING_FROM_THE_PAGE_BUNDLE, but the files the logo params name are in the
    page bundle and are not images: this site adds to its projects section the French-only page
    bundles of tests/fixtures/logos-not-images-in-the-bundle/content. "Sonnerie de l’angélus"
-   (projects/sonnerie-angelus/) sets clientLogo = 'devis-paroisse.pdf', a PDF its bundle holds,
+   (work/sonnerie-angelus/) sets clientLogo = 'devis-paroisse.pdf', a PDF its bundle holds,
    and agencyLogo = 'logo-ebenisterie.svg', an image it holds; "Montre de gousset"
-   (projects/montre-gousset/) sets clientLogo = 'logo-collection.svg', an image it holds, and
+   (work/montre-gousset/) sets clientLogo = 'logo-collection.svg', an image it holds, and
    agencyLogo = 'notice-atelier.txt', a text file it holds. */
 export const SITE_WITH_LOGOS_THAT_ARE_NOT_IMAGES = testSite('logos-not-images-in-the-bundle');
 
@@ -1474,30 +1474,30 @@ export const SITE_WITH_LOGOS_THAT_ARE_NOT_IMAGES = testSite('logos-not-images-in
    format) as a text: this site adds to its projects section the bilingual engagements of
    tests/fixtures/facts-not-as-texts/content, whose versions each write some facts as another
    value, the others as texts. "Sonnerie des quarts de l’hôtel de ville"
-   (projects/sonnerie-quarts.md) sets client = 1887 and years = [1887, 1889]; its English version
+   (work/sonnerie-quarts.md) sets client = 1887 and years = [1887, 1889]; its English version
    (.en.md) sets role = { title = 'Clockmaker' } and format = 3. "Remontoir d’égalité du
-   régulateur" (projects/remontoir-egalite.md) sets agency = ['Atelier Brun', 'Atelier Noir'] and
+   régulateur" (work/remontoir-egalite.md) sets agency = ['Atelier Brun', 'Atelier Noir'] and
    duration = 18; its English version sets mode = 2. Neither home page features them. */
 export const SITE_WITH_PROJECT_FACTS_NOT_AS_TEXTS = testSite('facts-not-as-texts');
 
 /* Like SITE_WITH_PROJECT_FACTS_NOT_AS_TEXTS, but the facts that are not texts are values Go
    templates treat as empty: this site adds to its projects section the bilingual engagement of
    tests/fixtures/facts-read-as-empty/content. "Échappement à ancre de la pendule du notaire"
-   (projects/echappement-ancre.md) sets role = false and duration = 0; its English version
+   (work/echappement-ancre.md) sets role = false and duration = 0; its English version
    (.en.md) sets client = [] and mode = false. Each version writes its other facts as texts.
    Neither home page features it. */
 export const SITE_WITH_PROJECT_FACTS_READ_AS_EMPTY = testSite('facts-read-as-empty');
 
 /* The example site's projects write their front matter in TOML: this site adds to its projects
    section the project of tests/fixtures/workshop-left-unset-in-yaml/content, "Pendule de voyage
-   du capitaine" (projects/pendule-voyage.md), in French only, whose front matter, written in
+   du capitaine" (work/pendule-voyage.md), in French only, whose front matter, written in
    YAML, fills in client, role and years as texts and leaves its agency: line without a value,
    which YAML reads as null. Neither home page features it. */
 export const SITE_WITH_A_PROJECT_AGENCY_LEFT_BLANK_IN_YAML = testSite('workshop-left-unset-in-yaml');
 
 /* Every project of the example site fills in some facts (a role, a period, a stack…): this site
    adds to its projects section the project of tests/fixtures/project-without-facts/content,
-   "Horloge de clocher du village" (projects/horloge-clocher.md), in French only, which sets its
+   "Horloge de clocher du village" (work/horloge-clocher.md), in French only, which sets its
    kind and nothing else: no logo, no client, agency, role, years, duration, mode or format, no
    stack. Its body opens on a level-2 heading, "Le mécanisme". Neither home page features it. */
 export const SITE_WITH_A_PROJECT_WITHOUT_FACTS = testSite('project-without-facts');
@@ -1514,9 +1514,9 @@ export const SITE_WITH_HOME_PAGES_WITHOUT_CONTACT_INTRO = testSite('home-pages-w
    its agency's: this site adds to its projects section the page bundles of
    tests/fixtures/one-logo-per-project/content, two short projects, in French and English, that
    each fill in both their client and their agency but show only one of their logos.
-   "Pendule de cheminée en marbre" (projects/pendule-cheminee/, English slug mantel-clock) sets
+   "Pendule de cheminée en marbre" (work/pendule-cheminee/, English slug mantel-clock) sets
    clientLogo = 'logo-chateau.svg' and no agencyLogo; "Horloge de gare à double cadran"
-   (projects/horloge-gare/, English slug station-clock) sets agencyLogo = 'logo-quai-nord.svg' and
+   (work/horloge-gare/, English slug station-clock) sets agencyLogo = 'logo-quai-nord.svg' and
    no clientLogo. */
 export const SITE_WITH_PROJECTS_SHOWING_ONE_LOGO = testSite('one-logo-per-project');
 
@@ -1525,10 +1525,10 @@ export const SITE_WITH_PROJECTS_SHOWING_ONE_LOGO = testSite('one-logo-per-projec
    pages with those of tests/fixtures/work-list-without-contact-intro/content, which set no
    contactIntro, and both home pages with ones without a hero nor featured projects, whose
    [params.contact] declares a fictional violin maker's intro, each in its own language. The
-   example site's projects still sit directly in projects/. */
+   example site's projects still sit directly in work/. */
 export const SITE_WITH_A_PROJECTS_LIST_WITHOUT_CONTACT_INTRO = testSite('work-list-without-contact-intro');
 
-/* The example site has one section, projects/, the projects list, which ends with the contact
+/* The example site has one section, work/, the projects list, which ends with the contact
    section: this site adds tests/fixtures/section-with-a-contact-intro/content, another section,
    journal/, titled "Journal d’atelier" and "Workshop journal", published at /fr/journal/ and
    /en/journal/, whose pages each set a contactIntro param in their own language. The example
@@ -1549,7 +1549,7 @@ export const SITE_WITH_PROJECTS_AND_CONTACT_WITHOUT_BACKGROUND = testSite('work-
    feature no projects but declare a fictional clockmaker's contact intro, and adds that section,
    titled "Ateliers" and published at /fr/ateliers/, which holds, in French only, two short
    projects (kind = 'project'), "Pendule de voyage" and "Coucou de chalet", and no engagement: its
-   page shows the short projects, then the contact section. The example site's projects/ section is
+   page shows the short projects, then the contact section. The example site's work/ section is
    still built. */
 export const SITE_WITH_SHORT_PROJECTS_ONLY_AND_CONTACT = testSite('projects-and-contact');
 
@@ -1558,7 +1558,7 @@ export const SITE_WITH_SHORT_PROJECTS_ONLY_AND_CONTACT = testSite('projects-and-
    pages with ones that feature no projects but declare a fictional clockmaker's contact intro; but
    the section it adds, titled "Ateliers" and published at /fr/ateliers/, holds no project at all:
    its page shows neither engagements nor short projects, only the contact section. The example
-   site's projects/ section is still built. */
+   site's work/ section is still built. */
 export const SITE_WITH_AN_EMPTY_PROJECTS_LIST_AND_CONTACT = testSite('empty-work-list-and-contact');
 
 /* Like SITE_WITH_SHORT_PROJECTS_ONLY_AND_CONTACT, this site names ateliers/ in its workSection
@@ -1566,7 +1566,7 @@ export const SITE_WITH_AN_EMPTY_PROJECTS_LIST_AND_CONTACT = testSite('empty-work
    with ones that feature no projects but declare a fictional clockmaker's contact intro; but the
    section it adds, titled "Ateliers" and published at /fr/ateliers/, holds, in French only, two
    engagements (kind = 'engagement'), "Horloge de clocher" and "Régulateur de gare", and no short
-   project: its page shows the engagements, then the contact section. The example site's projects/
+   project: its page shows the engagements, then the contact section. The example site's work/
    section is still built. */
 export const SITE_WITH_ENGAGEMENTS_ONLY_AND_CONTACT = testSite('engagements-and-contact');
 

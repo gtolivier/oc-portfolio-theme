@@ -2,7 +2,7 @@
 title = 'Home'
 
 [params]
-work = 'projects/restauration-pendule'
+work = 'work/restauration-pendule'
 +++
 
 Fictional home page whose featured projects list is filled in by mistake with a

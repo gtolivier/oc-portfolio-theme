@@ -161,7 +161,7 @@ test('served under /portfolio/, the "Contact" link of the header leads, on the p
      the default language's error page, so the error pages are opened at their own addresses. */
   for (const { address, href, reached } of [
     { address: 'fr/projets/', href: '#contact', reached: 'fr/projets/#contact' },
-    { address: 'en/projects/', href: '#contact', reached: 'en/projects/#contact' },
+    { address: 'en/work/', href: '#contact', reached: 'en/work/#contact' },
     { address: 'fr/404.html', href: '/portfolio/fr/#contact', reached: 'fr/#contact' },
     { address: 'en/404.html', href: '/portfolio/en/#contact', reached: 'en/#contact' },
   ]) {
@@ -198,7 +198,7 @@ test('on the projects list page, in French and in English, only the Projects nav
 }) => {
   for (const { url, names, current } of [
     { url: '/fr/projets/', names: ['Accueil', 'Projets', 'Contact'], current: 'Projets' },
-    { url: '/en/projects/', names: ['Home', 'Projects', 'Contact'], current: 'Projects' },
+    { url: '/en/work/', names: ['Home', 'Projects', 'Contact'], current: 'Projects' },
   ]) {
     await page.goto(url);
     const links = navigationLinks(page);
@@ -228,15 +228,15 @@ test('in English, the header logo leads to the English home page and the navigat
   const links = navigationLinks(page);
   await expect(links).toHaveText(['Home', 'Projects', 'Contact']);
   await expect(links.nth(0)).toHaveAttribute('href', '/en/');
-  await expect(links.nth(1)).toHaveAttribute('href', '/en/projects/');
+  await expect(links.nth(1)).toHaveAttribute('href', '/en/work/');
   await expect(links.nth(2)).toHaveAttribute('href', '/en/#contact');
 });
 
 test('the header "EN" and "FR" links lead to the translated page', async ({ page }) => {
   for (const { url, name, href } of [
     { url: '/fr/', name: 'EN', href: '/en/' },
-    { url: '/fr/projets/', name: 'EN', href: '/en/projects/' },
-    { url: '/en/projects/', name: 'FR', href: '/fr/projets/' },
+    { url: '/fr/projets/', name: 'EN', href: '/en/work/' },
+    { url: '/en/work/', name: 'FR', href: '/fr/projets/' },
   ]) {
     await page.goto(url);
     const link = page.locator('header').getByRole('link', { name, exact: true });

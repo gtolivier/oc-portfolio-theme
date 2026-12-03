@@ -21,7 +21,7 @@ import {
 } from './helpers/built-site';
 import { displayedText } from './helpers/text-on-screen';
 
-/* Two projects of the example site (content/projects/<slug>.md and its .en.md translation): the
+/* Two projects of the example site (content/work/<slug>.md and its .en.md translation): the
    slug is the page's file name, which sets the French address. The English address takes
    englishSlug: the file name too, unless the translation's front matter sets a slug of its own, as
    horloge-astronomique's does. Each title differs from the other project's and from its
@@ -55,13 +55,13 @@ const PROJECTS = [
   },
 ];
 
-test('on the example site, a project page is served at /fr/projets/<page>/ and its translation at /en/projects/<its English slug>/, each with the project title as its main heading', async ({
+test('on the example site, a project page is served at /fr/projets/<page>/ and its translation at /en/work/<its English slug>/, each with the project title as its main heading', async ({
   page,
 }) => {
   for (const project of PROJECTS) {
     for (const { url, title } of [
       { url: `/fr/projets/${project.slug}/`, title: project.frenchTitle },
-      { url: `/en/projects/${project.englishSlug}/`, title: project.englishTitle },
+      { url: `/en/work/${project.englishSlug}/`, title: project.englishTitle },
     ]) {
       const response = await page.goto(url);
       expect(response?.status(), url).toBe(200);
@@ -78,7 +78,7 @@ test('a project page opens with a link back to the projects list of its language
   for (const project of PROJECTS) {
     for (const { url, name, href } of [
       { url: `/fr/projets/${project.slug}/`, name: /^(←\s*)?Toutes les réalisations$/, href: '/fr/projets/' },
-      { url: `/en/projects/${project.englishSlug}/`, name: /^(←\s*)?All work$/, href: '/en/projects/' },
+      { url: `/en/work/${project.englishSlug}/`, name: /^(←\s*)?All work$/, href: '/en/work/' },
     ]) {
       await page.goto(url);
       const main = page.getByRole('main');
@@ -103,7 +103,7 @@ test('a project page shows the kicker "// Étude de cas" (English: "// Case stud
   for (const project of PROJECTS) {
     for (const { url, text } of [
       { url: `/fr/projets/${project.slug}/`, text: /^(\/\/\s*)?Étude de cas$/ },
-      { url: `/en/projects/${project.englishSlug}/`, text: /^(\/\/\s*)?Case study$/ },
+      { url: `/en/work/${project.englishSlug}/`, text: /^(\/\/\s*)?Case study$/ },
     ]) {
       await page.goto(url);
       const main = page.getByRole('main');
@@ -128,7 +128,7 @@ test('a project page’s kicker shows the "//" marker before "Étude de cas" (En
   for (const project of PROJECTS) {
     for (const { url, words } of [
       { url: `/fr/projets/${project.slug}/`, words: 'Étude de cas' },
-      { url: `/en/projects/${project.englishSlug}/`, words: 'Case study' },
+      { url: `/en/work/${project.englishSlug}/`, words: 'Case study' },
     ]) {
       await page.goto(url);
       const kicker = page.getByRole('main').getByText(new RegExp(`^(//\\s*)?${words}$`));
@@ -152,7 +152,7 @@ test('a project page shows the description of its front matter, in its language,
   for (const project of PROJECTS) {
     for (const { url, description } of [
       { url: `/fr/projets/${project.slug}/`, description: project.frenchDescription },
-      { url: `/en/projects/${project.englishSlug}/`, description: project.englishDescription },
+      { url: `/en/work/${project.englishSlug}/`, description: project.englishDescription },
     ]) {
       await page.goto(url);
       const main = page.getByRole('main');
@@ -176,7 +176,7 @@ test('a project page lists its role in a list of facts, labelled "Rôle" (Englis
   for (const project of PROJECTS) {
     for (const { url, label, role } of [
       { url: `/fr/projets/${project.slug}/`, label: 'Rôle', role: project.frenchRole },
-      { url: `/en/projects/${project.englishSlug}/`, label: 'Role', role: project.englishRole },
+      { url: `/en/work/${project.englishSlug}/`, label: 'Role', role: project.englishRole },
     ]) {
       await page.goto(url);
       const term = page
@@ -213,7 +213,7 @@ test('a project page lists, in this order and only those filled in, the facts Cl
       ],
     },
     {
-      url: '/en/projects/astronomical-clock/',
+      url: '/en/work/astronomical-clock/',
       labels: ['Role', 'Period', 'Format'],
       facts: [
         ['Role', 'Lead clockmaker'],
@@ -231,7 +231,7 @@ test('a project page lists, in this order and only those filled in, the facts Cl
       ],
     },
     {
-      url: '/en/projects/regulateur-noyer/',
+      url: '/en/work/regulateur-noyer/',
       labels: ['Client', 'Agency', 'Role', 'Period', 'Format'],
       facts: [
         ['Client', 'The Duvernoy family'],
@@ -261,7 +261,7 @@ test('a project page lists, in this order and only those filled in, the facts Cl
 test('a project page whose clientLogo and agencyLogo params name images of its page bundle shows both logos, under the labels "Client" and "Agence" (English: "Client", "Agency"), each with the client’s or the agency’s name as its alternative text; without either, it shows no logo box', async ({
   page,
 }) => {
-  /* The example site's horloge-astronomique is a page bundle (content/projects/horloge-astronomique/)
+  /* The example site's horloge-astronomique is a page bundle (content/work/horloge-astronomique/)
      whose clientLogo and agencyLogo params name its logo-musee.svg and logo-balancier.svg;
      regulateur-noyer sets neither. A logo sits under its label: the last text before the image, in
      reading order, is the label, shown above it. */
@@ -274,7 +274,7 @@ test('a project page whose clientLogo and agencyLogo params name images of its p
       ],
     },
     {
-      url: '/en/projects/astronomical-clock/',
+      url: '/en/work/astronomical-clock/',
       logos: [
         ['Client', 'Museum of the Arts of Time'],
         ['Agency', 'Balancier & Partners'],
@@ -319,7 +319,7 @@ test('a project page whose clientLogo and agencyLogo params name images of its p
 
   for (const { url, clientLabel, agencyLabel } of [
     { url: '/fr/projets/regulateur-noyer/', clientLabel: 'Client', agencyLabel: 'Agence' },
-    { url: '/en/projects/regulateur-noyer/', clientLabel: 'Client', agencyLabel: 'Agency' },
+    { url: '/en/work/regulateur-noyer/', clientLabel: 'Client', agencyLabel: 'Agency' },
   ]) {
     await page.goto(url);
     const main = page.getByRole('main');
@@ -348,7 +348,7 @@ test.describe('project pages of another site, some of whose projects show only o
         kept: [],
       },
       {
-        path: '/en/projects/astronomical-clock/',
+        path: '/en/work/astronomical-clock/',
         logos: ['Museum of the Arts of Time', 'Balancier & Partners'],
         leftOut: ['Client', 'Agency'],
         kept: [],
@@ -360,7 +360,7 @@ test.describe('project pages of another site, some of whose projects show only o
         kept: [['Agence', 'Cabinet Rouages & Fils']],
       },
       {
-        path: '/en/projects/mantel-clock/',
+        path: '/en/work/mantel-clock/',
         logos: ['Valromey Castle'],
         leftOut: ['Client'],
         kept: [['Agency', 'Rouages & Sons Studio']],
@@ -372,7 +372,7 @@ test.describe('project pages of another site, some of whose projects show only o
         kept: [['Client', 'Compagnie des Chemins de Fer du Jura']],
       },
       {
-        path: '/en/projects/station-clock/',
+        path: '/en/work/station-clock/',
         logos: ['North Platform Workshop'],
         leftOut: ['Agency'],
         kept: [['Client', 'Jura Railway Company']],
@@ -418,7 +418,7 @@ test.describe('project pages whose logo params name no image of their page bundl
   runBuildTestsInOneProjectOnly();
 
   test('a project page whose clientLogo or agencyLogo param names no image of its page bundle makes the site build fail, with an error message that cites that param, the file it names and the page, without a template execution error after it', () => {
-    /* tests/fixtures/logos-missing-from-the-bundle/content/projects/ holds two page bundles whose
+    /* tests/fixtures/logos-missing-from-the-bundle/content/work/ holds two page bundles whose
        logo params each name, once, an image the bundle does not hold: carillon-beffroi's
        clientLogo names logo-ville.png (its bundle holds logo-ville.svg), chronometre-marine's
        agencyLogo names logo-atelier-naval.svg. Rather than a page quietly showing no logo, the
@@ -429,9 +429,9 @@ test.describe('project pages whose logo params name no image of their page bundl
     const build = tryToBuildSite(SITE_WITH_LOGOS_MISSING_FROM_THE_PAGE_BUNDLE);
     expect(build.succeeded, 'the site build should fail').toBe(false);
     for (const { page, param, otherParam, file } of [
-      { page: 'projects/carillon-beffroi', param: 'clientLogo', otherParam: 'agencyLogo', file: 'logo-ville.png' },
+      { page: 'work/carillon-beffroi', param: 'clientLogo', otherParam: 'agencyLogo', file: 'logo-ville.png' },
       {
-        page: 'projects/chronometre-marine',
+        page: 'work/chronometre-marine',
         param: 'agencyLogo',
         otherParam: 'clientLogo',
         file: 'logo-atelier-naval.svg',
@@ -454,7 +454,7 @@ test.describe('project pages whose logo params name no image of their page bundl
   });
 
   test('a project page whose clientLogo or agencyLogo param names a file of its page bundle that is not an image makes the site build fail, with an error message that cites that param, the file it names and the page', () => {
-    /* tests/fixtures/logos-not-images-in-the-bundle/content/projects/ holds two page bundles whose
+    /* tests/fixtures/logos-not-images-in-the-bundle/content/work/ holds two page bundles whose
        logo params each name, once, a file the bundle holds but that is not an image:
        sonnerie-angelus's clientLogo names devis-paroisse.pdf, montre-gousset's agencyLogo names
        notice-atelier.txt. Rather than a page showing an <img> that points to that file, the
@@ -466,8 +466,8 @@ test.describe('project pages whose logo params name no image of their page bundl
     const build = tryToBuildSite(SITE_WITH_LOGOS_THAT_ARE_NOT_IMAGES);
     expect(build.succeeded, 'the site build should fail').toBe(false);
     for (const { page, param, otherParam, file } of [
-      { page: 'projects/sonnerie-angelus', param: 'clientLogo', otherParam: 'agencyLogo', file: 'devis-paroisse.pdf' },
-      { page: 'projects/montre-gousset', param: 'agencyLogo', otherParam: 'clientLogo', file: 'notice-atelier.txt' },
+      { page: 'work/sonnerie-angelus', param: 'clientLogo', otherParam: 'agencyLogo', file: 'devis-paroisse.pdf' },
+      { page: 'work/montre-gousset', param: 'agencyLogo', otherParam: 'clientLogo', file: 'notice-atelier.txt' },
     ]) {
       const messages = build.errors
         .split('\n')
@@ -487,7 +487,7 @@ test.describe('project pages whose facts are not texts: build failure', () => {
   runBuildTestsInOneProjectOnly();
 
   test('a project page whose client, agency, role, years, duration, mode or format param is not a text makes the site build fail, with an error message that cites that param, the page and its language', () => {
-    /* tests/fixtures/facts-not-as-texts/content/projects/ holds two bilingual engagements, each of
+    /* tests/fixtures/facts-not-as-texts/content/work/ holds two bilingual engagements, each of
        whose versions writes some facts as a number, a list or a table rather than a text (see
        SITE_WITH_PROJECT_FACTS_NOT_AS_TEXTS). Rather than a list of facts showing "[1887 1889]" or
        "map[title:Clockmaker]", the person building the site must get, for each such fact, a
@@ -507,13 +507,13 @@ test.describe('project pages whose facts are not texts: build failure', () => {
           new RegExp(languageCodePattern(language), 'u').test(line),
       );
     for (const { page, param, language, otherLanguage } of [
-      { page: 'projects/sonnerie-quarts', param: 'client', language: 'fr', otherLanguage: 'en' },
-      { page: 'projects/sonnerie-quarts', param: 'years', language: 'fr', otherLanguage: 'en' },
-      { page: 'projects/sonnerie-quarts', param: 'role', language: 'en', otherLanguage: 'fr' },
-      { page: 'projects/sonnerie-quarts', param: 'format', language: 'en', otherLanguage: 'fr' },
-      { page: 'projects/remontoir-egalite', param: 'agency', language: 'fr', otherLanguage: 'en' },
-      { page: 'projects/remontoir-egalite', param: 'duration', language: 'fr', otherLanguage: 'en' },
-      { page: 'projects/remontoir-egalite', param: 'mode', language: 'en', otherLanguage: 'fr' },
+      { page: 'work/sonnerie-quarts', param: 'client', language: 'fr', otherLanguage: 'en' },
+      { page: 'work/sonnerie-quarts', param: 'years', language: 'fr', otherLanguage: 'en' },
+      { page: 'work/sonnerie-quarts', param: 'role', language: 'en', otherLanguage: 'fr' },
+      { page: 'work/sonnerie-quarts', param: 'format', language: 'en', otherLanguage: 'fr' },
+      { page: 'work/remontoir-egalite', param: 'agency', language: 'fr', otherLanguage: 'en' },
+      { page: 'work/remontoir-egalite', param: 'duration', language: 'fr', otherLanguage: 'en' },
+      { page: 'work/remontoir-egalite', param: 'mode', language: 'en', otherLanguage: 'fr' },
     ]) {
       expect(
         messagesAbout(page, param, language),
@@ -527,7 +527,7 @@ test.describe('project pages whose facts are not texts: build failure', () => {
   });
 
   test('a project page whose fact is not a text but a value Go templates read as empty (0, false, an empty list) makes the site build fail too, with an error message that cites that param, the page and its language', () => {
-    /* tests/fixtures/facts-read-as-empty/content/projects/ holds a bilingual engagement whose
+    /* tests/fixtures/facts-read-as-empty/content/work/ holds a bilingual engagement whose
        versions each write two facts as 0, false or an empty list (see
        SITE_WITH_PROJECT_FACTS_READ_AS_EMPTY). Rather than those facts being left out of the page
        silently, the person building the site must get, for each, the same failure as for any
@@ -551,7 +551,7 @@ test.describe('project pages whose facts are not texts: build failure', () => {
       { param: 'client', language: 'en', otherLanguage: 'fr' },
       { param: 'mode', language: 'en', otherLanguage: 'fr' },
     ]) {
-      const page = 'projects/echappement-ancre';
+      const page = 'work/echappement-ancre';
       expect(
         messagesAbout(page, param, language),
         `one error message citing ${param}, ${page} and ${language}, in:\n${build.errors}`,
@@ -568,7 +568,7 @@ test('a project page written with a YAML front matter whose agency is left witho
   page,
   context,
 }) => {
-  /* tests/fixtures/workshop-left-unset-in-yaml/content/projects/pendule-voyage.md (see
+  /* tests/fixtures/workshop-left-unset-in-yaml/content/work/pendule-voyage.md (see
      SITE_WITH_A_PROJECT_AGENCY_LEFT_BLANK_IN_YAML) leaves its agency: line without a value, which
      YAML reads as null. Unlike a value that is not a text, the person who wrote it left the fact
      unfilled: the site must build, and the page must list its other facts as if it declared no
@@ -609,7 +609,7 @@ test('an engagement’s page lists, after its period, its duration and its contr
       ],
     },
     {
-      url: '/en/projects/astronomical-clock/',
+      url: '/en/work/astronomical-clock/',
       period: 'Period',
       facts: [
         ['Duration', '26 months'],
@@ -625,7 +625,7 @@ test('an engagement’s page lists, after its period, its duration and its contr
       ],
     },
     {
-      url: '/en/projects/restauration-pendule/',
+      url: '/en/work/restauration-pendule/',
       period: 'Period',
       facts: [
         ['Duration', '14 months'],
@@ -660,7 +660,7 @@ test('a project page shows the stack of its front matter, in its language, after
   for (const project of PROJECTS) {
     for (const { url, stack } of [
       { url: `/fr/projets/${project.slug}/`, stack: project.frenchStack },
-      { url: `/en/projects/${project.englishSlug}/`, stack: project.englishStack },
+      { url: `/en/work/${project.englishSlug}/`, stack: project.englishStack },
     ]) {
       await page.goto(url);
       const main = page.getByRole('main');
@@ -705,7 +705,7 @@ test('a project page shows its body, in its language: its section headings, para
       ],
     },
     {
-      url: '/en/projects/astronomical-clock/',
+      url: '/en/work/astronomical-clock/',
       headings: ['The need', 'The mechanism'],
       paragraphs: [
         'The museum wanted a clock that tells the sky above the workshop, readable by a hurried visitor as well as by an astronomer.',
@@ -868,10 +868,10 @@ test('after its body, a project page shows a link back to the projects list of i
       lastCapture: 'Rouages de l’équation du temps, vus de dos, la came en avant-plan',
     },
     {
-      url: '/en/projects/astronomical-clock/',
+      url: '/en/work/astronomical-clock/',
       backName: /^(←\s*)?All work$/,
       discussName: /^Discuss a similar project(\s*→)?$/,
-      href: '/en/projects/',
+      href: '/en/work/',
       lastCapture: 'The equation-of-time gearing, seen from the back, the cam in the foreground',
     },
   ]) {
@@ -921,7 +921,7 @@ test.describe('project page in a browser without JavaScript', () => {
       discussName: /^Discuter d['’]un projet similaire(\s*→)?$/,
     },
     {
-      url: '/en/projects/astronomical-clock/',
+      url: '/en/work/astronomical-clock/',
       lang: 'en',
       title: astronomicalClock.englishTitle,
       description: astronomicalClock.englishDescription,
@@ -1050,7 +1050,7 @@ test('a project page whose contactIntro param is set shows it as the contact int
   ];
   for (const { url, intro } of [
     { url: '/fr/projets/regulateur-noyer/', intro: projectIntros[0] },
-    { url: '/en/projects/regulateur-noyer/', intro: projectIntros[1] },
+    { url: '/en/work/regulateur-noyer/', intro: projectIntros[1] },
   ]) {
     await page.goto(url);
     const section = page.getByRole('main').getByRole('region', { name: 'Contact', exact: true });
@@ -1069,7 +1069,7 @@ test('the contact section of a project page is titled by a level-2 heading, like
      regulateur-noyer has none, so that its contact heading directly follows its level-1 title. The
      section is found as on the home page: a region named by its title. */
   for (const project of PROJECTS) {
-    for (const url of [`/fr/projets/${project.slug}/`, `/en/projects/${project.englishSlug}/`]) {
+    for (const url of [`/fr/projets/${project.slug}/`, `/en/work/${project.englishSlug}/`]) {
       await page.goto(url);
       const main = page.getByRole('main');
       const section = main.getByRole('region', { name: 'Contact', exact: true });
@@ -1140,7 +1140,7 @@ test.describe('project pages of another site, whose home pages declare no contac
           discussName: /^Discuter d['’]un projet similaire(\s*→)?$/,
         })),
         ...['astronomical-clock', 'regulateur-noyer'].map((slug) => ({
-          path: `/en/projects/${slug}/`,
+          path: `/en/work/${slug}/`,
           backName: /^(←\s*)?All work$/,
           discussName: /^Discuss a similar project(\s*→)?$/,
         })),
@@ -1181,13 +1181,13 @@ test('a page outside the projects section keeps the plain layout, without a link
 });
 
 test.describe('pages of another site, whose workSection param names the section of its projects', () => {
-  test('the pages of the section named by the workSection param open with the link back to the projects list, and the pages of the projects/ section do not', async ({
+  test('the pages of the section named by the workSection param open with the link back to the projects list, and the pages of the work/ section do not', async ({
     page,
     context,
   }) => {
     /* tests/fixtures/entries-in-the-configured-section/hugo.toml sets workSection =
        'realisations'; its content/realisations/ holds two projects, published at
-       /fr/realisations/<page>/. The example site's projects/ section is still built: its pages
+       /fr/realisations/<page>/. The example site's work/ section is still built: its pages
        are no longer project pages, so the link back to the projects list has no place there. */
     const site = SITE_WITH_PROJECTS_IN_THE_CONFIGURED_SECTION;
     const siteDirectory = buildSite(site);
@@ -1221,9 +1221,9 @@ test.describe('pages of another site, whose projects are filed in a subsection o
     page,
     context,
   }) => {
-    /* tests/fixtures/entries-in-a-subsection/content/projects/horlogerie/ holds two projects, in
+    /* tests/fixtures/entries-in-a-subsection/content/work/horlogerie/ holds two projects, in
        a subsection titled "Horlogerie" and published at /fr/projets/horlogerie/. The projects list
-       is the example site's content/projects/, titled "Projets" and published at /fr/projets/. */
+       is the example site's content/work/, titled "Projets" and published at /fr/projets/. */
     const site = SITE_WITH_PROJECTS_IN_A_SUBSECTION;
     const siteDirectory = buildSite(site);
     try {
@@ -1258,9 +1258,9 @@ test.describe('pages of another site, whose projects list Hugo does not publish'
     page,
     context,
   }) => {
-    /* In tests/fixtures/unwritten-work-list/content/projects/, the French list declares
+    /* In tests/fixtures/unwritten-work-list/content/work/, the French list declares
        render = 'never' (no address at all) and the English one render = 'link' (an address, but
-       nothing written there). The example site's projects still sit directly in projects/, with
+       nothing written there). The example site's projects still sit directly in work/, with
        their pages: a link back to the list would lead nowhere, or to a missing page. */
     const site = SITE_WITH_A_SUBSECTION_OF_AN_UNWRITTEN_PROJECTS_LIST;
     const siteDirectory = buildSite(site);
@@ -1274,7 +1274,7 @@ test.describe('pages of another site, whose projects list Hugo does not publish'
             backName: /^(←\s*)?Toutes les réalisations$/,
           },
           {
-            url: `${site.origin}/en/projects/${project.englishSlug}/`,
+            url: `${site.origin}/en/work/${project.englishSlug}/`,
             title: project.englishTitle,
             backName: /^(←\s*)?All work$/,
           },
@@ -1298,7 +1298,7 @@ test('on a project page, in French and in English, the Projects navigation link 
   for (const project of PROJECTS) {
     for (const { url, section } of [
       { url: `/fr/projets/${project.slug}/`, section: 'Projets' },
-      { url: `/en/projects/${project.englishSlug}/`, section: 'Projects' },
+      { url: `/en/work/${project.englishSlug}/`, section: 'Projects' },
     ]) {
       await page.goto(url);
       const nav = page.locator('header nav');
@@ -1314,7 +1314,7 @@ test('on a project page, the header "EN" link leads to the English translation o
 }) => {
   for (const project of PROJECTS) {
     const frenchUrl = `/fr/projets/${project.slug}/`;
-    const englishUrl = `/en/projects/${project.englishSlug}/`;
+    const englishUrl = `/en/work/${project.englishSlug}/`;
     const mainHeading = page.getByRole('main').getByRole('heading', { level: 1 });
 
     await page.goto(frenchUrl);
@@ -1335,7 +1335,7 @@ test('on a project page that shows its contact section, in each language, the he
      ('/fr/#contact', '/en/#contact'); the example site's horloge-astronomique ends with its contact
      section, after a body long enough to push it below the first screen. */
   const project = PROJECTS[0];
-  for (const address of [`/fr/projets/${project.slug}/`, `/en/projects/${project.englishSlug}/`]) {
+  for (const address of [`/fr/projets/${project.slug}/`, `/en/work/${project.englishSlug}/`]) {
     await page.goto(address);
     const heading = page
       .getByRole('main')

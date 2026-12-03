@@ -3,8 +3,8 @@ title = 'Accueil'
 
 [params]
 work = [
-  'projects/regulateur-noyer',
-  'projects/marine/chronometre-de-marine',
+  'work/regulateur-noyer',
+  'work/marine/chronometre-de-marine',
 ]
 +++
 

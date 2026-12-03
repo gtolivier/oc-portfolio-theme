@@ -5,7 +5,7 @@ params:
     title: Horloger indépendant
     actions:
       - label: Voir les projets
-        pageRef: /projects
+        pageRef: /work
       - label: Contact
         url: null
 ---

@@ -5,7 +5,7 @@ params:
     title: Relieuse
     actions:
       - label: Voir les projets
-        pageRef: /projects
+        pageRef: /work
       - label:
         url: '#contact'
 ---

@@ -11,11 +11,11 @@ stack = ['Verre', 'Plomb', 'Grisaille']
 
 [[params.hero.actions]]
 label = 'Voir les projets'
-pageRef = '/projects'
+pageRef = '/work'
 
 [[params.hero.actions]]
 label = 'Voir l’atelier'
-PageRef = '/projects'
+PageRef = '/work'
 +++
 
 Accueil fictif dont le second lien du bandeau écrit sa clé de renvoi avec une

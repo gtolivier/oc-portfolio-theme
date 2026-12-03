@@ -11,7 +11,7 @@ stack = ['Noyer', 'Frêne', 'Merisier']
 
 [[params.hero.actions]]
 label = 'Voir les projets'
-pageRef = '/projects'
+pageRef = '/work'
 
 [[params.hero.actions]]
 Label = 'Contact'

@@ -6,7 +6,7 @@ title = 'Horloger indépendant'
 
 [[params.hero.actions]]
 label = 'Voir les projets'
-pageRef = { path = '/projects' }
+pageRef = { path = '/work' }
 
 [[params.hero.actions]]
 label = 'Contact'

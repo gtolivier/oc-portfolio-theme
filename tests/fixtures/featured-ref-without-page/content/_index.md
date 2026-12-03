@@ -3,8 +3,8 @@ title = 'Accueil'
 
 [params]
 work = [
-  'projects/restauration-pendule',
-  'projects/sablier-introuvable',
+  'work/restauration-pendule',
+  'work/sablier-introuvable',
 ]
 +++
 

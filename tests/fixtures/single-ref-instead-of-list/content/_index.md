@@ -2,7 +2,7 @@
 title = 'Accueil'
 
 [params]
-work = 'projects/restauration-pendule'
+work = 'work/restauration-pendule'
 +++
 
 Accueil fictif dont la liste de projets mis en avant est remplie par erreur

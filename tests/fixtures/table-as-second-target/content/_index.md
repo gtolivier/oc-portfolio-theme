@@ -6,11 +6,11 @@ title = 'Horloger indépendant'
 
 [[params.hero.actions]]
 label = 'Voir les projets'
-pageRef = '/projects'
+pageRef = '/work'
 
 [[params.hero.actions]]
 label = 'Contact'
-pageRef = { path = '/projects' }
+pageRef = { path = '/work' }
 +++
 
 Accueil fictif dont le premier bouton du hero est bien rempli, mais dont le

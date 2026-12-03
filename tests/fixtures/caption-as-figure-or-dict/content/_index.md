@@ -12,7 +12,7 @@ stack = ['Cuir', 'Papier', 'Fil de lin']
 
 [[params.hero.actions]]
 label = 'Voir les projets'
-pageRef = '/projects'
+pageRef = '/work'
 
 [[params.hero.actions]]
 label = 42

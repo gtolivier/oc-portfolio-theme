@@ -12,15 +12,15 @@ stack = ['Laiton', 'Acier', 'Rubis']
 
 [[params.hero.actions]]
 label = 'Voir les projets'
-pageRef = '/projects'
+pageRef = '/work'
 clients = ['Maison Delorme', 'Librairie Vasseur']
 
 [[params.hero.actions]]
 label = 'Contact'
 url = '#contact'
 work = [
-  'projects/restauration-pendule',
-  'projects/horloge-astronomique',
+  'work/restauration-pendule',
+  'work/horloge-astronomique',
 ]
 +++
 

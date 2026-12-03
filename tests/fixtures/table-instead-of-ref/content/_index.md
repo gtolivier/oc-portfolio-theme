@@ -3,10 +3,10 @@ title = 'Accueil'
 
 [params]
 work = [
-  'projects/restauration-pendule',
-  { path = 'projects/restauration-pendule' },
-  'projects/montre-grande-complication',
-  { path = 'projects/montre-grande-complication' },
+  'work/restauration-pendule',
+  { path = 'work/restauration-pendule' },
+  'work/montre-grande-complication',
+  { path = 'work/montre-grande-complication' },
 ]
 +++
 
