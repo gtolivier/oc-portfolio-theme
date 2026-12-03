@@ -38,6 +38,10 @@
               </ul>
             {{ end }}
           </div>
+          {{- if partial "is-published.html" . }}
+          {{- $seeDetail := i18n "seeDetail" }}
+          <a class="project-link" href="{{ .RelPermalink }}" aria-label="{{ $seeDetail }} – {{ .Title }}">{{ $seeDetail }} <span aria-hidden="true">→</span></a>
+          {{- end }}
         </article>
       {{ end }}
     </section>
@@ -53,6 +57,10 @@
             <h3>{{ partial "projects/title.html" . }}</h3>
             {{ with .Description }}<p class="short-project-description">{{ . }}</p>{{ end }}
             {{ with .Params.stack }}<p class="short-project-stack">{{ delimit . $stackSeparator }}</p>{{ end }}
+            {{- if partial "is-published.html" . }}
+            {{- $seeDetail := i18n "seeDetail" }}
+            <a class="project-link" href="{{ .RelPermalink }}" aria-label="{{ $seeDetail }} – {{ .Title }}">{{ $seeDetail }} <span aria-hidden="true">→</span></a>
+            {{- end }}
           </article>
         {{ end }}
       </div>
