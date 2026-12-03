@@ -1,6 +1,6 @@
 {{ define "main" }}
   {{ partial "page-hero.html" (dict "page" . "lead" (partial "inline/section-hero-lead.html" .) "content" .Content) }}
-  {{ $shortKind := "short" }}
+  {{ $shortKind := "project" }}
   {{ $engagementKind := "engagement" }}
   {{ $workSection := partialCached "work/section.html" . site.Language.Lang }}
   {{ $isWorkList := partial "work/is-list.html" . }}
