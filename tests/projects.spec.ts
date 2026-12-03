@@ -2238,6 +2238,35 @@ test('the projects section’s page links, in each language, each project’s ti
   }
 });
 
+test('on the French projects list, a short project and an engagement whose pages are written each end with a "Voir le détail" link, separate from their title, whose accessible name names the project; following it opens that project’s page', async ({
+  page,
+}) => {
+  /* exampleSite/content/projects/regulateur-noyer.fr.md (kind = 'short') and
+     restauration-pendule.fr.md (kind = 'engagement'), both written; their slug is their file name. */
+  const projects = [
+    { title: 'Régulateur de parquet en noyer', address: '/fr/projets/regulateur-noyer/' },
+    { title: 'Restauration d’une pendule de cheminée', address: '/fr/projets/restauration-pendule/' },
+  ];
+  for (const project of projects) {
+    await page.goto('/fr/projets/');
+    const card = cardTitled(page.getByRole('main'), project.title);
+    await expect(card, `the entry of ${project.title} on the list`).toHaveCount(1);
+    const link = card.getByRole('link', { name: 'Voir le détail' });
+    await expect(link, `the "Voir le détail" link of ${project.title}`).toHaveCount(1);
+    await expect(link).toBeVisible();
+    await expect(link).toContainText('Voir le détail');
+    /* Separate from the title: not inside its heading. */
+    await expect(card.getByRole('heading', { level: 3 }).getByRole('link', { name: 'Voir le détail' })).toHaveCount(0);
+    /* It ends the entry: no link of the entry comes after it. */
+    await expect(card.getByRole('link').last()).toHaveAccessibleName(containing('Voir le détail'));
+    /* Every entry shows the same text: the accessible name also names the project. */
+    await expect(link).toHaveAccessibleName(containing(project.title));
+    await link.click();
+    await expect(page).toHaveURL(project.address);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(project.title);
+  }
+});
+
 test('the projects section’s page shows, in each language, the site’s author and its footer note above the page heading', async ({
   page,
 }) => {
