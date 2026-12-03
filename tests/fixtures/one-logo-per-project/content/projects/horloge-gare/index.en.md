@@ -4,7 +4,7 @@ slug = 'station-clock'
 description = 'A two-faced platform clock, driven by a master clock and reset every night.'
 
 [params]
-  kind = 'short'
+  kind = 'project'
   client = 'Jura Railway Company'
   agency = 'North Platform Workshop'
   agencyLogo = 'logo-quai-nord.svg'

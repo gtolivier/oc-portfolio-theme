@@ -3,7 +3,7 @@ title = 'Brass sextant'
 description = 'A pocket sextant, featured on a home page that is not written.'
 
 [params]
-  kind = 'short'
+  kind = 'project'
   stack = 'Brass'
 +++
 

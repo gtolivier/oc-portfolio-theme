@@ -3,7 +3,7 @@ title = 'Horloge de gare'
 description = 'Horloge de quai à double cadran, mouvement électrique révisé.'
 
 [params]
-  kind = 'short'
+  kind = 'project'
   stack = ['Fonte', 'Verre']
 
 [build]

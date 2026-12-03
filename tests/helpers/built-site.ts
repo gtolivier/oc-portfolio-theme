@@ -1344,7 +1344,7 @@ export const SITE_WITHOUT_CONTACT_ACTION = testSite('unaddressed-form');
    tests/fixtures/one-kind-per-language/hugo.toml), replaces both home pages with ones that
    feature no projects, and adds that section, titled "Ateliers" and "Workshops", published at
    /fr/ateliers/ and /en/ateliers/. In French it holds a single short project, "Coucou de chalet"
-   (kind = 'short', French page only); in English a single engagement, "Railway station clock"
+   (kind = 'project', French page only); in English a single engagement, "Railway station clock"
    (kind = 'engagement', English page only). The example site's projects/ section is still
    built. */
 export const SITE_WITH_PROJECTS_OF_ONE_KIND_PER_LANGUAGE = testSite('one-kind-per-language');
@@ -1363,7 +1363,7 @@ export const SITE_WITH_PROJECTS_ORDERED_BY_WEIGHT = testSite('weighted-entries')
    site adds, in French and in English, the pages of
    tests/fixtures/subsection-with-a-cascaded-kind/content: a subsection of projects/,
    marqueterie/, titled "Pendules marquetées" ("Marquetry clocks" in English), whose _index.md
-   gives kind = 'short' to its whole tree through [cascade] [cascade.params] (its own page
+   gives kind = 'project' to its whole tree through [cascade] [cascade.params] (its own page
    included), and one page inside it, "Pendule religieuse Boulle" ("Boulle religieuse clock").
    The example site's projects, such as its short project "Régulateur de parquet en noyer"
    ("Walnut floor regulator"), still sit directly in projects/. */
@@ -1392,7 +1392,7 @@ export const SITE_WITH_A_SUBSECTION_OF_AN_UNWRITTEN_PROJECTS_LIST = testSite('un
    d’une pendule de cheminée", keep their pages. */
 export const SITE_WITH_PROJECTS_LISTED_WITHOUT_WRITTEN_PAGES = testSite('entries-listed-without-pages');
 
-/* Every project of the example site's projects section declares a kind, 'engagement' or 'short':
+/* Every project of the example site's projects section declares a kind, 'engagement' or 'project':
    this site adds to that section the pages of tests/fixtures/entries-without-a-valid-kind/content,
    a French-only project that declares no kind, "Pendule sans genre"
    (projects/pendule-sans-genre.md), and an English-only project whose kind is 'Short', with a
@@ -1439,7 +1439,7 @@ export const SITE_WITH_A_KINDLESS_PROJECT_IN_THE_CONFIGURED_SECTION = testSite(
 
 /* Like SITE_WITH_A_KINDLESS_PROJECT_IN_THE_CONFIGURED_SECTION, this site names ateliers/ in its
    projectsSection site param and replaces both home pages with ones that feature no projects, but
-   the one project of ateliers/, "Coucou de chalet", in French only, declares kind = 'short'; it
+   the one project of ateliers/, "Coucou de chalet", in French only, declares kind = 'project'; it
    is the example site's projects/ section, no longer the configured one, that gets, in French
    only, a project that declares no kind, "Sablier sans genre" (projects/sablier-sans-genre.md). */
 export const SITE_WITH_A_KINDLESS_PROJECT_OUTSIDE_THE_CONFIGURED_SECTION = testSite(
@@ -1550,7 +1550,7 @@ export const SITE_WITH_PROJECTS_AND_CONTACT_WITHOUT_BACKGROUND = testSite('work-
    tests/fixtures/projects-and-contact/hugo.toml), replaces both home pages with ones that
    feature no projects but declare a fictional clockmaker's contact intro, and adds that section,
    titled "Ateliers" and published at /fr/ateliers/, which holds, in French only, two short
-   projects (kind = 'short'), "Pendule de voyage" and "Coucou de chalet", and no engagement: its
+   projects (kind = 'project'), "Pendule de voyage" and "Coucou de chalet", and no engagement: its
    page shows the short projects, then the contact section. The example site's projects/ section is
    still built. */
 export const SITE_WITH_SHORT_PROJECTS_ONLY_AND_CONTACT = testSite('projects-and-contact');

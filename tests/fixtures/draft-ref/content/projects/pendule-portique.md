@@ -4,5 +4,5 @@ description = 'Une pendule à colonnes dont la restauration n’est pas encore r
 draft = true
 
 [params]
-  kind = 'short'
+  kind = 'project'
 +++

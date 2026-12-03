@@ -3,7 +3,7 @@ title = 'Carillon de poche'
 description = 'Petit carillon de table, que l’accueil ne met pas en avant.'
 
 [params]
-  kind = 'short'
+  kind = 'project'
   stack = 'Laiton, Verre'
 +++
 

@@ -3,7 +3,7 @@ title = 'Sonnerie de l’angélus'
 description = 'Mécanisme de sonnerie à râteau, remis en état pour la chapelle du village.'
 
 [params]
-  kind = 'short'
+  kind = 'project'
   client = 'Paroisse de Saint-Vrain'
   agency = 'Ébénisterie Morel'
   clientLogo = 'devis-paroisse.pdf'

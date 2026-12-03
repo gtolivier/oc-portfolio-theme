@@ -3,7 +3,7 @@ title = 'Pendule de cheminée en marbre'
 description = 'Pendule de cheminée à sonnerie des heures, son mouvement révisé et son cadran d’émail repeint.'
 
 [params]
-  kind = 'short'
+  kind = 'project'
   client = 'Château de Valromey'
   agency = 'Cabinet Rouages & Fils'
   clientLogo = 'logo-chateau.svg'

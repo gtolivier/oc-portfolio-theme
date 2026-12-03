@@ -2,7 +2,7 @@
 title = 'Chronomètre de marine'
 
 [params]
-  kind = 'short'
+  kind = 'project'
 
 [build]
 render = 'never'

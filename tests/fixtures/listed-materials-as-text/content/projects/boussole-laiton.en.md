@@ -3,7 +3,7 @@ title = 'Brass compass'
 description = 'A brass pocket compass, which the home page does not feature.'
 
 [params]
-  kind = 'short'
+  kind = 'project'
   stack = 'Brass, Glass'
 +++
 

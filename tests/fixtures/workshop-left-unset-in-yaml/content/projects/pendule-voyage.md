@@ -2,7 +2,7 @@
 title: Pendule de voyage du capitaine
 description: Révision d’une pendule de voyage à sonnerie, dans son étui de cuir d’origine.
 params:
-  kind: short
+  kind: project
   client: Famille Lebrun
   agency:
   role: Horloger

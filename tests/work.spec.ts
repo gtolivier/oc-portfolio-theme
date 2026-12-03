@@ -182,7 +182,7 @@ const FEATURED_PROJECTS_IN_ENGLISH = [
 ];
 
 /* A short project and an engagement the projects section's page lists, whose pages are written:
-   exampleSite/content/projects/regulateur-noyer.fr.md (kind = 'short') and
+   exampleSite/content/projects/regulateur-noyer.fr.md (kind = 'project') and
    restauration-pendule.fr.md (kind = 'engagement'), each with the address of its page; their slug
    is their file name. */
 const LISTED_PROJECTS_WITH_WRITTEN_PAGES = [
@@ -2042,10 +2042,10 @@ async function isUnderHeading(heading: Locator, element: Locator): Promise<boole
   }, target);
 }
 
-test('the projects section’s page shows, in each language, a short project (params.kind = "short") under the short-projects heading, with its title, its description and its stack joined by " · "', async ({
+test('the projects section’s page shows, in each language, a short project (params.kind = "project") under the short-projects heading, with its title, its description and its stack joined by " · "', async ({
   page,
 }) => {
-  /* exampleSite/content/projects/regulateur-noyer.fr.md and .en.md declare kind = 'short' under
+  /* exampleSite/content/projects/regulateur-noyer.fr.md and .en.md declare kind = 'project' under
      [params]; their title, description and stack are those below. */
   const sections = [
     {
@@ -3038,7 +3038,7 @@ test.describe('projects section of another site, holding a subsection whose kind
 
   test('a page in a subsection of the projects section does not appear on the list', async ({ page, context }) => {
     /* tests/fixtures/subsection-with-a-cascaded-kind/content/projects/marqueterie/_index.md, titled
-       "Pendules marquetées", gives kind = 'short' to itself and to its one page, "Pendule religieuse
+       "Pendules marquetées", gives kind = 'project' to itself and to its one page, "Pendule religieuse
        Boulle", through [cascade]. Only the projects that sit directly in projects/ belong on the
        list: neither the subsection nor its page, although both carry a kind. The example site's
        short project "Régulateur de parquet en noyer", directly in projects/, is still listed, so
@@ -3295,15 +3295,17 @@ test.describe('projects section of another site, holding projects whose page Hug
 test.describe('projects section content errors: build failure', () => {
   runBuildTestsInOneProjectOnly();
 
-  test('a project of the projects section’s list that declares no kind, or a kind other than "engagement" or "short", makes the site build fail, with an error message that names that project and its language', () => {
+  test('a project of the projects section’s list that declares no kind, or a kind other than "engagement" or "project", makes the site build fail, with an error message that names that project and its language, and gives "project" as a kind it may declare', () => {
     /* In tests/fixtures/entries-without-a-valid-kind/content/projects/, pendule-sans-genre.md, in
        French only, declares no kind, and comtoise-mal-classee.en.md, in English only, declares
-       kind = 'Short', with a capital letter. Rather than a list that silently leaves them out, the
+       kind = 'Project', with a capital letter. Rather than a list that silently leaves them out, the
        person building the site must get a failure with, for each of them, a message that names the
        project, through its file name, which every way of referring to the page (its path, its
        file, its address) holds, and the language of its page by its code, as a word that no other
-       word follows, whatever the rest of the wording. Both cases, each in its own language, so that
-       a check for only one of them, or a language written in the template, does not pass. Only the
+       word follows, whatever the rest of the wording. Each message must also give, in quotes, the
+       kind a short project declares, "project", so that the person knows what to write. Both cases,
+       each in its own language, so that a check for only one of them, or a language written in the
+       template, does not pass. Only the
        projects on the list are concerned: neither the page of the subsection atelier/,
        cartel-hors-liste.md, which declares no kind either but is not on the list, nor the example
        site's projects, which all declare a valid kind, may be reported. */
@@ -3311,7 +3313,7 @@ test.describe('projects section content errors: build failure', () => {
     expect(build.succeeded, 'the site build should fail').toBe(false);
     const cases = [
       { name: 'a French project without a kind', project: 'pendule-sans-genre', language: 'fr' },
-      { name: "an English project of kind 'Short'", project: 'comtoise-mal-classee', language: 'en' },
+      { name: "an English project of kind 'Project'", project: 'comtoise-mal-classee', language: 'en' },
     ];
     for (const { name, project, language } of cases) {
       const messages = build.errors.split('\n').filter((line) => line.includes(project));
@@ -3322,6 +3324,9 @@ test.describe('projects section content errors: build failure', () => {
         expect
           .soft(message, `with ${name}, the error message should name the project's language, ${language}`)
           .toMatch(new RegExp(languageCodePattern(language), 'u'));
+        expect
+          .soft(message, `with ${name}, the error message should give "project", in quotes, as a valid kind`)
+          .toMatch(/(["'])project\1/u);
       }
     }
     for (const project of [

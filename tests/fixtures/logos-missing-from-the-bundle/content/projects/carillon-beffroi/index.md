@@ -3,7 +3,7 @@ title = 'Carillon du beffroi'
 description = 'Mécanisme de carillon à tambour piqué, restauré pour le beffroi de la ville.'
 
 [params]
-  kind = 'short'
+  kind = 'project'
   client = 'Ville de Beaumont-sur-Lys'
   agency = 'Fonderie des Cloches Réunies'
   clientLogo = 'logo-ville.png'

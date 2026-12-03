@@ -5,6 +5,6 @@ date = 2023-01-01
 weight = 1
 
 [params]
-  kind = 'short'
+  kind = 'project'
   stack = ['Laiton', 'Verre']
 +++

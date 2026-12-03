@@ -4,7 +4,7 @@ description = 'Une pendule de voyage rangée sous l’étiquette horlogerie.'
 tags = ['horlogerie']
 
 [params]
-  kind = 'short'
+  kind = 'project'
   role = 'Restaurateur'
   years = '2021'
   stack = ['Laiton', 'Verre']

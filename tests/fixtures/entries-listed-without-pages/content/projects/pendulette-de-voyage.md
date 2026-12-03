@@ -3,7 +3,7 @@ title = 'Pendulette de voyage'
 description = 'Pendulette à poignée dans son étui de cuir, sonnerie au passage remise en état.'
 
 [params]
-  kind = 'short'
+  kind = 'project'
   stack = ['Laiton', 'Cuir']
 
 [build]

@@ -3,7 +3,7 @@ title = 'Carillon de bureau'
 description = 'Pendule de bureau à carillon, quatre marteaux et timbres en acier.'
 
 [params]
-  kind = 'short'
+  kind = 'project'
 
 [build]
 render = 'false'

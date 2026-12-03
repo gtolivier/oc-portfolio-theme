@@ -3,7 +3,7 @@ title = 'Lanterne forgée'
 description = 'Lanterne de façade en fer forgé, vitrée et patinée à la cire.'
 
 [params]
-  kind = 'short'
+  kind = 'project'
   role = 'Ferronnière'
   stack = 'Laiton, Acier'
 +++

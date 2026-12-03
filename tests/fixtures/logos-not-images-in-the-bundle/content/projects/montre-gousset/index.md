@@ -3,7 +3,7 @@ title = 'Montre de gousset'
 description = 'Montre de poche à échappement à cylindre, nettoyée et réglée pour un collectionneur.'
 
 [params]
-  kind = 'short'
+  kind = 'project'
   client = 'Collection Delorme'
   agency = 'Atelier Vasseur'
   clientLogo = 'logo-collection.svg'

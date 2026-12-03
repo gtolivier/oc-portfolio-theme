@@ -3,7 +3,7 @@ title = 'Montre de gousset'
 description = 'Montre de poche à remontoir, boîtier en argent et cadran émaillé.'
 
 [params]
-  kind = 'short'
+  kind = 'project'
 
 [build]
 render = 0

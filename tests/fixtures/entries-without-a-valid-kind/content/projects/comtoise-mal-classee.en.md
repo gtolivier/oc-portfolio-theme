@@ -3,8 +3,8 @@ title = 'Misfiled Comtoise clock'
 description = 'A Comtoise clock whose kind is written with a capital letter.'
 
 [params]
-  kind = 'Short'
+  kind = 'Project'
   stack = ['Iron', 'Enamel']
 +++
 
-Fictional project, in English only, whose kind, 'Short', is neither 'short' nor 'engagement'.
+Fictional project, in English only, whose kind, 'Project', is neither 'project' nor 'engagement'.

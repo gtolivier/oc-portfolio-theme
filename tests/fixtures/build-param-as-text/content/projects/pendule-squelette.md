@@ -3,7 +3,7 @@ title = 'Pendule squelette'
 description = 'Pendule à mouvement apparent, platines ajourées et globe de verre.'
 
 [params]
-  kind = 'short'
+  kind = 'project'
   role = 'Horloger'
   build = '2020'
 +++

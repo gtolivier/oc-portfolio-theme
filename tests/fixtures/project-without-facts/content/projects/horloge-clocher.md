@@ -3,7 +3,7 @@ title = 'Horloge de clocher du village'
 description = 'Remise en route d’une horloge de clocher dont personne ne connaît plus l’origine.'
 
 [params]
-  kind = 'short'
+  kind = 'project'
 +++
 
 ## Le mécanisme
