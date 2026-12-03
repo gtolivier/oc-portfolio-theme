@@ -1,4 +1,4 @@
-{{- /* The link from a project page back to the work list, in one place so that the link above the title and the one after the body stay the same. Its context is the project page. The arrow is decorative. No link when Hugo does not publish the list: it would lead nowhere. Without a link, the output is empty, not a newline: a caller can test it to show what goes with the link. */ -}}
+{{- /* The link from an entry's page back to the work list, in one place so that the link above the title and the one after the body stay the same. Its context is the entry's page. The arrow is decorative. No link when Hugo does not publish the list: it would lead nowhere. Without a link, the output is empty, not a newline: a caller can test it to show what goes with the link. */ -}}
 {{- if partial "is-published.html" .FirstSection -}}
 <a class="work-back-link" href="{{ .FirstSection.RelPermalink }}"><span aria-hidden="true">←</span> {{ i18n "allWork" }}</a>
 {{- end -}}

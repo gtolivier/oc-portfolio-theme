@@ -6,7 +6,7 @@
   {{ $isWorkList := partial "work/is-list.html" . }}
   {{ $listedPages := cond $isWorkList .RegularPages slice }}
   {{ $featuredReferences := site.Home.Params.work }}
-  {{- /* A featured project's stack is already reported by the featured projects, when the home page that features it is written. */}}
+  {{- /* A featured entry's stack is already reported by featured.html, when the home page that features it is written. */}}
   {{ $homeFeaturesWork := and (partial "is-published.html" site.Home) (reflect.IsSlice $featuredReferences) }}
   {{ range $listedPages }}
     {{- if not (in (slice $projectKind $engagementKind) .Params.kind) }}{{ errorf "work: the page %q must declare a kind, either %q or %q (language: %s)" .File.Path $engagementKind $projectKind .Language.Lang }}{{ end }}
