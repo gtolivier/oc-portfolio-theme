@@ -3232,6 +3232,50 @@ test.describe('projects section of another site, holding projects whose page Hug
       ).toHaveCount(1);
     }
   });
+
+  test('a project whose page is not written ([build] render = "never" or "link") has no "Voir le détail" link, while the projects whose pages are written keep theirs', async ({
+    page,
+    context,
+  }) => {
+    /* In tests/fixtures/projects-listed-without-pages/content/projects/, a short project and an
+       engagement declare render = 'never' (no address) and a short project and an engagement
+       render = 'link' (an address, but nothing written there): their entries are listed, but a
+       "Voir le détail" link would lead nowhere, so none ends them. The example site's short
+       project and engagement, whose pages are written, keep theirs, so that a list without any
+       such link does not pass. */
+    const site = SITE_WITH_PROJECTS_LISTED_WITHOUT_WRITTEN_PAGES;
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/projets/`);
+    expect(response?.status(), 'status of the projects section’s page').toBe(200);
+    const main = page.getByRole('main');
+    const unwrittenProjects = [
+      { title: 'Pendulette de voyage', render: 'never' },
+      { title: 'Carillon de beffroi', render: 'never' },
+      { title: 'Horloge de gare', render: 'link' },
+      { title: 'Régulateur de marine', render: 'link' },
+    ];
+    /* The page is static and already loaded once an entry is found: the links are counted once,
+       rather than waited for, so that every project's failure is reported within the test's
+       timeout. */
+    for (const project of unwrittenProjects) {
+      const card = cardTitled(main, project.title);
+      await expect(card, `the entry of ${project.title} (render = "${project.render}")`).toHaveCount(1);
+      expect
+        .soft(
+          await card.getByRole('link', { name: 'Voir le détail' }).count(),
+          `"Voir le détail" links of ${project.title} (render = "${project.render}")`,
+        )
+        .toBe(0);
+    }
+    for (const title of ['Régulateur de parquet en noyer', 'Restauration d’une pendule de cheminée']) {
+      const card = cardTitled(main, title);
+      await expect(card, `the entry of ${title} on the list`).toHaveCount(1);
+      await expect(
+        card.getByRole('link', { name: 'Voir le détail' }),
+        `the "Voir le détail" link of ${title}, whose page is written`,
+      ).toHaveCount(1);
+    }
+  });
 });
 
 test.describe('projects section content errors: build failure', () => {
