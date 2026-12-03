@@ -10,10 +10,10 @@ clients = [
   'Maison Delorme',
 ]
 work = [
-  'projects/restauration-pendule',
-  'projects/montre-grande-complication',
-  'projects/horloge-astronomique',
-  'projects/regulateur-noyer',
+  'work/restauration-pendule',
+  'work/montre-grande-complication',
+  'work/horloge-astronomique',
+  'work/regulateur-noyer',
 ]
 
 [params.background]
@@ -65,7 +65,7 @@ stack = ['Laiton', 'Acier', 'Rubis', 'Émail']
 #   /portfolio/portfolio/…).
 [[params.hero.actions]]
 label = 'Voir les projets'
-pageRef = '/projects'
+pageRef = '/work'
 
 [[params.hero.actions]]
 label = 'Contact'

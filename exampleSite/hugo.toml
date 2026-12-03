@@ -46,9 +46,9 @@ disableKinds = ['taxonomy', 'term']
   # visitor to an address the lang field alone chose.
   contactAction = '/api/contact'
   # The top-level section the home page's featured projects live in, and
-  # that its all-projects link opens. Left out, it is projects; set it when
+  # that its all-projects link opens. Left out, it is work; set it when
   # the projects live in another section, by its folder name.
-  # workSection = 'projects'
+  # workSection = 'work'
 
 # The sample content may contain raw HTML (e.g. a positioned box on the
 # long page), as a project card or a figure would.
@@ -69,7 +69,7 @@ disableKinds = ['taxonomy', 'term']
       weight = 10
     [[languages.fr.menus.main]]
       name = 'Projets'
-      pageRef = '/projects'
+      pageRef = '/work'
       weight = 20
     [[languages.fr.menus.main]]
       name = 'Contact'
@@ -86,7 +86,7 @@ disableKinds = ['taxonomy', 'term']
       weight = 10
     [[languages.en.menus.main]]
       name = 'Projects'
-      pageRef = '/projects'
+      pageRef = '/work'
       weight = 20
     [[languages.en.menus.main]]
       name = 'Contact'
