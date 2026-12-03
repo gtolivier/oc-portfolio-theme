@@ -2,7 +2,7 @@
 title = 'Home'
 
 [params]
-projects = [
+work = [
   { path = 'projects/restauration-pendule' },
   '',
   'projects/montre-grande-complication ',

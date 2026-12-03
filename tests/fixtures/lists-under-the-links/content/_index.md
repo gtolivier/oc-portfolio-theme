@@ -18,7 +18,7 @@ clients = ['Maison Delorme', 'Librairie Vasseur']
 [[params.hero.actions]]
 label = 'Contact'
 url = '#contact'
-projects = [
+work = [
   'projects/restauration-pendule',
   'projects/horloge-astronomique',
 ]

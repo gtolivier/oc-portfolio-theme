@@ -108,7 +108,7 @@ import { stopClockBeforeLoad } from './helpers/clock';
 import { DELAY_AFTER_MOVE_MS, moveToScreenOfDensity } from './helpers/screen-density';
 
 /* The projects the example site's French home page features, in the order its front matter lists
-   them (params.projects, page references to content/projects/<slug>). The order is neither
+   them (params.work, page references to content/projects/<slug>). The order is neither
    alphabetical nor reverse alphabetical, so that a sorted listing cannot pass for it. Each entry
    holds what the project's page declares in its front matter: title and description, and under
    [params] role, years and stack. Every value differs from one project to the next, so that a
@@ -4170,7 +4170,7 @@ test.describe('home page of another site, featuring no projects', () => {
   }) => {
     await serveSite(context, SITE_WITHOUT_HERO, siteDirectory);
     await page.goto(`${SITE_WITHOUT_HERO.origin}/fr/`);
-    /* tests/fixtures/without-hero/content/_index.md declares no params.projects, while the example
+    /* tests/fixtures/without-hero/content/_index.md declares no params.work, while the example
        site's project pages are still built: its text is displayed… */
     const main = page.getByRole('main');
     const homePageText = 'Accueil fictif sans hero : seul ce texte occupe le corps de la page.';
@@ -4332,15 +4332,13 @@ test.describe('home page of another site, featuring a project with a long title 
 });
 
 /* The three checks every featured project content error shares: the build fails, its message
-   names the projects parameter, in the style of the clients messages, which name the clients
+   names the work parameter, in the style of the clients messages, which name the clients
    parameter, and no Go template execution error follows it and buries it in technical jargon.
    The context, if any, starts each assertion message ("with an empty reference"). */
 function expectProjectsBuildError(build: BuildAttempt, context = ''): void {
   const prefix = context ? `${context}, ` : '';
   expect(build.succeeded, `${prefix}the site build should fail`).toBe(false);
-  expect(build.errors, `${prefix}the error message should name the projects parameter`).toMatch(
-    /\bprojects\s+parameter\b/,
-  );
+  expect(build.errors, `${prefix}the error message should name the work parameter`).toMatch(/\bwork\s+parameter\b/);
   expect(build.errors, `${prefix}no template execution error should follow the error message`).not.toMatch(
     TEMPLATE_EXECUTION_ERROR,
   );
@@ -4359,11 +4357,11 @@ const NAMES_THE_PROJECTS_SECTION =
 test.describe('featured project content errors: build failure', () => {
   runBuildTestsInOneProjectOnly();
 
-  test('a home page that features a page that does not exist makes the site build fail, with an error message that names the projects parameter and that page reference, without a template execution error after it', () => {
+  test('a home page that features a page that does not exist makes the site build fail, with an error message that names the work parameter and that page reference, without a template execution error after it', () => {
     /* tests/fixtures/featured-ref-without-page/content/_index.md features
        'projects/restauration-pendule', an existing page, then 'projects/sablier-introuvable', which
        no page answers. Rather than a section that silently drops that card, the person building
-       the site must get a failure whose message names the projects parameter, in the style of the
+       the site must get a failure whose message names the work parameter, in the style of the
        clients messages, which name the clients parameter, and the reference as written in the
        front matter, whatever the rest of the wording, and no Go template execution error that
        would follow it and bury it in technical jargon. */
@@ -4374,62 +4372,62 @@ test.describe('featured project content errors: build failure', () => {
     );
   });
 
-  test('a home page whose projects parameter is a text instead of a list makes the site build fail, with an error message that names the projects parameter and says it must be a list, without a template execution error after it', () => {
+  test('a home page whose work parameter is a text instead of a list makes the site build fail, with an error message that names the work parameter and says it must be a list, without a template execution error after it', () => {
     /* tests/fixtures/single-ref-instead-of-list/content/_index.md declares
-       projects = 'projects/restauration-pendule', a text rather than a list of page references,
+       work = 'projects/restauration-pendule', a text rather than a list of page references,
        although that page exists. Rather than a section built from that text, or a build that
        quietly treats it as a list of one, the person building the site must get a failure whose
-       message names the projects parameter, in the style of the clients messages, which name the
+       message names the work parameter, in the style of the clients messages, which name the
        clients parameter, and says, on that same line, that it must be a list, whatever the rest
        of the wording, and no Go template execution error, about a range over a text, that would
        follow it and bury it in technical jargon. */
     const build = tryToBuildSite(SITE_WITH_PROJECTS_AS_TEXT);
     expectProjectsBuildError(build);
-    expect(build.errors, 'the error message should say the projects parameter must be a list').toMatch(
-      /\bprojects\s+parameter\b.*\blist\b/,
+    expect(build.errors, 'the error message should say the work parameter must be a list').toMatch(
+      /\bwork\s+parameter\b.*\blist\b/,
     );
   });
 
-  test('a home page whose projects parameter is an empty text instead of a list makes the site build fail, with an error message that names the projects parameter and says it must be a list, without a template execution error after it', () => {
-    /* tests/fixtures/empty-text-instead-of-list/content/_index.md declares projects = '', an
+  test('a home page whose work parameter is an empty text instead of a list makes the site build fail, with an error message that names the work parameter and says it must be a list, without a template execution error after it', () => {
+    /* tests/fixtures/empty-text-instead-of-list/content/_index.md declares work = '', an
        empty text rather than a list of page references. Rather than a home page that quietly
        leaves out the projects section, as if the parameter were absent, the person building the
-       site must get a failure whose message names the projects parameter, in the style of the
+       site must get a failure whose message names the work parameter, in the style of the
        clients messages, which name the clients parameter, and says, on that same line, that it
        must be a list, whatever the rest of the wording, and no Go template execution error that
        would follow it and bury it in technical jargon. */
     const build = tryToBuildSite(SITE_WITH_PROJECTS_AS_AN_EMPTY_TEXT);
     expectProjectsBuildError(build);
-    expect(build.errors, 'the error message should say the projects parameter must be a list').toMatch(
-      /\bprojects\s+parameter\b.*\blist\b/,
+    expect(build.errors, 'the error message should say the work parameter must be a list').toMatch(
+      /\bwork\s+parameter\b.*\blist\b/,
     );
   });
 
-  test('a home page whose projects parameter is false instead of a list makes the site build fail, with an error message that names the projects parameter and says it must be a list, without a template execution error after it', () => {
-    /* tests/fixtures/false-instead-of-list/content/_index.md declares projects = false, a
+  test('a home page whose work parameter is false instead of a list makes the site build fail, with an error message that names the work parameter and says it must be a list, without a template execution error after it', () => {
+    /* tests/fixtures/false-instead-of-list/content/_index.md declares work = false, a
        boolean rather than a list of page references. Rather than a home page that quietly
        leaves out the projects section, as if the parameter were absent, the person building the
-       site must get a failure whose message names the projects parameter, in the style of the
+       site must get a failure whose message names the work parameter, in the style of the
        clients messages, which name the clients parameter, and says, on that same line, that it
        must be a list, whatever the rest of the wording, and no Go template execution error that
        would follow it and bury it in technical jargon. */
     const build = tryToBuildSite(SITE_WITH_PROJECTS_AS_FALSE);
     expectProjectsBuildError(build);
-    expect(build.errors, 'the error message should say the projects parameter must be a list').toMatch(
-      /\bprojects\s+parameter\b.*\blist\b/,
+    expect(build.errors, 'the error message should say the work parameter must be a list').toMatch(
+      /\bwork\s+parameter\b.*\blist\b/,
     );
   });
 
-  test("a home page whose projects parameter is not a list makes the site build fail with an error message that names the home page's language, for a French home page and for an English one", () => {
+  test("a home page whose work parameter is not a list makes the site build fail with an error message that names the home page's language, for a French home page and for an English one", () => {
     /* A bilingual site has a home page per language, each with its own projects: a message saying
-       the projects parameter must be a list that does not say which language's home page is at
+       the work parameter must be a list that does not say which language's home page is at
        fault leaves the person building the site to look for it in every
        content/_index.<language>.md file. The messages on the entries of the list already name the
        home page's language by its code (fr, en); this one must name it too, whatever the rest of
        the wording. The French home page comes from the fixture of the test of this message above,
        tests/fixtures/single-ref-instead-of-list/content/_index.md; the English one, from
        tests/fixtures/english-home-single-ref/content/_index.en.md, makes the same mistake. The
-       message, one line naming the projects parameter, must be there and name, on that line, the
+       message, one line naming the work parameter, must be there and name, on that line, the
        home page's language, looked for, as in the clients' tests, as a word that no other word
        follows. A French home page and an English one, so that a language written in the template
        does not pass. */
@@ -4444,11 +4442,10 @@ test.describe('featured project content errors: build failure', () => {
     for (const { name, site, language } of cases) {
       const build = tryToBuildSite(site);
       expectProjectsBuildError(build, `with ${name}`);
-      const messages = build.errors.split('\n').filter((line) => /\bprojects\s+parameter\b/.test(line));
-      expect(
-        messages,
-        `with ${name}, one error message naming the projects parameter, in:\n${build.errors}`,
-      ).toHaveLength(1);
+      const messages = build.errors.split('\n').filter((line) => /\bwork\s+parameter\b/.test(line));
+      expect(messages, `with ${name}, one error message naming the work parameter, in:\n${build.errors}`).toHaveLength(
+        1,
+      );
       expect(
         messages.filter((line) => !new RegExp(languageCodePattern(language), 'u').test(line)),
         `with ${name}, projects error messages that do not name the home page's language, ${language}`,
@@ -4456,12 +4453,12 @@ test.describe('featured project content errors: build failure', () => {
     }
   });
 
-  test('a home page whose projects list holds tables instead of page references makes the site build fail, with an error message that names the projects parameter and the position of each table, without a template execution error after it', () => {
+  test('a home page whose work list holds tables instead of page references makes the site build fail, with an error message that names the work parameter and the position of each table, without a template execution error after it', () => {
     /* tests/fixtures/table-instead-of-ref/content/_index.md declares projects as a list (so the
        check that projects is a list lets it through) whose second entry is a table,
        { path = 'projects/restauration-pendule' }, rather than a page reference, although that page
        exists, and so is its fourth, { path = 'projects/montre-grande-complication' }. Rather than a section that looks that table up as a page, the person building the
-       site must get a failure whose message names the projects parameter, in the style of the
+       site must get a failure whose message names the work parameter, in the style of the
        clients messages, which name the clients parameter, whatever the rest of the wording, and
        no Go template execution error, about a function called with a table, that would follow it
        and bury it in technical jargon. The message also gives each table's position in the list,
@@ -4473,13 +4470,13 @@ test.describe('featured project content errors: build failure', () => {
     expect(build.errors, 'the error message should give the position of the second table').toMatch(/\bentry\s+4\b/);
   });
 
-  test('a home page whose projects list holds an empty or whitespace-only page reference makes the site build fail, with an error message that names the projects parameter and the position of the blank entry, without a template execution error after it', () => {
+  test('a home page whose work list holds an empty or whitespace-only page reference makes the site build fail, with an error message that names the work parameter and the position of the blank entry, without a template execution error after it', () => {
     /* tests/fixtures/empty-ref and tests/fixtures/whitespace-only-ref declare projects as a list
        of texts, so the checks on the list and on its entries let them through, but the second
        entry of one is '' and the third entry of the other, after two references, is '   ': a
        reference that names no page. Rather than a section with a card of whatever page such a
        reference happens to resolve to (the home page itself, for ''), the person building the
-       site must get, in both cases, a failure whose message names the projects parameter of the
+       site must get, in both cases, a failure whose message names the work parameter of the
        front matter, in the style of the clients messages, which name the clients parameter,
        whatever the rest of the wording, and no Go template execution error, such as the one
        today's template raises when it looks up the parent of the page '' resolves to, that would
@@ -4505,13 +4502,13 @@ test.describe('featured project content errors: build failure', () => {
     }
   });
 
-  test('a home page whose projects list holds a page reference with leading or trailing whitespace makes the site build fail, with an error message, for each such reference, that names the projects parameter and that reference and says it has whitespace', () => {
+  test('a home page whose work list holds a page reference with leading or trailing whitespace makes the site build fail, with an error message, for each such reference, that names the work parameter and that reference and says it has whitespace', () => {
     /* tests/fixtures/padded-ref/content/_index.md features 'projects/restauration-pendule ', with
        a trailing space, then "\tprojects/montre-grande-complication", with a leading tab: both
        pages exist, but Hugo does not trim the whitespace, so that it finds neither. A message
        that only says the page cannot be found would show the person building the site a
        reference that looks right, the whitespace being invisible in it: the message must also
-       say that the reference has whitespace, on the same line as the projects parameter and that
+       say that the reference has whitespace, on the same line as the work parameter and that
        reference, whatever the rest of the wording. A trailing space and a leading tab, so that
        checking only one end, or only the space character, does not pass. */
     const build = tryToBuildSite(SITE_WITH_FEATURED_PROJECT_REFS_PADDED_WITH_WHITESPACE);
@@ -4522,12 +4519,12 @@ test.describe('featured project content errors: build failure', () => {
     ]) {
       expect(
         build.errors,
-        `for the reference with ${name}, the error message should name the projects parameter and that reference and say it has whitespace`,
-      ).toMatch(new RegExp(`^(?=.*\\bprojects\\s+parameter\\b)(?=.*${reference})(?=.*\\bwhitespace\\b).*$`, 'im'));
+        `for the reference with ${name}, the error message should name the work parameter and that reference and say it has whitespace`,
+      ).toMatch(new RegExp(`^(?=.*\\bwork\\s+parameter\\b)(?=.*${reference})(?=.*\\bwhitespace\\b).*$`, 'im'));
     }
   });
 
-  test('a home page whose projects list holds page references with leading or trailing whitespace makes the site build fail, with an error message, for each such reference, that gives the position of that entry', () => {
+  test('a home page whose work list holds page references with leading or trailing whitespace makes the site build fail, with an error message, for each such reference, that gives the position of that entry', () => {
     /* tests/fixtures/padded-ref/content/_index.md features 'projects/restauration-pendule ', with
        a trailing space, as its first entry, then "\tprojects/montre-grande-complication", with a
        leading tab, as its second. Besides the reference, whose whitespace is invisible in the
@@ -4549,28 +4546,28 @@ test.describe('featured project content errors: build failure', () => {
     }
   });
 
-  test('a home page whose projects list references the home page itself, as "/", makes the site build fail, with an error message that names the projects parameter and that entry, without a template execution error after it', () => {
+  test('a home page whose work list references the home page itself, as "/", makes the site build fail, with an error message that names the work parameter and that entry, without a template execution error after it', () => {
     /* tests/fixtures/self-ref/content/_index.md features 'projects/restauration-pendule', then '/':
        a reference to the home page itself, which exists, so that the check for a page not found
        lets it through, but is no project. Rather than a section with a card of the home page, or
        the Go template execution error today's template raises when it looks up the parent of the
        home page, which has none, the person building the site must get a failure whose message
-       names the projects parameter, in the style of the clients messages, which name the clients
+       names the work parameter, in the style of the clients messages, which name the clients
        parameter, and the entry as written in the front matter, whatever the rest of the wording.
        The entry, a lone '/', is looked for on the message's line as a token of its own, between
        spaces, quotes or punctuation, so that the slashes of a file path do not pass for it. */
     const build = tryToBuildSite(SITE_WITH_THE_HOME_PAGE_AS_FEATURED_PROJECT);
     expectProjectsBuildError(build);
     expect(build.errors, 'the error message should name the entry "/" as written in the front matter').toMatch(
-      /\bprojects\s+parameter\b.*(?:^|[\s:«"'‘“(])\/(?=$|[\s»"'’”),.;])/m,
+      /\bwork\s+parameter\b.*(?:^|[\s:«"'‘“(])\/(?=$|[\s»"'’”),.;])/m,
     );
   });
 
-  test('a home page whose projects list references the home page itself, as ".", makes the site build fail, with an error message that names the projects parameter and that entry, without a template execution error after it', () => {
+  test('a home page whose work list references the home page itself, as ".", makes the site build fail, with an error message that names the work parameter and that entry, without a template execution error after it', () => {
     /* tests/fixtures/dot-self-ref/content/_index.md features 'projects/restauration-pendule', then
        '.': the current page, that is the home page itself, written another way than '/'. It is no
        project either: the person building the site must get the same failure as for '/', whose
-       message names the projects parameter, in the style of the clients messages, which name the
+       message names the work parameter, in the style of the clients messages, which name the
        clients parameter, and the entry as written in the front matter, whatever the rest of the
        wording, rather than a message that calls that page not found or a section with a card of
        the home page. The entry, a lone '.', is looked for on the message's line as a token of its
@@ -4580,40 +4577,40 @@ test.describe('featured project content errors: build failure', () => {
     const build = tryToBuildSite(SITE_WITH_THE_HOME_PAGE_AS_FEATURED_PROJECT_WRITTEN_AS_A_DOT);
     expectProjectsBuildError(build);
     expect(build.errors, 'the error message should name the entry "." as written in the front matter').toMatch(
-      /\bprojects\s+parameter\b.*(?:^|[\s:«"'‘“(])\.(?=$|[\s»"'’”),;])/m,
+      /\bwork\s+parameter\b.*(?:^|[\s:«"'‘“(])\.(?=$|[\s»"'’”),;])/m,
     );
   });
 
-  test('a home page whose projects list references a section page, such as "projects", the projects section itself, makes the site build fail, with an error message that names the projects parameter and that entry and says it is not a project, without a template execution error after it', () => {
+  test('a home page whose work list references a section page, such as "projects", the projects section itself, makes the site build fail, with an error message that names the work parameter and that entry and says it is not a project, without a template execution error after it', () => {
     /* tests/fixtures/section-ref/content/_index.md features 'projects/restauration-pendule', then
        'projects': the example site's projects section, which exists, so that the check for a page
        not found lets it through, and is not the home page, so that the check for the home page
        lets it through too, but is a section page, no project. Rather than a section with a card
        of the projects section, the person building the site must get a failure whose message
-       names the projects parameter, in the style of the clients messages, which name the clients
+       names the work parameter, in the style of the clients messages, which name the clients
        parameter, the entry as written in the front matter, and says that it is "not a project",
        whatever the rest of the wording. The entry, 'projects', is looked for on the message's line
-       between quotes, so that the word projects of "projects parameter", a file path or another
+       between quotes, so that the word projects of the "projects:" prefix, a file path or another
        page reference under projects/ does not pass for it; "not a project" is looked for on that
        same line. */
     const build = tryToBuildSite(SITE_WITH_A_SECTION_AS_FEATURED_PROJECT);
     expectProjectsBuildError(build);
     expect(build.errors, 'the error message should name the entry "projects" as written in the front matter').toMatch(
-      /\bprojects\s+parameter\b.*[«"'‘“]projects[»"'’”]/m,
+      /\bwork\s+parameter\b.*[«"'‘“]projects[»"'’”]/m,
     );
     expect(build.errors, 'the error message should say that entry is not a project').toMatch(
-      /\bprojects\s+parameter\b.*\bnot\s+a\s+project\b/im,
+      /\bwork\s+parameter\b.*\bnot\s+a\s+project\b/im,
     );
   });
 
-  test('a home page whose projects list references a taxonomy term page, such as "tags/horlogerie", the page of a tag a project carries, makes the site build fail, with an error message that names the projects parameter and that entry and says it is not a project, without a template execution error after it', () => {
+  test('a home page whose work list references a taxonomy term page, such as "tags/horlogerie", the page of a tag a project carries, makes the site build fail, with an error message that names the work parameter and that entry and says it is not a project, without a template execution error after it', () => {
     /* tests/fixtures/taxonomy-refs enables the tags taxonomy, which the example site disables,
        adds a project that carries the tag 'horlogerie', and its content/_index.md features
        'projects/restauration-pendule', then 'tags/horlogerie': the page of that tag, which exists,
        so that the check for a page not found lets it through, and is neither the home page nor a
        section page, so that those checks let it through too, but is a taxonomy term page, no
        project. Rather than a section with a card of that tag's page, the person building the site
-       must get a failure whose message names the projects parameter, in the style of the clients
+       must get a failure whose message names the work parameter, in the style of the clients
        messages, which name the clients parameter, the entry as written in the front matter, and
        says that it is "not a project", whatever the rest of the wording. The entry,
        'tags/horlogerie', is looked for on the message's line as a token of its own, between
@@ -4627,17 +4624,17 @@ test.describe('featured project content errors: build failure', () => {
       build.errors,
       'the error message should name the entry "tags/horlogerie" as written in the front matter and say it is not a project',
     ).toMatch(
-      /^(?=.*\bprojects\s+parameter\b)(?=.*(?:^|[\s:«"'‘“(])tags\/horlogerie(?=$|[\s»"'’”),.;]))(?=.*\bnot\s+a\s+project\b).*$/im,
+      /^(?=.*\bwork\s+parameter\b)(?=.*(?:^|[\s:«"'‘“(])tags\/horlogerie(?=$|[\s»"'’”),.;]))(?=.*\bnot\s+a\s+project\b).*$/im,
     );
   });
 
-  test('a home page whose projects list references a taxonomy page, such as "tags", the page listing every tag, makes the site build fail, with an error message that names the projects parameter and that entry and says it is not a project, without a template execution error after it', () => {
+  test('a home page whose work list references a taxonomy page, such as "tags", the page listing every tag, makes the site build fail, with an error message that names the work parameter and that entry and says it is not a project, without a template execution error after it', () => {
     /* Same site as the test above, whose content/_index.md also features, third, 'tags': the
        page listing every tag, which exists, so that the check for a page not found lets it
        through, and is neither the home page, nor a section page, nor a tag's own page, so that
        those checks let it through too, but is a taxonomy page, no project. Rather than a section
        with a card of that page, the person building the site must get a failure whose message
-       names the projects parameter, in the style of the clients messages, which name the clients
+       names the work parameter, in the style of the clients messages, which name the clients
        parameter, the entry as written in the front matter, and says that it is "not a project",
        whatever the rest of the wording. The entry, 'tags', is looked for on the message's line as
        a token of its own, between spaces, quotes or punctuation other than a slash, so that a
@@ -4649,17 +4646,17 @@ test.describe('featured project content errors: build failure', () => {
       build.errors,
       'the error message should name the entry "tags" as written in the front matter and say it is not a project',
     ).toMatch(
-      /^(?=.*\bprojects\s+parameter\b)(?=.*(?:^|[\s:«"'‘“(])tags(?=$|[\s»"'’”),.;]))(?=.*\bnot\s+a\s+project\b).*$/im,
+      /^(?=.*\bwork\s+parameter\b)(?=.*(?:^|[\s:«"'‘“(])tags(?=$|[\s»"'’”),.;]))(?=.*\bnot\s+a\s+project\b).*$/im,
     );
   });
 
-  test('a home page whose projects list references the 404 page, as "/404", makes the site build fail, with an error message that names the projects parameter and that entry and says it is not a project, without a template execution error after it', () => {
+  test('a home page whose work list references the 404 page, as "/404", makes the site build fail, with an error message that names the work parameter and that entry and says it is not a project, without a template execution error after it', () => {
     /* tests/fixtures/error-page-ref/content/_index.md features 'projects/restauration-pendule', then
        '/404': the site's 404 page, which Hugo creates even without a 404 template, so that the
        check for a page not found lets it through, and is neither the home page, nor a section
        page, nor a taxonomy or term page, so that those checks let it through too, but is no
        project. Rather than a section with a card of the 404 page, the person building the site
-       must get a failure whose message names the projects parameter, in the style of the clients
+       must get a failure whose message names the work parameter, in the style of the clients
        messages, which name the clients parameter, the entry as written in the front matter, and
        says that it is "not a project", whatever the rest of the wording. The entry, '/404', is
        looked for on the message's line as a token of its own, between spaces, quotes or
@@ -4668,10 +4665,10 @@ test.describe('featured project content errors: build failure', () => {
     const build = tryToBuildSite(SITE_WITH_THE_404_PAGE_AS_FEATURED_PROJECT);
     expectProjectsBuildError(build);
     expect(build.errors, 'the error message should name the entry "/404" as written in the front matter').toMatch(
-      /\bprojects\s+parameter\b.*(?:^|[\s:«"'‘“(])\/404(?=$|[\s»"'’”),.;])/m,
+      /\bwork\s+parameter\b.*(?:^|[\s:«"'‘“(])\/404(?=$|[\s»"'’”),.;])/m,
     );
     expect(build.errors, 'the error message should say that entry is not a project').toMatch(
-      /\bprojects\s+parameter\b.*\bnot\s+a\s+project\b/im,
+      /\bwork\s+parameter\b.*\bnot\s+a\s+project\b/im,
     );
   });
 
@@ -4771,12 +4768,12 @@ test.describe('featured project content errors: build failure', () => {
     },
   ];
 
-  test('a home page that features a project without a translation in its language makes the site build fail, with an error message that names the projects parameter and that language and gives a missing translation in that language as a possible cause, without a template execution error after it', () => {
+  test('a home page that features a project without a translation in its language makes the site build fail, with an error message that names the work parameter and that language and gives a missing translation in that language as a possible cause, without a template execution error after it', () => {
     /* tests/fixtures/english-only-project features, on the French home page, a project that only
        has an English page; tests/fixtures/french-only-project features, on the English home page,
        a project that only has a French page. Rather than a section that drops that card, or one
        that shows the project in the other language, the person building the site must get, in
-       both cases, a failure whose message names the projects parameter, in the style of the
+       both cases, a failure whose message names the work parameter, in the style of the
        clients messages, which name the clients parameter, and the home page's language by its
        code, as written in the site's configuration and in the content file names (fr, en),
        whatever the rest of the wording, and no Go template execution error that would follow it
@@ -4865,7 +4862,7 @@ test.describe('featured project content errors: build failure', () => {
     },
   ];
 
-  test("a home page whose projects list holds an entry that is not a reference, a blank one, a padded one, or one that references a page that is not a project makes the site build fail, with an error message that names the home page's language, for French home pages and for an English one", () => {
+  test("a home page whose work list holds an entry that is not a reference, a blank one, a padded one, or one that references a page that is not a project makes the site build fail, with an error message that names the home page's language, for French home pages and for an English one", () => {
     /* A bilingual site has a home page per language, each with its own projects list: an error
        message that does not say which language's home page holds the bad entry leaves the person
        building the site to look for it in every content/_index.<language>.md file. The message
@@ -4892,12 +4889,12 @@ test.describe('featured project content errors: build failure', () => {
     }
   });
 
-  test('a home page that features a project whose page is a draft makes the production build fail, with an error message that names the projects parameter and that page reference and says the page may be unpublished: a draft, a future date or an expired page, without a template execution error after it', () => {
+  test('a home page that features a project whose page is a draft makes the production build fail, with an error message that names the work parameter and that page reference and says the page may be unpublished: a draft, a future date or an expired page, without a template execution error after it', () => {
     /* tests/fixtures/draft-ref/content/_index.md features 'projects/restauration-pendule', then
        'projects/pendule-portique', whose page exists but declares draft = true, so that the
        production build leaves it out. A message that only says the page cannot be found would send
        the person building the site looking for a missing file, while the file is right there: the
-       error message must name the projects parameter and the reference as written in the front
+       error message must name the work parameter and the reference as written in the front
        matter, say that the page may be unpublished, and name the three reasons a production build
        leaves a page out — a draft, a date in the future (future, scheduled) and an expiry date
        passed (expired) — whatever the rest of the wording, and no Go template execution error
@@ -4915,7 +4912,7 @@ test.describe('featured project content errors: build failure', () => {
     expect(build.errors, 'the error message should name an expired page as a possible reason').toMatch(/expir/i);
   });
 
-  test('a home page whose projects list references a page that cannot be found makes the site build fail, with an error message that gives a project that does not exist as a possible cause', () => {
+  test('a home page whose work list references a page that cannot be found makes the site build fail, with an error message that gives a project that does not exist as a possible cause', () => {
     /* tests/fixtures/featured-ref-without-page/content/_index.md features
        'projects/restauration-pendule', an existing page, then 'projects/sablier-introuvable', which
        no page answers, in any language, published or not. A message that only blames a missing
@@ -4933,7 +4930,7 @@ test.describe('featured project content errors: build failure', () => {
     );
   });
 
-  test('a home page whose projects list references a page that cannot be found makes the site build fail, with an error message that gives a typo in the reference as a possible cause', () => {
+  test('a home page whose work list references a page that cannot be found makes the site build fail, with an error message that gives a typo in the reference as a possible cause', () => {
     /* tests/fixtures/featured-ref-without-page/content/_index.md features
        'projects/restauration-pendule', an existing page, then 'projects/sablier-introuvable', which
        no page answers, in any language, published or not. A reference typed wrong is as common a
@@ -4951,21 +4948,20 @@ test.describe('featured project content errors: build failure', () => {
     ).toMatch(/^(?=.*\bprojects:)(?=.*projects\/sablier-introuvable)(?=.*(?:\btypo|\bmisspel)).*$/im);
   });
 
-  test('a home page whose projects key is written under [params.hero] makes the site build fail, with an error message that says the projects parameter belongs to [params], before [params.hero], without a template execution error after it', () => {
-    /* tests/fixtures/featured-list-in-the-banner/content/_index.md writes projects = [...] after
-       the [params.hero] header, so that TOML puts it in the hero's table (params.hero.projects)
-       rather than in params.projects, where the theme reads the featured projects. Rather than a
+  test('a home page whose work key is written under [params.hero] makes the site build fail, with an error message that says the work parameter belongs to [params], before [params.hero], without a template execution error after it', () => {
+    /* tests/fixtures/featured-list-in-the-banner/content/_index.md writes work = [...] after
+       the [params.hero] header, so that TOML puts it in the hero's table (params.hero.work)
+       rather than in params.work, where the theme reads the featured projects. Rather than a
        home page whose projects silently disappear, the person building the site must get a
-       failure whose message says, on one line, that projects belongs to [params], written before
+       failure whose message says, on one line, that work belongs to [params], written before
        [params.hero], whatever the rest of the wording, and no Go template execution error that
        would follow it and bury it in technical jargon. [params] is looked for as written, so that
        [params.hero] alone does not count for it. */
     const build = tryToBuildSite(SITE_WITH_PROJECTS_UNDER_THE_HERO);
     expect(build.succeeded, 'the site build should fail').toBe(false);
-    expect(
-      build.errors,
-      'one error message should say that projects belongs to [params], before [params.hero]',
-    ).toMatch(/^(?=.*\bprojects\b)(?=.*\[params\])(?=.*\bbefore\s+\[params\.hero\]).*$/im);
+    expect(build.errors, 'one error message should say that work belongs to [params], before [params.hero]').toMatch(
+      /^(?=.*\bwork\b)(?=.*\[params\])(?=.*\bbefore\s+\[params\.hero\]).*$/im,
+    );
     expect(build.errors, 'no template execution error should follow the error message').not.toMatch(
       TEMPLATE_EXECUTION_ERROR,
     );

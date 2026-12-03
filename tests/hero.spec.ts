@@ -2817,11 +2817,11 @@ test.describe('hero content errors: build failure', () => {
     );
   });
 
-  test("a home page whose clients or projects key is written under a hero button makes the site build fail, with one error message per such key that names the button by its position, says the key belongs to [params], before [params.hero], and names the home page's language", () => {
+  test("a home page whose clients or work key is written under a hero button makes the site build fail, with one error message per such key that names the button by its position, says the key belongs to [params], before [params.hero], and names the home page's language", () => {
     /* tests/fixtures/lists-under-the-links/content/_index.md, a French home page, writes
-       clients = [...] after its first [[params.hero.actions]] header and projects = [...] after
+       clients = [...] after its first [[params.hero.actions]] header and work = [...] after
        its second one, so that TOML puts them in the first and second buttons' tables rather than
-       in params.clients and params.projects, where the theme reads them. Rather than a home page
+       in params.clients and params.work, where the theme reads them. Rather than a home page
        whose client band and featured projects silently disappear, the person building the site
        must get, for each such key, an error message that says, on one line, which button holds it
        by its position (button 1, button 2), that this key belongs to [params], written before
@@ -2834,8 +2834,8 @@ test.describe('hero content errors: build failure', () => {
     const build = tryToBuildSite(SITE_WITH_CLIENTS_AND_PROJECTS_UNDER_HERO_BUTTONS);
     expect(build.succeeded, 'the site build should fail').toBe(false);
     const cases = [
-      { position: 1, key: 'clients', otherPosition: 2, otherKey: 'projects' },
-      { position: 2, key: 'projects', otherPosition: 1, otherKey: 'clients' },
+      { position: 1, key: 'clients', otherPosition: 2, otherKey: 'work' },
+      { position: 2, key: 'work', otherPosition: 1, otherKey: 'clients' },
     ];
     for (const { position, key, otherPosition, otherKey } of cases) {
       const messages = build.errors

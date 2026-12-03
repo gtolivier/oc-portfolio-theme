@@ -435,31 +435,31 @@ export const SITE_WITH_PROJECTS_IN_TWO_SECTIONS = testSite('entries-in-two-secti
 
 /* The example site's French home page features its projects as a list of page references: this
    site replaces that home page with the one of tests/fixtures/single-ref-instead-of-list/content,
-   without a hero nor clients, whose params.projects is a text, 'projects/restauration-pendule' (an
+   without a hero nor clients, whose params.work is a text, 'projects/restauration-pendule' (an
    existing page of the example site), instead of a list. Its folder name avoids the word projects,
    which the error-message assertion looks for. */
 export const SITE_WITH_PROJECTS_AS_TEXT = testSite('single-ref-instead-of-list');
 
 /* The example site's English home page features its projects as a list of page references: this
    site replaces that home page with the one of tests/fixtures/english-home-single-ref/content,
-   without a hero nor clients, whose params.projects is a text, 'projects/restauration-pendule',
+   without a hero nor clients, whose params.work is a text, 'projects/restauration-pendule',
    instead of a list. The example site's French home page is unchanged. Its folder name avoids the
    words projects and list and the language codes, which the error-message assertions look for. */
 export const SITE_WITH_AN_ENGLISH_HOME_WITH_PROJECTS_AS_TEXT = testSite('english-home-single-ref');
 
 /* Same as SITE_WITH_PROJECTS_AS_TEXT, with the home page of
-   tests/fixtures/empty-text-instead-of-list/content, whose params.projects is an empty text, '',
+   tests/fixtures/empty-text-instead-of-list/content, whose params.work is an empty text, '',
    instead of a list. */
 export const SITE_WITH_PROJECTS_AS_AN_EMPTY_TEXT = testSite('empty-text-instead-of-list');
 
 /* Same as SITE_WITH_PROJECTS_AS_TEXT, with the home page of
-   tests/fixtures/false-instead-of-list/content, whose params.projects is the boolean false
+   tests/fixtures/false-instead-of-list/content, whose params.work is the boolean false
    instead of a list. */
 export const SITE_WITH_PROJECTS_AS_FALSE = testSite('false-instead-of-list');
 
 /* The example site's French home page features its projects as a list of page references: this
    site replaces that home page with the one of tests/fixtures/table-instead-of-ref/content,
-   without a hero nor clients, whose params.projects is a list (so the check that projects is a
+   without a hero nor clients, whose params.work is a list (so the check that work is a
    list lets it through) of 'projects/restauration-pendule', then a table,
    { path = 'projects/restauration-pendule' }, instead of a page reference, then
    'projects/montre-grande-complication', then another table,
@@ -469,7 +469,7 @@ export const SITE_WITH_A_FEATURED_PROJECT_AS_MAP = testSite('table-instead-of-re
 
 /* The example site's French home page features its projects as a list of page references: this
    site replaces that home page with the one of tests/fixtures/empty-ref/content, without a hero
-   nor clients, whose params.projects is a list of texts, as expected, of
+   nor clients, whose params.work is a list of texts, as expected, of
    'projects/restauration-pendule', then an empty text, '', instead of a page reference. Its folder
    name avoids the word projects, which the error-message assertion looks for. */
 export const SITE_WITH_AN_EMPTY_FEATURED_PROJECT_REF = testSite('empty-ref');
@@ -567,7 +567,7 @@ export const SITE_WITH_A_PROJECT_STACK_AS_A_TEXT = testSite('card-materials-as-t
 
 /* The example site's French home page features only project pages: this site replaces that home
    page with the one of tests/fixtures/self-ref/content, without a hero nor clients, whose
-   params.projects is a list of texts, as expected, of 'projects/restauration-pendule', then '/', a
+   params.work is a list of texts, as expected, of 'projects/restauration-pendule', then '/', a
    reference to the home page itself, which exists but is no project. Its folder name avoids the
    word projects, which the error-message assertion looks for. */
 export const SITE_WITH_THE_HOME_PAGE_AS_FEATURED_PROJECT = testSite('self-ref');
@@ -579,7 +579,7 @@ export const SITE_WITH_THE_HOME_PAGE_AS_FEATURED_PROJECT_WRITTEN_AS_A_DOT = test
 
 /* The example site's French home page features only project pages: this site replaces that home
    page with the one of tests/fixtures/section-ref/content, without a hero nor clients, whose
-   params.projects is a list of texts, as expected, of 'projects/restauration-pendule', then
+   params.work is a list of texts, as expected, of 'projects/restauration-pendule', then
    'projects', a reference to the example site's projects section itself, which exists but is a
    section page, no project. Its folder name avoids the word projects, which the error-message
    assertion looks for. */
@@ -589,7 +589,7 @@ export const SITE_WITH_A_SECTION_AS_FEATURED_PROJECT = testSite('section-ref');
    site enables them again (tests/fixtures/taxonomy-refs/hugo.toml), with Hugo's default tags
    taxonomy, adds under projects/, in French only, a fictional project, "Pendule étiquetée", that
    carries the tag 'horlogerie', and replaces the French home page with the one of
-   tests/fixtures/taxonomy-refs/content, without a hero nor clients, whose params.projects is a
+   tests/fixtures/taxonomy-refs/content, without a hero nor clients, whose params.work is a
    list of texts, as expected, of 'projects/restauration-pendule', then 'tags/horlogerie', a
    reference to the page of that tag, a taxonomy term page, then 'tags', a reference to the page
    listing every tag, a taxonomy page: both exist, but neither is a project. Its folder name
@@ -598,7 +598,7 @@ export const SITE_WITH_TAXONOMY_PAGES_AS_FEATURED_PROJECTS = testSite('taxonomy-
 
 /* The example site's French home page features only project pages: this site replaces that home
    page with the one of tests/fixtures/error-page-ref/content, without a hero nor clients, whose
-   params.projects is a list of texts, as expected, of 'projects/restauration-pendule', then '/404',
+   params.work is a list of texts, as expected, of 'projects/restauration-pendule', then '/404',
    a reference to the site's 404 page, which Hugo creates even without a 404 template, so that it
    exists, but is no project. Its folder name avoids the word projects and the number 404, which
    the error-message assertions look for. */
@@ -621,7 +621,7 @@ export const SITE_WITH_A_PAGE_REF_TO_A_LINK_ONLY_PAGE = testSite('link-rendered-
 
 /* The example site's English home page features only project pages, each as a page reference:
    this site replaces that home page with the one of tests/fixtures/english-home-bad-entries/content,
-   without a hero nor clients, whose params.projects is a list (so the check that projects is a list
+   without a hero nor clients, whose params.work is a list (so the check that work is a list
    lets it through) of four bad entries, one of each kind: a table,
    { path = 'projects/restauration-pendule' }, instead of a page reference, as entry 1; an empty
    text, '', as entry 2; 'projects/montre-grande-complication ', an existing page with a trailing
@@ -633,9 +633,9 @@ export const SITE_WITH_AN_ENGLISH_HOME_FEATURING_BAD_ENTRIES = testSite('english
 
 /* The example site's French home page features its projects under [params]: this site replaces
    that home page with the one of tests/fixtures/featured-list-in-the-banner/content, without
-   clients, whose projects key is written after the [params.hero] header, under the hero's title,
-   so that TOML puts it in params.hero.projects instead of params.projects. Its folder name avoids
-   the words projects, params, hero and before, which the error-message assertions look for. */
+   clients, whose work key is written after the [params.hero] header, under the hero's title,
+   so that TOML puts it in params.hero.work instead of params.work. Its folder name avoids
+   the words work, params, hero and before, which the error-message assertions look for. */
 export const SITE_WITH_PROJECTS_UNDER_THE_HERO = testSite('featured-list-in-the-banner');
 
 /* The example site's English home page has a hero whose every button is well filled in: this site
@@ -699,9 +699,9 @@ export const SITE_WITH_HERO_BUTTONS_AS_FALSE = testSite('false-instead-of-links'
    replaces that home page with the one of tests/fixtures/lists-under-the-links/content, without
    [params] table, whose hero is well filled in, with two well filled-in buttons, but whose
    clients key, a list of two names, is written under the first [[params.hero.actions]] header,
-   and whose projects key, a list of two of the example site's projects, under the second one, so
+   and whose work key, a list of two of the example site's projects, under the second one, so
    that TOML puts them in the first and second buttons' tables instead of params.clients and
-   params.projects. Its folder name avoids the words button, clients, projects, params, hero and
+   params.work. Its folder name avoids the words button, clients, work, params, hero and
    before and the language codes, which the error-message assertions look for. */
 export const SITE_WITH_CLIENTS_AND_PROJECTS_UNDER_HERO_BUTTONS = testSite('lists-under-the-links');
 

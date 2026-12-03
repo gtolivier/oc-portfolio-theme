@@ -2,7 +2,7 @@
 title = 'Accueil'
 
 [params]
-projects = [
+work = [
   'carnets/pendule-oeil-de-boeuf',
 ]
 +++

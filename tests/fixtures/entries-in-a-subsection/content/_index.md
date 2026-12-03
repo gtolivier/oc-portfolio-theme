@@ -2,7 +2,7 @@
 title = 'Accueil'
 
 [params]
-projects = [
+work = [
   'projects/horlogerie/pendule-de-voyage',
   'projects/horlogerie/horloge-comtoise',
 ]
