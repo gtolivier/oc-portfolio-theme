@@ -1637,6 +1637,12 @@ export const SITE_WITH_FORFAIT_CLIENTS_AGAINST_THE_SECTION_ORDER = testSite(
    then the mission 'work/carillon-beffroi'. */
 export const SITE_WITH_CV_EXPERIENCES_AGAINST_THE_SECTION_ORDER = testSite('cv-experiences-against-the-section-order');
 
+/* The example site's CV pages only have their complete version: this site gives the CV section, in
+   both languages, the theme's `condensed` output format too (see tests/fixtures/condensed-cv/hugo.toml),
+   so that the example site's French and English CV pages, unchanged, also get a condensed version,
+   at /fr/cv/condensed.html and /en/cv/condensed.html. */
+export const SITE_WITH_A_CONDENSED_CV = testSite('condensed-cv');
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */

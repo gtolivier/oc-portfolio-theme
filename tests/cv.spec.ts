@@ -4,6 +4,7 @@ import {
   SITE_WITH_FORFAIT_CLIENTS_AGAINST_THE_SECTION_ORDER,
   SITE_WITH_CV_EXPERIENCES_AGAINST_THE_SECTION_ORDER,
   SITE_WITH_ANOTHER_HERO,
+  SITE_WITH_A_CONDENSED_CV,
   buildSite,
   removeDirectory,
   serveSite,
@@ -561,5 +562,102 @@ test('the English CV page, /en/cv/, shows the English texts: its own profile and
   /* None of the French texts. */
   for (const text of frenchTexts) {
     await expect(main.getByText(text, { exact: true }), text).toHaveCount(0);
+  }
+});
+
+test('the French and English CV pages each have a condensed version, at /fr/cv/condensed.html and /en/cv/condensed.html, with the same name, hero title, profile, contact lines, education and skills as the complete CV of its language, and each mission’s title, role, years and stack', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/condensed-cv (see SITE_WITH_A_CONDENSED_CV) gives the CV section the `condensed`
+     output format; the CV pages themselves are still the example site's,
+     exampleSite/content/cv/_index.{fr,en}.md. Per language: the name comes from params.author in
+     exampleSite/hugo.toml; the hero title, education and skills from exampleSite/content/_index.<lang>.md;
+     the profile and contact lines from the CV page; the mission 'work/horloge-astronomique' from
+     exampleSite/content/work/horloge-astronomique/index.<lang>.md. */
+  const versions = [
+    {
+      address: '/fr/cv/condensed.html',
+      heroTitle: 'Horloger indépendant',
+      profile: FRENCH_PROFILE,
+      contactLines: ['Exempleville-sur-Doubs (Jura)', 'jean@example.org', 'atelier.jean-exemple.example'],
+      educationEntries: [
+        'CFC d’horloger rhabilleur — École d’horlogerie de Porrentruy, 2001',
+        'Brevet de restaurateur de pendules — Lycée Victor-Bérard, Morez, 2003',
+      ],
+      skillGroups: [
+        { title: 'Mécanique', items: ['Restauration de mouvements', 'Taillage d’engrenages'] },
+        { title: 'Finitions', items: ['Anglage', 'Perlage', 'Dorure à la feuille'] },
+      ],
+      mission: {
+        title: 'Horloge astronomique de l’atelier',
+        role: 'Horloger principal',
+        years: '2016 – 2018',
+        stack: ['Laiton', 'Acier', 'Verre'],
+      },
+    },
+    {
+      address: '/en/cv/condensed.html',
+      heroTitle: 'Independent clockmaker',
+      profile:
+        'Independent watch and clock repairer, trained in the Jura. For twenty years, I have restored and serviced clocks, regulators and pocket watches, at the workshop as well as in their owners’ homes.',
+      contactLines: ['Exempleville-sur-Doubs (Jura, France)', 'jean@example.org', 'atelier.jean-exemple.example'],
+      educationEntries: [
+        'Federal certificate in watch repair — Porrentruy School of Watchmaking, 2001',
+        'Clock restoration diploma — Lycée Victor-Bérard, Morez, 2003',
+      ],
+      skillGroups: [
+        { title: 'Mechanics', items: ['Movement restoration', 'Gear cutting'] },
+        { title: 'Finishing', items: ['Bevelling', 'Circular graining', 'Gold leaf gilding'] },
+      ],
+      mission: {
+        title: 'The workshop’s astronomical clock',
+        role: 'Lead clockmaker',
+        years: '2016 – 2018',
+        stack: ['Brass', 'Steel', 'Glass'],
+      },
+    },
+  ];
+  const site = SITE_WITH_A_CONDENSED_CV;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    for (const version of versions) {
+      const response = await page.goto(`${site.origin}${version.address}`);
+      expect(response?.status(), version.address).toBe(200);
+      const body = page.locator('body');
+
+      /* The same header, profile, contact lines, education and skills as the complete CV. */
+      const texts = [
+        version.heroTitle,
+        version.profile,
+        ...version.contactLines,
+        ...version.educationEntries,
+        ...version.skillGroups.flatMap((group) => [group.title, ...group.items]),
+      ];
+      await expect(body.getByText('Jean Exemple').first(), `${version.address}: name`).toBeVisible();
+      for (const text of texts) {
+        await expect(body.getByText(text, { exact: true }), `${version.address}: ${text}`).toBeVisible();
+      }
+
+      /* The mission, together: one part holds its title, role, years and stack, apart from the name and
+         the profile. */
+      const { mission } = version;
+      let missionPart = body
+        .locator('*')
+        .filter({ hasText: mission.title })
+        .filter({ hasText: mission.role })
+        .filter({ hasText: mission.years });
+      for (const item of mission.stack) {
+        missionPart = missionPart.filter({ hasText: item });
+      }
+      missionPart = missionPart.filter({ hasNotText: version.profile }).filter({ hasNotText: 'Jean Exemple' });
+      await expect(missionPart.first(), `${version.address}: mission`).toBeVisible();
+      for (const text of [mission.title, mission.role, mission.years, ...mission.stack]) {
+        await expect(missionPart.first().getByText(text, { exact: true }), `${version.address}: ${text}`).toBeVisible();
+      }
+    }
+  } finally {
+    removeDirectory(siteDirectory);
   }
 });
