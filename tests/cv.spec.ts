@@ -3,6 +3,7 @@ import {
   SITE_WITH_A_FORFAIT_BLOCK_ON_THE_CV,
   SITE_WITH_FORFAIT_CLIENTS_AGAINST_THE_SECTION_ORDER,
   SITE_WITH_CV_EXPERIENCES_AGAINST_THE_SECTION_ORDER,
+  SITE_WITH_ANOTHER_HERO,
   buildSite,
   removeDirectory,
   serveSite,
@@ -47,6 +48,34 @@ test('the French CV page, /fr/cv/, opens with the author name as its main headin
   await expect(main.getByText('Horloger indépendant', { exact: true })).toBeVisible();
   /* Followed by: the title comes right after the name, before the rest of the CV. */
   await expect(main).toHaveText(/^\s*Jean Exemple\s*Horloger indépendant/);
+});
+
+test('the French CV page of another site, whose author and hero differ, opens with that site’s author name and its French home page’s hero title, not the example site’s', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/other-hero (see SITE_WITH_ANOTHER_HERO) sets params.author to "Camille Fictive" and
+     replaces the French home page with one whose hero title is "Relieuse d’art"; the CV page itself is
+     still the example site's, exampleSite/content/cv/_index.fr.md. DOM text, as written there. */
+  const site = SITE_WITH_ANOTHER_HERO;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/`);
+    expect(response?.status()).toBe(200);
+    const main = page.getByRole('main');
+    const mainHeading = main.getByRole('heading', { level: 1 });
+    await expect(mainHeading).toHaveCount(1);
+    await expect(mainHeading).toHaveText(/^\s*Camille Fictive/);
+    await expect(main.getByText('Relieuse d’art', { exact: true })).toBeVisible();
+    /* Followed by: the title comes right after the name, before the rest of the CV. */
+    await expect(main).toHaveText(/^\s*Camille Fictive\s*Relieuse d’art/);
+    /* Not the example site's author nor its hero title. */
+    await expect(main.getByText('Jean Exemple')).toHaveCount(0);
+    await expect(main.getByText('Horloger indépendant', { exact: true })).toHaveCount(0);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
 });
 
 test('the French CV page, /fr/cv/, shows a mission it cites by its page with the title, role and years of that page, together', async ({
