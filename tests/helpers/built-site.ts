@@ -1583,6 +1583,17 @@ export const SITE_WITH_BACKGROUND_AND_CONTACT_WITHOUT_PROJECTS = testSite('backg
    locale", and one in a list item, "le cahier du dernier carillonneur". */
 export const SITE_WITH_LINKS_IN_A_WORK_BODY = testSite('links-in-the-body');
 
+/* The example site has no link written in the content shown on the ink: this site replaces the
+   French home page with the one of tests/fixtures/links-on-the-ink/content, without a hero,
+   clients, featured projects, background nor contact section, whose content has a link in a
+   paragraph, "le musée de l’horlogerie de Vallorbe", and one in a list item, "l’inventaire de
+   l’atelier". It adds a plain page, "Page avec liens", published at /fr/page-avec-liens/, whose
+   body has "l’association des amis du cadran" in a paragraph and "le catalogue du fournisseur"
+   in a list item, and a section without pages, carnet/, "Carnet d’atelier", published at
+   /fr/carnet/, whose intro has "les registres de la corporation" in a paragraph and "le journal
+   des réglages" in a list item. */
+export const SITE_WITH_LINKS_ON_THE_INK = testSite('links-on-the-ink');
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */
