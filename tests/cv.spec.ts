@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import {
   SITE_WITH_A_FORFAIT_BLOCK_ON_THE_CV,
   SITE_WITH_FORFAIT_CLIENTS_AGAINST_THE_SECTION_ORDER,
+  SITE_WITH_CV_EXPERIENCES_AGAINST_THE_SECTION_ORDER,
   buildSite,
   removeDirectory,
   serveSite,
@@ -269,6 +270,46 @@ test('the French CV page, /fr/cv/, lists the clients of a forfait block in the o
     await expect(forfaitPart.first()).toBeVisible();
     /* In the CV page's order: each client comes after the one cited before it. */
     await expect(forfaitPart.first()).toHaveText(new RegExp(cvOrder.map(escape).join('[\\s\\S]*')));
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('the French CV page, /fr/cv/, shows all its experiences, missions and forfait blocks alike, in the order the CV page declares them, not grouped by kind nor in the work section’s order', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/cv-experiences-against-the-section-order (see
+     SITE_WITH_CV_EXPERIENCES_AGAINST_THE_SECTION_ORDER) adds two engagements to the work section,
+     weighted so that the section lists "Carillon du beffroi" (weight 1) before "Remontoir de l’horloge
+     de la gare" (weight 2), and a CV that declares the second mission, then a forfait block, then the
+     first mission: the forfait block sits between the two missions, which come the other way round
+     from the section. */
+  const sectionOrder = ['Carillon du beffroi', 'Remontoir de l’horloge de la gare'];
+  const cvOrder = [
+    'Remontoir de l’horloge de la gare',
+    'Restaurations au forfait pour des particuliers',
+    'Carillon du beffroi',
+  ];
+  const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const site = SITE_WITH_CV_EXPERIENCES_AGAINST_THE_SECTION_ORDER;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    /* The case's premise: the work section lists the two missions in the other order. */
+    const sectionResponse = await page.goto(`${site.origin}/fr/realisations/`);
+    expect(sectionResponse?.status()).toBe(200);
+    await expect(page.getByRole('main')).toHaveText(new RegExp(sectionOrder.map(escape).join('[\\s\\S]*')));
+
+    const response = await page.goto(`${site.origin}/fr/cv/`);
+    expect(response?.status()).toBe(200);
+    const main = page.getByRole('main');
+    /* All its experiences: each one's title shows on the CV. */
+    for (const title of cvOrder) {
+      await expect(main.getByText(title, { exact: true }), title).toBeVisible();
+    }
+    /* In the CV page's order: each experience comes after the one declared before it. */
+    await expect(main).toHaveText(new RegExp(cvOrder.map(escape).join('[\\s\\S]*')));
   } finally {
     removeDirectory(siteDirectory);
   }

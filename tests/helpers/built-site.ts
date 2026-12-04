@@ -1628,6 +1628,15 @@ export const SITE_WITH_FORFAIT_CLIENTS_AGAINST_THE_SECTION_ORDER = testSite(
   'forfait-clients-against-the-section-order',
 );
 
+/* To tell the order of the CV's experiences from a grouping by kind and from the work section's
+   order, this site adds two French engagements to the work section, "Carillon du beffroi"
+   (work/carillon-beffroi, weight 1) and "Remontoir de l’horloge de la gare" (work/remontoir-gare,
+   weight 2), which the section lists in that order, and replaces the CV with the one of
+   tests/fixtures/cv-experiences-against-the-section-order/content, which declares the mission
+   'work/remontoir-gare', then a forfait block, "Restaurations au forfait pour des particuliers",
+   then the mission 'work/carillon-beffroi'. */
+export const SITE_WITH_CV_EXPERIENCES_AGAINST_THE_SECTION_ORDER = testSite('cv-experiences-against-the-section-order');
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */
