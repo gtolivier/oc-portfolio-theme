@@ -2,6 +2,7 @@ import { test, expect, type Locator } from '@playwright/test';
 import {
   SITE_WITH_LINKS_IN_A_WORK_BODY,
   SITE_WITH_LINKS_ON_THE_INK,
+  SITE_WITH_QUOTES_AND_FOOTNOTES_ON_THE_INK,
   buildSite,
   removeDirectory,
   serveSite,
@@ -149,6 +150,59 @@ test('on the ink, a link written in a paragraph and a link written in a list ite
         {
           name: `${place}, link in a list item`,
           link: main.getByRole('listitem').getByRole('link', { name: inListItem }),
+          around: 'li',
+        },
+      ];
+      for (const { name, link } of links) await expect(link, `${name} on ${url}`).toBeVisible();
+
+      for (const { name, link, around } of links) await expectUnderlinedInTheColourAround(name, link, around, 'ink');
+    }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('on the ink, a link written in a paragraph of a blockquote and a link written in a footnote of a plain page body and the home page content are underlined at rest, their text drawn in the colour of the text around them, with a contrast of at least 4.5:1 against the ink behind them', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/quotes-and-footnotes-on-the-ink/content (see
+     SITE_WITH_QUOTES_AND_FOOTNOTES_ON_THE_INK): in each place, one link in a paragraph of a
+     blockquote, one in a footnote. */
+  const site = SITE_WITH_QUOTES_AND_FOOTNOTES_ON_THE_INK;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    /* The links' names are the fixture's content, not copy: the only handle they have. */
+    const places: { place: string; path: string; inBlockquote: string; inFootnote: string }[] = [
+      {
+        place: 'plain page body',
+        path: '/fr/page-avec-citation/',
+        inBlockquote: 'la chronique du village de Morbier',
+        inFootnote: 'le carnet de la sacristie',
+      },
+      {
+        place: 'home page content',
+        path: '/fr/',
+        inBlockquote: 'la revue des horlogers du Jura',
+        inFootnote: 'le répertoire des régulateurs',
+      },
+    ];
+
+    for (const { place, path, inBlockquote, inFootnote } of places) {
+      const url = `${site.origin}${path}`;
+      await page.goto(url);
+      const main = page.getByRole('main');
+      /* Goldmark writes a footnote as an item of the footnotes' ordered list. */
+      const links: { name: string; link: Locator; around: string }[] = [
+        {
+          name: `${place}, link in a paragraph of a blockquote`,
+          link: main.getByRole('blockquote').getByRole('paragraph').getByRole('link', { name: inBlockquote }),
+          around: 'blockquote p',
+        },
+        {
+          name: `${place}, link in a footnote`,
+          link: main.getByRole('listitem').getByRole('link', { name: inFootnote }),
           around: 'li',
         },
       ];

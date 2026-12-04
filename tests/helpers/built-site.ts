@@ -1594,6 +1594,16 @@ export const SITE_WITH_LINKS_IN_A_WORK_BODY = testSite('links-in-the-body');
    des réglages" in a list item. */
 export const SITE_WITH_LINKS_ON_THE_INK = testSite('links-on-the-ink');
 
+/* The example site has no blockquote nor footnote with a link in the content shown on the ink:
+   this site replaces the French home page with the one of
+   tests/fixtures/quotes-and-footnotes-on-the-ink/content, without a hero, clients, featured
+   projects, background nor contact section, whose content has a link in a paragraph of a
+   blockquote, "la revue des horlogers du Jura", and one in a footnote, "le répertoire des
+   régulateurs". It adds a plain page, "Page avec citation", published at
+   /fr/page-avec-citation/, whose body has "la chronique du village de Morbier" in a paragraph of
+   a blockquote and "le carnet de la sacristie" in a footnote. */
+export const SITE_WITH_QUOTES_AND_FOOTNOTES_ON_THE_INK = testSite('quotes-and-footnotes-on-the-ink');
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */
