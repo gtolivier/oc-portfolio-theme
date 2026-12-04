@@ -12,6 +12,9 @@
     {{ with site.Home.Params.hero }}<p class="title">{{ .title }}</p>{{ end }}
     {{ with .Params.contact }}<ul class="contact">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
     {{ with .Params.profile }}<p class="profile">{{ . }}</p>{{ end }}
+    {{ $cited := slice }}
+    {{ range .Params.experiences }}{{ $refs := slice }}{{ if .page }}{{ $refs = slice .page }}{{ else }}{{ $refs = .clients | default slice }}{{ end }}
+    {{ range $refs }}{{ if in $cited . }}{{ errorf "cv: the CV page cites the same page twice (language: %s): %q" site.Language.Lang . }}{{ end }}{{ $cited = $cited | append . }}{{ end }}{{ end }}
     {{ block "experiences" . }}{{ end }}
     {{ with site.Home.Params.background }}{{ with partial "background-education.html" . }}<ul class="education">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}{{ end }}
     {{ with site.Home.Params.background }}{{ range partial "background-skills.html" . }}
