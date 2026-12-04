@@ -7,6 +7,8 @@
 </head>
 <body>
   <main>
+    <h1>{{ site.Params.author }}</h1>
+    {{ with site.Home.Params.hero }}<p class="title">{{ .title }}</p>{{ end }}
     {{ with .Params.profile }}<p class="profile">{{ . }}</p>{{ end }}
   </main>
 </body>
