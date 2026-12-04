@@ -7,6 +7,10 @@ on:
 # The tests only read the repository.
 permissions:
   contents: read
+# @ibm/plex-mono (the arrows' font files) installs IBM Telemetry, which sends
+# usage metrics to IBM from CI runs only: opt out, as its documentation says.
+env:
+  IBM_TELEMETRY_DISABLED: 'true'
 jobs:
   test:
     timeout-minutes: 60
