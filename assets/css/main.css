@@ -41,13 +41,14 @@
   src: url('../fonts/ibm-plex-mono-latin-700-normal.woff2') format('woff2');
 }
 
-/* The symbol ("Pi") files, for the arrows the latin subset lacks (such as ← and
-   →), limited to the basic arrows (U+2190-2199, the first ten code points of
-   the Arrows block): loaded only when a page shows an arrow. Only the weights
-   the theme draws arrows in (400 and 600): an arrow at another weight, or in
-   IBM Plex Sans, needs its own symbol file. tests/fonts.spec.ts tells these
-   symbol faces apart from the latin ones by this range and their -Pi file
-   names: a change to the range must be checked there too. */
+/* The symbol ("Pi") files, for the arrows: the latin subset lacks most of the
+   basic arrows (U+2190-2199, the first ten code points of the Arrows block),
+   such as ← and →, and these faces win for the whole range, ↑ and ↓ included.
+   layouts/_partials/head/css.html preloads them, for WebKit (see there). Only
+   the weights the theme draws arrows in (400 and 600): an arrow at another
+   weight, or in IBM Plex Sans, needs its own symbol file. tests/fonts.spec.ts
+   tells these symbol faces apart from the latin ones by this range and their
+   -Pi file names: a change to the range must be checked there too. */
 @font-face {
   font-family: 'IBM Plex Mono';
   font-weight: 400;
