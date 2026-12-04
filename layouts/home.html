@@ -146,7 +146,7 @@
       {{- partial "lines.html" . -}}
     </p>
     {{- end }}
-    {{- $education := partial "text-list-or-empty.html" (dict "params" $background "key" "education" "error" (printf "background: the education must be a list (language: %s)" $lang) "entryError" "background: the education entries must be texts") }}
+    {{- $education := partial "background-education.html" $background }}
     {{- with $education }}
     <ul class="background-education">
       {{- range . }}
