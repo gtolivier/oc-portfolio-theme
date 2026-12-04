@@ -12,6 +12,8 @@ import {
   SITE_WITH_AN_ENGLISH_CV_CITING_A_MISSION_NOT_FOUND,
   SITE_WITH_A_FRENCH_CV_CITING_A_FORFAIT_CLIENT_NOT_FOUND,
   SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_NOT_FOUND,
+  SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_TWICE,
+  SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_AS_A_MISSION,
   buildSite,
   languageCodePattern,
   removeDirectory,
@@ -975,6 +977,46 @@ test.describe('CV content errors: build failure', () => {
         name: 'an English CV',
         site: SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_NOT_FOUND,
         page: 'work/imaginary-missing-client',
+        language: 'en',
+      },
+    ];
+    for (const { name, site, page, language } of cases) {
+      const build = tryToBuildSite(site);
+      expect(build.succeeded, `with ${name}, the site build should fail`).toBe(false);
+      const messages = build.errors.split('\n').filter((line) => line.includes(page));
+      expect(messages, `with ${name}, error messages that name the page, in:\n${build.errors}`).not.toEqual([]);
+      expect(
+        messages.filter((line) => new RegExp(languageCodePattern(language), 'u').test(line)),
+        `with ${name}, error messages that name the page and the CV page's language, ${language}`,
+      ).not.toEqual([]);
+    }
+  });
+
+  test('a CV page that cites the same page twice makes the site build fail with an error message that names that page and the CV page’s language, for a French and for an English CV', () => {
+    /* tests/fixtures/cv-citing-a-mission-twice/content/cv/_index.md (see
+       SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_TWICE), a French CV page, cites
+       'work/horloge-astronomique' as a mission twice, before and after a forfait block, and
+       tests/fixtures/english-cv-citing-a-mission-as-a-client/content/cv/_index.en.md (see
+       SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_AS_A_MISSION), an English one, cites
+       'work/restauration-pendule' once as a forfait client, then once as a mission. Every page they
+       cite exists, so the duplicate alone can make the build fail. Rather than a CV showing the same
+       experience twice, the person building the site must get a failure whose message names, on one
+       same line, the page cited twice and the CV page's language, by its code (fr, en), as for a
+       page that cannot be found (see the tests above). The two cases cite the page twice in two
+       different ways, so that a check limited to the missions, or to one forfait block, does not
+       pass, and in both languages, so that a message naming a language written in the template does
+       not pass. */
+    const cases = [
+      {
+        name: 'a French CV citing a mission twice',
+        site: SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_TWICE,
+        page: 'work/horloge-astronomique',
+        language: 'fr',
+      },
+      {
+        name: 'an English CV citing a forfait client as a mission',
+        site: SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_AS_A_MISSION,
+        page: 'work/restauration-pendule',
         language: 'en',
       },
     ];
