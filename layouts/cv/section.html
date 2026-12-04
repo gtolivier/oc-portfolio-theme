@@ -35,6 +35,7 @@
       </article>
       {{ end }}{{ end }}
     {{ end }}
+    {{ with site.Home.Params.background }}{{ with partial "text-list-or-empty.html" (dict "params" . "key" "education" "error" (printf "background: the education must be a list (language: %s)" site.Language.Lang) "entryError" "background: the education entries must be texts") }}<ul class="education">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}{{ end }}
   </main>
 </body>
 </html>
