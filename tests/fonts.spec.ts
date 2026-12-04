@@ -5,38 +5,41 @@ function isAFont(resourceType: string, url: string): boolean {
   return resourceType === 'font' || /\.(woff2?|ttf|otf)(\?|#|$)/i.test(url);
 }
 
-/* The symbol ("Pi") faces, declared under the IBM Plex Mono family for the arrows only:
-   their unicode-range is the Arrows block, and their files end in -Pi.woff2. They do not
-   count as the latin IBM Plex files the checks below look for. */
-const ARROWS_BLOCK = 'U+2190-2199';
-
+/* The symbol ("Pi") faces, declared under the IBM Plex Mono family for a few arrows only,
+   have their own unicode-range and their files end in -Pi.woff2. They do not count as the
+   latin IBM Plex files the checks below look for. */
 function isASymbolFile(url: string): boolean {
   return /-Pi\.woff2(\?|#|$)/i.test(url);
 }
 
+/* The latin @font-face rules declare no unicode-range, so the browser reports the default,
+   full range for them: keeping only that range leaves out the symbol faces, whatever range
+   the CSS gives them. */
+const FULL_UNICODE_RANGE = 'U+0-10FFFF';
+
 /* Families of the latin fonts the browser actually loaded, without the symbol faces. */
 async function loadedFamilies(page: Page): Promise<string[]> {
-  return page.evaluate(async (arrowsBlock) => {
+  return page.evaluate(async (fullRange) => {
     await document.fonts.ready;
     return [...document.fonts]
-      .filter((face) => face.status === 'loaded' && face.unicodeRange.replace(/\s/g, '').toUpperCase() !== arrowsBlock)
+      .filter((face) => face.status === 'loaded' && face.unicodeRange.replace(/\s/g, '').toUpperCase() === fullRange)
       .map((face) => face.family.replace(/["']/g, ''));
-  }, ARROWS_BLOCK);
+  }, FULL_UNICODE_RANGE);
 }
 
 /* Weights of the latin IBM Plex Mono faces the browser actually loaded, without the symbol faces. */
 async function loadedMonoWeights(page: Page): Promise<string[]> {
-  return page.evaluate(async (arrowsBlock) => {
+  return page.evaluate(async (fullRange) => {
     await document.fonts.ready;
     return [...document.fonts]
       .filter(
         (face) =>
           face.status === 'loaded' &&
           face.family.replace(/["']/g, '') === 'IBM Plex Mono' &&
-          face.unicodeRange.replace(/\s/g, '').toUpperCase() !== arrowsBlock,
+          face.unicodeRange.replace(/\s/g, '').toUpperCase() === fullRange,
       )
       .map((face) => face.weight);
-  }, ARROWS_BLOCK);
+  }, FULL_UNICODE_RANGE);
 }
 
 const ARROW_MARK = 'data-arrow-under-test';
@@ -44,8 +47,8 @@ const ARROW_MARK = 'data-arrow-under-test';
 type DrawingFont = { familyName: string; postScriptName: string; isCustomFont: boolean };
 type DrawnArrow = { arrow: string; fonts: DrawingFont[] };
 
-/* The arrow of each link or button (its decorative, aria-hidden part), in document order, with
-   the fonts that actually draw its glyphs, as only Chromium reports them
+/* The arrow of each link or button (its decorative, aria-hidden part), in the order of `owners`,
+   with the fonts that actually draw its glyphs, as only Chromium reports them
    (CSS.getPlatformFontsForNode of the DevTools Protocol). */
 async function fontsDrawingArrowsOf(page: Page, owners: Locator[]): Promise<DrawnArrow[]> {
   /* Mark each arrow so that the DevTools Protocol can find it. */
@@ -69,16 +72,19 @@ async function fontsDrawingArrowsOf(page: Page, owners: Locator[]): Promise<Draw
   });
   expect(nodeIds).toHaveLength(owners.length);
 
-  const arrows: DrawnArrow[] = [];
+  /* The DevTools Protocol returns the nodes in document order: each one's mark says its owner. */
+  const arrows: DrawnArrow[] = new Array(owners.length);
   for (const nodeId of nodeIds) {
+    const { attributes } = await session.send('DOM.getAttributes', { nodeId });
+    const mark = Number(attributes[attributes.indexOf(ARROW_MARK) + 1]);
     const { outerHTML } = await session.send('DOM.getOuterHTML', { nodeId });
     const { fonts } = await session.send('CSS.getPlatformFontsForNode', { nodeId });
-    arrows.push({
+    arrows[mark] = {
       arrow: outerHTML.replace(/<[^>]*>/g, '').trim(),
       fonts: fonts
         .filter((font) => font.glyphCount > 0)
         .map(({ familyName, postScriptName, isCustomFont }) => ({ familyName, postScriptName, isCustomFont })),
-    });
+    };
   }
   await session.detach();
   return arrows;
