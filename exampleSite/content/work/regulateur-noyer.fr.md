@@ -9,4 +9,7 @@ description = 'Régulateur à balancier compensé, logé dans une caisse en noye
   years = '2022 – 2024'
   stack = ['Noyer', 'Invar', 'Laiton']
   contactIntro = 'Une caisse de régulateur à restaurer ou à sculpter ? L’atelier travaille le noyer comme le mouvement.'
+
+[params.cv]
+  line = 'Sculpté une caisse de régulateur en noyer massif et réglé son balancier compensé pour une famille.'
 +++

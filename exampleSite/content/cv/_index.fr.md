@@ -7,4 +7,10 @@ contact = ['Exempleville-sur-Doubs (Jura)', 'jean@example.org', 'atelier.jean-ex
 
 [[params.experiences]]
   page = 'work/horloge-astronomique'
+
+[[params.experiences]]
+  title = 'Restaurations au forfait pour des particuliers'
+  years = '2019 – 2025'
+  intro = 'Pendules de cheminée, régulateurs et montres de poche de famille, restaurés pour leurs propriétaires à un prix fixé d’avance, du démontage complet au réglage final.'
+  clients = ['work/restauration-pendule', 'work/regulateur-noyer']
 +++

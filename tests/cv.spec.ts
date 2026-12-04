@@ -161,6 +161,70 @@ test('the French CV page, /fr/cv/, shows a forfait block with the title, years a
   }
 });
 
+test('the French CV page, /fr/cv/, shows within a forfait block one line per client page it cites, with that page’s title, CV line and stack', async ({
+  page,
+}) => {
+  /* params.experiences in exampleSite/content/cv/_index.fr.md declares, after the cited mission
+     'work/horloge-astronomique', a forfait block whose title and intro are written in the CV page
+     itself and whose clients are 'work/restauration-pendule' and 'work/regulateur-noyer'; each
+     client's title, params.cv.line and params.stack come from its page,
+     exampleSite/content/work/<client>.fr.md. */
+  const forfait = {
+    title: 'Restaurations au forfait pour des particuliers',
+    intro:
+      'Pendules de cheminée, régulateurs et montres de poche de famille, restaurés pour leurs propriétaires à un prix fixé d’avance, du démontage complet au réglage final.',
+  };
+  const clients = [
+    {
+      title: 'Restauration d’une pendule de cheminée',
+      line: 'Remis en marche une pendule Empire en bronze doré, de la sonnerie à la suspension du balancier.',
+      stack: ['Bronze doré', 'Laiton', 'Soie'],
+    },
+    {
+      title: 'Régulateur de parquet en noyer',
+      line: 'Sculpté une caisse de régulateur en noyer massif et réglé son balancier compensé pour une famille.',
+      stack: ['Noyer', 'Invar', 'Laiton'],
+    },
+  ];
+  const citedMissionTitle = 'Horloge astronomique de l’atelier';
+  const response = await page.goto('/fr/cv/');
+  expect(response?.status()).toBe(200);
+  const main = page.getByRole('main');
+  /* The forfait block: one part of the CV holds its title and intro, apart from the cited mission, the
+     name and the profile. */
+  const forfaitPart = main
+    .locator('*')
+    .filter({ hasText: forfait.title })
+    .filter({ hasText: forfait.intro })
+    .filter({ hasNotText: citedMissionTitle })
+    .filter({ hasNotText: FRENCH_PROFILE })
+    .filter({ hasNotText: 'Jean Exemple' })
+    .first();
+  await expect(forfaitPart).toBeVisible();
+  for (const client of clients) {
+    const otherTitles = clients.filter((other) => other !== client).map((other) => other.title);
+    /* One line per client: within the forfait block, one part holds that client's title, line and
+       whole stack, apart from the block's own intro and the other clients. */
+    let clientPart = forfaitPart
+      .locator('*')
+      .filter({ hasText: client.title })
+      .filter({ hasText: client.line })
+      .filter({ hasNotText: forfait.intro });
+    for (const item of client.stack) {
+      clientPart = clientPart.filter({ hasText: item });
+    }
+    for (const otherTitle of otherTitles) {
+      clientPart = clientPart.filter({ hasNotText: otherTitle });
+    }
+    await expect(clientPart.first(), client.title).toBeVisible();
+    await expect(clientPart.first().getByText(client.title, { exact: true }), client.title).toBeVisible();
+    await expect(clientPart.first().getByText(client.line, { exact: true }), client.line).toBeVisible();
+    for (const item of client.stack) {
+      await expect(clientPart.first().getByText(item, { exact: true }), `${client.title}: ${item}`).toBeVisible();
+    }
+  }
+});
+
 test('the French CV page, /fr/cv/, is a document of its own, made to be printed: no site header, menu, footer, contact section or theme script', async ({
   page,
 }) => {
