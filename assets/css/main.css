@@ -42,9 +42,12 @@
 }
 
 /* The symbol ("Pi") files, for the arrows the latin subset lacks (such as ← and
-   →), limited to the Arrows block (U+2190-2199): loaded only when a page shows
-   an arrow. Only the weights the theme draws arrows in (400 and 600): an arrow
-   at another weight, or in IBM Plex Sans, needs its own symbol file. */
+   →), limited to the basic arrows (U+2190-2199, the first ten code points of
+   the Arrows block): loaded only when a page shows an arrow. Only the weights
+   the theme draws arrows in (400 and 600): an arrow at another weight, or in
+   IBM Plex Sans, needs its own symbol file. tests/fonts.spec.ts tells these
+   symbol faces apart from the latin ones by this range and their -Pi file
+   names: a change to the range must be checked there too. */
 @font-face {
   font-family: 'IBM Plex Mono';
   font-weight: 400;
