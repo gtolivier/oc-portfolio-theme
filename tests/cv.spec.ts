@@ -16,6 +16,8 @@ import {
   SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_AS_A_MISSION,
   SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_UNDER_TWO_SPELLINGS,
   SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_UNDER_TWO_SPELLINGS,
+  SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_WITH_A_TRAILING_SLASH,
+  SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_WITH_ITS_FILE_EXTENSION,
   SITE_WITH_A_FRENCH_CV_CITING_AN_EXCLUDED_MISSION,
   SITE_WITH_AN_ENGLISH_CV_CITING_AN_EXCLUDED_FORFAIT_CLIENT,
   SITE_WITH_A_FRENCH_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_LINE,
@@ -1019,6 +1021,41 @@ test.describe('CV content errors: build failure', () => {
       {
         name: 'an English CV citing a forfait client with a leading slash, then the same page as a mission',
         site: SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_UNDER_TWO_SPELLINGS,
+        page: 'work/restauration-pendule',
+        language: 'en',
+      },
+    ];
+    for (const buildErrorCase of cases) {
+      expectBuildToFailNamingPageAndLanguage(buildErrorCase, "the CV page's language");
+    }
+  });
+
+  test('a CV page that cites the same page twice, once with a trailing slash or its content file’s .md extension and once without, makes the site build fail with an error message that names that page and the CV page’s language, for a French and for an English CV', () => {
+    /* tests/fixtures/cv-citing-a-mission-with-a-trailing-slash/content/cv/_index.md (see
+       SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_WITH_A_TRAILING_SLASH), a French CV page, cites the
+       mission 'work/horloge-astronomique', then again as 'work/horloge-astronomique/', and
+       tests/fixtures/english-cv-citing-a-client-with-its-file-extension/content/cv/_index.en.md
+       (see SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_WITH_ITS_FILE_EXTENSION), an English
+       one, cites 'work/restauration-pendule.md' as a forfait client, then
+       'work/restauration-pendule' as a mission. site.GetPage reaches the same page from both
+       spellings, so the CV would show the same experience twice: the build must fail as for a page
+       cited twice under the same spelling (see the tests above). The message may name the page
+       under either spelling: the page is looked for without its suffix, which matches both. One
+       case uses the trailing slash, the other the .md extension, so that a check that only drops
+       one of them does not pass; the suffix sits on the second citation in one case and on the
+       first in the other, on a mission in one and on a forfait client in the other, and the cases
+       cover both languages, so that a message naming a language written in the template does not
+       pass. */
+    const cases = [
+      {
+        name: 'a French CV citing a mission, then the same mission with a trailing slash',
+        site: SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_WITH_A_TRAILING_SLASH,
+        page: 'work/horloge-astronomique',
+        language: 'fr',
+      },
+      {
+        name: 'an English CV citing a forfait client with its .md extension, then the same page as a mission',
+        site: SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_WITH_ITS_FILE_EXTENSION,
         page: 'work/restauration-pendule',
         language: 'en',
       },

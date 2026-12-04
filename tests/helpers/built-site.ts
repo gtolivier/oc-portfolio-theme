@@ -1729,6 +1729,24 @@ export const SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_UNDER_TWO_SPELLINGS
   'english-cv-citing-a-client-under-two-spellings',
 );
 
+/* The same as SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_TWICE, with a trailing slash: this site
+   replaces the French CV with the one of
+   tests/fixtures/cv-citing-a-mission-with-a-trailing-slash/content, which cites the mission
+   'work/horloge-astronomique', then the example site's forfait block, then
+   'work/horloge-astronomique/', with a trailing slash, as a mission. Every page it cites exists. */
+export const SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_WITH_A_TRAILING_SLASH = testSite(
+  'cv-citing-a-mission-with-a-trailing-slash',
+);
+
+/* The same for the English CV, with the content file's extension: this site replaces it with the
+   one of tests/fixtures/english-cv-citing-a-client-with-its-file-extension/content, which cites
+   the mission 'work/horloge-astronomique', then a forfait block whose clients are
+   'work/restauration-pendule.md', with its content file's extension, and 'work/regulateur-noyer',
+   then 'work/restauration-pendule', without it, as a mission. Every page it cites exists. */
+export const SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_WITH_ITS_FILE_EXTENSION = testSite(
+  'english-cv-citing-a-client-with-its-file-extension',
+);
+
 /* No page of the example site declares [params.cv] exclude: this site replaces the French
    'work/montre-grande-complication' with a copy of
    tests/fixtures/cv-citing-an-excluded-mission/content that declares [params.cv] exclude = true,
