@@ -12,7 +12,13 @@
     {{ with .Params.contact }}<ul class="contact">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
     {{ with .Params.profile }}<p class="profile">{{ . }}</p>{{ end }}
     {{ range .Params.experiences }}
-      {{ with site.GetPage .page }}
+      {{ if not .page }}
+      <article class="experience forfait">
+        <h2>{{ .title }}</h2>
+        <p class="years">{{ .years }}</p>
+        <p class="intro">{{ .intro }}</p>
+      </article>
+      {{ else }}{{ with site.GetPage .page }}
       <article class="experience">
         <h2>{{ .Title }}</h2>
         <p class="role">{{ .Params.role }}</p>
@@ -20,7 +26,7 @@
         {{ with .Params.stack }}<ul class="stack">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
         {{ with .Params.cv }}{{ with .highlights }}<ul class="highlights">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}{{ end }}
       </article>
-      {{ end }}
+      {{ end }}{{ end }}
     {{ end }}
   </main>
 </body>
