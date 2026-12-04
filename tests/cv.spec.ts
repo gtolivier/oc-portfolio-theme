@@ -8,9 +8,14 @@ import {
   SITE_WITH_A_CONDENSED_CV_OF_TWO_HIGHLIGHTS,
   SITE_WITH_A_CONDENSED_CV_OF_THREE_HIGHLIGHTS,
   SITE_WITH_A_CONDENSED_CV_OF_TEN_HIGHLIGHTS,
+  SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_NOT_FOUND,
+  SITE_WITH_AN_ENGLISH_CV_CITING_A_MISSION_NOT_FOUND,
   buildSite,
+  languageCodePattern,
   removeDirectory,
+  runBuildTestsInOneProjectOnly,
   serveSite,
+  tryToBuildSite,
 } from './helpers/built-site';
 
 /* The example site's CV: the section page content/cv/_index.fr.md, whose profile is the text of its
@@ -900,4 +905,48 @@ test('the condensed CV shows a forfait block with its title, years and intro, th
   } finally {
     removeDirectory(siteDirectory);
   }
+});
+
+test.describe('CV content errors: build failure', () => {
+  runBuildTestsInOneProjectOnly();
+
+  test('a CV page that cites a mission page that cannot be found makes the site build fail with an error message that names that page and the CV page’s language, for a French and for an English CV', () => {
+    /* tests/fixtures/cv-citing-a-missing-mission/content/cv/_index.md (see
+       SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_NOT_FOUND), a French CV page, and
+       tests/fixtures/english-cv-citing-a-missing-mission/content/cv/_index.en.md (see
+       SITE_WITH_AN_ENGLISH_CV_CITING_A_MISSION_NOT_FOUND), an English one, each cite the existing
+       mission 'work/horloge-astronomique', then a mission page that does not exist:
+       'work/mission-fictive-introuvable' and 'work/imaginary-missing-mission'. Rather than a CV
+       silently missing an experience, the person building the site must get a failure whose message
+       names, on one same line, the page that cannot be found and the language it was looked for in,
+       by its code as written in the site's configuration and in the content file names (fr, en),
+       since the page may exist in the other language only. The code is looked for as a word that no
+       other word follows, so that the letters "en" or "fr" met as a word inside the message's prose
+       do not pass for it. Both languages, so that a message naming a language written in the
+       template does not pass. */
+    const cases = [
+      {
+        name: 'a French CV',
+        site: SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_NOT_FOUND,
+        page: 'work/mission-fictive-introuvable',
+        language: 'fr',
+      },
+      {
+        name: 'an English CV',
+        site: SITE_WITH_AN_ENGLISH_CV_CITING_A_MISSION_NOT_FOUND,
+        page: 'work/imaginary-missing-mission',
+        language: 'en',
+      },
+    ];
+    for (const { name, site, page, language } of cases) {
+      const build = tryToBuildSite(site);
+      expect(build.succeeded, `with ${name}, the site build should fail`).toBe(false);
+      const messages = build.errors.split('\n').filter((line) => line.includes(page));
+      expect(messages, `with ${name}, error messages that name the page, in:\n${build.errors}`).not.toEqual([]);
+      expect(
+        messages.filter((line) => new RegExp(languageCodePattern(language), 'u').test(line)),
+        `with ${name}, error messages that name the page and the CV page's language, ${language}`,
+      ).not.toEqual([]);
+    }
+  });
 });

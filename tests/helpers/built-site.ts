@@ -1660,6 +1660,16 @@ export const SITE_WITH_A_CONDENSED_CV_OF_THREE_HIGHLIGHTS = testSite('condensed-
    highlights = 10, more than the four params.cv.highlights of the mission it cites. */
 export const SITE_WITH_A_CONDENSED_CV_OF_TEN_HIGHLIGHTS = testSite('condensed-cv-with-ten-highlights');
 
+/* The example site's French CV only cites mission pages that exist: this site replaces it with the
+   one of tests/fixtures/cv-citing-a-missing-mission/content, which cites the mission
+   'work/horloge-astronomique', then 'work/mission-fictive-introuvable', a page that does not exist. */
+export const SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_NOT_FOUND = testSite('cv-citing-a-missing-mission');
+
+/* The same for the English CV: this site replaces it with the one of
+   tests/fixtures/english-cv-citing-a-missing-mission/content, which cites the mission
+   'work/horloge-astronomique', then 'work/imaginary-missing-mission', a page that does not exist. */
+export const SITE_WITH_AN_ENGLISH_CV_CITING_A_MISSION_NOT_FOUND = testSite('english-cv-citing-a-missing-mission');
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */
