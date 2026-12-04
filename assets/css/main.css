@@ -506,13 +506,11 @@ h1 {
   border-bottom: var(--header-link-underline-width) solid transparent;
 }
 
-/* The accent underline of a header link, on hover and on keyboard focus,
-   which the footer's home link, the projects' titles, a project page's
-   links and the error page's home link take too. The links written in the
-   content, already underlined, thicken theirs and give it the same
-   colour (below). */
+/* The accent underline that the footer's home link, the projects' titles,
+   a project page's links and the error page's home link take on hover and
+   on keyboard focus. The links written in the content, already underlined,
+   thicken theirs and give it the same colour (below). */
 @media (hover: hover) {
-  .site-header nav a:not([aria-current]):hover,
   .site-footer .home-link:hover,
   :is(.engagement, .project) h3 a:hover,
   .work-hero .work-back-link:hover,
@@ -525,7 +523,6 @@ h1 {
   }
 }
 
-.site-header nav a:not([aria-current]):focus-visible,
 .site-footer .home-link:focus-visible,
 :is(.engagement, .project) h3 a:focus-visible,
 .work-hero .work-back-link:focus-visible,
@@ -539,6 +536,19 @@ h1 {
 
 /* The link of the current page, or of the section the page belongs to. */
 .site-header nav a[aria-current] {
+  border-bottom-color: var(--color-accent);
+}
+
+/* On hover and keyboard focus, a header link shows the same accent line,
+   in the room every link reserves: at the current link's height and
+   thickness, without moving the text. */
+@media (hover: hover) {
+  .site-header nav a:hover {
+    border-bottom-color: var(--color-accent);
+  }
+}
+
+.site-header nav a:focus-visible {
   border-bottom-color: var(--color-accent);
 }
 
