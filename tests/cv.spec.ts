@@ -661,3 +661,57 @@ test('the French and English CV pages each have a condensed version, at /fr/cv/c
     removeDirectory(siteDirectory);
   }
 });
+
+test('the condensed CV of a CV page that declares no condensed highlights shows none of the highlights of the mission it cites, though it shows that mission', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/condensed-cv (see SITE_WITH_A_CONDENSED_CV) gives the CV section the `condensed`
+     output format; the CV pages themselves are still the example site's,
+     exampleSite/content/cv/_index.{fr,en}.md, which declare no [params.condensed]. The mission they cite,
+     'work/horloge-astronomique', declares four params.cv.highlights in each language, in
+     exampleSite/content/work/horloge-astronomique/index.<lang>.md, which the complete CV shows. */
+  const versions = [
+    {
+      address: '/fr/cv/condensed.html',
+      missionTitle: 'Horloge astronomique de l’atelier',
+      highlights: [
+        'Conçu le train d’engrenages qui corrige chaque jour l’équation du temps.',
+        'Taillé à la main la came en acier trempé et le rouage de lunaison.',
+        'Gravé le disque de verre qui marque le lever du soleil à la latitude de l’atelier.',
+        'Formé l’équipe du musée au remontage et au réglage hebdomadaires de l’horloge.',
+      ],
+    },
+    {
+      address: '/en/cv/condensed.html',
+      missionTitle: 'The workshop’s astronomical clock',
+      highlights: [
+        'Designed the gear train that corrects the equation of time every day.',
+        'Hand-cut the hardened steel cam and the lunar month wheel.',
+        'Engraved the glass disc that marks sunrise at the workshop’s latitude.',
+        'Trained the museum’s staff in the clock’s weekly winding and adjustment.',
+      ],
+    },
+  ];
+  const site = SITE_WITH_A_CONDENSED_CV;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    for (const version of versions) {
+      const response = await page.goto(`${site.origin}${version.address}`);
+      expect(response?.status(), version.address).toBe(200);
+      const body = page.locator('body');
+      /* The mission is there... */
+      await expect(
+        body.getByText(version.missionTitle, { exact: true }),
+        `${version.address}: ${version.missionTitle}`,
+      ).toBeVisible();
+      /* ...but none of its highlights, visible or not. */
+      for (const highlight of version.highlights) {
+        await expect(body.getByText(highlight), `${version.address}: ${highlight}`).toHaveCount(0);
+      }
+    }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
