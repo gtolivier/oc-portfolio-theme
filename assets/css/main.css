@@ -504,22 +504,16 @@ h1 {
 }
 
 /* The accent underline of a hovered header link, which the footer's home
-   link, the projects' titles, a project page's links, the error page's
-   home link and the links written in the content take too, also on
-   keyboard focus. */
+   link, the projects' titles, a project page's links and the error page's
+   home link take too, also on keyboard focus. The links written in the
+   content, already underlined, only change its colour (below). */
 @media (hover: hover) {
   .site-header nav a:not([aria-current]):hover,
   .site-footer .home-link:hover,
   :is(.engagement, .project) h3 a:hover,
   .work-hero .work-back-link:hover,
   .not-found-home-link:hover,
-  .work-links a:hover,
-  .work-body :is(p, li) a:hover,
-  main > p a:hover,
-  main > :is(ul, ol) li a:hover,
-  main > blockquote p a:hover,
-  main > .footnotes li a:hover,
-  .page-intro :is(p, li) a:hover {
+  .work-links a:hover {
     text-decoration: underline;
     text-decoration-color: var(--color-accent);
     text-underline-offset: 5px;
@@ -530,13 +524,7 @@ h1 {
 :is(.engagement, .project) h3 a:focus-visible,
 .work-hero .work-back-link:focus-visible,
 .not-found-home-link:focus-visible,
-.work-links a:focus-visible,
-.work-body :is(p, li) a:focus-visible,
-main > p a:focus-visible,
-main > :is(ul, ol) li a:focus-visible,
-main > blockquote p a:focus-visible,
-main > .footnotes li a:focus-visible,
-.page-intro :is(p, li) a:focus-visible {
+.work-links a:focus-visible {
   text-decoration: underline;
   text-decoration-color: var(--color-accent);
   text-underline-offset: 5px;
@@ -2200,9 +2188,9 @@ main {
 }
 
 /* A link written in the content: underlined in the colour of its text,
-   about as far below it as the accent underline it takes on hover and
-   keyboard focus (above), and no further than its line's descenders, so
-   that the underline stays clear of the line below. */
+   about as far below it as the theme's accent underlines (above), and no
+   further than its line's descenders, so that the underline stays clear
+   of the line below. */
 .work-body :is(p, li) a,
 main > p a,
 main > :is(ul, ol) li a,
@@ -2213,6 +2201,28 @@ main > .footnotes li a,
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.25em;
+}
+
+/* On hover and keyboard focus, the same underline takes the accent
+   colour, without moving. */
+@media (hover: hover) {
+  .work-body :is(p, li) a:hover,
+  main > p a:hover,
+  main > :is(ul, ol) li a:hover,
+  main > blockquote p a:hover,
+  main > .footnotes li a:hover,
+  .page-intro :is(p, li) a:hover {
+    text-decoration-color: var(--color-accent);
+  }
+}
+
+.work-body :is(p, li) a:focus-visible,
+main > p a:focus-visible,
+main > :is(ul, ol) li a:focus-visible,
+main > blockquote p a:focus-visible,
+main > .footnotes li a:focus-visible,
+.page-intro :is(p, li) a:focus-visible {
+  text-decoration-color: var(--color-accent);
 }
 
 .work-body :is(ul, ol) {
