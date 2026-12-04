@@ -392,3 +392,145 @@ test('the French CV page, /fr/cv/, is a document of its own, made to be printed:
   await expect(page.getByRole('region', { name: 'Contact', exact: true }), 'contact section').toHaveCount(0);
   await expect(page.locator('script'), 'theme script').toHaveCount(0);
 });
+
+test('the English CV page, /en/cv/, shows the English texts: its own profile and contact lines, the English pages it cites and the English home page’s hero title, education and skills, none of the French ones', async ({
+  page,
+}) => {
+  /* The profile and contact lines come from exampleSite/content/cv/_index.en.md; the mission
+     'work/horloge-astronomique' from exampleSite/content/work/horloge-astronomique/index.en.md; the
+     forfait block's title, years and intro from the English CV page itself, its clients from
+     exampleSite/content/work/<client>.en.md; the hero title, education and skills from
+     exampleSite/content/_index.en.md. */
+  const englishProfile =
+    'Independent watch and clock repairer, trained in the Jura. For twenty years, I have restored and serviced clocks, regulators and pocket watches, at the workshop as well as in their owners’ homes.';
+  const contactLines = ['Exempleville-sur-Doubs (Jura, France)', 'jean@example.org', 'atelier.jean-exemple.example'];
+  const mission = {
+    title: 'The workshop’s astronomical clock',
+    role: 'Lead clockmaker',
+    years: '2016 – 2018',
+    stack: ['Brass', 'Steel', 'Glass'],
+    highlights: [
+      'Designed the gear train that corrects the equation of time every day.',
+      'Hand-cut the hardened steel cam and the lunar month wheel.',
+      'Engraved the glass disc that marks sunrise at the workshop’s latitude.',
+      'Trained the museum’s staff in the clock’s weekly winding and adjustment.',
+    ],
+  };
+  const forfait = {
+    title: 'Fixed-price restorations for private owners',
+    years: '2019 – 2025',
+    intro:
+      'Family mantel clocks, regulators and pocket watches, restored for their owners at a price agreed in advance, from full dismantling to final adjustment.',
+  };
+  const clients = [
+    {
+      title: 'Restoration of a mantel clock',
+      line: 'Brought an Empire gilt-bronze clock back to life, from the striking train to the pendulum suspension.',
+      stack: ['Gilt bronze', 'Brass', 'Silk'],
+    },
+    {
+      title: 'Walnut floor regulator',
+      line: 'Carved a solid walnut regulator case and adjusted its compensated pendulum for a family.',
+      stack: ['Walnut', 'Invar', 'Brass'],
+    },
+  ];
+  const educationEntries = [
+    'Federal certificate in watch repair — Porrentruy School of Watchmaking, 2001',
+    'Clock restoration diploma — Lycée Victor-Bérard, Morez, 2003',
+  ];
+  const skillGroups = [
+    { title: 'Mechanics', items: ['Movement restoration', 'Gear cutting'] },
+    { title: 'Finishing', items: ['Bevelling', 'Circular graining', 'Gold leaf gilding'] },
+  ];
+  /* French texts the same places hold in the French pages: none may show on the English CV. */
+  const frenchTexts = [
+    FRENCH_PROFILE,
+    'Horloger indépendant',
+    'Exempleville-sur-Doubs (Jura)',
+    'Horloge astronomique de l’atelier',
+    'Horloger principal',
+    'Conçu le train d’engrenages qui corrige chaque jour l’équation du temps.',
+    'Restaurations au forfait pour des particuliers',
+    'Remis en marche une pendule Empire en bronze doré, de la sonnerie à la suspension du balancier.',
+    'Régulateur de parquet en noyer',
+    'CFC d’horloger rhabilleur — École d’horlogerie de Porrentruy, 2001',
+    'Mécanique',
+    'Laiton',
+  ];
+  const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+  const response = await page.goto('/en/cv/');
+  expect(response?.status()).toBe(200);
+  const main = page.getByRole('main');
+
+  /* The name, followed by the English hero title. */
+  await expect(main).toHaveText(/^\s*Jean Exemple\s*Independent clockmaker/);
+  await expect(main.getByText(englishProfile, { exact: true })).toBeVisible();
+  for (const line of contactLines) {
+    await expect(main.getByText(line, { exact: true }), line).toBeVisible();
+  }
+
+  /* The mission, together: one part holds its title, role, years, stack and highlights, apart from
+     the name and the profile. */
+  let missionPart = main
+    .locator('*')
+    .filter({ hasText: mission.title })
+    .filter({ hasText: mission.role })
+    .filter({ hasText: mission.years });
+  for (const text of [...mission.stack, ...mission.highlights]) {
+    missionPart = missionPart.filter({ hasText: text });
+  }
+  missionPart = missionPart.filter({ hasNotText: englishProfile }).filter({ hasNotText: 'Jean Exemple' });
+  await expect(missionPart.first()).toBeVisible();
+  for (const text of [mission.title, mission.role, mission.years, ...mission.stack, ...mission.highlights]) {
+    await expect(missionPart.first().getByText(text, { exact: true }), text).toBeVisible();
+  }
+
+  /* The forfait block, together, apart from the mission, with one line per client. */
+  const forfaitPart = main
+    .locator('*')
+    .filter({ hasText: forfait.title })
+    .filter({ hasText: forfait.years })
+    .filter({ hasText: forfait.intro })
+    .filter({ hasNotText: mission.title })
+    .filter({ hasNotText: englishProfile })
+    .filter({ hasNotText: 'Jean Exemple' })
+    .first();
+  await expect(forfaitPart).toBeVisible();
+  for (const text of Object.values(forfait)) {
+    await expect(forfaitPart.getByText(text, { exact: true }), text).toBeVisible();
+  }
+  for (const client of clients) {
+    const otherTitles = clients.filter((other) => other !== client).map((other) => other.title);
+    let clientPart = forfaitPart
+      .locator('*')
+      .filter({ hasText: client.title })
+      .filter({ hasText: client.line })
+      .filter({ hasNotText: forfait.intro });
+    for (const item of client.stack) {
+      clientPart = clientPart.filter({ hasText: item });
+    }
+    for (const otherTitle of otherTitles) {
+      clientPart = clientPart.filter({ hasNotText: otherTitle });
+    }
+    await expect(clientPart.first(), client.title).toBeVisible();
+    for (const text of [client.title, client.line, ...client.stack]) {
+      await expect(clientPart.first().getByText(text, { exact: true }), `${client.title}: ${text}`).toBeVisible();
+    }
+  }
+
+  /* The English home page's education and skills. */
+  for (const entry of educationEntries) {
+    await expect(main.getByText(entry, { exact: true }), entry).toBeVisible();
+  }
+  const sequence = skillGroups.flatMap((group) => [group.title, ...group.items]);
+  for (const text of sequence) {
+    await expect(main.getByText(text, { exact: true }), text).toBeVisible();
+  }
+  await expect(main).toHaveText(new RegExp(sequence.map(escape).join('[\\s\\S]*')));
+
+  /* None of the French texts. */
+  for (const text of frenchTexts) {
+    await expect(main.getByText(text, { exact: true }), text).toHaveCount(0);
+  }
+});
