@@ -1,4 +1,6 @@
 {{ define "experiences" }}
+    {{ $condensedHighlights := 0 }}
+    {{ with .Params.condensed }}{{ with .highlights }}{{ $condensedHighlights = . }}{{ end }}{{ end }}
     {{ range .Params.experiences }}
       {{ if .page }}{{ with site.GetPage .page }}
       <article class="experience">
@@ -6,6 +8,7 @@
         <p class="role">{{ .Params.role }}</p>
         <p class="years">{{ .Params.years }}</p>
         {{ with .Params.stack }}<ul class="stack">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
+        {{ with .Params.cv }}{{ with .highlights }}<ul class="highlights">{{ range first $condensedHighlights . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}{{ end }}
       </article>
       {{ end }}{{ end }}
     {{ end }}
