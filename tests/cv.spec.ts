@@ -6,6 +6,8 @@ import {
   SITE_WITH_ANOTHER_HERO,
   SITE_WITH_A_CONDENSED_CV,
   SITE_WITH_A_CONDENSED_CV_OF_TWO_HIGHLIGHTS,
+  SITE_WITH_A_CONDENSED_CV_OF_THREE_HIGHLIGHTS,
+  SITE_WITH_A_CONDENSED_CV_OF_TEN_HIGHLIGHTS,
   buildSite,
   removeDirectory,
   serveSite,
@@ -762,5 +764,64 @@ test('the condensed CV of a CV page that declares a number of condensed highligh
     }
   } finally {
     removeDirectory(siteDirectory);
+  }
+});
+
+test('the condensed CV shows as many first highlights of the mission as its CV page declares, and all of them when it declares more than the mission has', async ({
+  page,
+  context,
+}) => {
+  /* The French CV pages of tests/fixtures/condensed-cv-with-three-highlights/content and
+     tests/fixtures/condensed-cv-with-ten-highlights/content (see SITE_WITH_A_CONDENSED_CV_OF_THREE_HIGHLIGHTS
+     and SITE_WITH_A_CONDENSED_CV_OF_TEN_HIGHLIGHTS) ask for the `condensed` output format, declare
+     [params.condensed] highlights = 3 and = 10, and cite 'work/horloge-astronomique', whose four
+     params.cv.highlights come from exampleSite/content/work/horloge-astronomique/index.fr.md, in the
+     order declared there. */
+  const missionTitle = 'Horloge astronomique de l’atelier';
+  const highlights = [
+    'Conçu le train d’engrenages qui corrige chaque jour l’équation du temps.',
+    'Taillé à la main la came en acier trempé et le rouage de lunaison.',
+    'Gravé le disque de verre qui marque le lever du soleil à la latitude de l’atelier.',
+    'Formé l’équipe du musée au remontage et au réglage hebdomadaires de l’horloge.',
+  ];
+  const cases = [
+    { site: SITE_WITH_A_CONDENSED_CV_OF_THREE_HIGHLIGHTS, shownCount: 3 },
+    { site: SITE_WITH_A_CONDENSED_CV_OF_TEN_HIGHLIGHTS, shownCount: 4 },
+  ];
+  const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  for (const { site, shownCount } of cases) {
+    const shownHighlights = highlights.slice(0, shownCount);
+    const leftOutHighlights = highlights.slice(shownCount);
+    const siteDirectory = buildSite(site);
+    try {
+      await serveSite(context, site, siteDirectory);
+      const response = await page.goto(`${site.origin}/fr/cv/condensed.html`);
+      expect(response?.status(), site.fixture).toBe(200);
+      const body = page.locator('body');
+      /* Within that mission: one part holds the mission's title and its shown highlights, apart from
+         the name and the profile. */
+      let missionPart = body.locator('*').filter({ hasText: missionTitle });
+      for (const highlight of shownHighlights) {
+        missionPart = missionPart.filter({ hasText: highlight });
+      }
+      missionPart = missionPart.filter({ hasNotText: FRENCH_PROFILE }).filter({ hasNotText: 'Jean Exemple' });
+      await expect(missionPart.first(), site.fixture).toBeVisible();
+      for (const highlight of shownHighlights) {
+        await expect(
+          missionPart.first().getByText(highlight, { exact: true }),
+          `${site.fixture}: ${highlight}`,
+        ).toBeVisible();
+      }
+      /* In order. */
+      await expect(missionPart.first(), site.fixture).toHaveText(
+        new RegExp(shownHighlights.map(escape).join('[\\s\\S]*')),
+      );
+      /* Only those: none of the others, visible or not. */
+      for (const highlight of leftOutHighlights) {
+        await expect(body.getByText(highlight), `${site.fixture}: ${highlight}`).toHaveCount(0);
+      }
+    } finally {
+      removeDirectory(siteDirectory);
+    }
   }
 });

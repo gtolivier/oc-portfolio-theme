@@ -1650,6 +1650,16 @@ export const SITE_WITH_A_CONDENSED_CV = testSite('condensed-cv');
    'work/horloge-astronomique', whose page declares four params.cv.highlights. */
 export const SITE_WITH_A_CONDENSED_CV_OF_TWO_HIGHLIGHTS = testSite('condensed-cv-with-two-highlights');
 
+/* The same as SITE_WITH_A_CONDENSED_CV_OF_TWO_HIGHLIGHTS, with the French CV of
+   tests/fixtures/condensed-cv-with-three-highlights/content, which declares [params.condensed]
+   highlights = 3. */
+export const SITE_WITH_A_CONDENSED_CV_OF_THREE_HIGHLIGHTS = testSite('condensed-cv-with-three-highlights');
+
+/* The same as SITE_WITH_A_CONDENSED_CV_OF_TWO_HIGHLIGHTS, with the French CV of
+   tests/fixtures/condensed-cv-with-ten-highlights/content, which declares [params.condensed]
+   highlights = 10, more than the four params.cv.highlights of the mission it cites. */
+export const SITE_WITH_A_CONDENSED_CV_OF_TEN_HIGHLIGHTS = testSite('condensed-cv-with-ten-highlights');
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */
