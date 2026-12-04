@@ -59,7 +59,7 @@ other = 'Étude de cas'
 other = 'Voir le détail'
 
 [projects]
-other = 'Projets'
+other = 'Projets sélectionnés'
 
 [engagements]
 other = 'Missions'
