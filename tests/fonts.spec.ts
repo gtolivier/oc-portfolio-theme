@@ -63,31 +63,34 @@ async function fontsDrawingArrowsOf(page: Page, owners: Locator[]): Promise<Draw
   await page.evaluate(() => document.fonts.ready);
 
   const session = await page.context().newCDPSession(page);
-  await session.send('DOM.enable');
-  await session.send('CSS.enable');
-  const { root } = await session.send('DOM.getDocument');
-  const { nodeIds } = await session.send('DOM.querySelectorAll', {
-    nodeId: root.nodeId,
-    selector: `[${ARROW_MARK}]`,
-  });
-  expect(nodeIds).toHaveLength(owners.length);
+  try {
+    await session.send('DOM.enable');
+    await session.send('CSS.enable');
+    const { root } = await session.send('DOM.getDocument');
+    const { nodeIds } = await session.send('DOM.querySelectorAll', {
+      nodeId: root.nodeId,
+      selector: `[${ARROW_MARK}]`,
+    });
+    expect(nodeIds).toHaveLength(owners.length);
 
-  /* The DevTools Protocol returns the nodes in document order: each one's mark says its owner. */
-  const arrows: DrawnArrow[] = new Array(owners.length);
-  for (const nodeId of nodeIds) {
-    const { attributes } = await session.send('DOM.getAttributes', { nodeId });
-    const mark = Number(attributes[attributes.indexOf(ARROW_MARK) + 1]);
-    const { outerHTML } = await session.send('DOM.getOuterHTML', { nodeId });
-    const { fonts } = await session.send('CSS.getPlatformFontsForNode', { nodeId });
-    arrows[mark] = {
-      arrow: outerHTML.replace(/<[^>]*>/g, '').trim(),
-      fonts: fonts
-        .filter((font) => font.glyphCount > 0)
-        .map(({ familyName, postScriptName, isCustomFont }) => ({ familyName, postScriptName, isCustomFont })),
-    };
+    /* The DevTools Protocol returns the nodes in document order: each one's mark says its owner. */
+    const arrows: DrawnArrow[] = new Array(owners.length);
+    for (const nodeId of nodeIds) {
+      const { attributes } = await session.send('DOM.getAttributes', { nodeId });
+      const mark = Number(attributes[attributes.indexOf(ARROW_MARK) + 1]);
+      const { outerHTML } = await session.send('DOM.getOuterHTML', { nodeId });
+      const { fonts } = await session.send('CSS.getPlatformFontsForNode', { nodeId });
+      arrows[mark] = {
+        arrow: outerHTML.replace(/<[^>]*>/g, '').trim(),
+        fonts: fonts
+          .filter((font) => font.glyphCount > 0)
+          .map(({ familyName, postScriptName, isCustomFont }) => ({ familyName, postScriptName, isCustomFont })),
+      };
+    }
+    return arrows;
+  } finally {
+    await session.detach();
   }
-  await session.detach();
-  return arrows;
 }
 
 test('body text is in IBM Plex Sans and the header text (logo and navigation) in IBM Plex Mono, fonts actually loaded from the site itself and never from another domain', async ({
@@ -193,7 +196,7 @@ test('the page title (IBM Plex Mono bold, 700) and the header language switcher 
   expect(await loadedMonoWeights(page)).toContain('600');
 });
 
-test('on a work page, every arrow (the regular "←" of the link back to all the work and "→" of the link to the contact section, the semibold "→" of the contact form’s send button) is drawn with one of the theme’s IBM Plex Mono web fonts, never a system fallback font, the send button’s with another face than the regular arrows', async ({
+test('on a work page, the arrows of the work links and of the contact form (the regular "←" of the link back to all the work and "→" of the link to the contact section, the semibold "→" of the contact form’s send button) are each drawn with one of the theme’s IBM Plex Mono web fonts, never a system fallback font, the send button’s with another face than the regular arrows', async ({
   page,
   browserName,
 }) => {
