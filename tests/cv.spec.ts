@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Locator } from '@playwright/test';
 import {
   SITE_WITH_A_FORFAIT_BLOCK_ON_THE_CV,
   SITE_WITH_FORFAIT_CLIENTS_AGAINST_THE_SECTION_ORDER,
@@ -22,6 +22,8 @@ import {
   SITE_WITH_AN_ENGLISH_ENGAGEMENT_LEFT_OFF_THE_CV,
   SITE_WITH_A_FRENCH_ENGAGEMENT_OF_ANOTHER_SECTION_LEFT_OFF_THE_CV,
   SITE_WITH_AN_ENGLISH_ENGAGEMENT_OF_ANOTHER_SECTION_LEFT_OFF_THE_CV,
+  type BuildAttempt,
+  type BuiltSite,
   buildSite,
   languageCodePattern,
   removeDirectory,
@@ -34,6 +36,29 @@ import {
    front matter's params.profile. */
 const FRENCH_PROFILE =
   'Horloger rhabilleur indépendant, formé dans le Jura. Depuis vingt ans, je restaure et entretiens pendules, régulateurs et montres de poche, à l’atelier comme chez leurs propriétaires.';
+
+/* Text written as it is, inside a regular expression. */
+function literally(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/* Matches a text that holds the given texts in that order, each after the one before it. */
+function inOrder(texts: string[]): RegExp {
+  return new RegExp(texts.map(literally).join('[\\s\\S]*'));
+}
+
+/* The elements within scope, at any depth, that hold every text of holding and none of apartFrom:
+   the parts of the CV where those texts show together, apart from the others. */
+function partsHolding(scope: Locator, holding: string[], apartFrom: string[] = []): Locator {
+  let parts = scope.locator('*');
+  for (const text of holding) {
+    parts = parts.filter({ hasText: text });
+  }
+  for (const text of apartFrom) {
+    parts = parts.filter({ hasNotText: text });
+  }
+  return parts;
+}
 
 test('the French CV page, /fr/cv/, shows the profile its front matter declares', async ({ page }) => {
   const response = await page.goto('/fr/cv/');
@@ -51,8 +76,7 @@ test('the French CV page, /fr/cv/, shows the contact lines its front matter decl
     await expect(main.getByText(line, { exact: true }), line).toBeVisible();
   }
   /* In order: each line comes after the one declared before it. */
-  const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  await expect(main).toHaveText(new RegExp(contactLines.map(escape).join('[\\s\\S]*')));
+  await expect(main).toHaveText(inOrder(contactLines));
 });
 
 test('the French CV page, /fr/cv/, opens with the author name as its main heading, followed by the professional title of the French home page hero', async ({
@@ -110,13 +134,11 @@ test('the French CV page, /fr/cv/, shows a mission it cites by its page with the
   const main = page.getByRole('main');
   /* Together: one part of the CV holds all three, apart from the name and the profile, rather than
      the page as a whole gathering them from different places. */
-  const missionPart = main
-    .locator('*')
-    .filter({ hasText: mission.title })
-    .filter({ hasText: mission.role })
-    .filter({ hasText: mission.years })
-    .filter({ hasNotText: FRENCH_PROFILE })
-    .filter({ hasNotText: 'Jean Exemple' });
+  const missionPart = partsHolding(
+    main,
+    [mission.title, mission.role, mission.years],
+    [FRENCH_PROFILE, 'Jean Exemple'],
+  );
   await expect(missionPart.first()).toBeVisible();
   for (const [what, text] of Object.entries(mission)) {
     await expect(missionPart.first().getByText(text, { exact: true }), what).toBeVisible();
@@ -135,11 +157,7 @@ test('the French CV page, /fr/cv/, shows each item of the stack of a mission it 
   const main = page.getByRole('main');
   /* Within that mission: one part of the CV holds the mission's title and its whole stack, apart from
      the name and the profile. */
-  let missionPart = main.locator('*').filter({ hasText: missionTitle });
-  for (const item of stack) {
-    missionPart = missionPart.filter({ hasText: item });
-  }
-  missionPart = missionPart.filter({ hasNotText: FRENCH_PROFILE }).filter({ hasNotText: 'Jean Exemple' });
+  const missionPart = partsHolding(main, [missionTitle, ...stack], [FRENCH_PROFILE, 'Jean Exemple']);
   await expect(missionPart.first()).toBeVisible();
   for (const item of stack) {
     await expect(missionPart.first().getByText(item, { exact: true }), item).toBeVisible();
@@ -164,18 +182,13 @@ test('the French CV page, /fr/cv/, shows the highlights of a mission it cites by
   const main = page.getByRole('main');
   /* Within that mission: one part of the CV holds the mission's title and all its highlights, apart
      from the name and the profile. */
-  let missionPart = main.locator('*').filter({ hasText: missionTitle });
-  for (const highlight of highlights) {
-    missionPart = missionPart.filter({ hasText: highlight });
-  }
-  missionPart = missionPart.filter({ hasNotText: FRENCH_PROFILE }).filter({ hasNotText: 'Jean Exemple' });
+  const missionPart = partsHolding(main, [missionTitle, ...highlights], [FRENCH_PROFILE, 'Jean Exemple']);
   await expect(missionPart.first()).toBeVisible();
   for (const highlight of highlights) {
     await expect(missionPart.first().getByText(highlight, { exact: true }), highlight).toBeVisible();
   }
   /* In order: each highlight comes after the one declared before it. */
-  const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  await expect(missionPart.first()).toHaveText(new RegExp(highlights.map(escape).join('[\\s\\S]*')));
+  await expect(missionPart.first()).toHaveText(inOrder(highlights));
 });
 
 test('the French CV page, /fr/cv/, shows a forfait block with the title, years and intro it declares for it, together, apart from the mission it cites by its page', async ({
@@ -201,14 +214,11 @@ test('the French CV page, /fr/cv/, shows a forfait block with the title, years a
     const main = page.getByRole('main');
     /* Together, as one block of the CV: one part holds all three, apart from the cited mission, the
        name and the profile. */
-    const forfaitPart = main
-      .locator('*')
-      .filter({ hasText: forfait.title })
-      .filter({ hasText: forfait.years })
-      .filter({ hasText: forfait.intro })
-      .filter({ hasNotText: citedMissionTitle })
-      .filter({ hasNotText: FRENCH_PROFILE })
-      .filter({ hasNotText: 'Jean Exemple' });
+    const forfaitPart = partsHolding(
+      main,
+      [forfait.title, forfait.years, forfait.intro],
+      [citedMissionTitle, FRENCH_PROFILE, 'Jean Exemple'],
+    );
     await expect(forfaitPart.first()).toBeVisible();
     for (const [what, text] of Object.entries(forfait)) {
       await expect(forfaitPart.first().getByText(text, { exact: true }), what).toBeVisible();
@@ -249,30 +259,21 @@ test('the French CV page, /fr/cv/, shows within a forfait block one line per cli
   const main = page.getByRole('main');
   /* The forfait block: one part of the CV holds its title and intro, apart from the cited mission, the
      name and the profile. */
-  const forfaitPart = main
-    .locator('*')
-    .filter({ hasText: forfait.title })
-    .filter({ hasText: forfait.intro })
-    .filter({ hasNotText: citedMissionTitle })
-    .filter({ hasNotText: FRENCH_PROFILE })
-    .filter({ hasNotText: 'Jean Exemple' })
-    .first();
+  const forfaitPart = partsHolding(
+    main,
+    [forfait.title, forfait.intro],
+    [citedMissionTitle, FRENCH_PROFILE, 'Jean Exemple'],
+  ).first();
   await expect(forfaitPart).toBeVisible();
   for (const client of clients) {
     const otherTitles = clients.filter((other) => other !== client).map((other) => other.title);
     /* One line per client: within the forfait block, one part holds that client's title, line and
        whole stack, apart from the block's own intro and the other clients. */
-    let clientPart = forfaitPart
-      .locator('*')
-      .filter({ hasText: client.title })
-      .filter({ hasText: client.line })
-      .filter({ hasNotText: forfait.intro });
-    for (const item of client.stack) {
-      clientPart = clientPart.filter({ hasText: item });
-    }
-    for (const otherTitle of otherTitles) {
-      clientPart = clientPart.filter({ hasNotText: otherTitle });
-    }
+    const clientPart = partsHolding(
+      forfaitPart,
+      [client.title, client.line, ...client.stack],
+      [forfait.intro, ...otherTitles],
+    );
     await expect(clientPart.first(), client.title).toBeVisible();
     await expect(clientPart.first().getByText(client.title, { exact: true }), client.title).toBeVisible();
     await expect(clientPart.first().getByText(client.line, { exact: true }), client.line).toBeVisible();
@@ -295,7 +296,6 @@ test('the French CV page, /fr/cv/, lists the clients of a forfait block in the o
   const sectionOrder = ['Cartel en vernis Martin', 'Pendule de voyage à répétition'];
   const cvOrder = ['Pendule de voyage à répétition', 'Cartel en vernis Martin'];
   const citedMissionTitle = 'Horloge astronomique de l’atelier';
-  const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const site = SITE_WITH_FORFAIT_CLIENTS_AGAINST_THE_SECTION_ORDER;
   const siteDirectory = buildSite(site);
   try {
@@ -303,23 +303,20 @@ test('the French CV page, /fr/cv/, lists the clients of a forfait block in the o
     /* The case's premise: the work section lists the two clients in the other order. */
     const sectionResponse = await page.goto(`${site.origin}/fr/realisations/`);
     expect(sectionResponse?.status()).toBe(200);
-    await expect(page.getByRole('main')).toHaveText(new RegExp(sectionOrder.map(escape).join('[\\s\\S]*')));
+    await expect(page.getByRole('main')).toHaveText(inOrder(sectionOrder));
 
     const response = await page.goto(`${site.origin}/fr/cv/`);
     expect(response?.status()).toBe(200);
     /* The forfait block: one part of the CV holds its intro and both clients' titles, apart from the
        cited mission, the name and the profile. */
-    let forfaitPart = page.getByRole('main').locator('*').filter({ hasText: forfaitIntro });
-    for (const title of cvOrder) {
-      forfaitPart = forfaitPart.filter({ hasText: title });
-    }
-    forfaitPart = forfaitPart
-      .filter({ hasNotText: citedMissionTitle })
-      .filter({ hasNotText: FRENCH_PROFILE })
-      .filter({ hasNotText: 'Jean Exemple' });
+    const forfaitPart = partsHolding(
+      page.getByRole('main'),
+      [forfaitIntro, ...cvOrder],
+      [citedMissionTitle, FRENCH_PROFILE, 'Jean Exemple'],
+    );
     await expect(forfaitPart.first()).toBeVisible();
     /* In the CV page's order: each client comes after the one cited before it. */
-    await expect(forfaitPart.first()).toHaveText(new RegExp(cvOrder.map(escape).join('[\\s\\S]*')));
+    await expect(forfaitPart.first()).toHaveText(inOrder(cvOrder));
   } finally {
     removeDirectory(siteDirectory);
   }
@@ -341,7 +338,6 @@ test('the French CV page, /fr/cv/, shows all its experiences, missions and forfa
     'Restaurations au forfait pour des particuliers',
     'Carillon du beffroi',
   ];
-  const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const site = SITE_WITH_CV_EXPERIENCES_AGAINST_THE_SECTION_ORDER;
   const siteDirectory = buildSite(site);
   try {
@@ -349,7 +345,7 @@ test('the French CV page, /fr/cv/, shows all its experiences, missions and forfa
     /* The case's premise: the work section lists the two missions in the other order. */
     const sectionResponse = await page.goto(`${site.origin}/fr/realisations/`);
     expect(sectionResponse?.status()).toBe(200);
-    await expect(page.getByRole('main')).toHaveText(new RegExp(sectionOrder.map(escape).join('[\\s\\S]*')));
+    await expect(page.getByRole('main')).toHaveText(inOrder(sectionOrder));
 
     const response = await page.goto(`${site.origin}/fr/cv/`);
     expect(response?.status()).toBe(200);
@@ -359,7 +355,7 @@ test('the French CV page, /fr/cv/, shows all its experiences, missions and forfa
       await expect(main.getByText(title, { exact: true }), title).toBeVisible();
     }
     /* In the CV page's order: each experience comes after the one declared before it. */
-    await expect(main).toHaveText(new RegExp(cvOrder.map(escape).join('[\\s\\S]*')));
+    await expect(main).toHaveText(inOrder(cvOrder));
   } finally {
     removeDirectory(siteDirectory);
   }
@@ -382,8 +378,7 @@ test('the French CV page, /fr/cv/, shows the education entries of the French hom
     await expect(main.getByText(entry, { exact: true }), entry).toBeVisible();
   }
   /* In order: each entry comes after the one declared before it. */
-  const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  await expect(main).toHaveText(new RegExp(educationEntries.map(escape).join('[\\s\\S]*')));
+  await expect(main).toHaveText(inOrder(educationEntries));
 });
 
 test('the French CV page, /fr/cv/, shows the skill groups of the French home page’s background, in the order the home page declares them, each with its title and its items together, in order', async ({
@@ -405,17 +400,11 @@ test('the French CV page, /fr/cv/, shows the skill groups of the French home pag
     const otherGroups = skillGroups.filter((other) => other !== group);
     /* Together: one part of the CV holds the group's title and all its items, apart from the other
        groups' titles and items, the name and the profile. */
-    let groupPart = main.locator('*').filter({ hasText: group.title });
-    for (const item of group.items) {
-      groupPart = groupPart.filter({ hasText: item });
-    }
-    for (const other of otherGroups) {
-      groupPart = groupPart.filter({ hasNotText: other.title });
-      for (const item of other.items) {
-        groupPart = groupPart.filter({ hasNotText: item });
-      }
-    }
-    groupPart = groupPart.filter({ hasNotText: FRENCH_PROFILE }).filter({ hasNotText: 'Jean Exemple' });
+    const groupPart = partsHolding(
+      main,
+      [group.title, ...group.items],
+      [...otherGroups.flatMap((other) => [other.title, ...other.items]), FRENCH_PROFILE, 'Jean Exemple'],
+    );
     await expect(groupPart.first(), group.title).toBeVisible();
     await expect(groupPart.first().getByText(group.title, { exact: true }), group.title).toBeVisible();
     for (const item of group.items) {
@@ -424,9 +413,8 @@ test('the French CV page, /fr/cv/, shows the skill groups of the French home pag
   }
   /* In order: the groups in the order the home page declares them, each title followed by its own
      items, in the order declared. */
-  const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const sequence = skillGroups.flatMap((group) => [group.title, ...group.items]);
-  await expect(main).toHaveText(new RegExp(sequence.map(escape).join('[\\s\\S]*')));
+  await expect(main).toHaveText(inOrder(sequence));
 });
 
 test('the French CV page, /fr/cv/, is a document of its own, made to be printed: no site header, menu, footer, contact section or theme script', async ({
@@ -507,7 +495,6 @@ test('the English CV page, /en/cv/, shows the English texts: its own profile and
     'Mécanique',
     'Laiton',
   ];
-  const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
   const response = await page.goto('/en/cv/');
   expect(response?.status()).toBe(200);
@@ -522,47 +509,33 @@ test('the English CV page, /en/cv/, shows the English texts: its own profile and
 
   /* The mission, together: one part holds its title, role, years, stack and highlights, apart from
      the name and the profile. */
-  let missionPart = main
-    .locator('*')
-    .filter({ hasText: mission.title })
-    .filter({ hasText: mission.role })
-    .filter({ hasText: mission.years });
-  for (const text of [...mission.stack, ...mission.highlights]) {
-    missionPart = missionPart.filter({ hasText: text });
-  }
-  missionPart = missionPart.filter({ hasNotText: englishProfile }).filter({ hasNotText: 'Jean Exemple' });
+  const missionPart = partsHolding(
+    main,
+    [mission.title, mission.role, mission.years, ...mission.stack, ...mission.highlights],
+    [englishProfile, 'Jean Exemple'],
+  );
   await expect(missionPart.first()).toBeVisible();
   for (const text of [mission.title, mission.role, mission.years, ...mission.stack, ...mission.highlights]) {
     await expect(missionPart.first().getByText(text, { exact: true }), text).toBeVisible();
   }
 
   /* The forfait block, together, apart from the mission, with one line per client. */
-  const forfaitPart = main
-    .locator('*')
-    .filter({ hasText: forfait.title })
-    .filter({ hasText: forfait.years })
-    .filter({ hasText: forfait.intro })
-    .filter({ hasNotText: mission.title })
-    .filter({ hasNotText: englishProfile })
-    .filter({ hasNotText: 'Jean Exemple' })
-    .first();
+  const forfaitPart = partsHolding(
+    main,
+    [forfait.title, forfait.years, forfait.intro],
+    [mission.title, englishProfile, 'Jean Exemple'],
+  ).first();
   await expect(forfaitPart).toBeVisible();
   for (const text of Object.values(forfait)) {
     await expect(forfaitPart.getByText(text, { exact: true }), text).toBeVisible();
   }
   for (const client of clients) {
     const otherTitles = clients.filter((other) => other !== client).map((other) => other.title);
-    let clientPart = forfaitPart
-      .locator('*')
-      .filter({ hasText: client.title })
-      .filter({ hasText: client.line })
-      .filter({ hasNotText: forfait.intro });
-    for (const item of client.stack) {
-      clientPart = clientPart.filter({ hasText: item });
-    }
-    for (const otherTitle of otherTitles) {
-      clientPart = clientPart.filter({ hasNotText: otherTitle });
-    }
+    const clientPart = partsHolding(
+      forfaitPart,
+      [client.title, client.line, ...client.stack],
+      [forfait.intro, ...otherTitles],
+    );
     await expect(clientPart.first(), client.title).toBeVisible();
     for (const text of [client.title, client.line, ...client.stack]) {
       await expect(clientPart.first().getByText(text, { exact: true }), `${client.title}: ${text}`).toBeVisible();
@@ -577,7 +550,7 @@ test('the English CV page, /en/cv/, shows the English texts: its own profile and
   for (const text of sequence) {
     await expect(main.getByText(text, { exact: true }), text).toBeVisible();
   }
-  await expect(main).toHaveText(new RegExp(sequence.map(escape).join('[\\s\\S]*')));
+  await expect(main).toHaveText(inOrder(sequence));
 
   /* None of the French texts. */
   for (const text of frenchTexts) {
@@ -663,15 +636,11 @@ test('the French and English CV pages each have a condensed version, at /fr/cv/c
       /* The mission, together: one part holds its title, role, years and stack, apart from the name and
          the profile. */
       const { mission } = version;
-      let missionPart = body
-        .locator('*')
-        .filter({ hasText: mission.title })
-        .filter({ hasText: mission.role })
-        .filter({ hasText: mission.years });
-      for (const item of mission.stack) {
-        missionPart = missionPart.filter({ hasText: item });
-      }
-      missionPart = missionPart.filter({ hasNotText: version.profile }).filter({ hasNotText: 'Jean Exemple' });
+      const missionPart = partsHolding(
+        body,
+        [mission.title, mission.role, mission.years, ...mission.stack],
+        [version.profile, 'Jean Exemple'],
+      );
       await expect(missionPart.first(), `${version.address}: mission`).toBeVisible();
       for (const text of [mission.title, mission.role, mission.years, ...mission.stack]) {
         await expect(missionPart.first().getByText(text, { exact: true }), `${version.address}: ${text}`).toBeVisible();
@@ -763,18 +732,13 @@ test('the condensed CV of a CV page that declares a number of condensed highligh
     const body = page.locator('body');
     /* Within that mission: one part holds the mission's title and its first two highlights, apart from
        the name and the profile. */
-    let missionPart = body.locator('*').filter({ hasText: missionTitle });
-    for (const highlight of shownHighlights) {
-      missionPart = missionPart.filter({ hasText: highlight });
-    }
-    missionPart = missionPart.filter({ hasNotText: FRENCH_PROFILE }).filter({ hasNotText: 'Jean Exemple' });
+    const missionPart = partsHolding(body, [missionTitle, ...shownHighlights], [FRENCH_PROFILE, 'Jean Exemple']);
     await expect(missionPart.first()).toBeVisible();
     for (const highlight of shownHighlights) {
       await expect(missionPart.first().getByText(highlight, { exact: true }), highlight).toBeVisible();
     }
     /* In order: the second comes after the first. */
-    const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    await expect(missionPart.first()).toHaveText(new RegExp(shownHighlights.map(escape).join('[\\s\\S]*')));
+    await expect(missionPart.first()).toHaveText(inOrder(shownHighlights));
     /* Only those two: none of the last two highlights, visible or not. */
     for (const highlight of leftOutHighlights) {
       await expect(body.getByText(highlight), highlight).toHaveCount(0);
@@ -805,7 +769,6 @@ test('the condensed CV shows as many first highlights of the mission as its CV p
     { site: SITE_WITH_A_CONDENSED_CV_OF_THREE_HIGHLIGHTS, shownCount: 3 },
     { site: SITE_WITH_A_CONDENSED_CV_OF_TEN_HIGHLIGHTS, shownCount: 4 },
   ];
-  const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   for (const { site, shownCount } of cases) {
     const shownHighlights = highlights.slice(0, shownCount);
     const leftOutHighlights = highlights.slice(shownCount);
@@ -817,11 +780,7 @@ test('the condensed CV shows as many first highlights of the mission as its CV p
       const body = page.locator('body');
       /* Within that mission: one part holds the mission's title and its shown highlights, apart from
          the name and the profile. */
-      let missionPart = body.locator('*').filter({ hasText: missionTitle });
-      for (const highlight of shownHighlights) {
-        missionPart = missionPart.filter({ hasText: highlight });
-      }
-      missionPart = missionPart.filter({ hasNotText: FRENCH_PROFILE }).filter({ hasNotText: 'Jean Exemple' });
+      const missionPart = partsHolding(body, [missionTitle, ...shownHighlights], [FRENCH_PROFILE, 'Jean Exemple']);
       await expect(missionPart.first(), site.fixture).toBeVisible();
       for (const highlight of shownHighlights) {
         await expect(
@@ -830,9 +789,7 @@ test('the condensed CV shows as many first highlights of the mission as its CV p
         ).toBeVisible();
       }
       /* In order. */
-      await expect(missionPart.first(), site.fixture).toHaveText(
-        new RegExp(shownHighlights.map(escape).join('[\\s\\S]*')),
-      );
+      await expect(missionPart.first(), site.fixture).toHaveText(inOrder(shownHighlights));
       /* Only those: none of the others, visible or not. */
       for (const highlight of leftOutHighlights) {
         await expect(body.getByText(highlight), `${site.fixture}: ${highlight}`).toHaveCount(0);
@@ -873,7 +830,6 @@ test('the condensed CV shows a forfait block with its title, years and intro, th
     },
   ];
   const citedMissionTitle = 'Horloge astronomique de l’atelier';
-  const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const site = SITE_WITH_A_CONDENSED_CV;
   const siteDirectory = buildSite(site);
   try {
@@ -883,18 +839,11 @@ test('the condensed CV shows a forfait block with its title, years and intro, th
     const body = page.locator('body');
     /* The forfait block, together: one part holds its title, years, intro and both clients' titles,
        apart from the cited mission, the name and the profile. */
-    let forfaitPart = body
-      .locator('*')
-      .filter({ hasText: forfait.title })
-      .filter({ hasText: forfait.years })
-      .filter({ hasText: forfait.intro });
-    for (const client of clients) {
-      forfaitPart = forfaitPart.filter({ hasText: client.title });
-    }
-    forfaitPart = forfaitPart
-      .filter({ hasNotText: citedMissionTitle })
-      .filter({ hasNotText: FRENCH_PROFILE })
-      .filter({ hasNotText: 'Jean Exemple' });
+    const forfaitPart = partsHolding(
+      body,
+      [forfait.title, forfait.years, forfait.intro, ...clients.map((client) => client.title)],
+      [citedMissionTitle, FRENCH_PROFILE, 'Jean Exemple'],
+    );
     await expect(forfaitPart.first()).toBeVisible();
     for (const [what, text] of Object.entries(forfait)) {
       await expect(forfaitPart.first().getByText(text, { exact: true }), what).toBeVisible();
@@ -903,9 +852,7 @@ test('the condensed CV shows a forfait block with its title, years and intro, th
       await expect(forfaitPart.first().getByText(client.title, { exact: true }), client.title).toBeVisible();
     }
     /* The intro, then the clients in the CV page's order. */
-    await expect(forfaitPart.first()).toHaveText(
-      new RegExp([forfait.intro, ...clients.map((client) => client.title)].map(escape).join('[\\s\\S]*')),
-    );
+    await expect(forfaitPart.first()).toHaveText(inOrder([forfait.intro, ...clients.map((client) => client.title)]));
     /* Their titles only: none of their CV lines anywhere, visible or not, and none of their stacks'
        items within the forfait block. */
     for (const client of clients) {
@@ -918,6 +865,33 @@ test('the condensed CV shows a forfait block with its title, years and intro, th
     removeDirectory(siteDirectory);
   }
 });
+
+/* A CV content error and the page its error message must name, as a CV page would cite it, in the
+   language whose code it must name too. */
+interface CvBuildErrorCase {
+  name: string;
+  site: BuiltSite;
+  page: string;
+  language: string;
+}
+
+/* Tries to build the case's site, which must fail with an error message that names, on one same
+   line, the case's page and its language, by its code; whoseLanguage says, in the failure
+   messages, whose language that is. */
+function expectBuildToFailNamingPageAndLanguage(
+  { name, site, page, language }: CvBuildErrorCase,
+  whoseLanguage: string,
+): BuildAttempt {
+  const build = tryToBuildSite(site);
+  expect(build.succeeded, `with ${name}, the site build should fail`).toBe(false);
+  const messages = build.errors.split('\n').filter((line) => line.includes(page));
+  expect(messages, `with ${name}, error messages that name the page, in:\n${build.errors}`).not.toEqual([]);
+  expect(
+    messages.filter((line) => new RegExp(languageCodePattern(language), 'u').test(line)),
+    `with ${name}, error messages that name the page and ${whoseLanguage}, ${language}`,
+  ).not.toEqual([]);
+  return build;
+}
 
 test.describe('CV content errors: build failure', () => {
   runBuildTestsInOneProjectOnly();
@@ -950,15 +924,8 @@ test.describe('CV content errors: build failure', () => {
         language: 'en',
       },
     ];
-    for (const { name, site, page, language } of cases) {
-      const build = tryToBuildSite(site);
-      expect(build.succeeded, `with ${name}, the site build should fail`).toBe(false);
-      const messages = build.errors.split('\n').filter((line) => line.includes(page));
-      expect(messages, `with ${name}, error messages that name the page, in:\n${build.errors}`).not.toEqual([]);
-      expect(
-        messages.filter((line) => new RegExp(languageCodePattern(language), 'u').test(line)),
-        `with ${name}, error messages that name the page and the CV page's language, ${language}`,
-      ).not.toEqual([]);
+    for (const buildErrorCase of cases) {
+      expectBuildToFailNamingPageAndLanguage(buildErrorCase, "the CV page's language");
     }
   });
 
@@ -988,15 +955,8 @@ test.describe('CV content errors: build failure', () => {
         language: 'en',
       },
     ];
-    for (const { name, site, page, language } of cases) {
-      const build = tryToBuildSite(site);
-      expect(build.succeeded, `with ${name}, the site build should fail`).toBe(false);
-      const messages = build.errors.split('\n').filter((line) => line.includes(page));
-      expect(messages, `with ${name}, error messages that name the page, in:\n${build.errors}`).not.toEqual([]);
-      expect(
-        messages.filter((line) => new RegExp(languageCodePattern(language), 'u').test(line)),
-        `with ${name}, error messages that name the page and the CV page's language, ${language}`,
-      ).not.toEqual([]);
+    for (const buildErrorCase of cases) {
+      expectBuildToFailNamingPageAndLanguage(buildErrorCase, "the CV page's language");
     }
   });
 
@@ -1028,15 +988,8 @@ test.describe('CV content errors: build failure', () => {
         language: 'en',
       },
     ];
-    for (const { name, site, page, language } of cases) {
-      const build = tryToBuildSite(site);
-      expect(build.succeeded, `with ${name}, the site build should fail`).toBe(false);
-      const messages = build.errors.split('\n').filter((line) => line.includes(page));
-      expect(messages, `with ${name}, error messages that name the page, in:\n${build.errors}`).not.toEqual([]);
-      expect(
-        messages.filter((line) => new RegExp(languageCodePattern(language), 'u').test(line)),
-        `with ${name}, error messages that name the page and the CV page's language, ${language}`,
-      ).not.toEqual([]);
+    for (const buildErrorCase of cases) {
+      expectBuildToFailNamingPageAndLanguage(buildErrorCase, "the CV page's language");
     }
   });
 
@@ -1069,15 +1022,8 @@ test.describe('CV content errors: build failure', () => {
         language: 'en',
       },
     ];
-    for (const { name, site, page, language } of cases) {
-      const build = tryToBuildSite(site);
-      expect(build.succeeded, `with ${name}, the site build should fail`).toBe(false);
-      const messages = build.errors.split('\n').filter((line) => line.includes(page));
-      expect(messages, `with ${name}, error messages that name the page, in:\n${build.errors}`).not.toEqual([]);
-      expect(
-        messages.filter((line) => new RegExp(languageCodePattern(language), 'u').test(line)),
-        `with ${name}, error messages that name the page and the CV page's language, ${language}`,
-      ).not.toEqual([]);
+    for (const buildErrorCase of cases) {
+      expectBuildToFailNamingPageAndLanguage(buildErrorCase, "the CV page's language");
     }
   });
 
@@ -1114,15 +1060,8 @@ test.describe('CV content errors: build failure', () => {
         language: 'en',
       },
     ];
-    for (const { name, site, page, language } of cases) {
-      const build = tryToBuildSite(site);
-      expect(build.succeeded, `with ${name}, the site build should fail`).toBe(false);
-      const messages = build.errors.split('\n').filter((line) => line.includes(page));
-      expect(messages, `with ${name}, error messages that name the page, in:\n${build.errors}`).not.toEqual([]);
-      expect(
-        messages.filter((line) => new RegExp(languageCodePattern(language), 'u').test(line)),
-        `with ${name}, error messages that name the page and the CV page's language, ${language}`,
-      ).not.toEqual([]);
+    for (const buildErrorCase of cases) {
+      expectBuildToFailNamingPageAndLanguage(buildErrorCase, "the CV page's language");
     }
   });
 
@@ -1166,15 +1105,9 @@ test.describe('CV content errors: build failure', () => {
         language: 'en',
       },
     ];
-    for (const { name, site, page, language } of cases) {
-      const build = tryToBuildSite(site);
-      expect(build.succeeded, `with ${name}, the site build should fail`).toBe(false);
-      const messages = build.errors.split('\n').filter((line) => line.includes(page));
-      expect(messages, `with ${name}, error messages that name the page, in:\n${build.errors}`).not.toEqual([]);
-      expect(
-        messages.filter((line) => new RegExp(languageCodePattern(language), 'u').test(line)),
-        `with ${name}, error messages that name the page and the language, ${language}`,
-      ).not.toEqual([]);
+    for (const buildErrorCase of cases) {
+      const build = expectBuildToFailNamingPageAndLanguage(buildErrorCase, 'the language');
+      const { name } = buildErrorCase;
       for (const other of pagesNotReported) {
         expect(
           build.errors.split('\n').filter((line) => line.includes(other)),
@@ -1215,15 +1148,8 @@ test.describe('CV content errors: build failure', () => {
         language: 'en',
       },
     ];
-    for (const { name, site, page, language } of cases) {
-      const build = tryToBuildSite(site);
-      expect(build.succeeded, `with ${name}, the site build should fail`).toBe(false);
-      const messages = build.errors.split('\n').filter((line) => line.includes(page));
-      expect(messages, `with ${name}, error messages that name the page, in:\n${build.errors}`).not.toEqual([]);
-      expect(
-        messages.filter((line) => new RegExp(languageCodePattern(language), 'u').test(line)),
-        `with ${name}, error messages that name the page and the language, ${language}`,
-      ).not.toEqual([]);
+    for (const buildErrorCase of cases) {
+      expectBuildToFailNamingPageAndLanguage(buildErrorCase, 'the language');
     }
   });
 });
