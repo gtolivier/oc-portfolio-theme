@@ -149,6 +149,9 @@
   --layer-skip-link: 10;
   /* Minimum size of a pointer target (WCAG 2.5.8). */
   --min-target-size: 24px;
+  /* The width of every link's underline on hover and keyboard focus, in
+     the accent colour: thick enough that the change shows. */
+  --link-underline-active-width: 2px;
   /* Side margin shared by the header and the content, so the content
      lines up with the logo. */
   --page-gutter: 16px;
@@ -503,12 +506,11 @@ h1 {
   border-bottom: var(--header-link-underline-width) solid transparent;
 }
 
-/* The accent underline of a hovered header link, which the footer's home
-   link, the projects' titles, a project page's links and the error page's
-   home link take too, also on keyboard focus. The links written in the
-   content, already underlined, only change its colour (below). */
+/* The accent underline that the footer's home link, the projects' titles,
+   a project page's links and the error page's home link take on hover and
+   on keyboard focus. The links written in the content, already underlined,
+   thicken theirs and give it the same colour (below). */
 @media (hover: hover) {
-  .site-header nav a:not([aria-current]):hover,
   .site-footer .home-link:hover,
   :is(.engagement, .project) h3 a:hover,
   .work-hero .work-back-link:hover,
@@ -516,6 +518,7 @@ h1 {
   .work-links a:hover {
     text-decoration: underline;
     text-decoration-color: var(--color-accent);
+    text-decoration-thickness: var(--link-underline-active-width);
     text-underline-offset: 5px;
   }
 }
@@ -527,11 +530,25 @@ h1 {
 .work-links a:focus-visible {
   text-decoration: underline;
   text-decoration-color: var(--color-accent);
+  text-decoration-thickness: var(--link-underline-active-width);
   text-underline-offset: 5px;
 }
 
 /* The link of the current page, or of the section the page belongs to. */
 .site-header nav a[aria-current] {
+  border-bottom-color: var(--color-accent);
+}
+
+/* On hover and keyboard focus, a header link shows the same accent line,
+   in the room every link reserves: at the current link's height and
+   thickness, without moving the text. */
+@media (hover: hover) {
+  .site-header nav a:hover {
+    border-bottom-color: var(--color-accent);
+  }
+}
+
+.site-header nav a:focus-visible {
   border-bottom-color: var(--color-accent);
 }
 
@@ -1265,8 +1282,6 @@ main {
 .all-work-link,
 :is(.work-card, .engagement, .project) > .work-link {
   --link-underline-width: 1px;
-  /* On hover and keyboard focus, the underline thickens to this width. */
-  --link-underline-active-width: 2px;
   /* Underline and the gap above it together: a thicker underline takes
      its room from the gap, so the text stays where it is. */
   --link-underline-room: 3px;
@@ -2203,8 +2218,11 @@ main > .footnotes li a,
   text-underline-offset: 0.25em;
 }
 
-/* On hover and keyboard focus, the same underline takes the accent
-   colour, without moving. */
+/* On hover and keyboard focus, the same underline thickens and takes the
+   accent colour, as every link's does, without moving the text. On
+   keyboard focus, the browser's focus outline is drawn over it: the
+   outline is the cue there, and this rule keeps focus and hover alike
+   wherever the outline sits further away. */
 @media (hover: hover) {
   .work-body :is(p, li) a:hover,
   main > p a:hover,
@@ -2213,6 +2231,7 @@ main > .footnotes li a,
   main > .footnotes li a:hover,
   .page-intro :is(p, li) a:hover {
     text-decoration-color: var(--color-accent);
+    text-decoration-thickness: var(--link-underline-active-width);
   }
 }
 
@@ -2223,6 +2242,7 @@ main > blockquote :is(p, li) a:focus-visible,
 main > .footnotes li a:focus-visible,
 .page-intro :is(p, li) a:focus-visible {
   text-decoration-color: var(--color-accent);
+  text-decoration-thickness: var(--link-underline-active-width);
 }
 
 .work-body :is(ul, ol) {
