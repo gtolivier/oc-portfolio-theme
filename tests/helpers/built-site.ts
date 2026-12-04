@@ -1619,6 +1619,15 @@ export const SITE_WITH_LISTS_IN_QUOTES_ON_THE_INK = testSite('lists-in-quotes-on
    years and intro the CV page writes itself. */
 export const SITE_WITH_A_FORFAIT_BLOCK_ON_THE_CV = testSite('cv-with-forfait');
 
+/* To tell the order of a forfait block's clients from the work section's order, this site adds two French engagements to the work section, "Cartel en vernis Martin"
+   (work/cartel-vernis, weight 1) and "Pendule de voyage à répétition" (work/pendule-de-voyage,
+   weight 2), which the section lists in that order, and replaces that CV with the one of
+   tests/fixtures/forfait-clients-against-the-section-order/content, whose forfait block cites them
+   the other way round: 'work/pendule-de-voyage', then 'work/cartel-vernis'. */
+export const SITE_WITH_FORFAIT_CLIENTS_AGAINST_THE_SECTION_ORDER = testSite(
+  'forfait-clients-against-the-section-order',
+);
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */

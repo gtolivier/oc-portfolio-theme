@@ -1,5 +1,11 @@
 import { test, expect } from '@playwright/test';
-import { SITE_WITH_A_FORFAIT_BLOCK_ON_THE_CV, buildSite, removeDirectory, serveSite } from './helpers/built-site';
+import {
+  SITE_WITH_A_FORFAIT_BLOCK_ON_THE_CV,
+  SITE_WITH_FORFAIT_CLIENTS_AGAINST_THE_SECTION_ORDER,
+  buildSite,
+  removeDirectory,
+  serveSite,
+} from './helpers/built-site';
 
 /* The example site's CV: the section page content/cv/_index.fr.md, whose profile is the text of its
    front matter's params.profile. */
@@ -222,6 +228,49 @@ test('the French CV page, /fr/cv/, shows within a forfait block one line per cli
     for (const item of client.stack) {
       await expect(clientPart.first().getByText(item, { exact: true }), `${client.title}: ${item}`).toBeVisible();
     }
+  }
+});
+
+test('the French CV page, /fr/cv/, lists the clients of a forfait block in the order the CV page declares them, not in the work section’s order', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/forfait-clients-against-the-section-order (see
+     SITE_WITH_FORFAIT_CLIENTS_AGAINST_THE_SECTION_ORDER) adds two engagements to the work section,
+     weighted so that the section lists "Cartel en vernis Martin" (weight 1) before "Pendule de voyage
+     à répétition" (weight 2), and a CV whose forfait block cites them the other way round. */
+  const forfaitIntro =
+    'Pendules de cheminée, régulateurs et montres de poche de famille, restaurés pour leurs propriétaires à un prix fixé d’avance, du démontage complet au réglage final.';
+  const sectionOrder = ['Cartel en vernis Martin', 'Pendule de voyage à répétition'];
+  const cvOrder = ['Pendule de voyage à répétition', 'Cartel en vernis Martin'];
+  const citedMissionTitle = 'Horloge astronomique de l’atelier';
+  const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const site = SITE_WITH_FORFAIT_CLIENTS_AGAINST_THE_SECTION_ORDER;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    /* The case's premise: the work section lists the two clients in the other order. */
+    const sectionResponse = await page.goto(`${site.origin}/fr/realisations/`);
+    expect(sectionResponse?.status()).toBe(200);
+    await expect(page.getByRole('main')).toHaveText(new RegExp(sectionOrder.map(escape).join('[\\s\\S]*')));
+
+    const response = await page.goto(`${site.origin}/fr/cv/`);
+    expect(response?.status()).toBe(200);
+    /* The forfait block: one part of the CV holds its intro and both clients' titles, apart from the
+       cited mission, the name and the profile. */
+    let forfaitPart = page.getByRole('main').locator('*').filter({ hasText: forfaitIntro });
+    for (const title of cvOrder) {
+      forfaitPart = forfaitPart.filter({ hasText: title });
+    }
+    forfaitPart = forfaitPart
+      .filter({ hasNotText: citedMissionTitle })
+      .filter({ hasNotText: FRENCH_PROFILE })
+      .filter({ hasNotText: 'Jean Exemple' });
+    await expect(forfaitPart.first()).toBeVisible();
+    /* In the CV page's order: each client comes after the one cited before it. */
+    await expect(forfaitPart.first()).toHaveText(new RegExp(cvOrder.map(escape).join('[\\s\\S]*')));
+  } finally {
+    removeDirectory(siteDirectory);
   }
 });
 
