@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="{{ site.Language.Locale }}" dir="{{ or site.Language.Direction `ltr` }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ .Title }}</title>
+</head>
+<body>
+  <main>
+    <h1>{{ site.Params.author }}</h1>
+    {{ with site.Home.Params.hero }}<p class="title">{{ .title }}</p>{{ end }}
+    {{ with .Params.contact }}<ul class="contact">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
+    {{ with .Params.profile }}<p class="profile">{{ . }}</p>{{ end }}
+    {{ range .Params.experiences }}
+      {{ if .page }}{{ with site.GetPage .page }}
+      <article class="experience">
+        <h2>{{ .Title }}</h2>
+        <p class="role">{{ .Params.role }}</p>
+        <p class="years">{{ .Params.years }}</p>
+        {{ with .Params.stack }}<ul class="stack">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
+      </article>
+      {{ end }}{{ end }}
+    {{ end }}
+    {{ with site.Home.Params.background }}{{ with partial "background-education.html" . }}<ul class="education">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}{{ end }}
+    {{ with site.Home.Params.background }}{{ range partial "background-skills.html" . }}
+    <div class="skills">
+      <h3>{{ .title }}</h3>
+      {{ with .items }}<ul>{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
+    </div>
+    {{ end }}{{ end }}
+  </main>
+</body>
+</html>
