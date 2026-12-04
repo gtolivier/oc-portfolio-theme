@@ -65,6 +65,29 @@ test('the French CV page, /fr/cv/, shows a mission it cites by its page with the
   }
 });
 
+test('the French CV page, /fr/cv/, shows each item of the stack of a mission it cites by its page, within that mission', async ({
+  page,
+}) => {
+  /* params.experiences in exampleSite/content/cv/_index.fr.md cites 'work/horloge-astronomique'; its
+     title and params.stack come from exampleSite/content/work/horloge-astronomique/index.fr.md. */
+  const missionTitle = 'Horloge astronomique de l’atelier';
+  const stack = ['Laiton', 'Acier', 'Verre'];
+  const response = await page.goto('/fr/cv/');
+  expect(response?.status()).toBe(200);
+  const main = page.getByRole('main');
+  /* Within that mission: one part of the CV holds the mission's title and its whole stack, apart from
+     the name and the profile. */
+  let missionPart = main.locator('*').filter({ hasText: missionTitle });
+  for (const item of stack) {
+    missionPart = missionPart.filter({ hasText: item });
+  }
+  missionPart = missionPart.filter({ hasNotText: FRENCH_PROFILE }).filter({ hasNotText: 'Jean Exemple' });
+  await expect(missionPart.first()).toBeVisible();
+  for (const item of stack) {
+    await expect(missionPart.first().getByText(item, { exact: true }), item).toBeVisible();
+  }
+});
+
 test('the French CV page, /fr/cv/, is a document of its own, made to be printed: no site header, menu, footer, contact section or theme script', async ({
   page,
 }) => {
