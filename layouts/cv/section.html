@@ -17,6 +17,13 @@
         <h2>{{ .title }}</h2>
         <p class="years">{{ .years }}</p>
         <p class="intro">{{ .intro }}</p>
+        {{ range .clients }}{{ with site.GetPage . }}
+        <div class="client">
+          <h3>{{ .Title }}</h3>
+          {{ with .Params.cv }}{{ with .line }}<p class="line">{{ . }}</p>{{ end }}{{ end }}
+          {{ with .Params.stack }}<ul class="stack">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
+        </div>
+        {{ end }}{{ end }}
       </article>
       {{ else }}{{ with site.GetPage .page }}
       <article class="experience">
