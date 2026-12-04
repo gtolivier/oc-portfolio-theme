@@ -1604,6 +1604,15 @@ export const SITE_WITH_LINKS_ON_THE_INK = testSite('links-on-the-ink');
    a blockquote and "le carnet de la sacristie" in a footnote. */
 export const SITE_WITH_QUOTES_AND_FOOTNOTES_ON_THE_INK = testSite('quotes-and-footnotes-on-the-ink');
 
+/* The example site has no list in a blockquote with a link in the content shown on the ink: this
+   site replaces the French home page with the one of
+   tests/fixtures/lists-in-quotes-on-the-ink/content, without a hero, clients, featured projects,
+   background nor contact section, whose content has a link in a list item of a blockquote, "le
+   registre des pendules de l’hospice". It adds a plain page, "Page avec liste citée", published at
+   /fr/page-avec-liste-citee/, whose body has "le livre de comptes de la fabrique" in a list item of
+   a blockquote. */
+export const SITE_WITH_LISTS_IN_QUOTES_ON_THE_INK = testSite('lists-in-quotes-on-the-ink');
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */

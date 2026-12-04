@@ -2,6 +2,7 @@ import { test, expect, type Locator } from '@playwright/test';
 import {
   SITE_WITH_LINKS_IN_A_WORK_BODY,
   SITE_WITH_LINKS_ON_THE_INK,
+  SITE_WITH_LISTS_IN_QUOTES_ON_THE_INK,
   SITE_WITH_QUOTES_AND_FOOTNOTES_ON_THE_INK,
   buildSite,
   removeDirectory,
@@ -209,6 +210,48 @@ test('on the ink, a link written in a paragraph of a blockquote and a link writt
       for (const { name, link } of links) await expect(link, `${name} on ${url}`).toBeVisible();
 
       for (const { name, link, around } of links) await expectUnderlinedInTheColourAround(name, link, around, 'ink');
+    }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('on the ink, a link written in a list item of a blockquote of a plain page body and the home page content is underlined at rest, its text drawn in the colour of the text around it, with a contrast of at least 4.5:1 against the ink behind it', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/lists-in-quotes-on-the-ink/content (see SITE_WITH_LISTS_IN_QUOTES_ON_THE_INK):
+     in each place, one link in a list item of a blockquote. */
+  const site = SITE_WITH_LISTS_IN_QUOTES_ON_THE_INK;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    /* The links' names are the fixture's content, not copy: the only handle they have. */
+    const places: { place: string; path: string; inListItemOfBlockquote: string }[] = [
+      {
+        place: 'plain page body',
+        path: '/fr/page-avec-liste-citee/',
+        inListItemOfBlockquote: 'le livre de comptes de la fabrique',
+      },
+      {
+        place: 'home page content',
+        path: '/fr/',
+        inListItemOfBlockquote: 'le registre des pendules de l’hospice',
+      },
+    ];
+
+    for (const { place, path, inListItemOfBlockquote } of places) {
+      const url = `${site.origin}${path}`;
+      await page.goto(url);
+      const name = `${place}, link in a list item of a blockquote`;
+      const link = page
+        .getByRole('main')
+        .getByRole('blockquote')
+        .getByRole('listitem')
+        .getByRole('link', { name: inListItemOfBlockquote });
+      await expect(link, `${name} on ${url}`).toBeVisible();
+
+      await expectUnderlinedInTheColourAround(name, link, 'blockquote li', 'ink');
     }
   } finally {
     removeDirectory(siteDirectory);
