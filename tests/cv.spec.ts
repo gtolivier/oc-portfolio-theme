@@ -14,6 +14,8 @@ import {
   SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_NOT_FOUND,
   SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_TWICE,
   SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_AS_A_MISSION,
+  SITE_WITH_A_FRENCH_CV_CITING_AN_EXCLUDED_MISSION,
+  SITE_WITH_AN_ENGLISH_CV_CITING_AN_EXCLUDED_FORFAIT_CLIENT,
   buildSite,
   languageCodePattern,
   removeDirectory,
@@ -1017,6 +1019,47 @@ test.describe('CV content errors: build failure', () => {
         name: 'an English CV citing a forfait client as a mission',
         site: SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_AS_A_MISSION,
         page: 'work/restauration-pendule',
+        language: 'en',
+      },
+    ];
+    for (const { name, site, page, language } of cases) {
+      const build = tryToBuildSite(site);
+      expect(build.succeeded, `with ${name}, the site build should fail`).toBe(false);
+      const messages = build.errors.split('\n').filter((line) => line.includes(page));
+      expect(messages, `with ${name}, error messages that name the page, in:\n${build.errors}`).not.toEqual([]);
+      expect(
+        messages.filter((line) => new RegExp(languageCodePattern(language), 'u').test(line)),
+        `with ${name}, error messages that name the page and the CV page's language, ${language}`,
+      ).not.toEqual([]);
+    }
+  });
+
+  test('a CV page that cites a page declaring [params.cv] exclude = true makes the site build fail with an error message that names that page and the CV page’s language, for a French and for an English CV', () => {
+    /* tests/fixtures/cv-citing-an-excluded-mission/content (see
+       SITE_WITH_A_FRENCH_CV_CITING_AN_EXCLUDED_MISSION) gives the French
+       'work/montre-grande-complication' [params.cv] exclude = true and a French CV page that cites it
+       as a mission, and tests/fixtures/english-cv-citing-an-excluded-client/content (see
+       SITE_WITH_AN_ENGLISH_CV_CITING_AN_EXCLUDED_FORFAIT_CLIENT) gives the English
+       'work/regulateur-noyer' [params.cv] exclude = true, which the example site's English CV cites
+       as a forfait client. Every page they cite exists, once, so the exclusion alone can make the
+       build fail. A page that declares it must stay off the CV contradicts the CV page that cites
+       it: rather than a CV silently showing it, or silently dropping it, the person building the
+       site must get a failure whose message names, on one same line, the excluded page and the CV
+       page's language, by its code (fr, en), as for a page that cannot be found (see the tests
+       above). The two cases cite the excluded page in two different ways, so that a check limited
+       to the missions, or to the forfait clients, does not pass, and in both languages, so that a
+       message naming a language written in the template does not pass. */
+    const cases = [
+      {
+        name: 'a French CV citing an excluded page as a mission',
+        site: SITE_WITH_A_FRENCH_CV_CITING_AN_EXCLUDED_MISSION,
+        page: 'work/montre-grande-complication',
+        language: 'fr',
+      },
+      {
+        name: 'an English CV citing an excluded page as a forfait client',
+        site: SITE_WITH_AN_ENGLISH_CV_CITING_AN_EXCLUDED_FORFAIT_CLIENT,
+        page: 'work/regulateur-noyer',
         language: 'en',
       },
     ];

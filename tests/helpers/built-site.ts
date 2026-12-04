@@ -1700,6 +1700,22 @@ export const SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_AS_A_MISSION = test
   'english-cv-citing-a-mission-as-a-client',
 );
 
+/* No page of the example site declares [params.cv] exclude: this site replaces the French
+   'work/montre-grande-complication' with a copy of
+   tests/fixtures/cv-citing-an-excluded-mission/content that declares [params.cv] exclude = true,
+   and the French CV with one that cites the mission 'work/horloge-astronomique', then the example
+   site's forfait block, whose clients are 'work/restauration-pendule' and 'work/regulateur-noyer',
+   then 'work/montre-grande-complication' as a mission. Every page it cites exists, once. */
+export const SITE_WITH_A_FRENCH_CV_CITING_AN_EXCLUDED_MISSION = testSite('cv-citing-an-excluded-mission');
+
+/* The same for a forfait client of the English CV: this site replaces the English
+   'work/regulateur-noyer' with a copy of tests/fixtures/english-cv-citing-an-excluded-client/content
+   that declares [params.cv] exclude = true, and keeps the example site's English CV, whose forfait
+   block cites it as a client. Every page that CV cites exists, once. */
+export const SITE_WITH_AN_ENGLISH_CV_CITING_AN_EXCLUDED_FORFAIT_CLIENT = testSite(
+  'english-cv-citing-an-excluded-client',
+);
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */
