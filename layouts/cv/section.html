@@ -18,6 +18,7 @@
         <p class="role">{{ .Params.role }}</p>
         <p class="years">{{ .Params.years }}</p>
         {{ with .Params.stack }}<ul class="stack">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
+        {{ with .Params.cv }}{{ with .highlights }}<ul class="highlights">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}{{ end }}
       </article>
       {{ end }}
     {{ end }}
