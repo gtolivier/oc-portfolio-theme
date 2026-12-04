@@ -1,0 +1,10 @@
+{{- /* Raises the build error for an engagement page that the CV page, given as context, neither cites nor excludes with [params.cv] exclude = true. */}}
+{{- $cited := slice }}
+{{- range .Params.experiences }}
+  {{- $refs := slice }}
+  {{- if .page }}{{ $refs = slice .page }}{{ else }}{{ $refs = .clients | default slice }}{{ end }}
+  {{- range $refs }}{{ with site.GetPage . }}{{ $cited = $cited | append .Path }}{{ end }}{{ end }}
+{{- end }}
+{{- range where (where site.RegularPages "Section" "work") "Params.kind" "engagement" }}
+  {{- if and (not (index .Params "cv" "exclude")) (not (in $cited .Path)) }}{{ errorf "cv: the CV page neither cites nor excludes an engagement page (language: %s): %q" site.Language.Lang (strings.TrimPrefix "/" .Path) }}{{ end }}
+{{- end }}
