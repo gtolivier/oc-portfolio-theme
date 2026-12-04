@@ -17,6 +17,7 @@
         <h2>{{ .Title }}</h2>
         <p class="role">{{ .Params.role }}</p>
         <p class="years">{{ .Params.years }}</p>
+        {{ with .Params.stack }}<ul class="stack">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
       </article>
       {{ end }}
     {{ end }}
