@@ -2194,7 +2194,7 @@ main {
 .work-body :is(p, li) a,
 main > p a,
 main > :is(ul, ol) li a,
-main > blockquote p a,
+main > blockquote :is(p, li) a,
 main > .footnotes li a,
 .page-intro :is(p, li) a {
   color: inherit;
@@ -2209,7 +2209,7 @@ main > .footnotes li a,
   .work-body :is(p, li) a:hover,
   main > p a:hover,
   main > :is(ul, ol) li a:hover,
-  main > blockquote p a:hover,
+  main > blockquote :is(p, li) a:hover,
   main > .footnotes li a:hover,
   .page-intro :is(p, li) a:hover {
     text-decoration-color: var(--color-accent);
@@ -2219,7 +2219,7 @@ main > .footnotes li a,
 .work-body :is(p, li) a:focus-visible,
 main > p a:focus-visible,
 main > :is(ul, ol) li a:focus-visible,
-main > blockquote p a:focus-visible,
+main > blockquote :is(p, li) a:focus-visible,
 main > .footnotes li a:focus-visible,
 .page-intro :is(p, li) a:focus-visible {
   text-decoration-color: var(--color-accent);
