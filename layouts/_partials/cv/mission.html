@@ -1,0 +1,4 @@
+{{- /* The mission page an experience entry of a CV page cites, the entry's page reference given as context: that page, or else nothing, after raising the build error that names the reference and the language. The complete CV and the condensed one both look it up. */}}
+{{- $mission := site.GetPage . }}
+{{- if not $mission }}{{ errorf "cv: the CV page cites a mission page that cannot be found (language: %s): %q. Possible causes: %s" site.Language.Lang . (partial "page-not-found-causes.html") }}{{ end }}
+{{- return $mission }}
