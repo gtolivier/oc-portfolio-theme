@@ -9,6 +9,7 @@
   <main>
     <h1>{{ site.Params.author }}</h1>
     {{ with site.Home.Params.hero }}<p class="title">{{ .title }}</p>{{ end }}
+    {{ with .Params.contact }}<ul class="contact">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
     {{ with .Params.profile }}<p class="profile">{{ . }}</p>{{ end }}
   </main>
 </body>
