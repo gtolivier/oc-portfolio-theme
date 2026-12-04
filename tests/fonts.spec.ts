@@ -5,24 +5,38 @@ function isAFont(resourceType: string, url: string): boolean {
   return resourceType === 'font' || /\.(woff2?|ttf|otf)(\?|#|$)/i.test(url);
 }
 
-/* Families of the fonts the browser actually loaded. */
-async function loadedFamilies(page: Page): Promise<string[]> {
-  return page.evaluate(async () => {
-    await document.fonts.ready;
-    return [...document.fonts]
-      .filter((face) => face.status === 'loaded')
-      .map((face) => face.family.replace(/["']/g, ''));
-  });
+/* The symbol ("Pi") faces, declared under the IBM Plex Mono family for the arrows only:
+   their unicode-range is the Arrows block, and their files end in -Pi.woff2. They do not
+   count as the latin IBM Plex files the checks below look for. */
+const ARROWS_BLOCK = 'U+2190-2199';
+
+function isASymbolFile(url: string): boolean {
+  return /-Pi\.woff2(\?|#|$)/i.test(url);
 }
 
-/* Weights of the IBM Plex Mono faces the browser actually loaded. */
-async function loadedMonoWeights(page: Page): Promise<string[]> {
-  return page.evaluate(async () => {
+/* Families of the latin fonts the browser actually loaded, without the symbol faces. */
+async function loadedFamilies(page: Page): Promise<string[]> {
+  return page.evaluate(async (arrowsBlock) => {
     await document.fonts.ready;
     return [...document.fonts]
-      .filter((face) => face.status === 'loaded' && face.family.replace(/["']/g, '') === 'IBM Plex Mono')
+      .filter((face) => face.status === 'loaded' && face.unicodeRange.replace(/\s/g, '').toUpperCase() !== arrowsBlock)
+      .map((face) => face.family.replace(/["']/g, ''));
+  }, ARROWS_BLOCK);
+}
+
+/* Weights of the latin IBM Plex Mono faces the browser actually loaded, without the symbol faces. */
+async function loadedMonoWeights(page: Page): Promise<string[]> {
+  return page.evaluate(async (arrowsBlock) => {
+    await document.fonts.ready;
+    return [...document.fonts]
+      .filter(
+        (face) =>
+          face.status === 'loaded' &&
+          face.family.replace(/["']/g, '') === 'IBM Plex Mono' &&
+          face.unicodeRange.replace(/\s/g, '').toUpperCase() !== arrowsBlock,
+      )
       .map((face) => face.weight);
-  });
+  }, ARROWS_BLOCK);
 }
 
 const ARROW_MARK = 'data-arrow-under-test';
@@ -110,7 +124,11 @@ test('body text is in IBM Plex Sans and the header text (logo and navigation) in
     .poll(() => receivedFonts.filter((url) => /sans/i.test(url) && new URL(url).origin === origin).length)
     .toBeGreaterThan(0);
   await expect
-    .poll(() => receivedFonts.filter((url) => /mono/i.test(url) && new URL(url).origin === origin).length)
+    .poll(
+      () =>
+        receivedFonts.filter((url) => /mono/i.test(url) && !isASymbolFile(url) && new URL(url).origin === origin)
+          .length,
+    )
     .toBeGreaterThan(0);
   expect(requestedFonts.filter((url) => new URL(url).origin !== origin)).toEqual([]);
 });
