@@ -1716,6 +1716,26 @@ export const SITE_WITH_AN_ENGLISH_CV_CITING_AN_EXCLUDED_FORFAIT_CLIENT = testSit
   'english-cv-citing-an-excluded-client',
 );
 
+/* Each forfait client page of the example site gives its line for the CV: this site replaces the
+   French 'work/regulateur-noyer' with a copy of
+   tests/fixtures/cv-citing-a-forfait-client-without-line/content that has no [params.cv] table at
+   all, and keeps the example site's French CV, whose forfait block cites 'work/restauration-pendule',
+   which gives its line, then 'work/regulateur-noyer'. That CV also cites the mission
+   'work/horloge-astronomique', which gives highlights and no line. Every page it cites exists, once,
+   and none is excluded. */
+export const SITE_WITH_A_FRENCH_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_LINE = testSite(
+  'cv-citing-a-forfait-client-without-line',
+);
+
+/* The same for the English CV: this site replaces the English 'work/restauration-pendule' with a copy
+   of tests/fixtures/english-cv-citing-a-forfait-client-without-line/content whose [params.cv] table
+   gives highlights, as a mission page would, but no line, and keeps the example site's English CV,
+   whose forfait block cites 'work/restauration-pendule' first, then 'work/regulateur-noyer', which
+   gives its line. Every page it cites exists, once, and none is excluded. */
+export const SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_LINE = testSite(
+  'english-cv-citing-a-forfait-client-without-line',
+);
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */

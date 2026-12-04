@@ -16,6 +16,8 @@ import {
   SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_AS_A_MISSION,
   SITE_WITH_A_FRENCH_CV_CITING_AN_EXCLUDED_MISSION,
   SITE_WITH_AN_ENGLISH_CV_CITING_AN_EXCLUDED_FORFAIT_CLIENT,
+  SITE_WITH_A_FRENCH_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_LINE,
+  SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_LINE,
   buildSite,
   languageCodePattern,
   removeDirectory,
@@ -1060,6 +1062,51 @@ test.describe('CV content errors: build failure', () => {
         name: 'an English CV citing an excluded page as a forfait client',
         site: SITE_WITH_AN_ENGLISH_CV_CITING_AN_EXCLUDED_FORFAIT_CLIENT,
         page: 'work/regulateur-noyer',
+        language: 'en',
+      },
+    ];
+    for (const { name, site, page, language } of cases) {
+      const build = tryToBuildSite(site);
+      expect(build.succeeded, `with ${name}, the site build should fail`).toBe(false);
+      const messages = build.errors.split('\n').filter((line) => line.includes(page));
+      expect(messages, `with ${name}, error messages that name the page, in:\n${build.errors}`).not.toEqual([]);
+      expect(
+        messages.filter((line) => new RegExp(languageCodePattern(language), 'u').test(line)),
+        `with ${name}, error messages that name the page and the CV page's language, ${language}`,
+      ).not.toEqual([]);
+    }
+  });
+
+  test('a CV page whose forfait block cites a client page without a [params.cv] line makes the site build fail with an error message that names that page and the CV page’s language, for a French and for an English CV', () => {
+    /* tests/fixtures/cv-citing-a-forfait-client-without-line/content (see
+       SITE_WITH_A_FRENCH_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_LINE) gives the French
+       'work/regulateur-noyer' no [params.cv] table at all, and
+       tests/fixtures/english-cv-citing-a-forfait-client-without-line/content (see
+       SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_LINE) gives the English
+       'work/restauration-pendule' a [params.cv] table with highlights but no line; the example site's
+       CV pages, kept as they are, cite both as forfait clients, the French one second and the English
+       one first among their clients, next to a client that gives its line. Every page they cite
+       exists, once, and none is excluded, so the missing line alone can make the build fail. They
+       also cite the mission 'work/horloge-astronomique', which gives highlights and no line, as a
+       mission may: the example site, whose missions give no line, must still build. Rather
+       than a CV silently showing a client without its summary, the person building the site must
+       get a failure whose message names, on one same line, the client page and the CV page's
+       language, by its code (fr, en), as for a page that cannot be found (see the tests above). The
+       two cases leave the line out in two different ways and at two different places among the
+       clients, so that a check limited to a missing table, or to the first or last client, does
+       not pass, and in both languages, so that a message naming a language written in the template
+       does not pass. */
+    const cases = [
+      {
+        name: 'a French CV citing, second, a client page without a [params.cv] table',
+        site: SITE_WITH_A_FRENCH_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_LINE,
+        page: 'work/regulateur-noyer',
+        language: 'fr',
+      },
+      {
+        name: 'an English CV citing, first, a client page whose [params.cv] table has no line',
+        site: SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_LINE,
+        page: 'work/restauration-pendule',
         language: 'en',
       },
     ];
