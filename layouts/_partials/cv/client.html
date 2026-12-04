@@ -1,0 +1,4 @@
+{{- /* The client page a forfait block of a CV page cites, the page reference given as context: that page, or else nothing, after raising the build error that names the reference and the language. The complete CV and the condensed one both look it up. */}}
+{{- $client := site.GetPage . }}
+{{- if not $client }}{{ errorf "cv: a forfait block of the CV page cites a client page that cannot be found (language: %s): %q. Possible causes: %s" site.Language.Lang . (partial "page-not-found-causes.html") }}{{ end }}
+{{- return $client }}

@@ -5,7 +5,7 @@
       {{ if not .page }}
       <article class="experience forfait">
         {{ partial "cv/forfait-heading.html" . }}
-        {{ range .clients }}{{ with site.GetPage . }}
+        {{ range .clients }}{{ with partial "cv/client.html" . }}
         <div class="client">
           <h3>{{ .Title }}</h3>
         </div>
