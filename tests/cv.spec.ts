@@ -18,6 +18,9 @@ import {
   SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_UNDER_TWO_SPELLINGS,
   SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_WITH_A_TRAILING_SLASH,
   SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_WITH_ITS_FILE_EXTENSION,
+  SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_IN_ANOTHER_LETTER_CASE,
+  SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_BY_ITS_BUNDLE_FILE_NAME,
+  SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_BY_ITS_FILE_NAME_WITH_LANGUAGE,
   SITE_WITH_A_FRENCH_CV_CITING_AN_EXCLUDED_MISSION,
   SITE_WITH_AN_ENGLISH_CV_CITING_AN_EXCLUDED_FORFAIT_CLIENT,
   SITE_WITH_A_FRENCH_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_LINE,
@@ -1057,6 +1060,50 @@ test.describe('CV content errors: build failure', () => {
         name: 'an English CV citing a forfait client with its .md extension, then the same page as a mission',
         site: SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_WITH_ITS_FILE_EXTENSION,
         page: 'work/restauration-pendule',
+        language: 'en',
+      },
+    ];
+    for (const buildErrorCase of cases) {
+      expectBuildToFailNamingPageAndLanguage(buildErrorCase, "the CV page's language");
+    }
+  });
+
+  test('a CV page that cites the same page twice, once in another letter case or by its content file’s name with the language and once by its reference, makes the site build fail with an error message that names that page and the CV page’s language, for a French and for an English CV', () => {
+    /* tests/fixtures/cv-citing-a-mission-in-another-letter-case/content/cv/_index.md (see
+       SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_IN_ANOTHER_LETTER_CASE), a French CV page, cites the
+       mission 'Work/Horloge-Astronomique', then again as 'work/horloge-astronomique';
+       tests/fixtures/cv-citing-a-mission-by-its-bundle-file-name/content/cv/_index.md (see
+       SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_BY_ITS_BUNDLE_FILE_NAME), another French one, cites the
+       mission 'work/horloge-astronomique', then again as 'work/horloge-astronomique/index.fr.md';
+       and tests/fixtures/english-cv-citing-a-client-by-its-file-name-with-language/content/cv/
+       _index.en.md (see SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_BY_ITS_FILE_NAME_WITH_LANGUAGE),
+       an English one, cites 'work/regulateur-noyer.en.md' as a forfait client, then
+       'work/regulateur-noyer' as a mission. site.GetPage reaches the same page from both spellings,
+       so the CV would show the same experience twice: the build must fail as for a page cited twice
+       under the same spelling (see the tests above). The capitalized spelling comes first, so that
+       the message may name the page as cited the second time or by its path, both in lower case;
+       the file names hold the reference, so the message may name the page under either spelling.
+       One case changes the letter case, one names a page bundle's index file, one a single page's
+       file, so that a check that only handles one of them does not pass; the cases cover a mission
+       and a forfait client, and both languages, so that a message naming a language written in the
+       template, or a check that only drops one language's suffix, does not pass. */
+    const cases = [
+      {
+        name: 'a French CV citing a mission with capitals, then the same mission in lower case',
+        site: SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_IN_ANOTHER_LETTER_CASE,
+        page: 'work/horloge-astronomique',
+        language: 'fr',
+      },
+      {
+        name: 'a French CV citing a mission, then the same mission by its bundle’s index.fr.md',
+        site: SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_BY_ITS_BUNDLE_FILE_NAME,
+        page: 'work/horloge-astronomique',
+        language: 'fr',
+      },
+      {
+        name: 'an English CV citing a forfait client by its .en.md file name, then the same page as a mission',
+        site: SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_BY_ITS_FILE_NAME_WITH_LANGUAGE,
+        page: 'work/regulateur-noyer',
         language: 'en',
       },
     ];

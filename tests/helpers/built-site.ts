@@ -1747,6 +1747,34 @@ export const SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_WITH_ITS_FILE_EXTEN
   'english-cv-citing-a-client-with-its-file-extension',
 );
 
+/* The same as SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_TWICE, in another letter case: this site
+   replaces the French CV with the one of
+   tests/fixtures/cv-citing-a-mission-in-another-letter-case/content, which cites the mission
+   'Work/Horloge-Astronomique', with capitals, then the example site's forfait block, then
+   'work/horloge-astronomique', in lower case, as a mission. Every page it cites exists. */
+export const SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_IN_ANOTHER_LETTER_CASE = testSite(
+  'cv-citing-a-mission-in-another-letter-case',
+);
+
+/* The same, with the name of the page bundle's content file, language included: this site
+   replaces the French CV with the one of
+   tests/fixtures/cv-citing-a-mission-by-its-bundle-file-name/content, which cites the mission
+   'work/horloge-astronomique', then the example site's forfait block, then
+   'work/horloge-astronomique/index.fr.md' as a mission. Every page it cites exists. */
+export const SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_BY_ITS_BUNDLE_FILE_NAME = testSite(
+  'cv-citing-a-mission-by-its-bundle-file-name',
+);
+
+/* The same for the English CV, with the name of a single page's content file, language
+   included: this site replaces it with the one of
+   tests/fixtures/english-cv-citing-a-client-by-its-file-name-with-language/content, which cites
+   the mission 'work/horloge-astronomique', then a forfait block whose clients are
+   'work/restauration-pendule' and 'work/regulateur-noyer.en.md', then 'work/regulateur-noyer' as
+   a mission. Every page it cites exists. */
+export const SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_BY_ITS_FILE_NAME_WITH_LANGUAGE = testSite(
+  'english-cv-citing-a-client-by-its-file-name-with-language',
+);
+
 /* No page of the example site declares [params.cv] exclude: this site replaces the French
    'work/montre-grande-complication' with a copy of
    tests/fixtures/cv-citing-an-excluded-mission/content that declares [params.cv] exclude = true,
