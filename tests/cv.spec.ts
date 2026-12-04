@@ -11,6 +11,20 @@ test('the French CV page, /fr/cv/, shows the profile its front matter declares',
   await expect(page.getByRole('main').getByText(FRENCH_PROFILE, { exact: true })).toBeVisible();
 });
 
+test('the French CV page, /fr/cv/, shows the contact lines its front matter declares, in order', async ({ page }) => {
+  /* The lines of params.contact in exampleSite/content/cv/_index.fr.md, in the order declared there. */
+  const contactLines = ['Exempleville-sur-Doubs (Jura)', 'jean@example.org', 'atelier.jean-exemple.example'];
+  const response = await page.goto('/fr/cv/');
+  expect(response?.status()).toBe(200);
+  const main = page.getByRole('main');
+  for (const line of contactLines) {
+    await expect(main.getByText(line, { exact: true }), line).toBeVisible();
+  }
+  /* In order: each line comes after the one declared before it. */
+  const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  await expect(main).toHaveText(new RegExp(contactLines.map(escape).join('[\\s\\S]*')));
+});
+
 test('the French CV page, /fr/cv/, opens with the author name as its main heading, followed by the professional title of the French home page hero', async ({
   page,
 }) => {
