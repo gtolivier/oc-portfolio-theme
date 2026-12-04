@@ -118,6 +118,11 @@ The roadmap (one conversation per feature) lives in the private repository
     `playwright.config.ts` runs them on Chromium only (`chromium`,
     `mobile-chrome`). Text and layout tests stay on every project, even
     when they drive the fake clock (a scramble-text decoding).
+  - A test that checks which font actually draws a text reads it through
+    the DevTools Protocol (`CSS.getPlatformFontsForNode`), which only
+    Chromium offers: it runs on the Chromium projects only and skips the
+    others with that reason (`test.skip` on `browserName`), as in
+    `tests/fonts.spec.ts`.
 - **Mobile first**: base styles target phones; wider screens are enhanced
   through `@media (min-width: …)`. The Playwright projects `mobile-chrome`
   and `mobile-safari` check every behavior on a phone, except the `@pixels`
