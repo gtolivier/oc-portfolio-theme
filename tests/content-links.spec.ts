@@ -10,6 +10,66 @@ import {
 import { backgroundChain, colorComponents, contrastRatio, effectiveBackground, paintOver } from './helpers/colors';
 import { tabUntilFocused } from './helpers/keyboard';
 
+type LineUnderText = { width: string; color: string };
+
+/* The lines drawn under a link's text, whether a bottom border or a text underline, visible or
+   not. */
+const linesUnder = (link: Locator): Promise<LineUnderText[]> =>
+  link.evaluate((el) => {
+    const style = getComputedStyle(el);
+    const drawn: LineUnderText[] = [];
+    if (!['none', 'hidden'].includes(style.borderBottomStyle))
+      drawn.push({ width: style.borderBottomWidth, color: style.borderBottomColor });
+    if (style.textDecorationLine.includes('underline'))
+      drawn.push({ width: style.textDecorationThickness, color: style.textDecorationColor || style.color });
+    return drawn;
+  });
+
+/* A thickness left to the browser (auto, from-font) still draws a line. */
+const isVisibleLine = ({ width, color }: LineUnderText): boolean =>
+  (Number.isNaN(parseFloat(width)) || parseFloat(width) > 0) && colorComponents(color).alpha > 0;
+
+/* A link at rest, on the paper or on the ink: underlined, its text drawn in the colour of the
+   paragraph or list item around it (`around`, a selector), and readable. */
+const expectUnderlinedInTheColourAround = async (
+  name: string,
+  link: Locator,
+  around: string,
+  surface: 'paper' | 'ink',
+): Promise<void> => {
+  /* Underlined: a visible bottom border or a text underline, however it is drawn. */
+  const lines = await linesUnder(link);
+  const visible = lines.filter(isVisibleLine);
+  expect
+    .soft(visible.length, `${name}: visible underline at rest (lines found: ${JSON.stringify(lines)})`)
+    .toBeGreaterThan(0);
+
+  /* Its text, as seen on the surface, against the text of the paragraph or list item around it. */
+  const { color, aroundColor } = await link.evaluate(
+    (el, selector) => ({
+      color: getComputedStyle(el).color,
+      aroundColor: getComputedStyle(el.parentElement!.closest(selector)!).color,
+    }),
+    around,
+  );
+  const background = effectiveBackground(await backgroundChain(link));
+  const seen = paintOver(color, background);
+  const aroundSeen = paintOver(aroundColor, background);
+  const gap = Math.max(
+    Math.abs(seen.red - aroundSeen.red),
+    Math.abs(seen.green - aroundSeen.green),
+    Math.abs(seen.blue - aroundSeen.blue),
+  );
+  expect
+    .soft(gap, `${name}: its colour (${color}) against the colour of the text around it (${aroundColor})`)
+    .toBeLessThanOrEqual(2);
+
+  /* WCAG AA for normal text: 4.5:1. */
+  expect
+    .soft(contrastRatio(seen, background), `${name}: contrast of its text (${color}) with the ${surface} behind it`)
+    .toBeGreaterThanOrEqual(4.5);
+};
+
 test('on a work page, a link written in a paragraph and a link written in a list item of the body are underlined at rest, their text drawn in the colour of the text around them, with a contrast of at least 4.5:1 against the paper behind them', async ({
   page,
   context,
@@ -38,51 +98,7 @@ test('on a work page, a link written in a paragraph and a link written in a list
     ];
     for (const { name, link } of links) await expect(link, `${name} on ${url}`).toBeVisible();
 
-    for (const { name, link, around } of links) {
-      /* Underlined: a visible bottom border or a text underline, however it is drawn. A thickness
-         left to the browser (auto, from-font) still draws a line. */
-      const lines = await link.evaluate((el) => {
-        const style = getComputedStyle(el);
-        const drawn: { width: string; color: string }[] = [];
-        if (!['none', 'hidden'].includes(style.borderBottomStyle))
-          drawn.push({ width: style.borderBottomWidth, color: style.borderBottomColor });
-        if (style.textDecorationLine.includes('underline'))
-          drawn.push({ width: style.textDecorationThickness, color: style.textDecorationColor || style.color });
-        return drawn;
-      });
-      const visible = lines.filter(
-        ({ width, color }) =>
-          (Number.isNaN(parseFloat(width)) || parseFloat(width) > 0) && colorComponents(color).alpha > 0,
-      );
-      expect
-        .soft(visible.length, `${name}: visible underline at rest (lines found: ${JSON.stringify(lines)})`)
-        .toBeGreaterThan(0);
-
-      /* Its text, as seen on the paper, against the text of the paragraph or list item around it. */
-      const { color, aroundColor } = await link.evaluate(
-        (el, selector) => ({
-          color: getComputedStyle(el).color,
-          aroundColor: getComputedStyle(el.parentElement!.closest(selector)!).color,
-        }),
-        around,
-      );
-      const background = effectiveBackground(await backgroundChain(link));
-      const seen = paintOver(color, background);
-      const aroundSeen = paintOver(aroundColor, background);
-      const gap = Math.max(
-        Math.abs(seen.red - aroundSeen.red),
-        Math.abs(seen.green - aroundSeen.green),
-        Math.abs(seen.blue - aroundSeen.blue),
-      );
-      expect
-        .soft(gap, `${name}: its colour (${color}) against the colour of the text around it (${aroundColor})`)
-        .toBeLessThanOrEqual(2);
-
-      /* WCAG AA for normal text: 4.5:1. */
-      expect
-        .soft(contrastRatio(seen, background), `${name}: contrast of its text (${color}) with the paper behind it`)
-        .toBeGreaterThanOrEqual(4.5);
-    }
+    for (const { name, link, around } of links) await expectUnderlinedInTheColourAround(name, link, around, 'paper');
   } finally {
     removeDirectory(siteDirectory);
   }
@@ -138,51 +154,7 @@ test('on the ink, a link written in a paragraph and a link written in a list ite
       ];
       for (const { name, link } of links) await expect(link, `${name} on ${url}`).toBeVisible();
 
-      for (const { name, link, around } of links) {
-        /* Underlined: a visible bottom border or a text underline, however it is drawn. A
-           thickness left to the browser (auto, from-font) still draws a line. */
-        const lines = await link.evaluate((el) => {
-          const style = getComputedStyle(el);
-          const drawn: { width: string; color: string }[] = [];
-          if (!['none', 'hidden'].includes(style.borderBottomStyle))
-            drawn.push({ width: style.borderBottomWidth, color: style.borderBottomColor });
-          if (style.textDecorationLine.includes('underline'))
-            drawn.push({ width: style.textDecorationThickness, color: style.textDecorationColor || style.color });
-          return drawn;
-        });
-        const visible = lines.filter(
-          ({ width, color }) =>
-            (Number.isNaN(parseFloat(width)) || parseFloat(width) > 0) && colorComponents(color).alpha > 0,
-        );
-        expect
-          .soft(visible.length, `${name}: visible underline at rest (lines found: ${JSON.stringify(lines)})`)
-          .toBeGreaterThan(0);
-
-        /* Its text, as seen on the ink, against the text of the paragraph or list item around it. */
-        const { color, aroundColor } = await link.evaluate(
-          (el, selector) => ({
-            color: getComputedStyle(el).color,
-            aroundColor: getComputedStyle(el.parentElement!.closest(selector)!).color,
-          }),
-          around,
-        );
-        const background = effectiveBackground(await backgroundChain(link));
-        const seen = paintOver(color, background);
-        const aroundSeen = paintOver(aroundColor, background);
-        const gap = Math.max(
-          Math.abs(seen.red - aroundSeen.red),
-          Math.abs(seen.green - aroundSeen.green),
-          Math.abs(seen.blue - aroundSeen.blue),
-        );
-        expect
-          .soft(gap, `${name}: its colour (${color}) against the colour of the text around it (${aroundColor})`)
-          .toBeLessThanOrEqual(2);
-
-        /* WCAG AA for normal text: 4.5:1. */
-        expect
-          .soft(contrastRatio(seen, background), `${name}: contrast of its text (${color}) with the ink behind it`)
-          .toBeGreaterThanOrEqual(4.5);
-      }
+      for (const { name, link, around } of links) await expectUnderlinedInTheColourAround(name, link, around, 'ink');
     }
   } finally {
     removeDirectory(siteDirectory);
@@ -215,24 +187,6 @@ test('a link written in a paragraph and a link written in a list item, on a work
       inListItem: 'le catalogue du fournisseur',
     },
   ];
-
-  /* A link's underline: the visible lines drawn under its text, whether a bottom border or a text
-     underline. A thickness left to the browser (auto, from-font) still draws a line. */
-  const underlinesOf = async (link: Locator) => {
-    const lines = await link.evaluate((el) => {
-      const style = getComputedStyle(el);
-      const drawn: { width: string; color: string }[] = [];
-      if (!['none', 'hidden'].includes(style.borderBottomStyle))
-        drawn.push({ width: style.borderBottomWidth, color: style.borderBottomColor });
-      if (style.textDecorationLine.includes('underline'))
-        drawn.push({ width: style.textDecorationThickness, color: style.textDecorationColor || style.color });
-      return drawn;
-    });
-    return lines.filter(
-      ({ width, color }) =>
-        (Number.isNaN(parseFloat(width)) || parseFloat(width) > 0) && colorComponents(color).alpha > 0,
-    );
-  };
 
   for (const { place, site, path, inParagraph, inListItem } of places) {
     const siteDirectory = buildSite(site);
@@ -278,7 +232,7 @@ test('a link written in a paragraph and a link written in a list item, on a work
       /* Its underline in the accent colour, and its text still readable. WCAG AA for normal text:
          4.5:1. */
       const expectHighlighted = async (name: string, link: Locator, state: string) => {
-        const underlines = await underlinesOf(link);
+        const underlines = (await linesUnder(link)).filter(isVisibleLine);
         expect
           .soft(
             underlines.some(({ color }) => isAccent(color)),
