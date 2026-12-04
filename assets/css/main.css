@@ -2191,6 +2191,13 @@ main {
   text-decoration: underline;
 }
 
+main > p a,
+main > :is(ul, ol) li a,
+.page-intro :is(p, li) a {
+  color: inherit;
+  text-decoration: underline;
+}
+
 .work-body :is(ul, ol) {
   display: flex;
   flex-direction: column;
