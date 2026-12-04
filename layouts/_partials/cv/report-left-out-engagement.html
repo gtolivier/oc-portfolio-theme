@@ -3,6 +3,7 @@
 {{- range partial "cv/cited-pages.html" . }}
   {{- with site.GetPage . }}{{ $cited = $cited | append .Path }}{{ end }}
 {{- end }}
-{{- range where (where site.RegularPages "Section" "work") "Params.kind" "engagement" }}
+{{- $workSection := partialCached "work/section.html" . site.Language.Lang }}
+{{- range where (where site.RegularPages "Section" $workSection.name) "Params.kind" "engagement" }}
   {{- if and (not (index .Params "cv" "exclude")) (not (in $cited .Path)) }}{{ errorf "cv: the CV page neither cites nor excludes an engagement page (language: %s): %q" site.Language.Lang (strings.TrimPrefix "/" .Path) }}{{ end }}
 {{- end }}
