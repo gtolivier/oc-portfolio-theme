@@ -336,6 +336,49 @@ test('the French CV page, /fr/cv/, shows the education entries of the French hom
   await expect(main).toHaveText(new RegExp(educationEntries.map(escape).join('[\\s\\S]*')));
 });
 
+test('the French CV page, /fr/cv/, shows the skill groups of the French home page’s background, in the order the home page declares them, each with its title and its items together, in order', async ({
+  page,
+}) => {
+  /* The CV declares no skills of its own: the groups come from the front matter of
+     exampleSite/content/_index.fr.md, [[params.background.skills]], each with a title and an items
+     list, in the order declared there, the groups the home page's section "Parcours" already shows.
+     The groups have different numbers of items, so that items moved from one group to the other
+     cannot pass. */
+  const skillGroups = [
+    { title: 'Mécanique', items: ['Restauration de mouvements', 'Taillage d’engrenages'] },
+    { title: 'Finitions', items: ['Anglage', 'Perlage', 'Dorure à la feuille'] },
+  ];
+  const response = await page.goto('/fr/cv/');
+  expect(response?.status()).toBe(200);
+  const main = page.getByRole('main');
+  for (const group of skillGroups) {
+    const otherGroups = skillGroups.filter((other) => other !== group);
+    /* Together: one part of the CV holds the group's title and all its items, apart from the other
+       groups' titles and items, the name and the profile. */
+    let groupPart = main.locator('*').filter({ hasText: group.title });
+    for (const item of group.items) {
+      groupPart = groupPart.filter({ hasText: item });
+    }
+    for (const other of otherGroups) {
+      groupPart = groupPart.filter({ hasNotText: other.title });
+      for (const item of other.items) {
+        groupPart = groupPart.filter({ hasNotText: item });
+      }
+    }
+    groupPart = groupPart.filter({ hasNotText: FRENCH_PROFILE }).filter({ hasNotText: 'Jean Exemple' });
+    await expect(groupPart.first(), group.title).toBeVisible();
+    await expect(groupPart.first().getByText(group.title, { exact: true }), group.title).toBeVisible();
+    for (const item of group.items) {
+      await expect(groupPart.first().getByText(item, { exact: true }), `${group.title}: ${item}`).toBeVisible();
+    }
+  }
+  /* In order: the groups in the order the home page declares them, each title followed by its own
+     items, in the order declared. */
+  const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const sequence = skillGroups.flatMap((group) => [group.title, ...group.items]);
+  await expect(main).toHaveText(new RegExp(sequence.map(escape).join('[\\s\\S]*')));
+});
+
 test('the French CV page, /fr/cv/, is a document of its own, made to be printed: no site header, menu, footer, contact section or theme script', async ({
   page,
 }) => {
