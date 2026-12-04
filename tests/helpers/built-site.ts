@@ -1765,6 +1765,26 @@ export const SITE_WITH_A_FRENCH_ENGAGEMENT_LEFT_OFF_THE_CV = testSite('cv-leavin
    exclude = true. */
 export const SITE_WITH_AN_ENGLISH_ENGAGEMENT_LEFT_OFF_THE_CV = testSite('english-cv-leaving-out-an-engagement');
 
+/* Like SITE_WITH_A_FRENCH_ENGAGEMENT_LEFT_OFF_THE_CV, this site keeps the example site's French CV,
+   whose every cited page, in work/, exists, once, and gives what its place on the CV asks for; but it
+   names ateliers/ in its workSection site param (see
+   tests/fixtures/cv-leaving-out-an-engagement-of-another-section/hugo.toml), replaces both home pages
+   with ones that feature no projects, and adds that section, whose one page, in French only, is the
+   engagement 'ateliers/horloge-de-beffroi', which the CV does not cite and which declares no
+   [params.cv] exclude. The example site's work/ section is still built, its engagements all cited or
+   excluded. */
+export const SITE_WITH_A_FRENCH_ENGAGEMENT_OF_ANOTHER_SECTION_LEFT_OFF_THE_CV = testSite(
+  'cv-leaving-out-an-engagement-of-another-section',
+);
+
+/* The same for the English CV: this site keeps the example site's English CV, names ateliers/ in its
+   workSection site param, replaces both home pages with ones that feature no projects, and adds that
+   section, whose one page, in English only, is the engagement 'ateliers/horloge-de-port', which the CV
+   does not cite and which declares no [params.cv] exclude. */
+export const SITE_WITH_AN_ENGLISH_ENGAGEMENT_OF_ANOTHER_SECTION_LEFT_OFF_THE_CV = testSite(
+  'english-cv-leaving-out-an-engagement-of-another-section',
+);
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */

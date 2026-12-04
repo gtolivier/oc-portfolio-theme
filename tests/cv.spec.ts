@@ -20,6 +20,8 @@ import {
   SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_LINE,
   SITE_WITH_A_FRENCH_ENGAGEMENT_LEFT_OFF_THE_CV,
   SITE_WITH_AN_ENGLISH_ENGAGEMENT_LEFT_OFF_THE_CV,
+  SITE_WITH_A_FRENCH_ENGAGEMENT_OF_ANOTHER_SECTION_LEFT_OFF_THE_CV,
+  SITE_WITH_AN_ENGLISH_ENGAGEMENT_OF_ANOTHER_SECTION_LEFT_OFF_THE_CV,
   buildSite,
   languageCodePattern,
   removeDirectory,
@@ -1179,6 +1181,49 @@ test.describe('CV content errors: build failure', () => {
           `with ${name}, error messages that name ${other}, which must not be reported`,
         ).toEqual([]);
       }
+    }
+  });
+
+  test('on a site whose workSection param names another section, an engagement page of that section that the CV page neither cites nor excludes makes the site build fail with an error message that names that page and the language, for a French and for an English CV', () => {
+    /* tests/fixtures/cv-leaving-out-an-engagement-of-another-section (see
+       SITE_WITH_A_FRENCH_ENGAGEMENT_OF_ANOTHER_SECTION_LEFT_OFF_THE_CV) and
+       tests/fixtures/english-cv-leaving-out-an-engagement-of-another-section (see
+       SITE_WITH_AN_ENGLISH_ENGAGEMENT_OF_ANOTHER_SECTION_LEFT_OFF_THE_CV) name ateliers/ in the
+       workSection site param, replace both home pages with ones that feature no projects, and add
+       to that section, each in its language only, the engagement 'ateliers/horloge-de-beffroi' (fr)
+       or 'ateliers/horloge-de-port' (en), which the example site's CV page of that language, kept as
+       it is, does not cite and which declares no [params.cv] exclude. Every page those CV pages cite
+       exists, once, and gives what its place on the CV asks for, and the example site's work/
+       engagements are all cited or excluded, so the left-out engagement of the configured section
+       alone can make the build fail. The engagements the CV must account for are those of the work
+       section the site names, not of a folder written in the template: as for work/ (see the test
+       above), the person building the site must get a failure whose message names, on one same line,
+       the page, by its path in the content folder ('ateliers/…'), and the language, by its code (fr,
+       en). Both languages, each with a page in that language only, so that a check of a single
+       language, or a message naming a language written in the template, does not pass. */
+    const cases = [
+      {
+        name: 'a French engagement of ateliers/ left off the French CV',
+        site: SITE_WITH_A_FRENCH_ENGAGEMENT_OF_ANOTHER_SECTION_LEFT_OFF_THE_CV,
+        page: 'ateliers/horloge-de-beffroi',
+        language: 'fr',
+      },
+      {
+        name: 'an English engagement of ateliers/ left off the English CV',
+        site: SITE_WITH_AN_ENGLISH_ENGAGEMENT_OF_ANOTHER_SECTION_LEFT_OFF_THE_CV,
+        page: 'ateliers/horloge-de-port',
+        language: 'en',
+      },
+    ];
+    for (const { name, site, page, language } of cases) {
+      const build = tryToBuildSite(site);
+      expect(build.succeeded, `with ${name}, the site build should fail`).toBe(false);
+      const messages = build.errors.split('\n').filter((line) => line.includes(page));
+      expect(messages, `with ${name}, error messages that name the page, in:\n${build.errors}`).not.toEqual([]);
+      expect(
+        messages.filter((line) => new RegExp(languageCodePattern(language), 'u').test(line)),
+        `with ${name}, error messages that name the page and the language, ${language}`,
+      ).not.toEqual([]);
     }
   });
 });
