@@ -11,6 +11,15 @@
     {{ with site.Home.Params.hero }}<p class="title">{{ .title }}</p>{{ end }}
     {{ with .Params.contact }}<ul class="contact">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
     {{ with .Params.profile }}<p class="profile">{{ . }}</p>{{ end }}
+    {{ range .Params.experiences }}
+      {{ with site.GetPage .page }}
+      <article class="experience">
+        <h2>{{ .Title }}</h2>
+        <p class="role">{{ .Params.role }}</p>
+        <p class="years">{{ .Params.years }}</p>
+      </article>
+      {{ end }}
+    {{ end }}
   </main>
 </body>
 </html>
