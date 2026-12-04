@@ -1,6 +1,8 @@
 {{- /* Raises the build error for a page that the experience entries of a CV page cite twice, the CV page given as context. The complete CV and the condensed one both check it. */}}
 {{- $citedSoFar := slice }}
 {{- range partial "cv/cited-pages.html" . }}
-  {{- if in $citedSoFar . }}{{ errorf "cv: the CV page cites the same page twice (language: %s): %q" site.Language.Lang . }}{{ end }}
-  {{- $citedSoFar = $citedSoFar | append . }}
+  {{- /* A leading slash does not change the page reached. */}}
+  {{- $page := strings.TrimPrefix "/" . }}
+  {{- if in $citedSoFar $page }}{{ errorf "cv: the CV page cites the same page twice (language: %s): %q" site.Language.Lang $page }}{{ end }}
+  {{- $citedSoFar = $citedSoFar | append $page }}
 {{- end }}
