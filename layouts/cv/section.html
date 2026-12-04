@@ -11,7 +11,7 @@
         </div>
         {{ end }}{{ end }}
       </article>
-      {{ else }}{{ with site.GetPage .page }}
+      {{ else }}{{ $mission := site.GetPage .page }}{{ if not $mission }}{{ errorf "cv: the CV page cites a mission page that cannot be found (language: %s): %q. Possible causes: %s" site.Language.Lang .page (partial "page-not-found-causes.html") }}{{ end }}{{ with $mission }}
       <article class="experience">
         <h2>{{ .Title }}</h2>
         <p class="role">{{ .Params.role }}</p>
