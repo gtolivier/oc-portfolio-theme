@@ -1643,6 +1643,13 @@ export const SITE_WITH_CV_EXPERIENCES_AGAINST_THE_SECTION_ORDER = testSite('cv-e
    at /fr/cv/condensed.html and /en/cv/condensed.html. */
 export const SITE_WITH_A_CONDENSED_CV = testSite('condensed-cv');
 
+/* The example site's CV pages declare no [params.condensed]: this site replaces the French CV with the
+   one of tests/fixtures/condensed-cv-with-two-highlights/content, which asks for the theme's
+   `condensed` output format itself (outputs = ['html', 'condensed']), so that it also gets a condensed
+   version at /fr/cv/condensed.html, declares [params.condensed] highlights = 2 and cites the mission
+   'work/horloge-astronomique', whose page declares four params.cv.highlights. */
+export const SITE_WITH_A_CONDENSED_CV_OF_TWO_HIGHLIGHTS = testSite('condensed-cv-with-two-highlights');
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */

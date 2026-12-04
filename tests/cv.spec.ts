@@ -5,6 +5,7 @@ import {
   SITE_WITH_CV_EXPERIENCES_AGAINST_THE_SECTION_ORDER,
   SITE_WITH_ANOTHER_HERO,
   SITE_WITH_A_CONDENSED_CV,
+  SITE_WITH_A_CONDENSED_CV_OF_TWO_HIGHLIGHTS,
   buildSite,
   removeDirectory,
   serveSite,
@@ -710,6 +711,54 @@ test('the condensed CV of a CV page that declares no condensed highlights shows 
       for (const highlight of version.highlights) {
         await expect(body.getByText(highlight), `${version.address}: ${highlight}`).toHaveCount(0);
       }
+    }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('the condensed CV of a CV page that declares a number of condensed highlights shows only that many first highlights of the mission it cites, in order, within that mission', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/condensed-cv-with-two-highlights/content/cv/_index.md (see
+     SITE_WITH_A_CONDENSED_CV_OF_TWO_HIGHLIGHTS) is a French CV page that asks for the `condensed` output
+     format, declares [params.condensed] highlights = 2 and cites 'work/horloge-astronomique', whose
+     title and four params.cv.highlights come from exampleSite/content/work/horloge-astronomique/index.fr.md,
+     in the order declared there. */
+  const missionTitle = 'Horloge astronomique de l’atelier';
+  const shownHighlights = [
+    'Conçu le train d’engrenages qui corrige chaque jour l’équation du temps.',
+    'Taillé à la main la came en acier trempé et le rouage de lunaison.',
+  ];
+  const leftOutHighlights = [
+    'Gravé le disque de verre qui marque le lever du soleil à la latitude de l’atelier.',
+    'Formé l’équipe du musée au remontage et au réglage hebdomadaires de l’horloge.',
+  ];
+  const site = SITE_WITH_A_CONDENSED_CV_OF_TWO_HIGHLIGHTS;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/condensed.html`);
+    expect(response?.status()).toBe(200);
+    const body = page.locator('body');
+    /* Within that mission: one part holds the mission's title and its first two highlights, apart from
+       the name and the profile. */
+    let missionPart = body.locator('*').filter({ hasText: missionTitle });
+    for (const highlight of shownHighlights) {
+      missionPart = missionPart.filter({ hasText: highlight });
+    }
+    missionPart = missionPart.filter({ hasNotText: FRENCH_PROFILE }).filter({ hasNotText: 'Jean Exemple' });
+    await expect(missionPart.first()).toBeVisible();
+    for (const highlight of shownHighlights) {
+      await expect(missionPart.first().getByText(highlight, { exact: true }), highlight).toBeVisible();
+    }
+    /* In order: the second comes after the first. */
+    const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    await expect(missionPart.first()).toHaveText(new RegExp(shownHighlights.map(escape).join('[\\s\\S]*')));
+    /* Only those two: none of the last two highlights, visible or not. */
+    for (const highlight of leftOutHighlights) {
+      await expect(body.getByText(highlight), highlight).toHaveCount(0);
     }
   } finally {
     removeDirectory(siteDirectory);
