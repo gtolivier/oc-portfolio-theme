@@ -36,6 +36,13 @@
       {{ end }}{{ end }}
     {{ end }}
     {{ with site.Home.Params.background }}{{ with partial "background-education.html" . }}<ul class="education">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}{{ end }}
+    {{- /* The home page raises the build errors for badly written skill groups; here, anything that is not a list of tables with list items is skipped, so that no template error follows them. */}}
+    {{ with site.Home.Params.background }}{{ if reflect.IsMap . }}{{ with .skills }}{{ if reflect.IsSlice . }}{{ range . }}{{ if reflect.IsMap . }}
+    <div class="skills">
+      <h3>{{ .title }}</h3>
+      {{ with .items }}{{ if reflect.IsSlice . }}<ul>{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}{{ end }}
+    </div>
+    {{ end }}{{ end }}{{ end }}{{ end }}{{ end }}{{ end }}
   </main>
 </body>
 </html>
