@@ -88,6 +88,38 @@ test('the French CV page, /fr/cv/, shows each item of the stack of a mission it 
   }
 });
 
+test('the French CV page, /fr/cv/, shows the highlights of a mission it cites by its page, within that mission, in the order that page declares them', async ({
+  page,
+}) => {
+  /* params.experiences in exampleSite/content/cv/_index.fr.md cites 'work/horloge-astronomique'; its
+     title and params.cv.highlights come from exampleSite/content/work/horloge-astronomique/index.fr.md,
+     in the order declared there. */
+  const missionTitle = 'Horloge astronomique de l’atelier';
+  const highlights = [
+    'Conçu le train d’engrenages qui corrige chaque jour l’équation du temps.',
+    'Taillé à la main la came en acier trempé et le rouage de lunaison.',
+    'Gravé le disque de verre qui marque le lever du soleil à la latitude de l’atelier.',
+    'Formé l’équipe du musée au remontage et au réglage hebdomadaires de l’horloge.',
+  ];
+  const response = await page.goto('/fr/cv/');
+  expect(response?.status()).toBe(200);
+  const main = page.getByRole('main');
+  /* Within that mission: one part of the CV holds the mission's title and all its highlights, apart
+     from the name and the profile. */
+  let missionPart = main.locator('*').filter({ hasText: missionTitle });
+  for (const highlight of highlights) {
+    missionPart = missionPart.filter({ hasText: highlight });
+  }
+  missionPart = missionPart.filter({ hasNotText: FRENCH_PROFILE }).filter({ hasNotText: 'Jean Exemple' });
+  await expect(missionPart.first()).toBeVisible();
+  for (const highlight of highlights) {
+    await expect(missionPart.first().getByText(highlight, { exact: true }), highlight).toBeVisible();
+  }
+  /* In order: each highlight comes after the one declared before it. */
+  const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  await expect(missionPart.first()).toHaveText(new RegExp(highlights.map(escape).join('[\\s\\S]*')));
+});
+
 test('the French CV page, /fr/cv/, is a document of its own, made to be printed: no site header, menu, footer, contact section or theme script', async ({
   page,
 }) => {

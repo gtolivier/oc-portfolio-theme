@@ -14,6 +14,14 @@ description = 'Horloge murale qui affiche les phases de la lune, l’équation d
   mode = 'Régie'
   duration = '26 mois'
   stack = ['Laiton', 'Acier', 'Verre']
+
+[params.cv]
+  highlights = [
+    'Conçu le train d’engrenages qui corrige chaque jour l’équation du temps.',
+    'Taillé à la main la came en acier trempé et le rouage de lunaison.',
+    'Gravé le disque de verre qui marque le lever du soleil à la latitude de l’atelier.',
+    'Formé l’équipe du musée au remontage et au réglage hebdomadaires de l’horloge.',
+  ]
 +++
 
 ## Le besoin
