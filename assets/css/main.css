@@ -2186,11 +2186,7 @@ main {
   color: rgb(var(--color-ink-channels) / 0.88);
 }
 
-.work-body :is(p, li) a {
-  color: inherit;
-  text-decoration: underline;
-}
-
+.work-body :is(p, li) a,
 main > p a,
 main > :is(ul, ol) li a,
 .page-intro :is(p, li) a {
