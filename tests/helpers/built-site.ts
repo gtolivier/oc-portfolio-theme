@@ -1577,6 +1577,42 @@ export const SITE_WITH_ENGAGEMENTS_ONLY_AND_CONTACT = testSite('engagements-and-
    that the contact section comes right after the background. */
 export const SITE_WITH_BACKGROUND_AND_CONTACT_WITHOUT_PROJECTS = testSite('background-and-contact-without-work');
 
+/* The example site's work pages have no link in their body: this site adds the French project
+   page of tests/fixtures/links-in-the-body/content, "Carillon du beffroi", published at
+   /fr/realisations/carillon-beffroi/, whose body has a link in a paragraph, "la société d’histoire
+   locale", and one in a list item, "le cahier du dernier carillonneur". */
+export const SITE_WITH_LINKS_IN_A_WORK_BODY = testSite('links-in-the-body');
+
+/* The example site has no link written in the content shown on the ink: this site replaces the
+   French home page with the one of tests/fixtures/links-on-the-ink/content, without a hero,
+   clients, featured projects, background nor contact section, whose content has a link in a
+   paragraph, "le musée de l’horlogerie de Vallorbe", and one in a list item, "l’inventaire de
+   l’atelier". It adds a plain page, "Page avec liens", published at /fr/page-avec-liens/, whose
+   body has "l’association des amis du cadran" in a paragraph and "le catalogue du fournisseur"
+   in a list item, and a section without pages, carnet/, "Carnet d’atelier", published at
+   /fr/carnet/, whose intro has "les registres de la corporation" in a paragraph and "le journal
+   des réglages" in a list item. */
+export const SITE_WITH_LINKS_ON_THE_INK = testSite('links-on-the-ink');
+
+/* The example site has no blockquote nor footnote with a link in the content shown on the ink:
+   this site replaces the French home page with the one of
+   tests/fixtures/quotes-and-footnotes-on-the-ink/content, without a hero, clients, featured
+   projects, background nor contact section, whose content has a link in a paragraph of a
+   blockquote, "la revue des horlogers du Jura", and one in a footnote, "le répertoire des
+   régulateurs". It adds a plain page, "Page avec citation", published at
+   /fr/page-avec-citation/, whose body has "la chronique du village de Morbier" in a paragraph of
+   a blockquote and "le carnet de la sacristie" in a footnote. */
+export const SITE_WITH_QUOTES_AND_FOOTNOTES_ON_THE_INK = testSite('quotes-and-footnotes-on-the-ink');
+
+/* The example site has no list in a blockquote with a link in the content shown on the ink: this
+   site replaces the French home page with the one of
+   tests/fixtures/lists-in-quotes-on-the-ink/content, without a hero, clients, featured projects,
+   background nor contact section, whose content has a link in a list item of a blockquote, "le
+   registre des pendules de l’hospice". It adds a plain page, "Page avec liste citée", published at
+   /fr/page-avec-liste-citee/, whose body has "le livre de comptes de la fabrique" in a list item of
+   a blockquote. */
+export const SITE_WITH_LISTS_IN_QUOTES_ON_THE_INK = testSite('lists-in-quotes-on-the-ink');
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */
