@@ -2195,12 +2195,18 @@ main {
   color: rgb(var(--color-ink-channels) / 0.88);
 }
 
+/* A link written in the content: underlined in the colour of its text,
+   about as far below it as the accent underline it takes on hover and
+   keyboard focus (above), and no further than its line's descenders, so
+   that the underline stays clear of the line below. */
 .work-body :is(p, li) a,
 main > p a,
 main > :is(ul, ol) li a,
 .page-intro :is(p, li) a {
   color: inherit;
   text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
 }
 
 .work-body :is(ul, ol) {
