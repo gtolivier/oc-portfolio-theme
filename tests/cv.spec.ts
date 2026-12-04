@@ -14,6 +14,8 @@ import {
   SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_NOT_FOUND,
   SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_TWICE,
   SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_AS_A_MISSION,
+  SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_UNDER_TWO_SPELLINGS,
+  SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_UNDER_TWO_SPELLINGS,
   SITE_WITH_A_FRENCH_CV_CITING_AN_EXCLUDED_MISSION,
   SITE_WITH_AN_ENGLISH_CV_CITING_AN_EXCLUDED_FORFAIT_CLIENT,
   SITE_WITH_A_FRENCH_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_LINE,
@@ -984,6 +986,39 @@ test.describe('CV content errors: build failure', () => {
       {
         name: 'an English CV citing a forfait client as a mission',
         site: SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_AS_A_MISSION,
+        page: 'work/restauration-pendule',
+        language: 'en',
+      },
+    ];
+    for (const buildErrorCase of cases) {
+      expectBuildToFailNamingPageAndLanguage(buildErrorCase, "the CV page's language");
+    }
+  });
+
+  test('a CV page that cites the same page twice, once with a leading slash and once without, makes the site build fail with an error message that names that page and the CV page’s language, for a French and for an English CV', () => {
+    /* tests/fixtures/cv-citing-a-mission-under-two-spellings/content/cv/_index.md (see
+       SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_UNDER_TWO_SPELLINGS), a French CV page, cites the
+       mission 'work/horloge-astronomique', then again as '/work/horloge-astronomique', and
+       tests/fixtures/english-cv-citing-a-client-under-two-spellings/content/cv/_index.en.md (see
+       SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_UNDER_TWO_SPELLINGS), an English one, cites
+       '/work/restauration-pendule' as a forfait client, then 'work/restauration-pendule' as a
+       mission. Both spellings reach the same page, so the CV would show the same experience twice:
+       the build must fail as for a page cited twice under the same spelling (see the test above).
+       The message may name the page under either spelling: the page is looked for without its
+       leading slash, which matches both. The slash sits on the second citation in one case and on
+       the first in the other, on a mission in one and on a forfait client in the other, so that a
+       check that only drops the slash of one of them does not pass, and in both languages, so that
+       a message naming a language written in the template does not pass. */
+    const cases = [
+      {
+        name: 'a French CV citing a mission, then the same mission with a leading slash',
+        site: SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_UNDER_TWO_SPELLINGS,
+        page: 'work/horloge-astronomique',
+        language: 'fr',
+      },
+      {
+        name: 'an English CV citing a forfait client with a leading slash, then the same page as a mission',
+        site: SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_UNDER_TWO_SPELLINGS,
         page: 'work/restauration-pendule',
         language: 'en',
       },
