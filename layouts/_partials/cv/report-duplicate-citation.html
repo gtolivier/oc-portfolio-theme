@@ -1,0 +1,10 @@
+{{- /* Raises the build error for a page that the experience entries of a CV page cite twice, the CV page given as context: a mission entry cites its page, a forfait block the pages of its clients. The complete CV and the condensed one both check it. */}}
+{{- $citedSoFar := slice }}
+{{- range .Params.experiences }}
+  {{- $citedPages := slice }}
+  {{- if .page }}{{ $citedPages = slice .page }}{{ else }}{{ $citedPages = .clients | default slice }}{{ end }}
+  {{- range $citedPages }}
+    {{- if in $citedSoFar . }}{{ errorf "cv: the CV page cites the same page twice (language: %s): %q" site.Language.Lang . }}{{ end }}
+    {{- $citedSoFar = $citedSoFar | append . }}
+  {{- end }}
+{{- end }}
