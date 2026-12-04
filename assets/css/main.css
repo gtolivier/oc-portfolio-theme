@@ -2219,7 +2219,10 @@ main > .footnotes li a,
 }
 
 /* On hover and keyboard focus, the same underline thickens and takes the
-   accent colour, as every link's does, without moving the text. */
+   accent colour, as every link's does, without moving the text. On
+   keyboard focus, the browser's focus outline is drawn over it: the
+   outline is the cue there, and this rule keeps focus and hover alike
+   wherever the outline sits further away. */
 @media (hover: hover) {
   .work-body :is(p, li) a:hover,
   main > p a:hover,
