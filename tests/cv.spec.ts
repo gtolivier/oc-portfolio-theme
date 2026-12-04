@@ -11,6 +11,22 @@ test('the French CV page, /fr/cv/, shows the profile its front matter declares',
   await expect(page.getByRole('main').getByText(FRENCH_PROFILE, { exact: true })).toBeVisible();
 });
 
+test('the French CV page, /fr/cv/, opens with the author name as its main heading, followed by the professional title of the French home page hero', async ({
+  page,
+}) => {
+  const response = await page.goto('/fr/cv/');
+  expect(response?.status()).toBe(200);
+  const main = page.getByRole('main');
+  /* The name comes from params.author in exampleSite/hugo.toml, the title from the front matter of
+     exampleSite/content/_index.fr.md, [params.hero] block, title key. DOM text, as written there. */
+  const mainHeading = main.getByRole('heading', { level: 1 });
+  await expect(mainHeading).toHaveCount(1);
+  await expect(mainHeading).toHaveText(/^\s*Jean Exemple/);
+  await expect(main.getByText('Horloger indépendant', { exact: true })).toBeVisible();
+  /* Followed by: the title comes right after the name, before the rest of the CV. */
+  await expect(main).toHaveText(/^\s*Jean Exemple\s*Horloger indépendant/);
+});
+
 test('the French CV page, /fr/cv/, is a document of its own, made to be printed: no site header, menu, footer, contact section or theme script', async ({
   page,
 }) => {
