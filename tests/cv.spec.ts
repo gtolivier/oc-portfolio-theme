@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { SITE_WITH_A_FORFAIT_BLOCK_ON_THE_CV, buildSite, removeDirectory, serveSite } from './helpers/built-site';
 
 /* The example site's CV: the section page content/cv/_index.fr.md, whose profile is the text of its
    front matter's params.profile. */
@@ -118,6 +119,46 @@ test('the French CV page, /fr/cv/, shows the highlights of a mission it cites by
   /* In order: each highlight comes after the one declared before it. */
   const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   await expect(missionPart.first()).toHaveText(new RegExp(highlights.map(escape).join('[\\s\\S]*')));
+});
+
+test('the French CV page, /fr/cv/, shows a forfait block with the title, years and intro it declares for it, together, apart from the mission it cites by its page', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/cv-with-forfait/content/cv/_index.md (see SITE_WITH_A_FORFAIT_BLOCK_ON_THE_CV)
+     declares in params.experiences, after the cited mission 'work/horloge-astronomique', an entry
+     without page: a forfait block, whose title, years and intro are written in the CV page itself. */
+  const forfait = {
+    title: 'Restaurations au forfait pour des particuliers',
+    years: '2019 – 2025',
+    intro:
+      'Pendules de cheminée, régulateurs et montres de poche de famille, restaurés pour leurs propriétaires à un prix fixé d’avance, du démontage complet au réglage final.',
+  };
+  const citedMissionTitle = 'Horloge astronomique de l’atelier';
+  const site = SITE_WITH_A_FORFAIT_BLOCK_ON_THE_CV;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/`);
+    expect(response?.status()).toBe(200);
+    const main = page.getByRole('main');
+    /* Together, as one block of the CV: one part holds all three, apart from the cited mission, the
+       name and the profile. */
+    const forfaitPart = main
+      .locator('*')
+      .filter({ hasText: forfait.title })
+      .filter({ hasText: forfait.years })
+      .filter({ hasText: forfait.intro })
+      .filter({ hasNotText: citedMissionTitle })
+      .filter({ hasNotText: FRENCH_PROFILE })
+      .filter({ hasNotText: 'Jean Exemple' });
+    await expect(forfaitPart.first()).toBeVisible();
+    for (const [what, text] of Object.entries(forfait)) {
+      await expect(forfaitPart.first().getByText(text, { exact: true }), what).toBeVisible();
+    }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
 });
 
 test('the French CV page, /fr/cv/, is a document of its own, made to be printed: no site header, menu, footer, contact section or theme script', async ({

@@ -1613,6 +1613,12 @@ export const SITE_WITH_QUOTES_AND_FOOTNOTES_ON_THE_INK = testSite('quotes-and-fo
    a blockquote. */
 export const SITE_WITH_LISTS_IN_QUOTES_ON_THE_INK = testSite('lists-in-quotes-on-the-ink');
 
+/* The example site's French CV cites a single mission by its page: this site replaces that CV with
+   the one of tests/fixtures/cv-with-forfait/content, which cites the same mission,
+   'work/horloge-astronomique', then declares a forfait block, an entry without page whose title,
+   years and intro the CV page writes itself. */
+export const SITE_WITH_A_FORFAIT_BLOCK_ON_THE_CV = testSite('cv-with-forfait');
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */
