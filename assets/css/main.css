@@ -512,7 +512,11 @@ h1 {
   :is(.engagement, .project) h3 a:hover,
   .work-hero .work-back-link:hover,
   .not-found-home-link:hover,
-  .work-links a:hover {
+  .work-links a:hover,
+  .work-body :is(p, li) a:hover,
+  main > p a:hover,
+  main > :is(ul, ol) li a:hover,
+  .page-intro :is(p, li) a:hover {
     text-decoration: underline;
     text-decoration-color: var(--color-accent);
     text-underline-offset: 5px;
@@ -523,7 +527,11 @@ h1 {
 :is(.engagement, .project) h3 a:focus-visible,
 .work-hero .work-back-link:focus-visible,
 .not-found-home-link:focus-visible,
-.work-links a:focus-visible {
+.work-links a:focus-visible,
+.work-body :is(p, li) a:focus-visible,
+main > p a:focus-visible,
+main > :is(ul, ol) li a:focus-visible,
+.page-intro :is(p, li) a:focus-visible {
   text-decoration: underline;
   text-decoration-color: var(--color-accent);
   text-underline-offset: 5px;
