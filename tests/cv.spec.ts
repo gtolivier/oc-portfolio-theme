@@ -10,6 +10,8 @@ import {
   SITE_WITH_A_CONDENSED_CV_OF_TEN_HIGHLIGHTS,
   SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_NOT_FOUND,
   SITE_WITH_AN_ENGLISH_CV_CITING_A_MISSION_NOT_FOUND,
+  SITE_WITH_A_FRENCH_CV_CITING_A_FORFAIT_CLIENT_NOT_FOUND,
+  SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_NOT_FOUND,
   buildSite,
   languageCodePattern,
   removeDirectory,
@@ -935,6 +937,44 @@ test.describe('CV content errors: build failure', () => {
         name: 'an English CV',
         site: SITE_WITH_AN_ENGLISH_CV_CITING_A_MISSION_NOT_FOUND,
         page: 'work/imaginary-missing-mission',
+        language: 'en',
+      },
+    ];
+    for (const { name, site, page, language } of cases) {
+      const build = tryToBuildSite(site);
+      expect(build.succeeded, `with ${name}, the site build should fail`).toBe(false);
+      const messages = build.errors.split('\n').filter((line) => line.includes(page));
+      expect(messages, `with ${name}, error messages that name the page, in:\n${build.errors}`).not.toEqual([]);
+      expect(
+        messages.filter((line) => new RegExp(languageCodePattern(language), 'u').test(line)),
+        `with ${name}, error messages that name the page and the CV page's language, ${language}`,
+      ).not.toEqual([]);
+    }
+  });
+
+  test('a CV page whose forfait block cites a client page that cannot be found makes the site build fail with an error message that names that page and the CV page’s language, for a French and for an English CV', () => {
+    /* tests/fixtures/cv-citing-a-missing-forfait-client/content/cv/_index.md (see
+       SITE_WITH_A_FRENCH_CV_CITING_A_FORFAIT_CLIENT_NOT_FOUND), a French CV page, and
+       tests/fixtures/english-cv-citing-a-missing-forfait-client/content/cv/_index.en.md (see
+       SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_NOT_FOUND), an English one, each declare a
+       forfait block whose clients are the existing engagement 'work/restauration-pendule', then a page
+       that does not exist: 'work/client-fictif-introuvable' and 'work/imaginary-missing-client'.
+       Rather than a forfait block silently missing a client, the person building the site must get
+       a failure whose message names, on one same line, the page that cannot be found and the
+       language it was looked for in, by its code (fr, en), as for a mission page that cannot be
+       found (see the test above). Both languages, so that a message naming a language written in
+       the template does not pass. */
+    const cases = [
+      {
+        name: 'a French CV',
+        site: SITE_WITH_A_FRENCH_CV_CITING_A_FORFAIT_CLIENT_NOT_FOUND,
+        page: 'work/client-fictif-introuvable',
+        language: 'fr',
+      },
+      {
+        name: 'an English CV',
+        site: SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_NOT_FOUND,
+        page: 'work/imaginary-missing-client',
         language: 'en',
       },
     ];

@@ -1670,6 +1670,20 @@ export const SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_NOT_FOUND = testSite('cv-cit
    'work/horloge-astronomique', then 'work/imaginary-missing-mission', a page that does not exist. */
 export const SITE_WITH_AN_ENGLISH_CV_CITING_A_MISSION_NOT_FOUND = testSite('english-cv-citing-a-missing-mission');
 
+/* The example site's French CV only cites forfait client pages that exist: this site replaces it
+   with the one of tests/fixtures/cv-citing-a-missing-forfait-client/content, whose forfait block
+   cites the engagement 'work/restauration-pendule', then 'work/client-fictif-introuvable', a page
+   that does not exist. */
+export const SITE_WITH_A_FRENCH_CV_CITING_A_FORFAIT_CLIENT_NOT_FOUND = testSite('cv-citing-a-missing-forfait-client');
+
+/* The same for the English CV: this site replaces it with the one of
+   tests/fixtures/english-cv-citing-a-missing-forfait-client/content, whose forfait block cites the
+   engagement 'work/restauration-pendule', then 'work/imaginary-missing-client', a page that does not
+   exist. */
+export const SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_NOT_FOUND = testSite(
+  'english-cv-citing-a-missing-forfait-client',
+);
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */
