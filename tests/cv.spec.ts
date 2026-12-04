@@ -41,6 +41,30 @@ test('the French CV page, /fr/cv/, opens with the author name as its main headin
   await expect(main).toHaveText(/^\s*Jean Exemple\s*Horloger indépendant/);
 });
 
+test('the French CV page, /fr/cv/, shows a mission it cites by its page with the title, role and years of that page, together', async ({
+  page,
+}) => {
+  /* params.experiences in exampleSite/content/cv/_index.fr.md cites 'work/horloge-astronomique'; its
+     title, params.role and params.years come from exampleSite/content/work/horloge-astronomique/index.fr.md. */
+  const mission = { title: 'Horloge astronomique de l’atelier', role: 'Horloger principal', years: '2016 – 2018' };
+  const response = await page.goto('/fr/cv/');
+  expect(response?.status()).toBe(200);
+  const main = page.getByRole('main');
+  /* Together: one part of the CV holds all three, apart from the name and the profile, rather than
+     the page as a whole gathering them from different places. */
+  const missionPart = main
+    .locator('*')
+    .filter({ hasText: mission.title })
+    .filter({ hasText: mission.role })
+    .filter({ hasText: mission.years })
+    .filter({ hasNotText: FRENCH_PROFILE })
+    .filter({ hasNotText: 'Jean Exemple' });
+  await expect(missionPart.first()).toBeVisible();
+  for (const [what, text] of Object.entries(mission)) {
+    await expect(missionPart.first().getByText(text, { exact: true }), what).toBeVisible();
+  }
+});
+
 test('the French CV page, /fr/cv/, is a document of its own, made to be printed: no site header, menu, footer, contact section or theme script', async ({
   page,
 }) => {
