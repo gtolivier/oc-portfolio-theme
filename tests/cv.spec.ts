@@ -315,6 +315,27 @@ test('the French CV page, /fr/cv/, shows all its experiences, missions and forfa
   }
 });
 
+test('the French CV page, /fr/cv/, shows the education entries of the French home page’s background, in the order the home page declares them', async ({
+  page,
+}) => {
+  /* The CV declares no education of its own: the entries come from the front matter of
+     exampleSite/content/_index.fr.md, [params.background] block, education key, in the order declared
+     there, the list the home page's section "Parcours" already shows. */
+  const educationEntries = [
+    'CFC d’horloger rhabilleur — École d’horlogerie de Porrentruy, 2001',
+    'Brevet de restaurateur de pendules — Lycée Victor-Bérard, Morez, 2003',
+  ];
+  const response = await page.goto('/fr/cv/');
+  expect(response?.status()).toBe(200);
+  const main = page.getByRole('main');
+  for (const entry of educationEntries) {
+    await expect(main.getByText(entry, { exact: true }), entry).toBeVisible();
+  }
+  /* In order: each entry comes after the one declared before it. */
+  const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  await expect(main).toHaveText(new RegExp(educationEntries.map(escape).join('[\\s\\S]*')));
+});
+
 test('the French CV page, /fr/cv/, is a document of its own, made to be printed: no site header, menu, footer, contact section or theme script', async ({
   page,
 }) => {
