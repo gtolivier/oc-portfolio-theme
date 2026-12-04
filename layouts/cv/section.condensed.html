@@ -4,9 +4,7 @@
     {{ range .Params.experiences }}
       {{ if not .page }}
       <article class="experience forfait">
-        <h2>{{ .title }}</h2>
-        <p class="years">{{ .years }}</p>
-        <p class="intro">{{ .intro }}</p>
+        {{ partial "cv/forfait-heading.html" . }}
         {{ range .clients }}{{ with site.GetPage . }}
         <div class="client">
           <h3>{{ .Title }}</h3>
