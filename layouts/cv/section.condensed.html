@@ -13,10 +13,7 @@
       </article>
       {{ else }}{{ with partial "cv/mission.html" .page }}
       <article class="experience">
-        <h2>{{ .Title }}</h2>
-        <p class="role">{{ .Params.role }}</p>
-        <p class="years">{{ .Params.years }}</p>
-        {{ with .Params.stack }}<ul class="stack">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
+        {{ partial "cv/mission-heading.html" . }}
         {{ with .Params.cv }}{{ with .highlights }}<ul class="highlights">{{ range first $condensedHighlights . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}{{ end }}
       </article>
       {{ end }}{{ end }}

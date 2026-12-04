@@ -1,4 +1,4 @@
-{{- /* Raises the build error for an engagement page that the CV page, given as context, neither cites nor excludes with [params.cv] exclude = true. */}}
+{{- /* Raises the build error for an engagement page of the work section that the CV page, given as context, neither cites nor excludes with [params.cv] exclude = true. */}}
 {{- $cited := slice }}
 {{- range partial "cv/cited-pages.html" . }}
   {{- with site.GetPage . }}{{ $cited = $cited | append .Path }}{{ end }}
