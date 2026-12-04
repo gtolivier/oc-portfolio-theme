@@ -825,3 +825,79 @@ test('the condensed CV shows as many first highlights of the mission as its CV p
     }
   }
 });
+
+test('the condensed CV shows a forfait block with its title, years and intro, then only its clients’ titles, in the order the CV page declares them, without their CV lines or stacks', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/condensed-cv (see SITE_WITH_A_CONDENSED_CV) gives the CV section the `condensed`
+     output format; the French CV page itself is still the example site's,
+     exampleSite/content/cv/_index.fr.md, whose params.experiences declare, after the cited mission
+     'work/horloge-astronomique', a forfait block whose title, years and intro are written in the CV page
+     itself and whose clients are 'work/restauration-pendule' and 'work/regulateur-noyer'; each client's
+     title, params.cv.line and params.stack come from its page, exampleSite/content/work/<client>.fr.md,
+     and the complete CV shows them all. */
+  const forfait = {
+    title: 'Restaurations au forfait pour des particuliers',
+    years: '2019 – 2025',
+    intro:
+      'Pendules de cheminée, régulateurs et montres de poche de famille, restaurés pour leurs propriétaires à un prix fixé d’avance, du démontage complet au réglage final.',
+  };
+  const clients = [
+    {
+      title: 'Restauration d’une pendule de cheminée',
+      line: 'Remis en marche une pendule Empire en bronze doré, de la sonnerie à la suspension du balancier.',
+      stack: ['Bronze doré', 'Laiton', 'Soie'],
+    },
+    {
+      title: 'Régulateur de parquet en noyer',
+      line: 'Sculpté une caisse de régulateur en noyer massif et réglé son balancier compensé pour une famille.',
+      stack: ['Noyer', 'Invar', 'Laiton'],
+    },
+  ];
+  const citedMissionTitle = 'Horloge astronomique de l’atelier';
+  const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const site = SITE_WITH_A_CONDENSED_CV;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/condensed.html`);
+    expect(response?.status()).toBe(200);
+    const body = page.locator('body');
+    /* The forfait block, together: one part holds its title, years, intro and both clients' titles,
+       apart from the cited mission, the name and the profile. */
+    let forfaitPart = body
+      .locator('*')
+      .filter({ hasText: forfait.title })
+      .filter({ hasText: forfait.years })
+      .filter({ hasText: forfait.intro });
+    for (const client of clients) {
+      forfaitPart = forfaitPart.filter({ hasText: client.title });
+    }
+    forfaitPart = forfaitPart
+      .filter({ hasNotText: citedMissionTitle })
+      .filter({ hasNotText: FRENCH_PROFILE })
+      .filter({ hasNotText: 'Jean Exemple' });
+    await expect(forfaitPart.first()).toBeVisible();
+    for (const [what, text] of Object.entries(forfait)) {
+      await expect(forfaitPart.first().getByText(text, { exact: true }), what).toBeVisible();
+    }
+    for (const client of clients) {
+      await expect(forfaitPart.first().getByText(client.title, { exact: true }), client.title).toBeVisible();
+    }
+    /* The intro, then the clients in the CV page's order. */
+    await expect(forfaitPart.first()).toHaveText(
+      new RegExp([forfait.intro, ...clients.map((client) => client.title)].map(escape).join('[\\s\\S]*')),
+    );
+    /* Their titles only: none of their CV lines anywhere, visible or not, and none of their stacks'
+       items within the forfait block. */
+    for (const client of clients) {
+      await expect(body.getByText(client.line), client.line).toHaveCount(0);
+      for (const item of client.stack) {
+        await expect(forfaitPart.first().getByText(item, { exact: true }), `${client.title}: ${item}`).toHaveCount(0);
+      }
+    }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
