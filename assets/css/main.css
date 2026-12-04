@@ -506,9 +506,9 @@ h1 {
   border-bottom: var(--header-link-underline-width) solid transparent;
 }
 
-/* The accent underline of a hovered header link, which the footer's home
-   link, the projects' titles, a project page's links and the error page's
-   home link take too, also on keyboard focus. The links written in the
+/* The accent underline of a header link, on hover and on keyboard focus,
+   which the footer's home link, the projects' titles, a project page's
+   links and the error page's home link take too. The links written in the
    content, already underlined, thicken theirs and give it the same
    colour (below). */
 @media (hover: hover) {
@@ -525,6 +525,7 @@ h1 {
   }
 }
 
+.site-header nav a:not([aria-current]):focus-visible,
 .site-footer .home-link:focus-visible,
 :is(.engagement, .project) h3 a:focus-visible,
 .work-hero .work-back-link:focus-visible,
