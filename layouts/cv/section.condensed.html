@@ -2,7 +2,18 @@
     {{ $condensedHighlights := 0 }}
     {{ with .Params.condensed }}{{ with .highlights }}{{ $condensedHighlights = . }}{{ end }}{{ end }}
     {{ range .Params.experiences }}
-      {{ if .page }}{{ with site.GetPage .page }}
+      {{ if not .page }}
+      <article class="experience forfait">
+        <h2>{{ .title }}</h2>
+        <p class="years">{{ .years }}</p>
+        <p class="intro">{{ .intro }}</p>
+        {{ range .clients }}{{ with site.GetPage . }}
+        <div class="client">
+          <h3>{{ .Title }}</h3>
+        </div>
+        {{ end }}{{ end }}
+      </article>
+      {{ else }}{{ with site.GetPage .page }}
       <article class="experience">
         <h2>{{ .Title }}</h2>
         <p class="role">{{ .Params.role }}</p>
