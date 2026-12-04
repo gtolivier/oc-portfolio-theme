@@ -1577,6 +1577,12 @@ export const SITE_WITH_ENGAGEMENTS_ONLY_AND_CONTACT = testSite('engagements-and-
    that the contact section comes right after the background. */
 export const SITE_WITH_BACKGROUND_AND_CONTACT_WITHOUT_PROJECTS = testSite('background-and-contact-without-work');
 
+/* The example site's work pages have no link in their body: this site adds the French project
+   page of tests/fixtures/links-in-the-body/content, "Carillon du beffroi", published at
+   /fr/realisations/carillon-beffroi/, whose body has a link in a paragraph, "la société d’histoire
+   locale", and one in a list item, "le cahier du dernier carillonneur". */
+export const SITE_WITH_LINKS_IN_A_WORK_BODY = testSite('links-in-the-body');
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */
