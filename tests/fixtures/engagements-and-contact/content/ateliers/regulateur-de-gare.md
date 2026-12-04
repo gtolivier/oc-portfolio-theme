@@ -8,4 +8,7 @@ description = 'Restauration d’un régulateur de salle des pas perdus : balanci
   mode = 'Régie'
   duration = '5 mois'
   stack = ['Laiton', 'Émail']
+
+[params.cv]
+  exclude = true
 +++

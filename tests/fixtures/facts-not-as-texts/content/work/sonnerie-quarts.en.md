@@ -12,4 +12,7 @@ description = 'The quarter chimes of the town hall clock brought back into worki
   mode = 'Fixed-price'
   format = 3
   stack = ['Cast iron', 'Brass']
+
+[params.cv]
+  exclude = true
 +++

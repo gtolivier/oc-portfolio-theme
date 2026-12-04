@@ -9,4 +9,7 @@ weight = 30
   years = '2020'
   mode = 'Forfait'
   duration = '3 mois'
+
+[params.cv]
+  exclude = true
 +++

@@ -12,4 +12,7 @@ description = 'The worn anchor escapement of the notary’s office clock replace
   mode = false
   format = 'Workshop'
   stack = ['Steel', 'Brass']
+
+[params.cv]
+  exclude = true
 +++

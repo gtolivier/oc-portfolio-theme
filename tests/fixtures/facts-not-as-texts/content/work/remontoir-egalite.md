@@ -12,4 +12,7 @@ description = 'Ajout d’un remontoir d’égalité au régulateur de l’observ
   mode = 'Régie'
   format = 'Atelier'
   stack = ['Acier', 'Laiton']
+
+[params.cv]
+  exclude = true
 +++

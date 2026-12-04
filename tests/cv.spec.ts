@@ -18,6 +18,8 @@ import {
   SITE_WITH_AN_ENGLISH_CV_CITING_AN_EXCLUDED_FORFAIT_CLIENT,
   SITE_WITH_A_FRENCH_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_LINE,
   SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_LINE,
+  SITE_WITH_A_FRENCH_ENGAGEMENT_LEFT_OFF_THE_CV,
+  SITE_WITH_AN_ENGLISH_ENGAGEMENT_LEFT_OFF_THE_CV,
   buildSite,
   languageCodePattern,
   removeDirectory,
@@ -1119,6 +1121,64 @@ test.describe('CV content errors: build failure', () => {
         messages.filter((line) => new RegExp(languageCodePattern(language), 'u').test(line)),
         `with ${name}, error messages that name the page and the CV page's language, ${language}`,
       ).not.toEqual([]);
+    }
+  });
+
+  test('an engagement page that the CV page neither cites nor excludes makes the site build fail with an error message that names that page and the language, while the cited engagements, the excluded ones and the project pages are not named, for a French and for an English CV', () => {
+    /* tests/fixtures/cv-leaving-out-an-engagement/content (see
+       SITE_WITH_A_FRENCH_ENGAGEMENT_LEFT_OFF_THE_CV) adds the French engagement
+       'work/horloge-de-mairie', and tests/fixtures/english-cv-leaving-out-an-engagement/content (see
+       SITE_WITH_AN_ENGLISH_ENGAGEMENT_LEFT_OFF_THE_CV) the English engagement
+       'work/horloge-de-phare', each in its language only, that the example site's CV page of that
+       language, kept as it is, does not cite, and that declare no [params.cv] exclude. Every page
+       those CV pages cite exists, once, and is valid, so the left-out engagement alone can make the
+       build fail. An engagement is a client's work the CV must account for: rather than a CV
+       silently missing one, the person building the site must get a failure whose message names, on
+       one same line, the page, as a CV page would cite it, by its path in the content folder
+       ('work/…'), and the language, by its code (fr, en), as for a page that cannot be found (see the
+       tests above). The other pages of each site must not be named: the engagements the CV cites,
+       'work/horloge-astronomique' as a mission and 'work/restauration-pendule' as a forfait client,
+       the engagement 'work/pendule-de-salon', which the CV does not cite but which declares
+       [params.cv] exclude = true, and the project pages, 'work/regulateur-noyer', cited as a forfait
+       client, and 'work/montre-grande-complication', not cited at all, which a CV may leave out. Both
+       languages, each with a page in that language only, so that a check of a single language, or a
+       message naming a language written in the template, does not pass. */
+    const pagesNotReported = [
+      'work/horloge-astronomique',
+      'work/restauration-pendule',
+      'work/pendule-de-salon',
+      'work/regulateur-noyer',
+      'work/montre-grande-complication',
+    ];
+    const cases = [
+      {
+        name: 'a French engagement left off the French CV',
+        site: SITE_WITH_A_FRENCH_ENGAGEMENT_LEFT_OFF_THE_CV,
+        page: 'work/horloge-de-mairie',
+        language: 'fr',
+      },
+      {
+        name: 'an English engagement left off the English CV',
+        site: SITE_WITH_AN_ENGLISH_ENGAGEMENT_LEFT_OFF_THE_CV,
+        page: 'work/horloge-de-phare',
+        language: 'en',
+      },
+    ];
+    for (const { name, site, page, language } of cases) {
+      const build = tryToBuildSite(site);
+      expect(build.succeeded, `with ${name}, the site build should fail`).toBe(false);
+      const messages = build.errors.split('\n').filter((line) => line.includes(page));
+      expect(messages, `with ${name}, error messages that name the page, in:\n${build.errors}`).not.toEqual([]);
+      expect(
+        messages.filter((line) => new RegExp(languageCodePattern(language), 'u').test(line)),
+        `with ${name}, error messages that name the page and the language, ${language}`,
+      ).not.toEqual([]);
+      for (const other of pagesNotReported) {
+        expect(
+          build.errors.split('\n').filter((line) => line.includes(other)),
+          `with ${name}, error messages that name ${other}, which must not be reported`,
+        ).toEqual([]);
+      }
     }
   });
 });
