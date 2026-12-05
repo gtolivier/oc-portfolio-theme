@@ -47,6 +47,7 @@ import {
   SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_BOOLEAN,
   SITE_WITH_A_KEY_FIGURE_SINCE_A_BOOLEAN,
   SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_TABLE,
+  SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_TIME_OF_DAY,
   SITE_WITH_A_KEY_FIGURE_SINCE_A_LIST,
   SITE_WITH_A_BIRTH_DATE_ON_A_DAY_THAT_DOES_NOT_EXIST,
   SITE_WITH_A_KEY_FIGURE_SINCE_A_DAY_THAT_DOES_NOT_EXIST,
@@ -2111,5 +2112,28 @@ test.describe('CV content errors: build failure', () => {
         `with ${name} given as ${shape}, no template execution error should follow the error message`,
       ).not.toMatch(TEMPLATE_EXECUTION_ERROR);
     }
+  });
+
+  test('a birthDate param given as a time of day without a date makes the site build fail with the error message of a date not written YYYY-MM-DD, without a template execution error after it', () => {
+    /* SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_TIME_OF_DAY gives params.birthDate as 07:32:00, without
+       quotes (see tests/fixtures/born-at-a-time-of-day/hugo.toml), which TOML reads as a local time
+       of day, with no date: neither a text, a number, a boolean, a table, a list nor a date. Rather
+       than a failure in Go's date-parsing jargon, the person building the site must get, as for a
+       date given as a table, a failure whose message names, on one same line, the param and the
+       format expected, YYYY-MM-DD, and no Go template execution error that would follow it and bury
+       it in technical jargon. */
+    const build = tryToBuildSite(SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_TIME_OF_DAY);
+    expect(build.succeeded, 'with birthDate given as a time of day, the site build should fail').toBe(false);
+    const messages = build.errors
+      .split('\n')
+      .filter((line) => /\bbirthDate\b/.test(line) && line.includes('YYYY-MM-DD'));
+    expect(
+      messages,
+      `with birthDate given as a time of day, error messages that name birthDate and YYYY-MM-DD, in:\n${build.errors}`,
+    ).not.toEqual([]);
+    expect(
+      build.errors,
+      'with birthDate given as a time of day, no template execution error should follow the error message',
+    ).not.toMatch(TEMPLATE_EXECUTION_ERROR);
   });
 });

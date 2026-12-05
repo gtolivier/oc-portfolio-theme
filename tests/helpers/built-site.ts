@@ -2093,6 +2093,13 @@ export const SITE_WITH_A_KEY_FIGURE_SINCE_A_BOOLEAN = testSite('years-counted-fr
    error-message assertion looks for. */
 export const SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_TABLE = testSite('born-on-a-table-of-fields');
 
+/* The example site declares its author's birth date written YYYY-MM-DD, 1980-03-15 (see
+   exampleSite/hugo.toml): this site gives a time of day instead, 07:32:00, written without quotes,
+   which TOML reads as a local time, with no date (see tests/fixtures/born-at-a-time-of-day/hugo.toml);
+   its CV pages are still the example site's. Its folder name avoids the param's name and the
+   format, which the error-message assertion looks for. */
+export const SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_TIME_OF_DAY = testSite('born-at-a-time-of-day');
+
 /* This site replaces the example site's French home page with
    tests/fixtures/years-counted-from-a-one-item-list/content/_index.md, without a hero, clients nor
    projects, whose background declares a fictional wood turner's two key figures, the second of
