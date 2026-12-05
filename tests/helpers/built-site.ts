@@ -2085,6 +2085,16 @@ export const SITE_BUILT_THE_DAY_BEFORE_THE_AUTHORS_BIRTHDAY = exampleSiteBuiltAt
   '2027-03-14T12:00:00+01:00',
 );
 
+/* The example site's French CV declares a single free contact line: this site replaces it with the one
+   of tests/fixtures/cv-with-several-contact-lines/content, the example site's with three free contact
+   lines, 'Permis B', 'Atelier sur rendez-vous' and 'Exempleville-sur-Doubs (Jura)', in that order,
+   which no sorting gives. It is built on the 47th birthday of the author, born on 1980-03-15 (see
+   SITE_BUILT_ON_THE_AUTHORS_BIRTHDAY), at noon, far enough from midnight that no time zone moves it to
+   another day; its phone number, e-mail address and website are still the example site's. */
+export const SITE_WITH_SEVERAL_CONTACT_LINES_ON_THE_CV = testSite('cv-with-several-contact-lines', {
+  clock: '2027-03-15T12:00:00+01:00',
+});
+
 /* The example site declares the start of its author's career, 2004-09-01, in its careerStartDate
    param (see exampleSite/hugo.toml): this site is the example site as it is, built
    on the 23rd anniversary of that start, at noon, far enough from midnight that no time zone moves

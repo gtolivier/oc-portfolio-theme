@@ -15,6 +15,7 @@ import {
   SITE_WITH_BIRTH_AND_CAREER_START_DATES_LEFT_NULL_IN_YAML,
   SITE_BUILT_ON_THE_AUTHORS_BIRTHDAY,
   SITE_BUILT_THE_DAY_BEFORE_THE_AUTHORS_BIRTHDAY,
+  SITE_WITH_SEVERAL_CONTACT_LINES_ON_THE_CV,
   SITE_BUILT_ON_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START,
   SITE_BUILT_THE_DAY_BEFORE_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START,
   SITE_BUILT_ON_THE_FIRST_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START,
@@ -243,6 +244,36 @@ test('built the day before the author’s birthday, the French CV page shows the
     const contactList = contactListHolding(page.getByRole('main'), contactLines);
     await expect(contactList).toHaveCount(1);
     await expect(contactList.getByRole('listitem').filter({ hasText: /\bans\b/ })).toHaveText(['46 ans']);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('a French CV whose front matter declares several contact lines shows them in the order declared, after the age and before the phone number, the e-mail address and the website', async ({
+  page,
+  context,
+}) => {
+  /* SITE_WITH_SEVERAL_CONTACT_LINES_ON_THE_CV replaces the French CV with one whose params.contact
+     declares three free lines, in an order no sorting gives, and is built on the 47th birthday of the
+     author born on 1980-03-15 (params.birthDate in exampleSite/hugo.toml); the phone number, the
+     e-mail address and the website come from params.phone, params.email and params.website there. */
+  const site = SITE_WITH_SEVERAL_CONTACT_LINES_ON_THE_CV;
+  const contactLines = ['Permis B', 'Atelier sur rendez-vous', 'Exempleville-sur-Doubs (Jura)'];
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/`);
+    expect(response?.status()).toBe(200);
+    const contactList = contactListHolding(page.getByRole('main'), contactLines);
+    await expect(contactList).toHaveCount(1);
+    /* Every free line, in the order declared, between the age and the site's coordinates. */
+    await expect(contactList.getByRole('listitem')).toHaveText([
+      '47 ans',
+      ...contactLines,
+      '+33 1 99 00 12 34',
+      'jean@example.org',
+      'atelier.jean-exemple.example',
+    ]);
   } finally {
     removeDirectory(siteDirectory);
   }
