@@ -128,7 +128,7 @@
     {{- $stats := partial "param-list-or-empty.html" (dict "params" $background "key" "stats" "error" $statsNotTablesError) }}
     {{- range $index, $stat := $stats }}
     {{- if not (reflect.IsMap $stat) }}{{ errorf $statsNotTablesError }}{{ $stats = slice }}
-    {{- else if and (not $stat.since) (not (findRE `^\s*\d` (printf "%v" $stat.value))) }}{{ errorf "background: key figure %d must start with a whole number" (add $index 1) }}{{ $stats = slice }}
+    {{- else if and (not $stat.since) (not (findRE `^(u?int|float|bool)` (printf "%T" $stat.since))) (not (findRE `^\s*\d` (printf "%v" $stat.value))) }}{{ errorf "background: key figure %d must start with a whole number" (add $index 1) }}{{ $stats = slice }}
     {{- else if partial "is-badly-written-date.html" $stat.since }}{{ errorf "background: key figure %d: since %v is not a date written YYYY-MM-DD (language: %s)" (add $index 1) $stat.since $lang }}{{ $stats = slice }}{{ end }}
     {{- end }}
     {{- with $stats }}
