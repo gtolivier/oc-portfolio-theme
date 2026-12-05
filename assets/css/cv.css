@@ -84,8 +84,22 @@ h1 {
   color: var(--cv-text-muted);
 }
 
-/* The phone and e-mail links read like the other contact lines: only their
-   underline tells them apart. */
+/* Two lines, in the list's order: the situation (age, free contact lines),
+   then the coordinates (phone, e-mail, website). An empty item as wide as the
+   list breaks the line between them, only when both are there; each line may
+   still wrap on a narrow screen. */
+.contact:has(> li:not(.coordinate)):has(> .coordinate)::after {
+  content: '';
+  flex-basis: 100%;
+  order: 1;
+}
+
+.contact .coordinate {
+  order: 2;
+}
+
+/* The phone, e-mail and website links read like the other contact lines:
+   only their underline tells them apart. */
 .contact a {
   color: inherit;
   text-underline-offset: 0.2em;
