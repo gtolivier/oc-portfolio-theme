@@ -116,14 +116,14 @@
   {{- $background := .Params.background | default dict }}
   {{- $hasBackground := false }}
   {{- if reflect.IsMap $background }}
-  {{- range slice "stats" "intro" "education" "skills" }}
+  {{- range slice "stats" "intro" "paragraphs" "education" "skills" }}
   {{- if or (index $background .) (partial "is-blank-param.html" (dict "params" $background "key" .)) }}{{ $hasBackground = true }}{{ end }}
   {{- end }}
   {{- end }}
   {{- if $hasBackground }}
   <section class="background" aria-labelledby="background-heading">
     <h2 id="background-heading">{{ i18n "background" }}</h2>
-    {{- /* errorf does not stop the template: after an error, the part at fault (key figures, intro, education or skill groups) is empty, so that no template execution error buries the message. */}}
+    {{- /* errorf does not stop the template: after an error, the part at fault (key figures, intro, paragraphs, education or skill groups) is empty, so that no template execution error buries the message. */}}
     {{- $statsNotTablesError := printf "background: the key figures must be written as a list of tables, [[params.background.stats]], with double brackets (language: %s)" $lang }}
     {{- $stats := partial "param-list-or-empty.html" (dict "params" $background "key" "stats" "error" $statsNotTablesError) }}
     {{- range $index, $stat := $stats }}
@@ -142,9 +142,13 @@
     {{- end }}
     {{- $intro := partial "text-list-or-empty.html" (dict "params" $background "key" "intro" "error" (printf "background: the intro must be a list (language: %s)" $lang) "entryError" "background: the intro lines must be texts") }}
     {{- with $intro }}
-    <p class="background-intro">
+    <p>
       {{- partial "lines.html" . -}}
     </p>
+    {{- end }}
+    {{- $paragraphs := partial "text-list-or-empty.html" (dict "params" $background "key" "paragraphs" "error" (printf "background: the paragraphs must be a list (language: %s)" $lang) "entryError" "background: the paragraphs must be texts") }}
+    {{- range $paragraphs }}
+    <p>{{ . }}</p>
     {{- end }}
     {{- $education := partial "background-education.html" $background }}
     {{- with $education }}

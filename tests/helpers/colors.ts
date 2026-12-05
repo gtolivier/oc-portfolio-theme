@@ -50,6 +50,14 @@ export function backgroundChain(element: Locator): Promise<string[]> {
   });
 }
 
+/* An element's text color, as computed, and its contrast ratio with the opaque background its
+   ancestors give it, the color painted over that background. */
+export async function textContrast(element: Locator): Promise<{ color: string; ratio: number }> {
+  const color = await element.evaluate((el) => getComputedStyle(el).color);
+  const background = effectiveBackground(await backgroundChain(element));
+  return { color, ratio: contrastRatio(paintOver(color, background), background) };
+}
+
 /* Relative luminance of an opaque color, as WCAG defines it: from 0 (black) to 1 (white). */
 export function relativeLuminance({ red, green, blue }: Rgb): number {
   const [r, g, b] = [red, green, blue].map((value) => {

@@ -87,7 +87,7 @@ import {
   tryToBuildSite,
 } from './helpers/built-site';
 import { clientBandBox, clientList } from './helpers/clients';
-import { colorComponents, contrastRatio } from './helpers/colors';
+import { colorComponents, contrastRatio, textContrast } from './helpers/colors';
 import { stopClockBeforeLoad } from './helpers/clock';
 import { blockRequests, fontFilesUrl, holdRequests, themeScriptUrl } from './helpers/held-requests';
 import { heroRegion } from './helpers/hero';
@@ -416,6 +416,17 @@ test('on the French home page, the hero displays the stack on one line, entries 
      block, stack key (a list of strings: 'Laiton', 'Acier', 'Rubis', 'Émail'). They are
      displayed in one piece, separated by a middle dot surrounded by spaces. */
   await expect(main.getByText('Laiton · Acier · Rubis · Émail', { exact: true })).toBeVisible();
+});
+
+test('on the French home page, the hero’s stack contrasts at least 4.5:1 with the ink background behind it', async ({
+  page,
+}) => {
+  await page.goto('/fr/');
+  const stack = heroRegion(page).getByText('Laiton · Acier · Rubis · Émail', { exact: true });
+  await expect(stack).toBeVisible();
+  /* WCAG AA for normal text: 4.5:1. */
+  const { color, ratio } = await textContrast(stack);
+  expect(ratio, `contrast of the stack (${color}) with what is behind it`).toBeGreaterThanOrEqual(4.5);
 });
 
 test('on the French home page, the first hero button, "Voir les réalisations", leads to the French Réalisations page', async ({

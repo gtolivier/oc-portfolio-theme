@@ -3,6 +3,8 @@ import {
   SITE_WITHOUT_HERO,
   SITE_WITH_ANOTHER_BACKGROUND,
   SITE_WITH_A_SKILLS_ONLY_BACKGROUND,
+  SITE_WITH_BACKGROUND_PARAGRAPHS,
+  SITE_WITH_BACKGROUND_PARAGRAPHS_AND_OTHER_PARTS,
   SITE_WITH_A_BACKGROUND_WITHOUT_SKILLS,
   SITE_WITH_AN_EMPTY_BACKGROUND,
   SITE_WITH_LONG_BACKGROUND_WORDS,
@@ -18,7 +20,11 @@ import {
   SITE_WITH_EDUCATION_AS_A_LIST_OF_TABLES,
   SITE_WITH_A_BACKGROUND_INTRO_AS_A_TEXT,
   SITE_WITH_A_BACKGROUND_INTRO_AS_A_LIST_OF_TABLES,
+  SITE_WITH_BACKGROUND_PARAGRAPHS_AS_A_TEXT,
+  SITE_WITH_A_BACKGROUND_PARAGRAPH_AS_A_TABLE,
+  SITE_WITH_A_BACKGROUND_PARAGRAPH_AS_A_NUMBER,
   SITE_WITH_BACKGROUND_PARTS_AS_EMPTY_VALUES,
+  SITE_WITH_BACKGROUND_PARAGRAPHS_AS_EMPTY_VALUES,
   SITE_WITH_SKILL_GROUP_ITEMS_AS_EMPTY_VALUES,
   SITE_WITH_AN_ENGLISH_HOME_WITH_BACKGROUND_PARTS_NOT_AS_LISTS,
   TEMPLATE_EXECUTION_ERROR,
@@ -1022,6 +1028,15 @@ async function unionBox(...locators: Locator[]): Promise<Box> {
   };
 }
 
+/* The box of a skill group of the section, in the viewport's coordinates: its heading, found by
+   its title, and its list, found by its first item. */
+async function skillGroupBox(section: Locator, title: string, firstItem: string): Promise<Box> {
+  return unionBox(
+    section.getByRole('heading', { level: 3, name: title, exact: true }),
+    section.getByRole('list').filter({ has: section.page().getByRole('listitem').filter({ hasText: firstItem }) }),
+  );
+}
+
 /* The boxes of the parts of the example site's French background section, in the viewport's
    coordinates: the key figures, the intro, the education entries and each skill group. */
 async function backgroundPartBoxes(
@@ -1039,16 +1054,8 @@ async function backgroundPartBoxes(
   const education = await unionBox(
     section.getByRole('list').filter({ has: page.getByRole('listitem').filter({ hasText: EDUCATION_ENTRIES[0] }) }),
   );
-  /* Each skill group: its heading and its list. */
   const groups: Box[] = [];
-  for (const { title, items } of SKILL_GROUPS) {
-    groups.push(
-      await unionBox(
-        section.getByRole('heading', { level: 3, name: title, exact: true }),
-        section.getByRole('list').filter({ has: page.getByRole('listitem').filter({ hasText: items[0] }) }),
-      ),
-    );
-  }
+  for (const { title, items } of SKILL_GROUPS) groups.push(await skillGroupBox(section, title, items[0]));
   return { figures, intro, education, groups };
 }
 
@@ -1419,21 +1426,298 @@ test.describe('home page of another site, with a background of skill groups only
     const section = backgroundSection(page);
     await expect(section).toBeVisible();
     const heading = await unionBox(section.getByRole('heading', { level: 2 }));
-    /* Each skill group: its heading and its list. */
     const groups: Box[] = [];
-    for (const { title, items } of SKILLS_ONLY_GROUPS) {
-      groups.push(
-        await unionBox(
-          section.getByRole('heading', { level: 3, name: title, exact: true }),
-          section.getByRole('list').filter({ has: page.getByRole('listitem').filter({ hasText: items[0] }) }),
-        ),
-      );
-    }
+    for (const { title, items } of SKILLS_ONLY_GROUPS) groups.push(await skillGroupBox(section, title, items[0]));
     const groupsLeft = Math.min(...groups.map((box) => box.left));
     expect(
       Math.abs(groupsLeft - heading.left),
       `left edge of the skill groups (${groupsLeft} px) against the left edge of the section heading (${heading.left} px)`,
     ).toBeLessThanOrEqual(1);
+  });
+});
+
+/* The paragraphs tests/fixtures/background-paragraphs/content/_index.md declares for its
+   background (paragraphs key: a list of texts, one per paragraph), in the order its front matter
+   lists them: a weaver's, of two long sentences each, so that each paragraph wraps on several
+   lines even on a desktop, and nothing else in its background. */
+const BACKGROUND_PARAGRAPHS = [
+  'Tisserande formée aux métiers à bras dans un atelier fictif des Cévennes, où les métiers anciens tournaient encore du matin au soir, entre les bobines de soie grège et les cartons de motifs jaunis. J’ai appris le tissage de la soie auprès d’une maîtresse d’atelier patiente, qui m’a fait reprendre chaque lisière jusqu’à ce qu’elle tombe parfaitement droite.',
+  'Installée à mon compte depuis 2012, je tisse des étoffes d’ameublement pour des fauteuils, des rideaux et des tentures, dans des laines, des lins et des soies que je choisis avec soin. Chaque pièce part d’un échantillon dessiné avec le client, puis tissé sur un petit métier d’essai avant de monter la chaîne définitive sur le grand métier.',
+  'Je restaure aussi des tapisseries anciennes confiées par des musées, des châteaux et des particuliers, parfois rongées par les mites ou décolorées par des siècles de lumière. Les fils manquants sont teints à la main pour retrouver la nuance d’origine, puis repris point par point, sans jamais effacer les traces honnêtes du temps.',
+];
+
+/* The paragraphs tests/fixtures/background-paragraphs/content/_index.en.md declares for its
+   background, in order: the same weaver's, two English paragraphs whose texts differ from the
+   French ones. */
+const ENGLISH_BACKGROUND_PARAGRAPHS = [
+  'Weaver trained on hand looms in a fictional mountain workshop. I learned to weave linen before moving on to wool.',
+  'I now weave rugs to order, each one dyed with plants gathered in the valley.',
+];
+
+/* A line of text on screen: the vertical extent of its glyph boxes, in px. */
+type TextLine = { top: number; bottom: number };
+
+/* The lines of text an element shows, top to bottom, whatever the markup inside it: the boxes of
+   its text, merged when they overlap vertically. */
+async function textLines(element: Locator): Promise<TextLine[]> {
+  return element.evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const boxes = Array.from(range.getClientRects())
+      .filter((box) => box.width > 0 && box.height > 0)
+      .sort((a, b) => a.top - b.top);
+    const found: TextLine[] = [];
+    for (const box of boxes) {
+      const last = found[found.length - 1];
+      if (last && box.top < last.bottom) last.bottom = Math.max(last.bottom, box.bottom);
+      else found.push({ top: box.top, bottom: box.bottom });
+    }
+    return found;
+  });
+}
+
+test.describe('home page of another site, with a background told in paragraphs', () => {
+  let siteDirectory: string;
+  test.beforeAll(() => {
+    siteDirectory = buildSite(SITE_WITH_BACKGROUND_PARAGRAPHS);
+  });
+  test.afterAll(() => {
+    removeDirectory(siteDirectory);
+  });
+
+  test('on the French home page of another site whose background declares paragraphs, the section "Parcours" shows each entry as its own paragraph, in order', async ({
+    page,
+    context,
+  }) => {
+    await serveSite(context, SITE_WITH_BACKGROUND_PARAGRAPHS, siteDirectory);
+    await page.goto(`${SITE_WITH_BACKGROUND_PARAGRAPHS.origin}/fr/`);
+    const section = backgroundSection(page);
+    await expect(section).toBeVisible();
+    /* As many paragraphs as entries, each holding exactly its own entry, in the order declared:
+       the background declares nothing else that would show as a paragraph. */
+    const paragraphs = section.getByRole('paragraph');
+    await expect(paragraphs, 'paragraphs of the section').toHaveText(BACKGROUND_PARAGRAPHS);
+    for (const paragraph of await paragraphs.all()) {
+      await expect(paragraph).toBeVisible();
+    }
+  });
+
+  test('on the French home page of another site whose background declares only paragraphs, the section "Parcours" shows them, with no empty slot for key figures, intro lines, education entries or skill groups', async ({
+    page,
+    context,
+  }) => {
+    await serveSite(context, SITE_WITH_BACKGROUND_PARAGRAPHS, siteDirectory);
+    await page.goto(`${SITE_WITH_BACKGROUND_PARAGRAPHS.origin}/fr/`);
+    const section = backgroundSection(page);
+    await expect(section).toBeVisible();
+    await expect(section.getByRole('paragraph'), 'paragraphs of the section').toHaveCount(BACKGROUND_PARAGRAPHS.length);
+    /* No empty slot an assistive technology would announce: no term or definition of a key figure,
+       no list of education entries or of skill items, and no skill group heading. */
+    await expect(section.getByRole('term'), 'terms of the section').toHaveCount(0);
+    await expect(section.getByRole('definition'), 'definitions of the section').toHaveCount(0);
+    await expect(section.getByRole('list'), 'lists of the section').toHaveCount(0);
+    await expect(section.getByRole('heading', { level: 3 }), 'group headings of the section').toHaveCount(0);
+    /* No empty slot a visitor would see: every element of the section that takes room on screen
+       is the section heading or a paragraph, holds one of them or sits inside one of them. */
+    const filled = [
+      ...(await section.getByRole('heading', { level: 2 }).elementHandles()),
+      ...(await section.getByRole('paragraph').elementHandles()),
+    ];
+    const strayElements = await section.evaluate(
+      (root, parts) =>
+        Array.from(root.querySelectorAll('*'))
+          .filter((element) => {
+            const box = element.getBoundingClientRect();
+            return box.width > 0 && box.height > 0;
+          })
+          .filter((element) => !parts.some((part) => part.contains(element) || element.contains(part)))
+          .map((element) => element.outerHTML),
+      filled,
+    );
+    expect(strayElements, 'elements of the section taking room on screen outside its heading and paragraphs').toEqual(
+      [],
+    );
+  });
+
+  test('on the French home page of another site whose background declares paragraphs, two consecutive paragraphs of the section "Parcours" are set apart by a visible space, larger than the space between two lines inside a paragraph', async ({
+    page,
+    context,
+  }) => {
+    await serveSite(context, SITE_WITH_BACKGROUND_PARAGRAPHS, siteDirectory);
+    await page.goto(`${SITE_WITH_BACKGROUND_PARAGRAPHS.origin}/fr/`);
+    await page.evaluate(() => document.fonts.ready);
+    const section = backgroundSection(page);
+    await expect(section).toBeVisible();
+    const paragraphs = section.getByRole('paragraph');
+    await expect(paragraphs, 'paragraphs of the section').toHaveCount(BACKGROUND_PARAGRAPHS.length);
+    const lines: TextLine[][] = [];
+    for (const paragraph of await paragraphs.all()) lines.push(await textLines(paragraph));
+    /* Each paragraph wraps, so that the space between two of its lines can be measured. */
+    lines.forEach((paragraphLines, index) =>
+      expect(paragraphLines.length, `lines of paragraph ${index + 1}`).toBeGreaterThanOrEqual(2),
+    );
+    /* The largest space between the text of a line and that of the next, inside a paragraph. */
+    const lineSpace = Math.max(
+      ...lines.flatMap((paragraphLines) =>
+        paragraphLines.slice(1).map((line, index) => line.top - paragraphLines[index].bottom),
+      ),
+    );
+    /* Between the last line of a paragraph and the first of the next: more than that, by more than
+       a rounding pixel. */
+    for (let index = 1; index < lines.length; index++) {
+      const paragraphSpace = lines[index][0].top - lines[index - 1][lines[index - 1].length - 1].bottom;
+      expect(
+        paragraphSpace,
+        `space between paragraphs ${index} and ${index + 1} (${paragraphSpace} px) against the space between two lines inside a paragraph (${lineSpace} px)`,
+      ).toBeGreaterThan(lineSpace + 1);
+    }
+  });
+
+  test.describe('without JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('without JavaScript, on the English home page of another site whose background declares paragraphs, the section "Background" shows the English paragraphs that page declares, each as its own paragraph, in order', async ({
+      page,
+      context,
+    }) => {
+      await serveSite(context, SITE_WITH_BACKGROUND_PARAGRAPHS, siteDirectory);
+      await page.goto(`${SITE_WITH_BACKGROUND_PARAGRAPHS.origin}/en/`);
+      const section = backgroundSection(page, 'Background');
+      await expect(section).toBeVisible();
+      /* The English page's own paragraphs, not the French ones: two of them where the French page
+         declares three. */
+      const paragraphs = section.getByRole('paragraph');
+      await expect(paragraphs, 'paragraphs of the section').toHaveText(ENGLISH_BACKGROUND_PARAGRAPHS);
+      for (const paragraph of await paragraphs.all()) {
+        await expect(paragraph).toBeVisible();
+      }
+    });
+  });
+});
+
+/* The starts of the paragraphs tests/fixtures/background-paragraphs-with-other-parts/content/_index.md
+   declares for its background, in order: a clockmaker's three paragraphs, the second holding a web
+   address, a single word, without a hyphen nor a space, wider than a phone. The fixture declares no
+   intro lines: the section's only paragraphs are those. */
+const PARAGRAPH_STARTS_ALONG_OTHER_PARTS = [
+  'Horlogère formée dans un atelier fictif',
+  'Chaque restauration est documentée',
+  'Je travaille aujourd’hui pour des musées',
+];
+
+test.describe('home page of another site, with a background told in paragraphs along with its other parts', () => {
+  let siteDirectory: string;
+  test.beforeAll(() => {
+    siteDirectory = buildSite(SITE_WITH_BACKGROUND_PARAGRAPHS_AND_OTHER_PARTS);
+  });
+  test.afterAll(() => {
+    removeDirectory(siteDirectory);
+  });
+
+  test('on a phone, in the section "Parcours" of a home page whose background declares paragraphs along with key figures, education entries and skill groups, the paragraphs end above the first skill group, in the same column, and the page does not scroll horizontally, even when a paragraph holds a word wider than the screen', async ({
+    page,
+    context,
+  }) => {
+    await serveSite(context, SITE_WITH_BACKGROUND_PARAGRAPHS_AND_OTHER_PARTS, siteDirectory);
+    await page.setViewportSize(PHONE);
+    await page.goto(`${SITE_WITH_BACKGROUND_PARAGRAPHS_AND_OTHER_PARTS.origin}/fr/`);
+    await page.evaluate(() => document.fonts.ready);
+    const section = backgroundSection(page);
+    await expect(section).toBeVisible();
+    await expect(section.getByRole('paragraph'), 'paragraphs of the section').toHaveCount(
+      PARAGRAPH_STARTS_ALONG_OTHER_PARTS.length,
+    );
+    const firstGroup = await skillGroupBox(section, 'Mouvements', 'Pendules comtoises');
+    for (const start of PARAGRAPH_STARTS_ALONG_OTHER_PARTS) {
+      const name = `the paragraph starting "${start}"`;
+      const box = await unionBox(section.getByRole('paragraph').filter({ hasText: start }));
+      expect
+        .soft(box.bottom, `bottom of ${name} against the top of the first skill group (${firstGroup.top} px)`)
+        .toBeLessThanOrEqual(firstGroup.top + 1);
+      expect
+        .soft(
+          Math.abs(box.left - firstGroup.left),
+          `${name}: left edge ${box.left} px against the first skill group's left edge ${firstGroup.left} px`,
+        )
+        .toBeLessThanOrEqual(1);
+    }
+    const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect.soft(pageWidth, 'width of the page content').toBeLessThanOrEqual(PHONE.width);
+  });
+
+  test('on a wide window, in the section "Parcours" of a home page whose background declares paragraphs along with key figures, education entries and skill groups, the paragraphs sit in the left column with the key figures and the education entries, left of every skill group, and the left column’s parts follow each other with the same space between any two of them, however tall the skill groups', async ({
+    page,
+    context,
+  }) => {
+    await serveSite(context, SITE_WITH_BACKGROUND_PARAGRAPHS_AND_OTHER_PARTS, siteDirectory);
+    await page.setViewportSize(WIDE_WINDOW);
+    await page.goto(`${SITE_WITH_BACKGROUND_PARAGRAPHS_AND_OTHER_PARTS.origin}/fr/`);
+    await page.evaluate(() => document.fonts.ready);
+    const section = backgroundSection(page);
+    await expect(section).toBeVisible();
+    /* tests/fixtures/background-paragraphs-with-other-parts/content/_index.md declares two key
+       figures, three paragraphs, two education entries and six skill groups of eight items each:
+       the left column's parts, top to bottom, are the key figures, the paragraphs in order, then
+       the education entries. */
+    const skillGroups = [
+      { title: 'Mouvements', firstItem: 'Pendules comtoises' },
+      { title: 'Automates', firstItem: 'Cames' },
+      { title: 'Cadrans', firstItem: 'Émail à chaud' },
+      { title: 'Boîtiers', firstItem: 'Caisses de comtoises' },
+      { title: 'Atelier', firstItem: 'Tour d’horloger' },
+      { title: 'Transmission', firstItem: 'Stages d’initiation' },
+    ];
+    await expect(section.getByRole('paragraph'), 'paragraphs of the section').toHaveCount(
+      PARAGRAPH_STARTS_ALONG_OTHER_PARTS.length,
+    );
+    /* The key figures: every value and label shown. */
+    const figures = await unionBox(section.getByRole('term'), section.getByRole('definition'));
+    const paragraphs: Box[] = [];
+    for (const start of PARAGRAPH_STARTS_ALONG_OTHER_PARTS) {
+      paragraphs.push(await unionBox(section.getByRole('paragraph').filter({ hasText: start })));
+    }
+    const education = await unionBox(
+      section.getByRole('list').filter({
+        has: page.getByRole('listitem').filter({ hasText: 'Diplôme des métiers d’art en horlogerie' }),
+      }),
+    );
+    const groups: Box[] = [];
+    for (const { title, firstItem } of skillGroups) groups.push(await skillGroupBox(section, title, firstItem));
+    const leftColumn: [string, Box][] = [
+      ['the key figures', figures],
+      ...PARAGRAPH_STARTS_ALONG_OTHER_PARTS.map((start, index): [string, Box] => [
+        `the paragraph starting "${start}"`,
+        paragraphs[index],
+      ]),
+      ['the education entries', education],
+    ];
+    /* The left column: each of its parts ends before the left edge of every skill group. */
+    const groupsLeft = Math.min(...groups.map((box) => box.left));
+    for (const [name, box] of leftColumn) {
+      expect
+        .soft(box.right, `right edge of ${name} against the left edge of the skill groups (${groupsLeft} px)`)
+        .toBeLessThanOrEqual(groupsLeft + 1);
+    }
+    /* The skill groups make the right column taller than the left one would be on its own: they
+       end below the left column's last paragraph. */
+    const groupsBottom = Math.max(...groups.map((box) => box.bottom));
+    const [lastParagraphName, lastParagraph] = leftColumn[PARAGRAPH_STARTS_ALONG_OTHER_PARTS.length];
+    expect(groupsBottom, `bottom of the skill groups against the bottom of ${lastParagraphName}`).toBeGreaterThan(
+      lastParagraph.bottom,
+    );
+    /* Regular spacing: the space between two consecutive parts of the left column is the space
+       between the key figures and the first paragraph, within a rounding pixel, so that no part is
+       pushed down by the skill groups' height. */
+    const space = (index: number) => leftColumn[index][1].top - leftColumn[index - 1][1].bottom;
+    const firstSpace = space(1);
+    for (let index = 2; index < leftColumn.length; index++) {
+      expect
+        .soft(
+          Math.abs(space(index) - firstSpace),
+          `space between ${leftColumn[index - 1][0]} and ${leftColumn[index][0]} (${space(index)} px) against the space between the key figures and the first paragraph (${firstSpace} px)`,
+        )
+        .toBeLessThanOrEqual(1);
+    }
   });
 });
 
@@ -1896,6 +2180,56 @@ test.describe('background content errors: build failure', () => {
     );
   });
 
+  test('a home page whose paragraphs are written as a text rather than a list makes the site build fail, with an error message that says the paragraphs must be a list and names the home page’s language, for a French home page and an English one, without a template execution error after it', () => {
+    /* tests/fixtures/story-as-text/content writes the paragraphs of its French and its English
+       home pages each as a single text rather than a list: ranging over a text in a Go template may
+       raise an execution error, or none, and the section would show anything but the paragraphs.
+       Rather than that, the person building the site must get, for each home page, an error
+       message that says, on its own line, that the paragraphs must be a list and names that home
+       page's language by its code, as the intro's and the education's messages do, whatever the
+       rest of the wording, and no Go template execution error that would follow it and bury it in
+       technical jargon. A French home page and an English one, so that a language written in the
+       template does not pass. */
+    const build = tryToBuildSite(SITE_WITH_BACKGROUND_PARAGRAPHS_AS_A_TEXT);
+    expect(build.succeeded, 'the site build should fail').toBe(false);
+    const messages = backgroundMessages(build.errors).filter((line) => /\bparagraphs\b.*\blist\b/.test(line));
+    for (const language of ['fr', 'en']) {
+      expect(
+        messages.filter((line) => new RegExp(languageCodePattern(language), 'u').test(line)),
+        `an error message saying the paragraphs must be a list that names the home page's language, ${language}, in:\n${build.errors}`,
+      ).toHaveLength(1);
+    }
+    expect(build.errors, 'no template execution error should follow the error messages').not.toMatch(
+      TEMPLATE_EXECUTION_ERROR,
+    );
+  });
+
+  test('a home page whose paragraphs hold an entry that is not a text (a table or a number) makes the site build fail, with an error message that says the paragraphs must be texts, without a template execution error after it', () => {
+    /* tests/fixtures/story-with-a-record/content/_index.md and
+       tests/fixtures/story-with-a-count/content/_index.md each write their paragraphs as a list
+       whose first entry is a text and whose second is not: a table, written inline, in the first,
+       and a number, 2014, in the second. The section would show the table's raw printout, or the
+       bare number, as a paragraph. Rather than that, the person building the site must get, for
+       each, an error message that says, on its own line, that the paragraphs must be texts,
+       whatever the rest of the wording, and no Go template execution error that would follow it
+       and bury it in technical jargon. A table and a number, so that rejecting only one kind of
+       value does not pass; the bad entry second, so that checking only the first does not. */
+    const cases = [
+      { name: 'a paragraph written as a table', site: SITE_WITH_A_BACKGROUND_PARAGRAPH_AS_A_TABLE },
+      { name: 'a paragraph written as a number', site: SITE_WITH_A_BACKGROUND_PARAGRAPH_AS_A_NUMBER },
+    ];
+    for (const { name, site } of cases) {
+      const build = tryToBuildSite(site);
+      expect(build.succeeded, `with ${name}, the site build should fail`).toBe(false);
+      expect(build.errors, `with ${name}, the error message should say the paragraphs must be texts`).toMatch(
+        /\bbackground:.*\bparagraphs\b.*\btexts?\b/,
+      );
+      expect(build.errors, `with ${name}, no template execution error should follow the error message`).not.toMatch(
+        TEMPLATE_EXECUTION_ERROR,
+      );
+    }
+  });
+
   test("a home page whose key figures, intro, education and skill groups are written as empty values ('', false, 0) makes the site build fail with, for each of them, the error message it gets when it is not written as a list, without a template execution error after them", () => {
     /* tests/fixtures/blank-background-values declares stats = '', intro = false, education = 0
        and skills = false in its background: empty values written where lists belong. Unlike a
@@ -1930,6 +2264,37 @@ test.describe('background content errors: build failure', () => {
     expect(
       backgroundMessages(build.errors).sort(),
       `with every part written as an empty value, the error message of each part not written as a list, in:\n${build.errors}`,
+    ).toEqual(expectedMessages.sort());
+    expect(build.errors, 'no template execution error should follow the error messages').not.toMatch(
+      TEMPLATE_EXECUTION_ERROR,
+    );
+  });
+
+  test("a home page whose paragraphs are written as an empty value ('', false) makes the site build fail with the error message the paragraphs get when they are not written as a list, naming the home page's language, for a French home page and an English one, without a template execution error after it", () => {
+    /* tests/fixtures/blank-story/content declares paragraphs = '' on its French home page and
+       paragraphs = false on its English one, its background's only part: empty values written
+       where a list belongs. Unlike a background that leaves the paragraphs out or writes them as an
+       empty list, this is a content mistake: rather than paragraphs that quietly disappear, the
+       person building the site must get, for each home page, the failure the paragraphs get when
+       they are not written as a list, with the same message, the very line it gets, whatever its
+       wording: the one tests/fixtures/story-as-text raises for its French and its English home
+       pages, whose paragraphs are written as texts, each naming its home page's language. Two
+       background error messages then, one per home page, and no Go template execution error that
+       would follow them and bury them in technical jargon. One home page per empty value, '' and
+       false, so that rejecting only one of them does not pass; a French and an English one, so
+       that a language written in the template does not pass either. */
+    const reference = tryToBuildSite(SITE_WITH_BACKGROUND_PARAGRAPHS_AS_A_TEXT);
+    expect(reference.succeeded, 'with paragraphs written as texts, the site build should fail').toBe(false);
+    const expectedMessages = backgroundMessages(reference.errors);
+    expect(
+      expectedMessages,
+      `with paragraphs written as texts, one background error message per home page, in:\n${reference.errors}`,
+    ).toHaveLength(2);
+    const build = tryToBuildSite(SITE_WITH_BACKGROUND_PARAGRAPHS_AS_EMPTY_VALUES);
+    expect(build.succeeded, 'with paragraphs written as empty values, the site build should fail').toBe(false);
+    expect(
+      backgroundMessages(build.errors).sort(),
+      `with paragraphs written as empty values, the error message of paragraphs not written as a list, for each home page, in:\n${build.errors}`,
     ).toEqual(expectedMessages.sort());
     expect(build.errors, 'no template execution error should follow the error messages').not.toMatch(
       TEMPLATE_EXECUTION_ERROR,

@@ -253,7 +253,7 @@ h1 {
   margin-top: 20px;
   /* The buttons' margin alone sets the space below the stack. */
   margin-bottom: 0;
-  color: var(--color-accent);
+  color: var(--color-accent-light);
 }
 
 .hero-actions {
@@ -701,7 +701,7 @@ tick-field > canvas {
   font-family: var(--font-mono);
   font-size: 17px;
   letter-spacing: 0.06em;
-  color: var(--color-accent);
+  color: var(--color-accent-light);
   white-space: nowrap;
 }
 
@@ -864,7 +864,7 @@ tick-field > canvas {
      focus keeps the browser's own outline. */
   @media (hover: hover) {
     .clients.is-scrolling .clients-pause:hover {
-      color: var(--color-accent);
+      color: var(--color-accent-light);
     }
   }
 
@@ -965,7 +965,8 @@ main {
   --section-number-color: var(--color-accent);
   /* From the heading to the first part. */
   --background-heading-space: 40px;
-  /* Between the key figures, the intro and the education. */
+  /* Between the key figures, the intro, the paragraphs and the education, and
+     between two paragraphs. */
   --background-part-gap: 36px;
   /* Above the skill groups on a phone, and between two groups. */
   --background-skills-gap: 40px;
@@ -1051,7 +1052,8 @@ main {
   }
 }
 
-.background-intro {
+/* The intro and the paragraphs share one typography. */
+.background > p {
   overflow-wrap: anywhere;
   font-size: 16px;
   line-height: 1.65;
@@ -1123,16 +1125,22 @@ main {
   gap: 10px;
 }
 
-/* From 768 px, two columns: the figures, the intro and the education on the
-   left, the skill groups on the right, two per row. The groups span every
-   row of the left column and the last row, which takes any height they need
-   beyond it: the left column's parts keep their spacing. */
+/* From 768 px, two columns: the figures, the intro, the paragraphs and the
+   education on the left, the skill groups on the right, two per row. Below
+   the heading's row, each part of the left column takes an auto row of its
+   own; the groups span them all and the last row, a flexible one that takes
+   any height they need beyond the left column: the left column's parts keep
+   their spacing. A grid cannot span to the end of its implicit rows, so
+   the auto rows are declared ahead, more than a background holds parts;
+   the rows left empty take no height. */
 @media (min-width: 768px) {
   .background {
     --background-heading-space: 56px;
+    /* Rows ready for the left column's parts: the paragraphs have no set number. */
+    --background-left-rows: 30;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-    grid-template-rows: auto auto auto auto 1fr;
+    grid-template-rows: repeat(var(--background-left-rows), auto) 1fr;
     column-gap: 48px;
     align-items: start;
   }

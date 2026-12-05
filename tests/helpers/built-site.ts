@@ -778,6 +778,24 @@ export const SITE_WITH_ANOTHER_BACKGROUND = testSite('other-background');
    education entries. */
 export const SITE_WITH_A_SKILLS_ONLY_BACKGROUND = testSite('skills-only-background');
 
+/* The example site's French home page declares its background intro as lines of one paragraph:
+   this site replaces that home page with the one of tests/fixtures/background-paragraphs/content,
+   without a hero, clients nor projects, whose [params.background] declares only paragraphs, a
+   fictional weaver's three paragraphs of two sentences each; no key figures, intro lines,
+   education entries nor skill groups. It replaces the English home page the same way, with the
+   weaver's own two English paragraphs, different texts from the French ones. */
+export const SITE_WITH_BACKGROUND_PARAGRAPHS = testSite('background-paragraphs');
+
+/* The example site's French home page declares its background intro as lines of one paragraph:
+   this site replaces that home page with the one of
+   tests/fixtures/background-paragraphs-with-other-parts/content, without a hero, clients nor
+   projects, whose [params.background] declares a fictional clockmaker's two key figures, three
+   paragraphs, two education entries and six skill groups of eight items each, "Mouvements" first,
+   and no intro lines. Its second paragraph holds a web address, a single word, without a hyphen
+   nor a space, wider than a phone. Its skill groups make a right column far taller than the
+   left one on a wide window. */
+export const SITE_WITH_BACKGROUND_PARAGRAPHS_AND_OTHER_PARTS = testSite('background-paragraphs-with-other-parts');
+
 /* The example site's French home page declares every part of its background: this site replaces
    that home page with the one of tests/fixtures/background-without-skills/content, without a hero,
    clients nor projects, whose [params.background] declares a fictional bookbinder's four key
@@ -896,6 +914,30 @@ export const SITE_WITH_A_BACKGROUND_INTRO_AS_A_TEXT = testSite('preamble-as-text
    error-message assertion looks for. */
 export const SITE_WITH_A_BACKGROUND_INTRO_AS_A_LIST_OF_TABLES = testSite('preamble-tables');
 
+/* The example site's home pages write their background as parts other than paragraphs: this site
+   replaces both its French and its English home pages with those of
+   tests/fixtures/story-as-text/content, without a hero, clients nor projects, whose background
+   declares a fictional gilder's paragraphs as a single text, in each page's language, rather than
+   a list. Its folder name avoids the words background, paragraphs and list and the language
+   codes, which the error-message assertions look for. */
+export const SITE_WITH_BACKGROUND_PARAGRAPHS_AS_A_TEXT = testSite('story-as-text');
+
+/* The example site's French home page writes its background as parts other than paragraphs: this
+   site replaces that home page with the one of tests/fixtures/story-with-a-record/content, without
+   a hero, clients nor projects, whose background declares a fictional cabinetmaker's paragraphs as
+   a list whose first entry is a text and whose second is a table, written inline, with a workshop
+   and a town field, rather than a text. Its folder name avoids the words background, paragraphs
+   and text, which the error-message assertion looks for. */
+export const SITE_WITH_A_BACKGROUND_PARAGRAPH_AS_A_TABLE = testSite('story-with-a-record');
+
+/* The example site's French home page writes its background as parts other than paragraphs: this
+   site replaces that home page with the one of tests/fixtures/story-with-a-count/content, without
+   a hero, clients nor projects, whose background declares a fictional upholsterer's paragraphs as
+   a list whose first entry is a text and whose second is a number, 2014, rather than a text. Its
+   folder name avoids the words background, paragraphs and text, which the error-message assertion
+   looks for. */
+export const SITE_WITH_A_BACKGROUND_PARAGRAPH_AS_A_NUMBER = testSite('story-with-a-count');
+
 /* The example site's French home page declares every part of its background as a list: this site
    replaces that home page with the one of tests/fixtures/blank-background-values/content, without
    a hero, clients nor projects, whose [params.background], a fictional basket weaver's, writes
@@ -904,6 +946,15 @@ export const SITE_WITH_A_BACKGROUND_INTRO_AS_A_LIST_OF_TABLES = testSite('preamb
    words stats, intro, education, skills and list and the language codes, which the
    error-message assertions look for. */
 export const SITE_WITH_BACKGROUND_PARTS_AS_EMPTY_VALUES = testSite('blank-background-values');
+
+/* The example site's home pages write their background as parts other than paragraphs: this site
+   replaces both its French and its English home pages with those of
+   tests/fixtures/blank-story/content, without a hero, clients nor projects, whose
+   [params.background], a fictional bookbinder's, writes only its paragraphs, as an empty value
+   rather than leaving them out: paragraphs = '' on the French home page, paragraphs = false on
+   the English one. Its folder name avoids the words background, paragraphs and list and the
+   language codes, which the error-message assertions look for. */
+export const SITE_WITH_BACKGROUND_PARAGRAPHS_AS_EMPTY_VALUES = testSite('blank-story');
 
 /* The example site's French home page writes each skill group's items as a list: this site
    replaces that home page with the one of tests/fixtures/blank-know-how/content, without a hero,
