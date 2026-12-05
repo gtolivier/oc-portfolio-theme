@@ -1565,6 +1565,14 @@ export const SITE_WITH_A_PROJECT_AGENCY_LEFT_BLANK_IN_YAML = testSite('workshop-
    stack. Its body opens on a level-2 heading, "Le mécanisme". Neither home page features it. */
 export const SITE_WITH_A_PROJECT_WITHOUT_FACTS = testSite('project-without-facts');
 
+/* This site adds to the example site's work section the project of
+   tests/fixtures/project-with-links-only/content, "Carillon de la mairie" (work/carillon-mairie.md),
+   in French only, which sets its kind and one link and nothing else: no logo, no client, agency,
+   role, years, duration, mode or format, no stack. Its link, labelled 'Plans', is named 'Plans du
+   carillon' and leads to https://example.com/plans-carillon. Its body opens on a level-2 heading,
+   "Le mécanisme". Neither home page features it. */
+export const SITE_WITH_A_PROJECT_WITH_LINKS_ONLY = testSite('project-with-links-only');
+
 /* The example site's home pages both declare a contact intro ([params.contact] table, intro key):
    this site replaces them with those of tests/fixtures/home-pages-without-contact-intro/content,
    which declare none. The French one has no contact params at all; the English one has a

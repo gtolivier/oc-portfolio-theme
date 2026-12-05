@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import {
   SITE_WITH_A_PROJECT_AGENCY_LEFT_BLANK_IN_YAML,
+  SITE_WITH_A_PROJECT_WITH_LINKS_ONLY,
   SITE_WITH_A_PROJECT_WITHOUT_FACTS,
   SITE_WITH_HOME_PAGES_WITHOUT_CONTACT_INTRO,
   SITE_WITH_LOGOS_MISSING_FROM_THE_PAGE_BUNDLE,
@@ -1109,6 +1110,48 @@ test('on a desktop (1280 px), a project page without a logo, a fact or a stack s
       Math.abs(body.x - title.x),
       `at 1280 px, body level with the title’s left edge on ${url}`,
     ).toBeLessThanOrEqual(2);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('on a desktop (1280 px), a project page whose only facts are its links, without a logo, a fact or a stack, keeps its facts column: its links and their label sit to the left of its body, which no longer starts at the left edge of the content', async ({
+  page,
+  context,
+}) => {
+  /* SITE_WITH_A_PROJECT_WITH_LINKS_ONLY: carillon-mairie fills in no logo, no fact and no stack,
+     only one link, 'Plans du carillon', under the label 'Plans'; its body opens on the level-2
+     heading "Le mécanisme". Its link is something to show beside the body: the facts column stays. */
+  const site = SITE_WITH_A_PROJECT_WITH_LINKS_ONLY;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const url = `${site.origin}/fr/realisations/carillon-mairie/`;
+    const response = await page.goto(url);
+    expect(response?.status(), url).toBe(200);
+    const main = page.getByRole('main');
+    const link = main.getByRole('link', { name: 'Plans du carillon', exact: true });
+    await expect(link, `"Plans du carillon" link on ${url}`).toHaveCount(1);
+    await expect(link, `"Plans du carillon" link on ${url}`).toBeVisible();
+    await expect(link, `target of the "Plans du carillon" link on ${url}`).toHaveAttribute(
+      'href',
+      'https://example.com/plans-carillon',
+    );
+    const label = main.getByText('Plans', { exact: true });
+    await expect(label, `"Plans" label on ${url}`).toBeVisible();
+
+    const title = (await main.getByRole('heading', { level: 1 }).boundingBox())!;
+    const body = (await main.getByRole('heading', { level: 2, name: 'Le mécanisme', exact: true }).boundingBox())!;
+    const linkBox = (await link.boundingBox())!;
+    const labelBox = (await label.boundingBox())!;
+    expect
+      .soft(linkBox.x + linkBox.width, `at 1280 px, "Plans du carillon" link to the left of the body on ${url}`)
+      .toBeLessThanOrEqual(body.x + 1);
+    expect
+      .soft(labelBox.x + labelBox.width, `at 1280 px, "Plans" label to the left of the body on ${url}`)
+      .toBeLessThanOrEqual(body.x + 1);
+    expect.soft(body.x - title.x, `at 1280 px, body no longer at the title’s left edge on ${url}`).toBeGreaterThan(2);
   } finally {
     removeDirectory(siteDirectory);
   }
