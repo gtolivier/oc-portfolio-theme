@@ -11,6 +11,7 @@ import {
   SITE_WITH_A_PHONE_NUMBER_SPACED_WITH_OTHER_UNICODE_SPACES,
   SITE_WITH_A_PHONE_NUMBER_WRITTEN_WITH_ITS_TRUNK_PREFIX,
   SITE_WITHOUT_PERSONAL_DETAILS,
+  SITE_WITH_BIRTH_AND_CAREER_START_DATES_LEFT_NULL_IN_YAML,
   SITE_BUILT_ON_THE_AUTHORS_BIRTHDAY,
   SITE_BUILT_THE_DAY_BEFORE_THE_AUTHORS_BIRTHDAY,
   SITE_BUILT_ON_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START,
@@ -558,6 +559,51 @@ test('the French CV page of a site that declares no e-mail address, phone number
     await expect(main).toHaveText(
       new RegExp(`${inOrder([lastSkillGroup.title, ...lastSkillGroup.items]).source}\\s*$`),
     );
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('the French and English CV pages of a site whose YAML configuration leaves its birthDate empty and its careerStartDate null build and show no age and no years of experience', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/cv-dates-left-blank-in-yaml (see SITE_WITH_BIRTH_AND_CAREER_START_DATES_LEFT_NULL_IN_YAML)
+     writes `birthDate:` with no value and `careerStartDate: null`, both of which YAML reads as null.
+     The hero titles come from [params.hero] in exampleSite/content/_index.<language>.md, the free
+     contact lines from params.contact in exampleSite/content/cv/_index.<language>.md. */
+  const site = SITE_WITH_BIRTH_AND_CAREER_START_DATES_LEFT_NULL_IN_YAML;
+  const versions = [
+    {
+      path: '/fr/cv/',
+      heroTitle: 'Horloger indépendant',
+      age: /\bans\b/,
+      contactLines: ['Exempleville-sur-Doubs (Jura)'],
+    },
+    {
+      path: '/en/cv/',
+      heroTitle: 'Independent clockmaker',
+      age: /\byears? old\b/,
+      contactLines: ['Exempleville-sur-Doubs (Jura, France)'],
+    },
+  ];
+  /* The build succeeds: buildSite throws otherwise. */
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    for (const version of versions) {
+      const response = await page.goto(`${site.origin}${version.path}`);
+      expect(response?.status(), version.path).toBe(200);
+      const main = page.getByRole('main');
+      const contactList = contactListHolding(main, version.contactLines);
+      await expect(contactList, version.path).toHaveCount(1);
+      /* No age among the contact list's items. */
+      await expect(contactList.getByRole('listitem').filter({ hasText: version.age }), version.path).toHaveCount(0);
+      /* No years of experience nor age: the hero title is followed right away by the first contact line. */
+      await expect(main, version.path).toHaveText(
+        new RegExp(`^\\s*Jean Exemple\\s*${literally(version.heroTitle)}\\s*${literally(version.contactLines[0])}`),
+      );
+    }
   } finally {
     removeDirectory(siteDirectory);
   }

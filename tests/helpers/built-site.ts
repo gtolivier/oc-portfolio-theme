@@ -10,7 +10,8 @@ import { test, type BrowserContext } from '@playwright/test';
 
 export interface BuiltSite {
   /* The fixture's tests/fixtures/<name>/ directory. Its hugo.toml, if it
-     exists, is added to exampleSite/hugo.toml; its content/ directory, if
+     exists, is added to exampleSite/hugo.toml, and so is its hugo.yaml, for
+     a value TOML cannot write, such as null; its content/ directory, if
      it exists, is mounted in front of the example site's content, whose
      pages with the same path it replaces. That path is the page's, language
      included, not the file's: content/_index.md, read as French, the
@@ -2056,6 +2057,12 @@ export const SITE_WITH_A_PHONE_NUMBER_WRITTEN_WITH_ITS_TRUNK_PREFIX = testSite('
    list. */
 export const SITE_WITHOUT_PERSONAL_DETAILS = testSite('cv-without-personal-details');
 
+/* The example site declares a birth date and a career start: this site's YAML configuration leaves
+   both without a value, birthDate with nothing after the key and careerStartDate: null, which YAML
+   reads as null (see tests/fixtures/cv-dates-left-blank-in-yaml/hugo.yaml); its CV pages are still
+   the example site's. */
+export const SITE_WITH_BIRTH_AND_CAREER_START_DATES_LEFT_NULL_IN_YAML = testSite('cv-dates-left-blank-in-yaml');
+
 /* The example site declares its author's birth date, 1980-03-15, in its birthDate param (see
    exampleSite/hugo.toml): this site is the example site as it is, built on the author's 47th
    birthday, at noon, far enough from midnight that no time zone moves it to another day. */
@@ -2300,9 +2307,9 @@ function fixtureContentMount(site: BuiltSite, configurationDirectory: string): s
 }
 
 function fixtureConfiguration(site: BuiltSite): string[] {
-  if (site.fixture === undefined) return [];
-  const file = path.join(site.fixture, 'hugo.toml');
-  return existsSync(file) ? [file] : [];
+  const fixture = site.fixture;
+  if (fixture === undefined) return [];
+  return ['hugo.toml', 'hugo.yaml'].map((name) => path.join(fixture, name)).filter((file) => existsSync(file));
 }
 
 /* The arguments of every build of the example site: production, into
