@@ -66,9 +66,14 @@
         <dt>{{ i18n .label }}</dt>
         <dd>{{ .value }}</dd>
         {{- end }}
-        {{- range .Params.links }}
-        <dt>{{ .label }}</dt>
+        {{- $allLinks := .Params.links | default slice }}
+        {{- $labels := slice }}
+        {{- range $allLinks }}{{ $labels = $labels | append .label }}{{ end }}
+        {{- range $label := uniq $labels }}
+        <dt>{{ $label }}</dt>
+        {{- range where $allLinks "label" $label }}
         <dd><a href="{{ .url }}">{{ .name }}</a></dd>
+        {{- end }}
         {{- end }}
       </dl>
       {{- end }}
