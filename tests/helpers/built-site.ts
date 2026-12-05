@@ -782,7 +782,8 @@ export const SITE_WITH_A_SKILLS_ONLY_BACKGROUND = testSite('skills-only-backgrou
    this site replaces that home page with the one of tests/fixtures/background-paragraphs/content,
    without a hero, clients nor projects, whose [params.background] declares only paragraphs, a
    fictional weaver's three paragraphs of two sentences each; no key figures, intro lines,
-   education entries nor skill groups. */
+   education entries nor skill groups. It replaces the English home page the same way, with the
+   weaver's own two English paragraphs, different texts from the French ones. */
 export const SITE_WITH_BACKGROUND_PARAGRAPHS = testSite('background-paragraphs');
 
 /* The example site's French home page declares every part of its background: this site replaces

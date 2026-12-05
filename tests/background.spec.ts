@@ -1447,6 +1447,14 @@ const BACKGROUND_PARAGRAPHS = [
   'Je restaure aussi des tapisseries anciennes. Les fils manquants sont teints à la main, puis repris point par point.',
 ];
 
+/* The paragraphs tests/fixtures/background-paragraphs/content/_index.en.md declares for its
+   background, in order: the same weaver's, two English paragraphs whose texts differ from the
+   French ones. */
+const ENGLISH_BACKGROUND_PARAGRAPHS = [
+  'Weaver trained on hand looms in a fictional mountain workshop. I learned to weave linen before moving on to wool.',
+  'I now weave rugs to order, each one dyed with plants gathered in the valley.',
+];
+
 test.describe('home page of another site, with a background told in paragraphs', () => {
   let siteDirectory: string;
   test.beforeAll(() => {
@@ -1471,6 +1479,27 @@ test.describe('home page of another site, with a background told in paragraphs',
     for (const paragraph of await paragraphs.all()) {
       await expect(paragraph).toBeVisible();
     }
+  });
+
+  test.describe('without JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('without JavaScript, on the English home page of another site whose background declares paragraphs, the section "Background" shows the English paragraphs that page declares, each as its own paragraph, in order', async ({
+      page,
+      context,
+    }) => {
+      await serveSite(context, SITE_WITH_BACKGROUND_PARAGRAPHS, siteDirectory);
+      await page.goto(`${SITE_WITH_BACKGROUND_PARAGRAPHS.origin}/en/`);
+      const section = backgroundSection(page, 'Background');
+      await expect(section).toBeVisible();
+      /* The English page's own paragraphs, not the French ones: two of them where the French page
+         declares three. */
+      const paragraphs = section.getByRole('paragraph');
+      await expect(paragraphs, 'paragraphs of the section').toHaveText(ENGLISH_BACKGROUND_PARAGRAPHS);
+      for (const paragraph of await paragraphs.all()) {
+        await expect(paragraph).toBeVisible();
+      }
+    });
   });
 });
 
