@@ -14,7 +14,7 @@
       {{ else }}{{ with partial "cv/mission.html" .page }}
       <article class="experience">
         {{ partial "cv/mission-heading.html" . }}
-        {{ with .Params.cv }}{{ with .highlights }}<ul class="highlights">{{ range first $condensedHighlights . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}{{ end }}
+        {{ with .Params.cv }}{{ with .highlights }}{{ with first $condensedHighlights . }}<ul class="highlights">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}{{ end }}{{ end }}
       </article>
       {{ end }}{{ end }}
     {{ end }}

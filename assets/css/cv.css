@@ -162,11 +162,6 @@ h1 {
   text-wrap: pretty;
 }
 
-/* The condensed CV may keep none of a mission's highlights. */
-.highlights:empty {
-  display: none;
-}
-
 /* A forfait block's clients, set off from its intro by a rule in the accent. */
 .client {
   margin-top: 0.8em;
