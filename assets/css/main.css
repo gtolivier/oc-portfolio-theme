@@ -2079,6 +2079,7 @@ main {
   margin: 4px 0 0;
   line-height: 1.5;
   color: rgb(var(--color-ink-channels) / 0.9);
+  overflow-wrap: anywhere;
 }
 
 .work-facts dd + dt {
