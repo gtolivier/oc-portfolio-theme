@@ -2050,14 +2050,14 @@ test('the work section’s page shows, in each language, a project (params.kind 
   const sections = [
     {
       address: '/fr/realisations/',
-      groupHeading: 'Projets',
+      groupHeading: 'Projets sélectionnés',
       title: 'Régulateur de parquet en noyer',
       description: 'Régulateur à balancier compensé, logé dans une caisse en noyer massif sculptée à la main.',
       stack: ['Noyer', 'Invar', 'Laiton'],
     },
     {
       address: '/en/work/',
-      groupHeading: 'Projects',
+      groupHeading: 'Selected projects',
       title: 'Walnut floor regulator',
       description: 'A regulator with a compensated pendulum, housed in a hand-carved solid walnut case.',
       stack: ['Walnut', 'Invar', 'Brass'],
@@ -2779,7 +2779,7 @@ test.describe('work section of another site, named by its workSection site param
       {
         address: '/en/ateliers/',
         title: 'Railway station clock',
-        emptyGroupHeading: 'Projects',
+        emptyGroupHeading: 'Selected projects',
       },
     ];
     for (const section of sections) {
@@ -2896,7 +2896,7 @@ test.describe('work section of another site, holding several weighted projects o
         titles: ['Horloge du beffroi', 'Comtoise de ferme', 'Pendule d’applique'],
       },
       {
-        heading: 'Projets',
+        heading: 'Projets sélectionnés',
         titles: ['Pendulette de bureau', 'Cadran solaire de terrasse', 'Sablier de marine'],
       },
     ];
@@ -2927,7 +2927,7 @@ test.describe('work section of another site, holding projects only, followed by 
     removeDirectory(siteDirectory);
   });
 
-  test('on a work list with only projects, the heading of the group "Projets" shows the section number "01 //" and the heading of the contact section after it "02 //", while assistive technologies get the titles alone', async ({
+  test('on a work list with only projects, the heading of the group "Projets sélectionnés" shows the section number "01 //" and the heading of the contact section after it "02 //", while assistive technologies get the titles alone', async ({
     page,
     context,
   }) => {
@@ -2940,7 +2940,7 @@ test.describe('work section of another site, holding projects only, followed by 
     await page.goto(`${site.origin}/fr/ateliers/`);
     const main = page.getByRole('main');
     await expect(main.getByRole('heading', { level: 2, name: 'Missions' })).toHaveCount(0);
-    const groupHeading = main.getByRole('heading', { level: 2, name: 'Projets', exact: true });
+    const groupHeading = main.getByRole('heading', { level: 2, name: 'Projets sélectionnés', exact: true });
     await expect(groupHeading).toBeVisible();
     const contactHeading = contactSection(page).getByRole('heading', { level: 2 });
     await expect(contactHeading).toBeVisible();
@@ -2948,11 +2948,11 @@ test.describe('work section of another site, holding projects only, followed by 
        case left to the stylesheet). For assistive technologies, the titles alone. */
     await expect
       .poll(() => displayedText(groupHeading), 'text displayed by the projects heading')
-      .toMatch(/^01 ?\/\/ ?Projets$/i);
+      .toMatch(/^01 ?\/\/ ?Projets sélectionnés$/i);
     await expect
       .poll(() => displayedText(contactHeading), 'text displayed by the contact heading')
       .toMatch(/^02 ?\/\/ ?Contact$/i);
-    await expect(groupHeading).toHaveAccessibleName('Projets');
+    await expect(groupHeading).toHaveAccessibleName('Projets sélectionnés');
     await expect(contactHeading).toHaveAccessibleName('Contact');
   });
 });
