@@ -775,7 +775,7 @@ tick-field > canvas {
   font-family: var(--font-mono);
   font-size: 17px;
   letter-spacing: 0.06em;
-  color: var(--color-accent);
+  color: var(--color-accent-light);
   white-space: nowrap;
 }
 
