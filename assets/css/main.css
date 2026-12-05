@@ -1052,11 +1052,9 @@ main {
   }
 }
 
+/* The intro and the paragraphs share one typography. */
 .background > p {
   overflow-wrap: anywhere;
-}
-
-.background-intro {
   font-size: 16px;
   line-height: 1.65;
   text-wrap: pretty;
