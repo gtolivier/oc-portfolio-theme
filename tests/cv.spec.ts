@@ -657,6 +657,40 @@ test('the French CV page, /fr/cv/, shows the skill groups of the French home pag
   await expect(main).toHaveText(inOrder(sequence));
 });
 
+test('the French CV page, /fr/cv/, shows the soft skills its front matter declares, in order, under a heading of their own, after the skill groups', async ({
+  page,
+}) => {
+  /* The soft skills come from the front matter of exampleSite/content/cv/_index.fr.md, which is to
+     declare them in its params.softSkills list, in this order. The skill groups come from
+     exampleSite/content/_index.fr.md, [[params.background.skills]], in the order declared there. */
+  const softSkills = ['Patience', 'Minutie', 'Sens de l’écoute', 'Goût de la transmission'];
+  const skillGroups = [
+    { title: 'Mécanique', items: ['Restauration de mouvements', 'Taillage d’engrenages'] },
+    { title: 'Finitions', items: ['Anglage', 'Perlage', 'Dorure à la feuille'] },
+  ];
+  const softSkillsHeading = 'Savoir-être';
+  const response = await page.goto('/fr/cv/');
+  expect(response?.status()).toBe(200);
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { name: softSkillsHeading, exact: true })).toBeVisible();
+  /* Together: one part of the CV holds the heading and every soft skill, apart from the skill
+     groups' titles and items, the name and the profile. */
+  const softSkillsPart = partsHolding(
+    main,
+    [softSkillsHeading, ...softSkills],
+    [...skillGroups.flatMap((group) => [group.title, ...group.items]), FRENCH_PROFILE, 'Jean Exemple'],
+  );
+  await expect(softSkillsPart.first()).toBeVisible();
+  for (const softSkill of softSkills) {
+    await expect(softSkillsPart.first().getByText(softSkill, { exact: true }), softSkill).toBeVisible();
+  }
+  /* In order: the skill groups, then the heading, then the soft skills in the order declared. */
+  const lastSkillGroup = skillGroups[skillGroups.length - 1];
+  await expect(main).toHaveText(
+    inOrder([lastSkillGroup.title, ...lastSkillGroup.items, softSkillsHeading, ...softSkills]),
+  );
+});
+
 test('the French CV page, /fr/cv/, is a document of its own, made to be printed: no site header, menu, footer, contact section or theme script', async ({
   page,
 }) => {
