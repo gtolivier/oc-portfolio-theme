@@ -112,6 +112,32 @@ test('the French CV page, /fr/cv/, shows the site’s e-mail address in its cont
   await expect(contactList).toHaveText(inOrder([...contactLines, email]));
 });
 
+test('the French CV page, /fr/cv/, shows the site’s phone number in its contact list, as written, as a link that calls it, between the contact lines its front matter declares and the e-mail address', async ({
+  page,
+}) => {
+  /* The number comes from params.phone in exampleSite/hugo.toml, a fictional number, written with
+     spaces; the address from params.email there; the free contact lines from params.contact in
+     exampleSite/content/cv/_index.fr.md, in the order declared there. */
+  const phone = '+33 1 99 00 12 34';
+  const email = 'jean@example.org';
+  const contactLines = ['Exempleville-sur-Doubs (Jura)', 'atelier.jean-exemple.example'];
+  const response = await page.goto('/fr/cv/');
+  expect(response?.status()).toBe(200);
+  /* The contact list: the list of the CV that holds the free contact lines. */
+  const contactList = contactLines.reduce(
+    (lists, line) => lists.filter({ hasText: line }),
+    page.getByRole('main').getByRole('list'),
+  );
+  await expect(contactList).toHaveCount(1);
+  /* A link that calls the number, the number as written as its text, without the spaces in its
+     address. */
+  const phoneLink = contactList.getByRole('link', { name: phone, exact: true });
+  await expect(phoneLink).toBeVisible();
+  await expect(phoneLink).toHaveAttribute('href', 'tel:+33199001234');
+  /* Between the free contact lines and the e-mail address. */
+  await expect(contactList).toHaveText(inOrder([...contactLines, phone, email]));
+});
+
 test('the French CV page, /fr/cv/, opens with the author name as its main heading, followed by the professional title of the French home page hero', async ({
   page,
 }) => {
