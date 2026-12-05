@@ -19,7 +19,7 @@
       {{- range .Params.contact }}<li>{{ . }}</li>{{ end }}
       {{- with site.Params.phone }}<li class="coordinate"><a href="tel:{{ . | replaceRE `\(0\)` "" | replaceRE `[\s\x{00A0}\x{202F}]` "" }}">{{ . }}</a></li>{{ end }}
       {{- with site.Params.email }}<li class="coordinate"><a href="mailto:{{ . }}">{{ . }}</a></li>{{ end }}
-      {{- with site.Params.website }}<li class="coordinate"><a href="{{ . }}">{{ . | replaceRE `^[a-zA-Z][a-zA-Z0-9+.-]*://` "" | strings.TrimSuffix "/" }}</a></li>{{ end -}}
+      {{- with site.Params.website }}<li class="coordinate"><a href="{{ if findRE `^[a-zA-Z][a-zA-Z0-9+.-]*://` . }}{{ . }}{{ else }}https://{{ . }}{{ end }}">{{ . | replaceRE `^[a-zA-Z][a-zA-Z0-9+.-]*://` "" | strings.TrimSuffix "/" }}</a></li>{{ end -}}
     </ul>{{ end }}
     {{ with .Params.profile }}<p class="profile">{{ . }}</p>{{ end }}
     {{ partial "cv/report-duplicate-citation.html" . }}
