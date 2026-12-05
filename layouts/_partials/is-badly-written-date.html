@@ -1,7 +1,8 @@
 {{- /* Whether a front matter or site date is a text not written YYYY-MM-DD, a text so written that names no day of the calendar, a number, such as a bare year written without quotes, or a boolean, such as true written without quotes. A TOML date written without quotes, which Hugo reads as a time, passes. Each caller words its own error. */}}
 {{- $type := printf "%T" . }}
 {{- /* Hugo gives a number another Go type according to the front matter format (int, int64, uint64, float64...). */}}
-{{- $isBadlyWritten := or (findRE `^(u?int\d*|float\d+)$` $type | len | lt 0) (eq $type "bool") }}
+{{- /* A table or a list is no date either (Go types map..., hmaps.Params, []interface {}). */}}
+{{- $isBadlyWritten := or (findRE `^(u?int\d*|float\d+)$` $type | len | lt 0) (eq $type "bool") (findRE `^(map|hmaps\.|\[\])` $type | len | lt 0) }}
 {{- if eq $type "string" }}
   {{- $isBadlyWritten = not (findRE `^\d{4}-\d{2}-\d{2}$` .) }}
   {{- /* A text of the right shape may still name no day of the calendar (30 February): parsing it then fails. */}}
