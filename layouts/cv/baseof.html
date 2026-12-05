@@ -10,8 +10,10 @@
 <body>
   <main>
     <h1>{{ site.Params.author }}</h1>
-    {{ with site.Home.Params.hero }}<p class="title">{{ .title }}</p>{{ end }}
-    {{ with site.Params.careerStartDate }}<p class="experience">{{ i18n "experience" (dict "Count" (partial "whole-years-since.html" (dict "date" . "name" "careerStartDate"))) }}</p>{{ end }}
+    {{ if or site.Home.Params.hero site.Params.careerStartDate }}<div class="headline">
+      {{ with site.Home.Params.hero }}<p class="title">{{ .title }}</p>{{ end }}
+      {{ with site.Params.careerStartDate }}<p class="years-of-experience">{{ i18n "experience" (dict "Count" (partial "whole-years-since.html" (dict "date" . "name" "careerStartDate"))) }}</p>{{ end }}
+    </div>{{ end }}
     {{ if or .Params.contact site.Params.phone site.Params.email site.Params.birthDate }}<ul class="contact">
       {{- with site.Params.birthDate }}<li>{{ i18n "age" (dict "Count" (partial "whole-years-since.html" (dict "date" . "name" "birthDate"))) }}</li>{{ end }}
       {{- range .Params.contact }}<li>{{ . }}</li>{{ end }}
@@ -31,7 +33,7 @@
     </div>
     {{ end }}{{ end }}
     {{ with .Params.softSkills }}
-    <div class="soft-skills">
+    <div class="skills soft-skills">
       <h3>{{ i18n "softSkills" }}</h3>
       <ul>{{ range . }}<li>{{ . }}</li>{{ end }}</ul>
     </div>
