@@ -4,6 +4,7 @@ import {
   SITE_WITH_FORFAIT_CLIENTS_AGAINST_THE_SECTION_ORDER,
   SITE_WITH_CV_EXPERIENCES_AGAINST_THE_SECTION_ORDER,
   SITE_WITH_ANOTHER_HERO,
+  SITE_WITH_OTHER_CONTACT_DETAILS,
   SITE_WITH_A_CONDENSED_CV,
   SITE_WITH_A_CONDENSED_CV_OF_TWO_HIGHLIGHTS,
   SITE_WITH_A_CONDENSED_CV_OF_THREE_HIGHLIGHTS,
@@ -136,6 +137,40 @@ test('the French CV page, /fr/cv/, shows the site’s phone number in its contac
   await expect(phoneLink).toHaveAttribute('href', 'tel:+33199001234');
   /* Between the free contact lines and the e-mail address. */
   await expect(contactList).toHaveText(inOrder([...contactLines, phone, email]));
+});
+
+test('the French CV page of another site, whose e-mail address and phone number differ, shows that site’s address and number as links that write to and call them, not the example site’s', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/other-cv-contact (see SITE_WITH_OTHER_CONTACT_DETAILS) sets params.email and
+     params.phone to fictional values distinct from the example site's; the CV page itself is still the
+     example site's, exampleSite/content/cv/_index.fr.md. */
+  const site = SITE_WITH_OTHER_CONTACT_DETAILS;
+  const email = 'camille@example.net';
+  const phone = '+33 1 99 00 56 78';
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/`);
+    expect(response?.status()).toBe(200);
+    const main = page.getByRole('main');
+    /* A link that writes to the site's address, the address as its text. */
+    const emailLink = main.getByRole('link', { name: email, exact: true });
+    await expect(emailLink).toBeVisible();
+    await expect(emailLink).toHaveAttribute('href', `mailto:${email}`);
+    /* A link that calls the site's number, the number as written as its text, without the spaces in
+       its address. */
+    const phoneLink = main.getByRole('link', { name: phone, exact: true });
+    await expect(phoneLink).toBeVisible();
+    await expect(phoneLink).toHaveAttribute('href', 'tel:+33199005678');
+    /* Not the example site's address nor its number. */
+    await expect(main.getByText('jean@example.org')).toHaveCount(0);
+    await expect(main.getByText('+33 1 99 00 12 34')).toHaveCount(0);
+    await expect(main.locator('a[href="mailto:jean@example.org"], a[href="tel:+33199001234"]')).toHaveCount(0);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
 });
 
 test('the French CV page, /fr/cv/, opens with the author name as its main heading, followed by the professional title of the French home page hero', async ({

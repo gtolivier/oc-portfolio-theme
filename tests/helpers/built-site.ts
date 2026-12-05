@@ -1900,6 +1900,11 @@ export const SITE_WITH_AN_ENGLISH_ENGAGEMENT_OF_ANOTHER_SECTION_LEFT_OFF_THE_CV 
   'english-cv-leaving-out-an-engagement-of-another-section',
 );
 
+/* The example site's e-mail address is 'jean@example.org' and its phone number '+33 1 99 00 12 34':
+   this site declares others in its params, 'camille@example.net' and '+33 1 99 00 56 78' (see
+   tests/fixtures/other-cv-contact/hugo.toml); its CV pages are still the example site's. */
+export const SITE_WITH_OTHER_CONTACT_DETAILS = testSite('other-cv-contact');
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */

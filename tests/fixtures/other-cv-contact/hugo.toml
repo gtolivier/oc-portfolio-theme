@@ -1,0 +1,10 @@
+# Configuration added to exampleSite/hugo.toml by the tests of a site whose
+# own contact details differ from the example site's: this file replaces the
+# site's e-mail address (params.email) and phone number (params.phone).
+[params]
+  # Fictional address, on a reserved example domain, distinct from the
+  # example site's.
+  email = 'camille@example.net'
+  # Fictional number, in the range kept for fiction, written with spaces,
+  # distinct from the example site's.
+  phone = '+33 1 99 00 56 78'
