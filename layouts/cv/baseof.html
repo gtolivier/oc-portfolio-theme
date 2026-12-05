@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 {{/* The complete CV and the condensed one share everything but their experiences, which each defines. */ -}}
 {{/* Not with: a date written 0 or false, which TOML reads as a number or a boolean, is still given, for whole-years-since.html to reject. */ -}}
-{{ $hasCareerStartDate := and (isset site.Params "careerstartdate") (ne site.Params.careerStartDate "") -}}
-{{ $hasBirthDate := and (isset site.Params "birthdate") (ne site.Params.birthDate "") -}}
+{{ $hasCareerStartDate := and (isset site.Params "careerstartdate") (ne site.Params.careerStartDate "") (ne site.Params.careerStartDate nil) -}}
+{{ $hasBirthDate := and (isset site.Params "birthdate") (ne site.Params.birthDate "") (ne site.Params.birthDate nil) -}}
 {{/* The hero title, when the home page gives one: no empty paragraph to take the gap before the years of experience. */ -}}
 {{ $title := "" }}{{ with site.Home.Params.hero }}{{ $title = .title }}{{ end -}}
 <html lang="{{ site.Language.Locale }}" dir="{{ or site.Language.Direction `ltr` }}">
