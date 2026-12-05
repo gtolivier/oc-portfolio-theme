@@ -1,0 +1,7 @@
+# Configuration added to exampleSite/hugo.toml by the test of a site whose
+# website is written without its scheme: this file replaces the site's
+# website (params.website).
+[params]
+  # Fictional address, on a reserved example domain, distinct from the
+  # example site's, written without a scheme.
+  website = 'atelier.autre-exemple.example'

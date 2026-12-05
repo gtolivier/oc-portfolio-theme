@@ -1932,6 +1932,11 @@ export const SITE_WITH_OTHER_CONTACT_DETAILS = testSite('other-cv-contact');
    tests/fixtures/other-cv-website/hugo.toml); its CV pages are still the example site's. */
 export const SITE_WITH_ANOTHER_WEBSITE = testSite('other-cv-website');
 
+/* The example site's website, 'https://atelier.jean-exemple.example', is written with its scheme: this
+   site declares another in its params, 'atelier.autre-exemple.example', written without any scheme (see
+   tests/fixtures/cv-website-without-scheme/hugo.toml); its CV pages are still the example site's. */
+export const SITE_WITH_A_WEBSITE_WRITTEN_WITHOUT_ITS_SCHEME = testSite('cv-website-without-scheme');
+
 /* The example site's phone number, '+33 1 99 00 12 34', is written with ordinary spaces: this site
    writes another one as French typography does, '+33 1 99 00 43 21' with a non-breaking space
    (U+00A0) after '+33' and after '1', and narrow non-breaking spaces (U+202F) between the other pairs

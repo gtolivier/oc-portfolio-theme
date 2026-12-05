@@ -6,6 +6,7 @@ import {
   SITE_WITH_ANOTHER_HERO,
   SITE_WITH_OTHER_CONTACT_DETAILS,
   SITE_WITH_ANOTHER_WEBSITE,
+  SITE_WITH_A_WEBSITE_WRITTEN_WITHOUT_ITS_SCHEME,
   SITE_WITH_A_PHONE_NUMBER_WRITTEN_WITH_NON_BREAKING_SPACES,
   SITE_WITH_A_PHONE_NUMBER_WRITTEN_WITH_ITS_TRUNK_PREFIX,
   SITE_WITHOUT_PERSONAL_DETAILS,
@@ -396,6 +397,33 @@ test('the French CV page of another site, whose website differs, shows that webs
     await expect(websiteLink).toBeVisible();
     await expect(websiteLink).toHaveText(new RegExp(`^\\s*${literally(shownWebsite)}\\s*$`));
     await expect(websiteLink).toHaveAttribute('href', website);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('the French CV page of a site whose website is written without a scheme shows that website as written, as a link that opens it over HTTPS rather than relative to the CV page', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/cv-website-without-scheme (see SITE_WITH_A_WEBSITE_WRITTEN_WITHOUT_ITS_SCHEME) sets
+     params.website to a fictional address written without any scheme; the CV page itself is still the
+     example site's, exampleSite/content/cv/_index.fr.md. */
+  const site = SITE_WITH_A_WEBSITE_WRITTEN_WITHOUT_ITS_SCHEME;
+  const shownWebsite = 'atelier.autre-exemple.example';
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/`);
+    expect(response?.status()).toBe(200);
+    const main = page.getByRole('main');
+    /* The address as written as its text. */
+    const websiteLink = main.getByRole('link', { name: shownWebsite, exact: true });
+    await expect(websiteLink).toBeVisible();
+    await expect(websiteLink).toHaveText(new RegExp(`^\\s*${literally(shownWebsite)}\\s*$`));
+    /* Where the link leads, as the browser resolves it: the website over HTTPS, not an address under
+       the CV page. */
+    await expect(websiteLink).toHaveJSProperty('href', `https://${shownWebsite}/`);
   } finally {
     removeDirectory(siteDirectory);
   }
