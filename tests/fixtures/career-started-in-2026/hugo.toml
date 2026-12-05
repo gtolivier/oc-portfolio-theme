@@ -1,0 +1,6 @@
+# Configuration added to exampleSite/hugo.toml by the tests of a site whose
+# author's career started recently: this file replaces the site's
+# params.careerStartDate with a fictional, recent date.
+[params]
+  # Fictional career start, one year before the build date the tests set.
+  careerStartDate = '2026-09-01'

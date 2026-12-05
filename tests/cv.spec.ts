@@ -11,6 +11,7 @@ import {
   SITE_BUILT_THE_DAY_BEFORE_THE_AUTHORS_BIRTHDAY,
   SITE_BUILT_ON_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START,
   SITE_BUILT_THE_DAY_BEFORE_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START,
+  SITE_BUILT_ON_THE_FIRST_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START,
   SITE_WITH_A_CONDENSED_CV,
   SITE_WITH_A_CONDENSED_CV_BUILT_ON_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START,
   SITE_WITH_A_CONDENSED_CV_OF_TWO_HIGHLIGHTS,
@@ -275,6 +276,34 @@ test('built the day before the anniversary of the author’s career start, the F
       new RegExp(`${literally('Horloger indépendant')}\\s*${literally('22 ans d’expérience')}`),
     );
     await expect(main).not.toContainText('23 ans d’expérience');
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('built on the first anniversary of the author’s career start, the French and English CV pages show a single year of experience, in their language, right after the hero title', async ({
+  page,
+  context,
+}) => {
+  /* SITE_BUILT_ON_THE_FIRST_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START is the example site whose
+     params.careerStartDate is 2026-09-01 (tests/fixtures/career-started-in-2026/hugo.toml), built on
+     2027-09-01: the author has exactly one year of experience. The hero titles come from
+     [params.hero] in exampleSite/content/_index.<language>.md. */
+  const site = SITE_BUILT_ON_THE_FIRST_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START;
+  const versions = [
+    { path: '/fr/cv/', heroTitle: 'Horloger indépendant', experience: '1 an d’expérience' },
+    { path: '/en/cv/', heroTitle: 'Independent clockmaker', experience: '1 year of experience' },
+  ];
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    for (const version of versions) {
+      const response = await page.goto(`${site.origin}${version.path}`);
+      expect(response?.status(), version.path).toBe(200);
+      await expect(page.getByRole('main'), version.path).toHaveText(
+        new RegExp(`${literally(version.heroTitle)}\\s*${literally(version.experience)}`),
+      );
+    }
   } finally {
     removeDirectory(siteDirectory);
   }

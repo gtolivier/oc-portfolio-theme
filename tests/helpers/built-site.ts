@@ -1975,6 +1975,15 @@ export const SITE_BUILT_THE_DAY_BEFORE_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_STA
   '2027-08-31T12:00:00+02:00',
 );
 
+/* The example site declares the start of its author's career, 2004-09-01, in its careerStartDate
+   param (see exampleSite/hugo.toml): this site moves it to 2026-09-01 (see
+   tests/fixtures/career-started-in-2026/hugo.toml) and is built on the first anniversary of that
+   start, at noon, far enough from midnight that no time zone moves it to another day: the author
+   has a single year of experience. */
+export const SITE_BUILT_ON_THE_FIRST_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START = testSite('career-started-in-2026', {
+  clock: '2027-09-01T12:00:00+02:00',
+});
+
 /* SITE_WITH_A_CONDENSED_CV, whose French and English CV pages also get a condensed version, built
    on the 23rd anniversary of the author's career start (2004-09-01, see
    SITE_BUILT_ON_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START), when the author, born on 1980-03-15,
