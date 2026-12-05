@@ -7,6 +7,7 @@ import {
   SITE_WITH_OTHER_CONTACT_DETAILS,
   SITE_WITH_ANOTHER_WEBSITE,
   SITE_WITH_A_WEBSITE_WRITTEN_WITHOUT_ITS_SCHEME,
+  SITE_WITH_A_PROTOCOL_RELATIVE_WEBSITE,
   SITE_WITH_A_PHONE_NUMBER_WRITTEN_WITH_NON_BREAKING_SPACES,
   SITE_WITH_A_PHONE_NUMBER_SPACED_WITH_OTHER_UNICODE_SPACES,
   SITE_WITH_A_PHONE_NUMBER_WRITTEN_WITH_ITS_TRUNK_PREFIX,
@@ -430,6 +431,33 @@ test('the French CV page of a site whose website is written without a scheme sho
     await expect(websiteLink).toHaveText(new RegExp(`^\\s*${literally(shownWebsite)}\\s*$`));
     /* Where the link leads, as the browser resolves it: the website over HTTPS, not an address under
        the CV page. */
+    await expect(websiteLink).toHaveJSProperty('href', `https://${shownWebsite}/`);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('the French CV page of a site whose website is written protocol-relative shows that website without its leading slashes nor its final slash, as a link that opens it over HTTPS', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/cv-website-protocol-relative (see SITE_WITH_A_PROTOCOL_RELATIVE_WEBSITE) sets
+     params.website to a fictional address written '//www.autre-exemple.example/', with two leading
+     slashes but no scheme; the CV page itself is still the example site's, exampleSite/content/cv/_index.fr.md. */
+  const site = SITE_WITH_A_PROTOCOL_RELATIVE_WEBSITE;
+  const shownWebsite = 'www.autre-exemple.example';
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/`);
+    expect(response?.status()).toBe(200);
+    const main = page.getByRole('main');
+    /* The address without its slashes as its text. */
+    const websiteLink = main.getByRole('link', { name: shownWebsite, exact: true });
+    await expect(websiteLink).toBeVisible();
+    await expect(websiteLink).toHaveText(new RegExp(`^\\s*${literally(shownWebsite)}\\s*$`));
+    /* Where the link leads, as the browser resolves it: the website over HTTPS, whatever the scheme the
+       CV page is served with. */
     await expect(websiteLink).toHaveJSProperty('href', `https://${shownWebsite}/`);
   } finally {
     removeDirectory(siteDirectory);
