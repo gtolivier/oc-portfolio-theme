@@ -2052,6 +2052,14 @@ export const SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_NUMBER = testSite('born-in-a-bare
    looks for. */
 export const SITE_WITH_A_KEY_FIGURE_SINCE_A_NUMBER = testSite('years-counted-from-a-bare-year');
 
+/* The same French home page as SITE_WITH_A_KEY_FIGURE_SINCE_A_NUMBER's, written in YAML rather
+   than TOML (see tests/fixtures/years-counted-from-a-bare-year-in-yaml/content/_index.md): the
+   second key figure gives as its since a year alone, 2009, written without quotes, which YAML
+   reads as a whole number too, but not necessarily of the type TOML gives it; its English home page
+   is still the example site's. Its folder name avoids the word since, that value and the format,
+   which the error-message assertion looks for. */
+export const SITE_WITH_A_KEY_FIGURE_SINCE_A_NUMBER_IN_YAML = testSite('years-counted-from-a-bare-year-in-yaml');
+
 /* The example site declares its author's birth date written YYYY-MM-DD, 1980-03-15 (see
    exampleSite/hugo.toml): this site writes it YYYY-MM-DD too, but on a day the calendar does not
    have, 30 February, as a text, '1980-02-30' (see tests/fixtures/born-on-a-day-that-never-was/hugo.toml):

@@ -41,6 +41,7 @@ import {
   SITE_WITH_A_BIRTH_DATE_NOT_WRITTEN_YEAR_MONTH_DAY,
   SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_NUMBER,
   SITE_WITH_A_KEY_FIGURE_SINCE_A_NUMBER,
+  SITE_WITH_A_KEY_FIGURE_SINCE_A_NUMBER_IN_YAML,
   SITE_WITH_A_BIRTH_DATE_ON_A_DAY_THAT_DOES_NOT_EXIST,
   SITE_WITH_A_KEY_FIGURE_SINCE_A_DAY_THAT_DOES_NOT_EXIST,
   SITE_WITH_A_CAREER_START_DATE_NOT_WRITTEN_YEAR_MONTH_DAY,
@@ -1847,6 +1848,32 @@ test.describe('CV content errors: build failure', () => {
         `with ${name} given as the number ${value}, no template execution error should follow the error message`,
       ).not.toMatch(TEMPLATE_EXECUTION_ERROR);
     }
+  });
+
+  test('a key figure’s since given as a bare year in a YAML front matter makes the site build fail with the error message of a date not written YYYY-MM-DD, naming the value given, without a template execution error after it', () => {
+    /* SITE_WITH_A_KEY_FIGURE_SINCE_A_NUMBER_IN_YAML gives the since of a key figure on its French
+       home page as the year 2009 alone, without quotes, in a YAML front matter (see
+       tests/fixtures/years-counted-from-a-bare-year-in-yaml/content/_index.md): YAML reads it as a
+       whole number, as TOML does, but Hugo may give it another type than TOML's. Whatever the
+       front matter format, the person building the site must get the same failure as for the bare
+       year written in TOML: a message that names, on one same line, since, the value as they wrote
+       it, and the format expected, YYYY-MM-DD, and no Go template execution error that would
+       follow it and bury it in technical jargon. The value is looked for as a whole number, so
+       that a message that shows the number in another form (a character, a quoted rune, a
+       timestamp) does not pass. */
+    const build = tryToBuildSite(SITE_WITH_A_KEY_FIGURE_SINCE_A_NUMBER_IN_YAML);
+    expect(build.succeeded, 'with since given as the number 2009 in YAML, the site build should fail').toBe(false);
+    const messages = build.errors
+      .split('\n')
+      .filter((line) => /\bsince\b/.test(line) && /(?<!\d)2009(?!\d)/.test(line) && line.includes('YYYY-MM-DD'));
+    expect(
+      messages,
+      `with since given as the number 2009 in YAML, error messages that name since, 2009 and YYYY-MM-DD, in:\n${build.errors}`,
+    ).not.toEqual([]);
+    expect(
+      build.errors,
+      'with since given as the number 2009 in YAML, no template execution error should follow the error message',
+    ).not.toMatch(TEMPLATE_EXECUTION_ERROR);
   });
 
   test('a birthDate param, or a key figure’s since, written YYYY-MM-DD but on a day the calendar does not have makes the site build fail with the error message of a date not written YYYY-MM-DD, naming the value given, without a template execution error after it', () => {
