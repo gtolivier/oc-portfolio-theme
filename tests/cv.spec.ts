@@ -49,6 +49,7 @@ import {
   SITE_WITH_A_KEY_FIGURE_SINCE_A_BOOLEAN,
   SITE_WITH_A_KEY_FIGURE_SINCE_ZERO,
   SITE_WITH_A_KEY_FIGURE_SINCE_FALSE,
+  SITE_WITH_A_KEY_FIGURE_SINCE_AN_EMPTY_TEXT,
   SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_TABLE,
   SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_TIME_OF_DAY,
   SITE_WITH_A_KEY_FIGURE_SINCE_A_LIST,
@@ -2146,6 +2147,35 @@ test.describe('CV content errors: build failure', () => {
         `with since given as ${value} and no value, no template execution error should follow the error message`,
       ).not.toMatch(TEMPLATE_EXECUTION_ERROR);
     }
+  });
+
+  test('a key figure’s since given as an empty text, with no value, makes the site build fail with the error message of a date not written YYYY-MM-DD, naming the key figure’s position, rather than the one of a value that must start with a whole number', () => {
+    /* SITE_WITH_A_KEY_FIGURE_SINCE_AN_EMPTY_TEXT gives the since of its French home page's second
+       key figure as an empty text, '', without a value (see
+       tests/fixtures/years-counted-from-a-blank-text/content/_index.md): a template reads it as
+       empty, though the person building the site did write a since. As for since given as 0 or
+       false, they must get a failure whose message names, on one same line, since, the key
+       figure's position, 2, and the format expected, YYYY-MM-DD — the value they wrote prints as
+       nothing, so the line cannot name it — and not the message of a key figure whose value must
+       start with a whole number, which would send them looking for a value they never meant to
+       write. No Go template execution error may follow it. */
+    const build = tryToBuildSite(SITE_WITH_A_KEY_FIGURE_SINCE_AN_EMPTY_TEXT);
+    expect(build.succeeded, 'with since given as an empty text and no value, the site build should fail').toBe(false);
+    const messages = build.errors
+      .split('\n')
+      .filter((line) => /\bsince\b/.test(line) && /(?<!\d)2(?!\d)/.test(line) && line.includes('YYYY-MM-DD'));
+    expect(
+      messages,
+      `with since given as an empty text and no value, error messages that name since, the position 2 and YYYY-MM-DD, in:\n${build.errors}`,
+    ).not.toEqual([]);
+    expect(
+      build.errors,
+      'with since given as an empty text and no value, the error should not ask for a value starting with a whole number',
+    ).not.toMatch(/\bwhole\s+number\b/);
+    expect(
+      build.errors,
+      'with since given as an empty text and no value, no template execution error should follow the error message',
+    ).not.toMatch(TEMPLATE_EXECUTION_ERROR);
   });
 
   test('a birthDate param given as a table, or a key figure’s since given as a list, rather than a date makes the site build fail with the error message of a date not written YYYY-MM-DD, without a template execution error after it', () => {

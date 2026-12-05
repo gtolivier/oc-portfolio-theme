@@ -2109,6 +2109,14 @@ export const SITE_WITH_A_KEY_FIGURE_SINCE_ZERO = testSite('years-counted-from-ze
    error-message assertions look for. */
 export const SITE_WITH_A_KEY_FIGURE_SINCE_FALSE = testSite('years-counted-from-a-no');
 
+/* This site replaces the example site's French home page with
+   tests/fixtures/years-counted-from-a-blank-text/content/_index.md, without a hero, clients nor
+   projects, whose background declares a fictional wood turner's two key figures, the second of
+   which gives as its since an empty text, '', rather than a date, and no value; its English home
+   page is still the example site's. Its folder name avoids the word since, the format and the
+   words "whole number", which the error-message assertions look for. */
+export const SITE_WITH_A_KEY_FIGURE_SINCE_AN_EMPTY_TEXT = testSite('years-counted-from-a-blank-text');
+
 /* The example site declares its author's birth date written YYYY-MM-DD, 1980-03-15 (see
    exampleSite/hugo.toml): this site gives a table instead, { year = 1980 }, which TOML reads as a
    table of keys and values (see tests/fixtures/born-on-a-table-of-fields/hugo.toml); its CV pages
