@@ -5,7 +5,9 @@
 {{- $isBoolean := eq $type "bool" }}
 {{- /* Hugo gives a table or a list another Go type according to where it is written (map..., hmaps.Params, []interface {}). */}}
 {{- $isTableOrList := findRE `^(map|hmaps\.|\[\])` $type | len | lt 0 }}
-{{- $isBadlyWritten := or $isNumber $isBoolean $isTableOrList }}
+{{- /* A TOML time of day written without a date (07:32:00) is a toml.LocalTime, which names no day. */}}
+{{- $isTimeOfDay := findRE `LocalTime$` $type | len | lt 0 }}
+{{- $isBadlyWritten := or $isNumber $isBoolean $isTableOrList $isTimeOfDay }}
 {{- if eq $type "string" }}
   {{- $isBadlyWritten = not (findRE `^\d{4}-\d{2}-\d{2}$` .) }}
   {{- /* A text of the right shape may still name no day of the calendar (30 February): parsing it then fails. */}}
