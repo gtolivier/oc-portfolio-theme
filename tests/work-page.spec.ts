@@ -804,6 +804,74 @@ test('a project page groups the links of its front matter that share a label und
   }
 });
 
+test('a project page shows its link groups right after its list of facts and before its stack, in reading order', async ({
+  page,
+}) => {
+  /* The example site's horloge-astronomique declares, in each language, facts (role, period,
+     duration, contract, format), two link groups ('Code source' and 'En ligne'; English: 'Source
+     code' and 'Live') and a stack. Every group, its label and each of its links, follows the value
+     of the last fact shown, in reading order, and precedes the stack line. */
+  const pages = [
+    {
+      url: '/fr/realisations/horloge-astronomique/',
+      factLabels: ['Client', 'Agence', 'Rôle', 'Période', 'Durée', 'Contrat', 'Format'],
+      groups: [
+        { label: 'Code source', links: ['Régulateur de parquet', 'Cadran lunaire'] },
+        { label: 'En ligne', links: ['Musée des Arts du Temps'] },
+      ],
+      stack: PROJECTS[0].frenchStack,
+    },
+    {
+      url: '/en/work/astronomical-clock/',
+      factLabels: ['Client', 'Agency', 'Role', 'Period', 'Duration', 'Contract', 'Format'],
+      groups: [
+        { label: 'Source code', links: ['Floor regulator', 'Lunar dial'] },
+        { label: 'Live', links: ['Museum of the Arts of Time'] },
+      ],
+      stack: PROJECTS[0].englishStack,
+    },
+  ];
+  for (const { url, factLabels, groups, stack } of pages) {
+    await page.goto(url);
+    const main = page.getByRole('main');
+    const terms = main.getByRole('term');
+    const shownLabels = (await terms.allTextContents()).map((text) => text.trim());
+    const lastFactIndex = shownLabels.findLastIndex((label) => factLabels.includes(label));
+    expect(lastFactIndex, `a fact shown on ${url} (labels shown: ${shownLabels.join(', ')})`).toBeGreaterThanOrEqual(0);
+    const lastFactLabel = shownLabels[lastFactIndex];
+    const lastFactValue = terms.nth(lastFactIndex).locator('xpath=following-sibling::*[1]');
+    await expect(lastFactValue, `value of "${lastFactLabel}" on ${url}`).toHaveRole('definition');
+    const stackText = main.getByText(stack.join(' · '), { exact: true });
+    await expect(stackText, `stack on ${url}`).toHaveCount(1);
+    const lastFact = await lastFactValue.elementHandle();
+    const stackLine = await stackText.elementHandle();
+
+    for (const { label, links } of groups) {
+      const term = terms.filter({ hasText: new RegExp(`^\\s*${label}\\s*$`) });
+      await expect(term, `"${label}" label on ${url}`).toHaveCount(1);
+      const items = [
+        { name: `"${label}" label`, locator: term },
+        ...links.map((name) => ({
+          name: `"${name}" link`,
+          locator: main.getByRole('link', { name, exact: true }),
+        })),
+      ];
+      for (const { name, locator } of items) {
+        await expect(locator, `${name} on ${url}`).toHaveCount(1);
+        const { afterLastFact, beforeStack } = await locator.evaluate(
+          (element, [fact, stackElement]) => ({
+            afterLastFact: (fact!.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
+            beforeStack: (stackElement!.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_PRECEDING) !== 0,
+          }),
+          [lastFact, stackLine] as const,
+        );
+        expect(afterLastFact, `${name} after the last fact, "${lastFactLabel}", on ${url}`).toBe(true);
+        expect(beforeStack, `${name} before the stack on ${url}`).toBe(true);
+      }
+    }
+  }
+});
+
 test('a project page shows its body, in its language: its section headings, paragraphs, list and captures, each capture loaded with its alternative text', async ({
   page,
 }) => {
