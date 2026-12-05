@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import {
   SITE_WITH_A_PROJECT_AGENCY_LEFT_BLANK_IN_YAML,
+  SITE_WITH_A_PROJECT_WITH_A_LONG_LINK_NAME,
   SITE_WITH_A_PROJECT_WITH_LINKS_ONLY,
   SITE_WITH_A_PROJECT_WITHOUT_FACTS,
   SITE_WITH_HOME_PAGES_WITHOUT_CONTACT_INTRO,
@@ -1152,6 +1153,69 @@ test('on a desktop (1280 px), a project page whose only facts are its links, wit
       .soft(labelBox.x + labelBox.width, `at 1280 px, "Plans" label to the left of the body on ${url}`)
       .toBeLessThanOrEqual(body.x + 1);
     expect.soft(body.x - title.x, `at 1280 px, body no longer at the title’s left edge on ${url}`).toBeGreaterThan(2);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('on a phone (390 px), a project page whose link name is a single word wider than the screen fits within the screen width, without horizontal scrolling, the link inside the screen and above the body; on a desktop (1280 px), the link stays in the facts column, to the left of the body', async ({
+  page,
+  context,
+  isMobile,
+}) => {
+  /* SITE_WITH_A_PROJECT_WITH_A_LONG_LINK_NAME: pendule-lien-long fills in a role and years, and one
+     link, labelled 'Notice', whose name is a single word, without a hyphen nor a space, much wider
+     than a phone screen; its body opens on the level-2 heading "Le mouvement". */
+  const site = SITE_WITH_A_PROJECT_WITH_A_LONG_LINK_NAME;
+  const linkName = 'Noticederemontageetdentretiendelapenduleàsonneriedesquartsdelatelier';
+  const PHONE = { width: 390, height: 844 };
+  const DESKTOP = { width: 1280, height: 900 };
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const url = `${site.origin}/fr/realisations/pendule-lien-long/`;
+
+    /* The boxes of the link and of the body's first heading, once the page and its fonts are
+       loaded at the current screen size. */
+    async function linkAndBody() {
+      const response = await page.goto(url);
+      expect(response?.status(), url).toBe(200);
+      await page.evaluate(() => document.fonts.ready);
+      const main = page.getByRole('main');
+      const link = main.getByRole('link', { name: linkName, exact: true });
+      await expect(link, `"${linkName}" link on ${url}`).toHaveCount(1);
+      await expect(link, `"${linkName}" link on ${url}`).toBeVisible();
+      await expect(link, `target of the "${linkName}" link on ${url}`).toHaveAttribute(
+        'href',
+        'https://example.com/notice-pendule',
+      );
+      const linkBox = (await link.boundingBox())!;
+      const body = (await main.getByRole('heading', { level: 2, name: 'Le mouvement', exact: true }).boundingBox())!;
+      return { link: linkBox, body };
+    }
+
+    /* On mobile projects, the device's own screen counts as a phone too. */
+    const phones = isMobile ? [page.viewportSize()!, PHONE] : [PHONE];
+    for (const viewport of phones) {
+      const { width } = viewport;
+      await page.setViewportSize(viewport);
+      const { link, body } = await linkAndBody();
+      const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+      expect.soft(pageWidth, `at ${width} px, width of the page content on ${url}`).toBeLessThanOrEqual(width);
+      expect.soft(link.x, `at ${width} px, left edge of the link on ${url}`).toBeGreaterThanOrEqual(-1);
+      expect
+        .soft(link.x + link.width, `at ${width} px, right edge of the link on ${url}`)
+        .toBeLessThanOrEqual(width + 1);
+      expect
+        .soft(link.y + link.height, `at ${width} px, link above the body on ${url}`)
+        .toBeLessThanOrEqual(body.y + 1);
+    }
+
+    await page.setViewportSize(DESKTOP);
+    const { link, body } = await linkAndBody();
+    expect
+      .soft(link.x + link.width, `at 1280 px, link in the facts column, to the left of the body on ${url}`)
+      .toBeLessThanOrEqual(body.x + 1);
   } finally {
     removeDirectory(siteDirectory);
   }

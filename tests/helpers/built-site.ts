@@ -1573,6 +1573,14 @@ export const SITE_WITH_A_PROJECT_WITHOUT_FACTS = testSite('project-without-facts
    "Le mécanisme". Neither home page features it. */
 export const SITE_WITH_A_PROJECT_WITH_LINKS_ONLY = testSite('project-with-links-only');
 
+/* This site adds to the example site's work section the project of
+   tests/fixtures/long-link-name/content, "Pendule au lien long" (work/pendule-lien-long.md), in
+   French only, which fills in a role and years, as ordinary facts, and one link, labelled 'Notice',
+   whose name is a single word, without a hyphen nor a space, much wider than a phone screen, and
+   which leads to https://example.com/notice-pendule. Its body opens on a level-2 heading, "Le
+   mouvement". Neither home page features it. */
+export const SITE_WITH_A_PROJECT_WITH_A_LONG_LINK_NAME = testSite('long-link-name');
+
 /* The example site's home pages both declare a contact intro ([params.contact] table, intro key):
    this site replaces them with those of tests/fixtures/home-pages-without-contact-intro/content,
    which declare none. The French one has no contact params at all; the English one has a
