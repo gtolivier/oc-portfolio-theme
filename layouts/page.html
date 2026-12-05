@@ -48,7 +48,7 @@
   {{- end }}
   <div class="work-page">
     {{- /* Nothing to show beside the body: no facts column. */}}
-    {{- if or $logos $filledFacts .Params.stack }}
+    {{- if or $logos $filledFacts .Params.links .Params.stack }}
     <div class="work-facts">
       {{- with $logos }}
       <div class="work-logos">
@@ -60,11 +60,15 @@
         {{- end }}
       </div>
       {{- end }}
-      {{- with $filledFacts }}
+      {{- if or $filledFacts .Params.links }}
       <dl>
-        {{- range . }}
+        {{- range $filledFacts }}
         <dt>{{ i18n .label }}</dt>
         <dd>{{ .value }}</dd>
+        {{- end }}
+        {{- range .Params.links }}
+        <dt>{{ .label }}</dt>
+        <dd><a href="{{ .url }}">{{ .name }}</a></dd>
         {{- end }}
       </dl>
       {{- end }}
