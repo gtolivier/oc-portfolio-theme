@@ -75,7 +75,7 @@ test('the French CV page, /fr/cv/, shows the profile its front matter declares',
 
 test('the French CV page, /fr/cv/, shows the contact lines its front matter declares, in order', async ({ page }) => {
   /* The lines of params.contact in exampleSite/content/cv/_index.fr.md, in the order declared there. */
-  const contactLines = ['Exempleville-sur-Doubs (Jura)', 'jean@example.org', 'atelier.jean-exemple.example'];
+  const contactLines = ['Exempleville-sur-Doubs (Jura)', 'atelier.jean-exemple.example'];
   const response = await page.goto('/fr/cv/');
   expect(response?.status()).toBe(200);
   const main = page.getByRole('main');
@@ -84,6 +84,32 @@ test('the French CV page, /fr/cv/, shows the contact lines its front matter decl
   }
   /* In order: each line comes after the one declared before it. */
   await expect(main).toHaveText(inOrder(contactLines));
+});
+
+test('the French CV page, /fr/cv/, shows the site’s e-mail address in its contact list, as a link that writes to it, after the contact lines its front matter declares', async ({
+  page,
+}) => {
+  /* The address comes from params.email in exampleSite/hugo.toml, the site's own address; the free
+     contact lines from params.contact in exampleSite/content/cv/_index.fr.md, in the order declared
+     there, which no longer hold that address. */
+  const email = 'jean@example.org';
+  const contactLines = ['Exempleville-sur-Doubs (Jura)', 'atelier.jean-exemple.example'];
+  const response = await page.goto('/fr/cv/');
+  expect(response?.status()).toBe(200);
+  /* The contact list: the list of the CV that holds the free contact lines. */
+  const contactList = contactLines.reduce(
+    (lists, line) => lists.filter({ hasText: line }),
+    page.getByRole('main').getByRole('list'),
+  );
+  await expect(contactList).toHaveCount(1);
+  /* A link that writes to the address, the address as its text. */
+  const emailLink = contactList.getByRole('link', { name: email, exact: true });
+  await expect(emailLink).toBeVisible();
+  await expect(emailLink).toHaveAttribute('href', `mailto:${email}`);
+  /* Shown once: the free lines no longer hold it. */
+  await expect(contactList.getByText(email, { exact: true })).toHaveCount(1);
+  /* After the free contact lines. */
+  await expect(contactList).toHaveText(inOrder([...contactLines, email]));
 });
 
 test('the French CV page, /fr/cv/, opens with the author name as its main heading, followed by the professional title of the French home page hero', async ({
@@ -448,7 +474,7 @@ test('the English CV page, /en/cv/, shows the English texts: its own profile and
      exampleSite/content/_index.en.md. */
   const englishProfile =
     'Independent watch and clock repairer, trained in the Jura. For twenty years, I have restored and serviced clocks, regulators and pocket watches, at the workshop as well as in their owners’ homes.';
-  const contactLines = ['Exempleville-sur-Doubs (Jura, France)', 'jean@example.org', 'atelier.jean-exemple.example'];
+  const contactLines = ['Exempleville-sur-Doubs (Jura, France)', 'atelier.jean-exemple.example'];
   const mission = {
     title: 'The workshop’s astronomical clock',
     role: 'Lead clockmaker',
@@ -580,7 +606,7 @@ test('the French and English CV pages each have a condensed version, at /fr/cv/c
       address: '/fr/cv/condensed.html',
       heroTitle: 'Horloger indépendant',
       profile: FRENCH_PROFILE,
-      contactLines: ['Exempleville-sur-Doubs (Jura)', 'jean@example.org', 'atelier.jean-exemple.example'],
+      contactLines: ['Exempleville-sur-Doubs (Jura)', 'atelier.jean-exemple.example'],
       educationEntries: [
         'CFC d’horloger rhabilleur — École d’horlogerie de Porrentruy, 2001',
         'Brevet de restaurateur de pendules — Lycée Victor-Bérard, Morez, 2003',
@@ -601,7 +627,7 @@ test('the French and English CV pages each have a condensed version, at /fr/cv/c
       heroTitle: 'Independent clockmaker',
       profile:
         'Independent watch and clock repairer, trained in the Jura. For twenty years, I have restored and serviced clocks, regulators and pocket watches, at the workshop as well as in their owners’ homes.',
-      contactLines: ['Exempleville-sur-Doubs (Jura, France)', 'jean@example.org', 'atelier.jean-exemple.example'],
+      contactLines: ['Exempleville-sur-Doubs (Jura, France)', 'atelier.jean-exemple.example'],
       educationEntries: [
         'Federal certificate in watch repair — Porrentruy School of Watchmaking, 2001',
         'Clock restoration diploma — Lycée Victor-Bérard, Morez, 2003',
