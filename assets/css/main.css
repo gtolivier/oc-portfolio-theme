@@ -1125,6 +1125,10 @@ main {
   }
 }
 
+.background > p {
+  overflow-wrap: anywhere;
+}
+
 .background-intro {
   overflow-wrap: anywhere;
   font-size: 16px;
