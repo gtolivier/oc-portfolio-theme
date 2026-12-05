@@ -219,7 +219,7 @@ test('built on the anniversary of the author’s career start, the French and En
 }) => {
   /* SITE_BUILT_ON_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START is the example site built on
      2027-09-01, 23 years to the day after the author's career start, which exampleSite/hugo.toml
-     declares in its [params] as careerStartDate = '2004-09-01'. The hero
+     declares in its [params] as careerStartDate = 2004-09-01. The hero
      titles come from [params.hero] in exampleSite/content/_index.<language>.md; the age, the contact
      list's first item, from params.birthDate (1980-03-15: 47 on that day), and the free contact
      lines from params.contact in exampleSite/content/cv/_index.<language>.md. */
