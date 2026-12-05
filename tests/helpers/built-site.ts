@@ -29,8 +29,20 @@ const themeRoot = path.resolve(__dirname, '..', '..');
 /* The ports and addresses of the two Hugo servers of playwright.config.ts,
    which starts them from these. The first serves the example site at the
    baseURL, where the tests open its pages by their path alone ('/fr/'); the
-   second serves it under a subdirectory, /portfolio/. */
-export const EXAMPLE_SITE_PORT = 1314;
+   second serves it under a subdirectory, /portfolio/. The EXAMPLE_SITE_PORT
+   environment variable moves the first port, and the second with it, so
+   that two working copies of the theme (two git worktrees) can run the
+   suite at the same time. */
+export const EXAMPLE_SITE_PORT = examplePort(process.env.EXAMPLE_SITE_PORT);
+
+function examplePort(value: string | undefined): number {
+  if (value === undefined || value === '') return 1314;
+  const port = Number(value);
+  if (!Number.isInteger(port) || port < 1024 || port > 65534) {
+    throw new Error(`EXAMPLE_SITE_PORT must be a port number between 1024 and 65534, not ${JSON.stringify(value)}`);
+  }
+  return port;
+}
 export const EXAMPLE_SITE = `http://localhost:${EXAMPLE_SITE_PORT}`;
 export const EXAMPLE_SITE_UNDER_PORTFOLIO_PORT = EXAMPLE_SITE_PORT + 1;
 export const EXAMPLE_SITE_UNDER_PORTFOLIO = `http://localhost:${EXAMPLE_SITE_UNDER_PORTFOLIO_PORT}/portfolio/`;
