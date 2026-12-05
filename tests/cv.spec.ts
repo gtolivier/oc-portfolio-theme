@@ -47,6 +47,8 @@ import {
   SITE_WITH_A_KEY_FIGURE_SINCE_A_NUMBER_IN_YAML,
   SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_BOOLEAN,
   SITE_WITH_A_KEY_FIGURE_SINCE_A_BOOLEAN,
+  SITE_WITH_A_KEY_FIGURE_SINCE_ZERO,
+  SITE_WITH_A_KEY_FIGURE_SINCE_FALSE,
   SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_TABLE,
   SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_TIME_OF_DAY,
   SITE_WITH_A_KEY_FIGURE_SINCE_A_LIST,
@@ -2106,6 +2108,42 @@ test.describe('CV content errors: build failure', () => {
       expect(
         build.errors,
         `with ${name} given as the boolean ${value}, no template execution error should follow the error message`,
+      ).not.toMatch(TEMPLATE_EXECUTION_ERROR);
+    }
+  });
+
+  test('a key figure’s since given as 0 or as false, with no value, makes the site build fail with the error message of a date not written YYYY-MM-DD, naming the value given, rather than the one of a value that must start with a whole number', () => {
+    /* SITE_WITH_A_KEY_FIGURE_SINCE_ZERO gives the since of a key figure on its French home page as
+       0, without quotes (see tests/fixtures/years-counted-from-zero/content/_index.md), and
+       SITE_WITH_A_KEY_FIGURE_SINCE_FALSE gives it as false, without quotes (see
+       tests/fixtures/years-counted-from-a-no/content/_index.md), both without a value: TOML reads
+       them as a number and a boolean, which a template reads as empty, though the person building
+       the site did write a since. As for since given as 2009 or true, they must get a failure whose
+       message names, on one same line, since, the value as they wrote it, and the format expected,
+       YYYY-MM-DD, and not the message of a key figure whose value must start with a whole number,
+       which would send them looking for a value they never meant to write. No Go template execution
+       error may follow it. Both values, so that handling only one of them does not pass. */
+    const cases = [
+      { value: '0', valuePattern: /(?<!\d)0(?!\d)/, site: SITE_WITH_A_KEY_FIGURE_SINCE_ZERO },
+      { value: 'false', valuePattern: /\bfalse\b/, site: SITE_WITH_A_KEY_FIGURE_SINCE_FALSE },
+    ];
+    for (const { value, valuePattern, site } of cases) {
+      const build = tryToBuildSite(site);
+      expect(build.succeeded, `with since given as ${value} and no value, the site build should fail`).toBe(false);
+      const messages = build.errors
+        .split('\n')
+        .filter((line) => /\bsince\b/.test(line) && valuePattern.test(line) && line.includes('YYYY-MM-DD'));
+      expect(
+        messages,
+        `with since given as ${value} and no value, error messages that name since, ${value} and YYYY-MM-DD, in:\n${build.errors}`,
+      ).not.toEqual([]);
+      expect(
+        build.errors,
+        `with since given as ${value} and no value, the error should not ask for a value starting with a whole number`,
+      ).not.toMatch(/\bwhole\s+number\b/);
+      expect(
+        build.errors,
+        `with since given as ${value} and no value, no template execution error should follow the error message`,
       ).not.toMatch(TEMPLATE_EXECUTION_ERROR);
     }
   });
