@@ -1617,6 +1617,16 @@ export const SITE_WITH_PROJECT_LINKS_NOT_AS_TEXTS = testSite('links-not-as-texts
    language codes, which the error-message assertions look for. */
 export const SITE_WITH_PROJECT_LINKS_NOT_AS_A_LIST = testSite('misshapen-references');
 
+/* Like SITE_WITH_PROJECT_LINKS_NOT_AS_A_LIST, but the faulty versions write their links as a value
+   Go templates read as empty: this site adds to its work section the bilingual projects of
+   tests/fixtures/references-left-blank-or-false/content, three of whose four versions declare
+   links that are not a list of tables. "Pendule cartel du salon" (work/pendule-cartel.md) writes,
+   under [params], links = '', an empty text; its English version (.en.md) writes links = false.
+   "Horloge de la gare" (work/horloge-gare.md) writes links = [], an empty list, which means no
+   links; its English version writes links = ''. Neither home page features them. Its folder name
+   avoids the word links and the language codes, which the error-message assertions look for. */
+export const SITE_WITH_PROJECT_LINKS_AS_AN_EMPTY_TEXT_AND_FALSE = testSite('references-left-blank-or-false');
+
 /* The example site's home pages both declare a contact intro ([params.contact] table, intro key):
    this site replaces them with those of tests/fixtures/home-pages-without-contact-intro/content,
    which declare none. The French one has no contact params at all; the English one has a

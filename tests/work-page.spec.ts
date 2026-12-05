@@ -12,6 +12,7 @@ import {
   SITE_WITH_PROJECT_LINKS_MISSING_KEYS,
   SITE_WITH_PROJECT_LINKS_NOT_AS_TEXTS,
   SITE_WITH_PROJECT_LINKS_NOT_AS_A_LIST,
+  SITE_WITH_PROJECT_LINKS_AS_AN_EMPTY_TEXT_AND_FALSE,
   SITE_WITH_A_SUBSECTION_OF_AN_UNWRITTEN_WORK_LIST,
   SITE_WITH_PROJECTS_IN_A_SUBSECTION,
   SITE_WITH_PROJECTS_IN_THE_CONFIGURED_SECTION,
@@ -1120,6 +1121,44 @@ test.describe('project pages whose links are not a list of links: build failure'
     expect(build.errors, 'no template execution error should follow the error messages').not.toMatch(
       TEMPLATE_EXECUTION_ERROR,
     );
+  });
+
+  test('a project page whose links param is an empty text or false makes the site build fail too, like a stack, with an error message that cites links, the page and its language, while an empty list of links is not reported', () => {
+    /* tests/fixtures/references-left-blank-or-false/content/work/ holds two bilingual projects,
+       three of whose four versions write their links as an empty text, '', or as the boolean
+       false, rather than a list of tables (see SITE_WITH_PROJECT_LINKS_AS_AN_EMPTY_TEXT_AND_FALSE).
+       Go templates read both as an empty value, so the page would silently show no links. Like a
+       stack written that way, and like links written as a text, each such version must instead
+       make the build fail with a message that, on one line, cites the word links, the page by its
+       path and the page's language, looked for as a word that no other word follows, whatever the
+       rest of the wording. The word links is looked for outside hyphenated names, as in the test
+       above. The French version of horloge-gare writes links = [], an empty list, which means no
+       links: it gets none. Two pages, both languages and both values, so that no fixed message
+       passes. */
+    const build = tryToBuildSite(SITE_WITH_PROJECT_LINKS_AS_AN_EMPTY_TEXT_AND_FALSE);
+    expect(build.succeeded, 'the site build should fail').toBe(false);
+    const lines = build.errors.split('\n');
+    const messagesAbout = (page: string, language: string) =>
+      lines.filter(
+        (line) =>
+          line.includes(page) &&
+          /(?<![\w-])links(?![\w-])/.test(line) &&
+          new RegExp(languageCodePattern(language), 'u').test(line),
+      );
+    for (const { page, language } of [
+      { page: 'work/pendule-cartel', language: 'fr' },
+      { page: 'work/pendule-cartel', language: 'en' },
+      { page: 'work/horloge-gare', language: 'en' },
+    ]) {
+      expect(
+        messagesAbout(page, language),
+        `one error message citing links, ${page} and ${language}, in:\n${build.errors}`,
+      ).toHaveLength(1);
+    }
+    expect(
+      messagesAbout('work/horloge-gare', 'fr'),
+      `no error message citing links, work/horloge-gare and fr, whose links are an empty list, in:\n${build.errors}`,
+    ).toEqual([]);
   });
 });
 
