@@ -116,7 +116,7 @@
   {{- $background := .Params.background | default dict }}
   {{- $hasBackground := false }}
   {{- if reflect.IsMap $background }}
-  {{- range slice "stats" "intro" "education" "skills" }}
+  {{- range slice "stats" "intro" "paragraphs" "education" "skills" }}
   {{- if or (index $background .) (partial "is-blank-param.html" (dict "params" $background "key" .)) }}{{ $hasBackground = true }}{{ end }}
   {{- end }}
   {{- end }}
@@ -145,6 +145,10 @@
     <p class="background-intro">
       {{- partial "lines.html" . -}}
     </p>
+    {{- end }}
+    {{- $paragraphs := partial "text-list-or-empty.html" (dict "params" $background "key" "paragraphs" "error" (printf "background: the paragraphs must be a list (language: %s)" $lang) "entryError" "background: the paragraphs must be texts") }}
+    {{- range $paragraphs }}
+    <p>{{ . }}</p>
     {{- end }}
     {{- $education := partial "text-list-or-empty.html" (dict "params" $background "key" "education" "error" (printf "background: the education must be a list (language: %s)" $lang) "entryError" "background: the education entries must be texts") }}
     {{- with $education }}
