@@ -1,0 +1,7 @@
+# Configuration added to exampleSite/hugo.toml by the tests of a site whose
+# birth date is written YYYY-MM-DD but names no day of the calendar: this file
+# replaces the site's params.birthDate with a fictional 30 February, as a text,
+# since TOML itself rejects an impossible date written without quotes.
+[params]
+  # Fictional birth date, year-month-day, on a day February never has.
+  birthDate = '1980-02-30'

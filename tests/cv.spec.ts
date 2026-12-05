@@ -39,6 +39,8 @@ import {
   SITE_WITH_A_BIRTH_DATE_NOT_WRITTEN_YEAR_MONTH_DAY,
   SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_NUMBER,
   SITE_WITH_A_KEY_FIGURE_SINCE_A_NUMBER,
+  SITE_WITH_A_BIRTH_DATE_ON_A_DAY_THAT_DOES_NOT_EXIST,
+  SITE_WITH_A_KEY_FIGURE_SINCE_A_DAY_THAT_DOES_NOT_EXIST,
   SITE_WITH_A_CAREER_START_DATE_NOT_WRITTEN_YEAR_MONTH_DAY,
   TEMPLATE_EXECUTION_ERROR,
   type BuildAttempt,
@@ -1786,6 +1788,45 @@ test.describe('CV content errors: build failure', () => {
       expect(
         build.errors,
         `with ${name} given as the number ${value}, no template execution error should follow the error message`,
+      ).not.toMatch(TEMPLATE_EXECUTION_ERROR);
+    }
+  });
+
+  test('a birthDate param, or a key figure’s since, written YYYY-MM-DD but on a day the calendar does not have makes the site build fail with the error message of a date not written YYYY-MM-DD, naming the value given, without a template execution error after it', () => {
+    /* SITE_WITH_A_BIRTH_DATE_ON_A_DAY_THAT_DOES_NOT_EXIST gives params.birthDate as the text
+       '1980-02-30' (see tests/fixtures/born-on-a-day-that-never-was/hugo.toml), and
+       SITE_WITH_A_KEY_FIGURE_SINCE_A_DAY_THAT_DOES_NOT_EXIST gives the since of a key figure on its
+       French home page as the text '2009-02-31' (see
+       tests/fixtures/years-counted-from-a-day-that-never-was/content/_index.md): both have the
+       shape YYYY-MM-DD, but name no day of the calendar, and are quoted, since TOML itself rejects
+       an impossible date written without quotes. Rather than a failure in Go's date-parsing
+       jargon, or a CV or a home page counting years from a day that never was, the person building
+       the site must get, as for a date written in another format, a failure whose message names,
+       on one same line, the param, the value as they wrote it, and the format expected,
+       YYYY-MM-DD, and no Go template execution error that would follow it and bury it in technical
+       jargon. Both params, on the CV and on the home page, so that handling only one of them does
+       not pass. */
+    const cases = [
+      { name: 'birthDate', value: '1980-02-30', site: SITE_WITH_A_BIRTH_DATE_ON_A_DAY_THAT_DOES_NOT_EXIST },
+      { name: 'since', value: '2009-02-31', site: SITE_WITH_A_KEY_FIGURE_SINCE_A_DAY_THAT_DOES_NOT_EXIST },
+    ];
+    for (const { name, value, site } of cases) {
+      const build = tryToBuildSite(site);
+      expect(build.succeeded, `with ${name} on the day that does not exist ${value}, the site build should fail`).toBe(
+        false,
+      );
+      const messages = build.errors
+        .split('\n')
+        .filter(
+          (line) => new RegExp(`\\b${name}\\b`).test(line) && line.includes(value) && line.includes('YYYY-MM-DD'),
+        );
+      expect(
+        messages,
+        `with ${name} on the day that does not exist ${value}, error messages that name ${name}, ${value} and YYYY-MM-DD, in:\n${build.errors}`,
+      ).not.toEqual([]);
+      expect(
+        build.errors,
+        `with ${name} on the day that does not exist ${value}, no template execution error should follow the error message`,
       ).not.toMatch(TEMPLATE_EXECUTION_ERROR);
     }
   });

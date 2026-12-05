@@ -2036,6 +2036,25 @@ export const SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_NUMBER = testSite('born-in-a-bare
    looks for. */
 export const SITE_WITH_A_KEY_FIGURE_SINCE_A_NUMBER = testSite('years-counted-from-a-bare-year');
 
+/* The example site declares its author's birth date written YYYY-MM-DD, 1980-03-15 (see
+   exampleSite/hugo.toml): this site writes it YYYY-MM-DD too, but on a day the calendar does not
+   have, 30 February, as a text, '1980-02-30' (see tests/fixtures/born-on-a-day-that-never-was/hugo.toml):
+   TOML itself rejects an impossible date written without quotes. Its CV pages are still the
+   example site's. Its folder name avoids the param's name, that value and the format, which the
+   error-message assertion looks for. */
+export const SITE_WITH_A_BIRTH_DATE_ON_A_DAY_THAT_DOES_NOT_EXIST = testSite('born-on-a-day-that-never-was');
+
+/* This site replaces the example site's French home page with
+   tests/fixtures/years-counted-from-a-day-that-never-was/content/_index.md, without a hero, clients
+   nor projects, whose background declares a fictional wood turner's two key figures, the second of
+   which gives as its since a date written YYYY-MM-DD but on a day the calendar does not have,
+   31 February, as a text, '2009-02-31'; its English home page is still the example site's. Its
+   folder name avoids the word since, that value and the format, which the error-message assertion
+   looks for. */
+export const SITE_WITH_A_KEY_FIGURE_SINCE_A_DAY_THAT_DOES_NOT_EXIST = testSite(
+  'years-counted-from-a-day-that-never-was',
+);
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */
