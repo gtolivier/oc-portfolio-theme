@@ -13,7 +13,7 @@ private repository.
 
 `exampleSite/` is a bilingual demo site (French by default, English) about
 an imaginary clockmaker. Its content is fictional. The tests run against it,
-and it shows every front matter parameter described below:
+and it shows most of the front matter parameters described below:
 
 - `exampleSite/hugo.toml`: the site configuration;
 - `exampleSite/content/_index.*.md`: the home page;
@@ -59,8 +59,10 @@ serves it at http://localhost:1313/.
 
 ## Installation
 
-The theme is imported as a Hugo module, which needs Go and Git installed.
-In the site's folder:
+The theme is written for its author's own site, which imports it as a Hugo
+module; these steps describe that setup and grant no right to use the theme
+(see [License](#license)). A Hugo module needs Go and Git installed. In the
+site's folder:
 
 ```sh
 hugo mod init github.com/<you>/<your-site>
@@ -85,14 +87,14 @@ language needs its own `i18n/` file.
 
 In `hugo.toml`:
 
-| Key                                    | Role                                                                                      |
-| -------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `[params] author`                      | The name shown in the hero, the footer and the CV header. Required by the hero.           |
-| `[params] initials`                    | A list of letters drawn by the header and footer logo.                                    |
-| `[params] contactAction`               | The address the contact form posts to. Required when the home page has a contact section. |
-| `[params] workSection`                 | The section that holds the work entries. Defaults to `work`.                              |
-| `[languages.<lang>.params] footerNote` | A short line in the footer and above the title of a section page, per language.           |
-| `[[languages.<lang>.menus.main]]`      | The header menu, per language (`name`, `pageRef` or `url`, `weight`).                     |
+| Key                                    | Role                                                                                                               |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `[params] author`                      | The name shown in the hero, the footer, the CV header and above the title of a section page. Required by the hero. |
+| `[params] initials`                    | A list of letters drawn by the header and footer logo.                                                             |
+| `[params] contactAction`               | The address the contact form posts to. Required when the home page has a contact section.                          |
+| `[params] workSection`                 | The section that holds the work entries. Defaults to `work`.                                                       |
+| `[languages.<lang>.params] footerNote` | A short line in the footer and above the title of a section page, per language.                                    |
+| `[[languages.<lang>.menus.main]]`      | The header menu, per language (`name`, `pageRef` or `url`, `weight`).                                              |
 
 The comments of `exampleSite/hugo.toml` describe the contract of the
 contact endpoint (fields, redirects, JSON answer) and the 404 redirects that
@@ -102,8 +104,8 @@ contact endpoint (fields, redirects, JSON answer) and the 404 redirects that
 
 The examples are in TOML, as in the example site. A badly filled parameter
 (a text where a list is expected, a missing field, a reference to a page
-that does not exist) makes the build fail with a message that names the
-parameter, the page and the language.
+that does not exist) makes the build fail with a message that says what is
+wrong and where.
 
 ### Home page (`content/_index.<lang>.md`)
 
@@ -167,7 +169,7 @@ engagements first, then the projects, each group in Hugo's page order
 | `[params] contactIntro`                                                    | Replaces the home page's contact intro at the bottom of the entry's page.                                                                                                                                   |
 | `[params.cv] highlights`                                                   | On an engagement cited as a mission by the CV, the list of its achievements.                                                                                                                                |
 | `[params.cv] line`                                                         | On an entry cited as a client of a fixed-price block of the CV, its one-line summary. Required there.                                                                                                       |
-| `[params.cv] exclude`                                                      | `true` keeps an engagement off the CV.                                                                                                                                                                      |
+| `[params.cv] exclude`                                                      | `true` exempts an engagement from the rule that the CV cites every engagement; the CV must then not cite it, or the build fails.                                                                            |
 
 The body is the case study, in Markdown.
 
@@ -204,13 +206,37 @@ home page's hero title; it ends with the home page's education and skills.
 | Key                             | Role                                                                                                                                                                                                                                                                                                                                     |
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `title`                         | The document title.                                                                                                                                                                                                                                                                                                                      |
+| `outputs`                       | `['html', 'condensed']`: without it, Hugo does not build the condensed CV.                                                                                                                                                                                                                                                               |
 | `[params] profile`              | The profile paragraph.                                                                                                                                                                                                                                                                                                                   |
 | `[params] contact`              | A list of contact lines.                                                                                                                                                                                                                                                                                                                 |
 | `[[params.experiences]]`        | The experiences, in order. A mission: `page`, the reference of an engagement entry, shown with its role, years, stack and `[params.cv] highlights`. A fixed-price block: `title`, `years`, `intro` and `clients`, a list of entry references, each shown with its `[params.cv] line` and stack (by its title alone on the condensed CV). |
-| `[params.condensed] highlights` | How many highlights of each mission the condensed CV keeps.                                                                                                                                                                                                                                                                              |
+| `[params.condensed] highlights` | How many highlights of each mission the condensed CV keeps. Left out, it keeps none.                                                                                                                                                                                                                                                     |
 
 Every engagement of the work section must be cited by the CV or carry
 `[params.cv] exclude = true`, and no page may be cited twice.
+
+```toml
++++
+title = 'CV'
+outputs = ['html', 'condensed']
+
+[params]
+profile = 'What I do, for whom.'
+contact = ['City', 'name@example.com']
+
+[params.condensed]
+highlights = 2
+
+[[params.experiences]]
+page = 'work/my-mission'
+
+[[params.experiences]]
+title = 'Fixed-price projects'
+years = '2009 – 2026'
+intro = 'Design, development and maintenance for long-standing clients.'
+clients = ['work/first-client', 'work/second-client']
++++
+```
 
 ## Development
 
