@@ -7,6 +7,7 @@ import {
   SITE_WITH_OTHER_CONTACT_DETAILS,
   SITE_BUILT_ON_THE_AUTHORS_BIRTHDAY,
   SITE_BUILT_THE_DAY_BEFORE_THE_AUTHORS_BIRTHDAY,
+  SITE_BUILT_ON_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START,
   SITE_WITH_A_CONDENSED_CV,
   SITE_WITH_A_CONDENSED_CV_OF_TWO_HIGHLIGHTS,
   SITE_WITH_A_CONDENSED_CV_OF_THREE_HIGHLIGHTS,
@@ -200,6 +201,60 @@ test('built the day before the author’s birthday, the French CV page shows the
     );
     await expect(contactList).toHaveCount(1);
     await expect(contactList.getByRole('listitem').filter({ hasText: /\bans\b/ })).toHaveText(['46 ans']);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('built on the anniversary of the author’s career start, the French and English CV pages show the author’s years of experience, in their language, right after the hero title, before the contact list', async ({
+  page,
+  context,
+}) => {
+  /* SITE_BUILT_ON_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START is the example site built on
+     2027-09-01, 23 years to the day after the author's career start, which exampleSite/hugo.toml is
+     to declare in its [params] as careerStartDate = '2004-09-01' (it does not yet). The hero
+     titles come from [params.hero] in exampleSite/content/_index.<language>.md; the age, the contact
+     list's first item, from params.birthDate (1980-03-15: 47 on that day), and the free contact
+     lines from params.contact in exampleSite/content/cv/_index.<language>.md. */
+  const site = SITE_BUILT_ON_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START;
+  const versions = [
+    {
+      path: '/fr/cv/',
+      heroTitle: 'Horloger indépendant',
+      experience: '23 ans d’expérience',
+      age: '47 ans',
+      contactLines: ['Exempleville-sur-Doubs (Jura)', 'atelier.jean-exemple.example'],
+    },
+    {
+      path: '/en/cv/',
+      heroTitle: 'Independent clockmaker',
+      experience: '23 years of experience',
+      age: '47 years old',
+      contactLines: ['Exempleville-sur-Doubs (Jura, France)', 'atelier.jean-exemple.example'],
+    },
+  ];
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    for (const version of versions) {
+      const response = await page.goto(`${site.origin}${version.path}`);
+      expect(response?.status(), version.path).toBe(200);
+      const main = page.getByRole('main');
+      /* The contact list: the list of the CV that holds the free contact lines. */
+      const contactList = version.contactLines.reduce(
+        (lists, line) => lists.filter({ hasText: line }),
+        main.getByRole('list'),
+      );
+      await expect(contactList, version.path).toHaveCount(1);
+      /* The years of experience come right after the hero title, then the contact list, which opens
+         with the age; they are not one of its items. */
+      await expect(main, version.path).toHaveText(
+        new RegExp(
+          `${literally(version.heroTitle)}\\s*${literally(version.experience)}[\\s\\S]*${inOrder([version.age, ...version.contactLines]).source}`,
+        ),
+      );
+      await expect(contactList, version.path).not.toContainText(version.experience);
+    }
   } finally {
     removeDirectory(siteDirectory);
   }

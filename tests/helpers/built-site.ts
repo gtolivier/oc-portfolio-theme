@@ -1941,6 +1941,15 @@ export const SITE_BUILT_THE_DAY_BEFORE_THE_AUTHORS_BIRTHDAY = exampleSiteBuiltAt
   '2027-03-14T12:00:00+01:00',
 );
 
+/* The example site declares the start of its author's career, 2004-09-01, in its careerStartDate
+   param (see exampleSite/hugo.toml): this site is the example site as it is, built
+   on the 23rd anniversary of that start, at noon, far enough from midnight that no time zone moves
+   it to another day. */
+export const SITE_BUILT_ON_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START = exampleSiteBuiltAt(
+  'built-on-the-anniversary-of-the-authors-career-start',
+  '2027-09-01T12:00:00+02:00',
+);
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */
