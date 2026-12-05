@@ -128,13 +128,13 @@
     {{- $stats := partial "param-list-or-empty.html" (dict "params" $background "key" "stats" "error" $statsNotTablesError) }}
     {{- range $index, $stat := $stats }}
     {{- if not (reflect.IsMap $stat) }}{{ errorf $statsNotTablesError }}{{ $stats = slice }}
-    {{- else if not (findRE `^\s*\d` (printf "%v" $stat.value)) }}{{ errorf "background: key figure %d must start with a whole number" (add $index 1) }}{{ $stats = slice }}{{ end }}
+    {{- else if and (not $stat.since) (not (findRE `^\s*\d` (printf "%v" $stat.value))) }}{{ errorf "background: key figure %d must start with a whole number" (add $index 1) }}{{ $stats = slice }}{{ end }}
     {{- end }}
     {{- with $stats }}
     <dl class="background-stats">
       {{- range . }}
       <div>
-        <dt>{{ .value }}</dt>
+        <dt>{{ if .since }}{{ partial "whole-years-since.html" .since }}{{ else }}{{ .value }}{{ end }}</dt>
         <dd>{{ .label }}</dd>
       </div>
       {{- end }}
