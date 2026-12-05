@@ -57,6 +57,11 @@ let testSiteCount = 0;
    at the root of its origin or under the given subpath. */
 function testSite(fixtureName: string, { subpath = '/' }: { subpath?: string } = {}): BuiltSite {
   const port = FIRST_TEST_SITE_PORT + testSiteCount++;
+  if (port > 65535) {
+    throw new Error(
+      `EXAMPLE_SITE_PORT=${EXAMPLE_SITE_PORT} leaves no port for the test site of the ${fixtureName} fixture: pick a lower one, such as 2314`,
+    );
+  }
   return {
     fixture: path.join(themeRoot, 'tests', 'fixtures', fixtureName),
     origin: `http://localhost:${port}`,
