@@ -2,3 +2,9 @@
   [module.hugoVersion]
     extended = false
     min = '0.158.0'
+
+[outputFormats]
+  [outputFormats.condensed]
+    mediaType = 'text/html'
+    baseName = 'condensed'
+    isHTML = true

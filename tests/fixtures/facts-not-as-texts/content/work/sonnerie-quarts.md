@@ -12,4 +12,7 @@ description = 'Remise en état de la sonnerie des quarts de l’horloge de l’h
   mode = 'Forfait'
   format = 'Chantier sur place'
   stack = ['Fonte', 'Laiton']
+
+[params.cv]
+  exclude = true
 +++

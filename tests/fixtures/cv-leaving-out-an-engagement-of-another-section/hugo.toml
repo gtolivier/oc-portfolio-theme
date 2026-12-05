@@ -1,0 +1,7 @@
+# Configuration added to exampleSite/hugo.toml by the test of a French
+# engagement, in a work section other than work/, that the CV page neither
+# cites nor excludes: this file names that section, ateliers, in the
+# workSection site param, and the fixture's content/ adds it and replaces
+# both home pages.
+[params]
+  workSection = 'ateliers'

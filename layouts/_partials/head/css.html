@@ -1,24 +1,10 @@
 {{- /* WebKit does not paint a page, while its deferred theme script is still
-  loading, until every font face of main.css has loaded, even one the page does
-  not use. IBM Plex Sans 600 is used on the work list page alone, and each IBM
-  Plex Mono symbol file only by the pages that show an arrow at its weight:
-  preload them, so that every other page paints before the script too. */ -}}
+  loading, until every font face of main.css (declared in base.css) has
+  loaded, even one the page does not use. IBM Plex Sans 600 is used on the
+  work list page alone, and each IBM Plex Mono symbol file only by the pages
+  that show an arrow at its weight: preload them, so that every other page
+  paints before the script too. */ -}}
 <link rel="preload" href="{{ "fonts/ibm-plex-sans-latin-600-normal.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{ "fonts/IBMPlexMono-Regular-Pi.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{ "fonts/IBMPlexMono-SemiBold-Pi.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-{{- with resources.Get "css/main.css" }}
-  {{- $opts := dict
-    "minify" (cond hugo.IsDevelopment false true)
-    "externals" (slice "../fonts/*")
-    "sourceMap" (cond hugo.IsDevelopment "linked" "none")
-  }}
-  {{- with . | css.Build $opts }}
-    {{- if hugo.IsDevelopment }}
-      <link rel="stylesheet" href="{{ .RelPermalink }}">
-    {{- else }}
-      {{- with . | fingerprint }}
-        <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous">
-      {{- end }}
-    {{- end }}
-  {{- end }}
-{{- end }}
+{{- partial "stylesheet.html" "css/main.css" }}

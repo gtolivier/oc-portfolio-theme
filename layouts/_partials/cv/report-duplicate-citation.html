@@ -1,0 +1,10 @@
+{{- /* Raises the build error for a page that the experience entries of a CV page cite twice, the CV page given as context. The complete CV and the condensed one both check it. */}}
+{{- $citedSoFar := slice }}
+{{- range partial "cv/cited-pages.html" . }}
+  {{- /* A leading or trailing slash, or the content file's .md extension, does not change the page reached. */}}
+  {{- $page := . | strings.TrimPrefix "/" | strings.TrimSuffix "/" | strings.TrimSuffix ".md" }}
+  {{- /* The page itself tells which one is reached, whatever the letter case or the content file's name with its language. */}}
+  {{- with site.GetPage . }}{{ $page = strings.TrimPrefix "/" .Path }}{{ end }}
+  {{- if in $citedSoFar $page }}{{ errorf "cv: the CV page cites the same page twice (language: %s): %q" site.Language.Lang $page }}{{ end }}
+  {{- $citedSoFar = $citedSoFar | append $page }}
+{{- end }}

@@ -12,4 +12,7 @@ description = 'A constant-force remontoire added to the observatory’s regulato
   mode = 2
   format = 'Workshop'
   stack = ['Steel', 'Brass']
+
+[params.cv]
+  exclude = true
 +++

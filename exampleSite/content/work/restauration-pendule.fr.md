@@ -10,6 +10,9 @@ description = 'Remise en marche d’une pendule Empire en bronze doré : mouveme
   duration = '14 mois'
   stack = ['Bronze doré', 'Laiton', 'Soie']
 
+[params.cv]
+  line = 'Remis en marche une pendule Empire en bronze doré, de la sonnerie à la suspension du balancier.'
+
 [[params.parts]]
   name = 'Mouvement à sonnerie'
   description = 'Démontage, nettoyage et huilage des rouages et du barillet.'

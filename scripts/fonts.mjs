@@ -12,7 +12,7 @@ function copyAsRegularFile(source, destination) {
   chmodSync(destination, regularFileMode);
 }
 
-// Only the weights declared with @font-face in assets/css/main.css:
+// Only the weights declared with @font-face in assets/css/base.css:
 // add a weight here when a step needs it, and declare it there.
 const families = {
   'ibm-plex-mono': [400, 600, 700],
