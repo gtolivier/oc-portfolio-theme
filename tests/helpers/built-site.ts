@@ -34,8 +34,20 @@ const themeRoot = path.resolve(__dirname, '..', '..');
 /* The ports and addresses of the two Hugo servers of playwright.config.ts,
    which starts them from these. The first serves the example site at the
    baseURL, where the tests open its pages by their path alone ('/fr/'); the
-   second serves it under a subdirectory, /portfolio/. */
-export const EXAMPLE_SITE_PORT = 1314;
+   second serves it under a subdirectory, /portfolio/. The EXAMPLE_SITE_PORT
+   environment variable moves the first port, and the second with it, so
+   that two working copies of the theme (two git worktrees) can run the
+   suite at the same time. */
+export const EXAMPLE_SITE_PORT = examplePort(process.env.EXAMPLE_SITE_PORT);
+
+function examplePort(value: string | undefined): number {
+  if (value === undefined || value === '') return 1314;
+  const port = Number(value);
+  if (!Number.isInteger(port) || port < 1024 || port > 65534) {
+    throw new Error(`EXAMPLE_SITE_PORT must be a port number between 1024 and 65534, not ${JSON.stringify(value)}`);
+  }
+  return port;
+}
 export const EXAMPLE_SITE = `http://localhost:${EXAMPLE_SITE_PORT}`;
 export const EXAMPLE_SITE_UNDER_PORTFOLIO_PORT = EXAMPLE_SITE_PORT + 1;
 export const EXAMPLE_SITE_UNDER_PORTFOLIO = `http://localhost:${EXAMPLE_SITE_UNDER_PORTFOLIO_PORT}/portfolio/`;
@@ -52,7 +64,7 @@ let testSiteCount = 0;
 function testSite(fixtureName: string, { subpath = '/', clock }: { subpath?: string; clock?: string } = {}): BuiltSite {
   return {
     fixture: path.join(themeRoot, 'tests', 'fixtures', fixtureName),
-    origin: nextTestSiteOrigin(),
+    origin: nextTestSiteOrigin(`the test site of the ${fixtureName} fixture`),
     subpath,
     directoryPrefix: `oc-portfolio-${fixtureName}-`,
     ...(clock === undefined ? {} : { clock }),
@@ -64,15 +76,22 @@ function testSite(fixtureName: string, { subpath = '/', clock }: { subpath?: str
    apart. */
 function exampleSiteBuiltAt(name: string, clock: string): BuiltSite {
   return {
-    origin: nextTestSiteOrigin(),
+    origin: nextTestSiteOrigin(`the ${name} test site`),
     subpath: '/',
     directoryPrefix: `oc-portfolio-${name}-`,
     clock,
   };
 }
 
-function nextTestSiteOrigin(): string {
-  return `http://localhost:${FIRST_TEST_SITE_PORT + testSiteCount++}`;
+/* The origin of the next test site declared; site names it in the error. */
+function nextTestSiteOrigin(site: string): string {
+  const port = FIRST_TEST_SITE_PORT + testSiteCount++;
+  if (port > 65535) {
+    throw new Error(
+      `EXAMPLE_SITE_PORT=${EXAMPLE_SITE_PORT} leaves no port for ${site}: pick a lower one, such as 2314`,
+    );
+  }
+  return `http://localhost:${port}`;
 }
 
 /* The example site has no page with aliases: this site adds to it the pages
@@ -1574,6 +1593,79 @@ export const SITE_WITH_A_PROJECT_AGENCY_LEFT_BLANK_IN_YAML = testSite('workshop-
    kind and nothing else: no logo, no client, agency, role, years, duration, mode or format, no
    stack. Its body opens on a level-2 heading, "Le mécanisme". Neither home page features it. */
 export const SITE_WITH_A_PROJECT_WITHOUT_FACTS = testSite('project-without-facts');
+
+/* This site adds to the example site's work section the project of
+   tests/fixtures/project-with-links-only/content, "Carillon de la mairie" (work/carillon-mairie.md),
+   in French only, which sets its kind and one link and nothing else: no logo, no client, agency,
+   role, years, duration, mode or format, no stack. Its link, labelled 'Plans', is named 'Plans du
+   carillon' and leads to https://example.com/plans-carillon. Its body opens on a level-2 heading,
+   "Le mécanisme". Neither home page features it. */
+export const SITE_WITH_A_PROJECT_WITH_LINKS_ONLY = testSite('project-with-links-only');
+
+/* This site adds to the example site's work section the project of
+   tests/fixtures/long-link-name/content, "Pendule au lien long" (work/pendule-lien-long.md), in
+   French only, which fills in a role and years, as ordinary facts, and one link, labelled 'Notice',
+   whose name is a single word, without a hyphen nor a space, much wider than a phone screen, and
+   which leads to https://example.com/notice-pendule. Its body opens on a level-2 heading, "Le
+   mouvement". Neither home page features it. */
+export const SITE_WITH_A_PROJECT_WITH_A_LONG_LINK_NAME = testSite('long-link-name');
+
+/* Each link of the example site's projects writes its label and its url without spaces at their
+   edges: this site adds to its work section the project of
+   tests/fixtures/links-with-edge-spaces/content, "Pendule du vestibule" (work/pendule-vestibule.md),
+   in French only, which fills in a role and three links, all labelled 'En ligne' but written
+   differently: 'En ligne', 'En ligne ' (a trailing space) and ' En ligne' (a leading space). The
+   first, 'Musée de la vallée', leads to 'https://example.com/musee-vallee'; the second, 'Galerie
+   du vestibule', to ' https://example.com/galerie-vestibule ', a url between two spaces; the
+   third, 'Archives de la place', to 'https://example.com/archives-place ', with a trailing space.
+   Neither home page features it. */
+export const SITE_WITH_PROJECT_LINKS_WITH_SPACES_AT_THEIR_EDGES = testSite('links-with-edge-spaces');
+
+/* Each link of the example site's projects fills in its label, its name and its url: this site
+   adds to its work section the bilingual projects of tests/fixtures/links-with-missing-keys/content,
+   some of whose links leave one of those keys out or blank, one key per faulty link, the other
+   links filling in all three. "Pendule cartel du salon" (work/pendule-cartel.md) declares three
+   links: the first filled, the second without a name, the third with url = '   '; its English
+   version (.en.md) declares three links: the first with label = '', the other two filled.
+   "Horloge comtoise de la ferme" (work/horloge-comtoise.md) declares two links: the first without
+   a url, the second filled; its English version declares three links: the first filled, the
+   second with name = '  ', the third without a label. Neither home page features them. */
+export const SITE_WITH_PROJECT_LINKS_MISSING_KEYS = testSite('links-with-missing-keys');
+
+/* Like SITE_WITH_PROJECT_LINKS_MISSING_KEYS, but the faulty links fill in a key with a value that
+   is not a text: this site adds to its work section the bilingual projects of
+   tests/fixtures/links-not-as-texts/content, one such key per faulty link, the other links
+   filling in all three keys as texts. "Pendule religieuse du presbytère"
+   (work/pendule-religieuse.md) declares three links: the first filled, the second with name = 42,
+   the third with url = a list of two addresses; its English version (.en.md) declares three
+   links: the first with label = { texte = 'Manual' }, the other two filled. "Horloge lanterne du
+   moulin" (work/horloge-lanterne.md) declares three links: the first with url = false, the second
+   with name = { texte = 'Plans de la lanterne' }, the third filled; its English version declares
+   three links: the first filled, the second with label = ['Plans', 'Croquis'], the third with
+   url = 1903. Neither home page features them. */
+export const SITE_WITH_PROJECT_LINKS_NOT_AS_TEXTS = testSite('links-not-as-texts');
+
+/* Each of the example site's projects declares its links as a list of tables ([[params.links]]):
+   this site adds to its work section the bilingual projects of
+   tests/fixtures/misshapen-link-lists/content, three of whose four versions declare links that
+   are not a list of tables. "Pendule œil-de-bœuf de la mairie" (work/pendule-oeil-de-boeuf.md)
+   writes, under [params], links = 'https://example.com/galerie-mairie', a single text; its English
+   version (.en.md) writes links = a list of two addresses, a list of texts. "Horloge du beffroi"
+   (work/horloge-beffroi.md) declares two well filled-in links ([[params.links]]); its English
+   version writes [params.links] once, with single brackets, a single table with a label, a name
+   and a url. Neither home page features them. Its folder name avoids the word links and the
+   language codes, which the error-message assertions look for. */
+export const SITE_WITH_PROJECT_LINKS_NOT_AS_A_LIST = testSite('misshapen-link-lists');
+
+/* Like SITE_WITH_PROJECT_LINKS_NOT_AS_A_LIST, but the faulty versions write their links as a value
+   Go templates read as empty: this site adds to its work section the bilingual projects of
+   tests/fixtures/link-lists-left-blank-or-false/content, three of whose four versions declare
+   links that are not a list of tables. "Pendule cartel du salon" (work/pendule-cartel.md) writes,
+   under [params], links = '', an empty text; its English version (.en.md) writes links = false.
+   "Horloge de la gare" (work/horloge-gare.md) writes links = [], an empty list, which means no
+   links; its English version writes links = ''. Neither home page features them. Its folder name
+   avoids the word links and the language codes, which the error-message assertions look for. */
+export const SITE_WITH_PROJECT_LINKS_AS_AN_EMPTY_TEXT_AND_FALSE = testSite('link-lists-left-blank-or-false');
 
 /* The example site's home pages both declare a contact intro ([params.contact] table, intro key):
    this site replaces them with those of tests/fixtures/home-pages-without-contact-intro/content,

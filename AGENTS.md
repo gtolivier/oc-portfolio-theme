@@ -34,6 +34,18 @@ The roadmap (one conversation per feature) lives in the private repository
   command, for working runs on a few test files.
 - `npm test`: all 5 Playwright projects (starts Hugo on its own, port
   1314). Left to the CI, which runs it on every pull request.
+- `EXAMPLE_SITE_PORT=<port>` before any of these test commands moves the
+  example site's two Hugo servers to that port and the next one, instead
+  of 1314 and 1315. Locally, a running server on those ports is reused:
+  in a second working copy of the theme (a git worktree) whose suite may
+  run while the first one's does, set another port, together with
+  `CI=1`, so that a collision fails instead of testing the other copy's
+  code. Pick it away from 1314 to about 1600 — the test sites take the
+  origins after the two servers' ports, a few hundred of them — and below
+  65000, for instance `EXAMPLE_SITE_PORT=2314`. `CI=1` also turns on
+  what the CI runs with (`playwright.config.ts`): one retry per failing
+  test, one worker per CPU core, and `test.only` refused; a test that
+  fails once then passes is reported as flaky, not failed.
 - `npm run typecheck`: TypeScript type check (theme script in
   `assets/js/`, tests, Playwright configuration). Hugo compiles the script
   with `js.Build`.

@@ -46,9 +46,31 @@
   {{- $filledFacts = $filledFacts | append (dict "label" .label "value" $fact) }}
   {{- end }}
   {{- end }}
+  {{- /* errorf does not stop the template: a links param that is not a list of tables leaves the list empty, so that no template execution error buries the message. */}}
+  {{- $linksNotTablesError := printf "work: the links param of the page %s must be a list of links, each a [[params.links]] table (language: %s)" $.Path $.Language.Lang }}
+  {{- $allLinks := partial "param-list-or-empty.html" (dict "params" .Params "key" "links" "error" $linksNotTablesError) }}
+  {{- $isListOfLinks := true }}
+  {{- range $allLinks }}{{ if not (reflect.IsMap .) }}{{ $isListOfLinks = false }}{{ end }}{{ end }}
+  {{- if not $isListOfLinks }}{{ errorf $linksNotTablesError }}{{ $allLinks = slice }}{{ end }}
+  {{- range $index, $link := $allLinks }}
+  {{- $position := add $index 1 }}
+  {{- range $key := slice "label" "name" "url" }}
+  {{- $value := index $link $key }}
+  {{- $problem := partial "text-problem.html" $value }}
+  {{- /* YAML reads a field left without a value as null: a field not filled in, not a value of another type. */}}
+  {{- if or (eq $value nil) (eq $problem "empty") }}{{ errorf "work: link %d of the page %s must fill in its %s (language: %s)" $position $.Path $key $.Language.Lang }}
+  {{- else if eq $problem "not-text" }}{{ errorf "work: the %s of link %d of the page %s must be a text (language: %s)" $key $position $.Path $.Language.Lang }}{{ end }}
+  {{- end }}
+  {{- end }}
+  {{- /* Spaces at the edges of a label or a url are not part of it. */}}
+  {{- $trimmedLinks := slice }}
+  {{- range $allLinks }}
+  {{- $trimmedLinks = $trimmedLinks | append (dict "label" (partial "inline/without-edge-spaces.html" .label) "name" .name "url" (partial "inline/without-edge-spaces.html" .url)) }}
+  {{- end }}
+  {{- $allLinks = $trimmedLinks }}
   <div class="work-page">
     {{- /* Nothing to show beside the body: no facts column. */}}
-    {{- if or $logos $filledFacts .Params.stack }}
+    {{- if or $logos $filledFacts $allLinks .Params.stack }}
     <div class="work-facts">
       {{- with $logos }}
       <div class="work-logos">
@@ -60,11 +82,19 @@
         {{- end }}
       </div>
       {{- end }}
-      {{- with $filledFacts }}
+      {{- if or $filledFacts $allLinks }}
       <dl>
-        {{- range . }}
+        {{- range $filledFacts }}
         <dt>{{ i18n .label }}</dt>
         <dd>{{ .value }}</dd>
+        {{- end }}
+        {{- $labels := slice }}
+        {{- range $allLinks }}{{ $labels = $labels | append .label }}{{ end }}
+        {{- range $label := uniq $labels }}
+        <dt>{{ $label }}</dt>
+        {{- range where $allLinks "label" $label }}
+        <dd><a href="{{ .url }}">{{ .name }}</a></dd>
+        {{- end }}
         {{- end }}
       </dl>
       {{- end }}
@@ -101,4 +131,11 @@
 {{- define "_partials/inline/work-hero-lead.html" }}
     {{ .allWorkLink }}
     <p class="work-kicker">{{ i18n "caseStudy" }}</p>
+{{- end }}
+
+{{- /* A front matter value without the spaces at its edges, if it is a text; any other value as it is, since its own error has already been raised. */}}
+{{- define "_partials/inline/without-edge-spaces.html" }}
+  {{- $value := . }}
+  {{- if eq (partial "text-problem.html" .) "padded" }}{{ $value = strings.TrimSpace . }}{{ end }}
+  {{- return $value }}
 {{- end }}
