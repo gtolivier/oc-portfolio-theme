@@ -1,4 +1,4 @@
-{{- /* Whether a front matter or site date is a text not written YYYY-MM-DD, a text so written that names no day of the calendar, a number, such as a bare year written without quotes, a boolean, such as true written without quotes, or a table or a list. A TOML date written without quotes, which Hugo reads as a time, passes. Each caller words its own error. */}}
+{{- /* Whether a front matter or site date is a text not written YYYY-MM-DD, a text so written that names no day of the calendar, a number, such as a bare year written without quotes, a boolean, such as true written without quotes, a table or a list, or a TOML time of day written without a date. A TOML date written without quotes, which Hugo reads as a time, passes. Each caller words its own error. */}}
 {{- $type := printf "%T" . }}
 {{- /* Hugo gives a number another Go type according to the front matter format (int, int64, uint64, float64...). */}}
 {{- $isNumber := findRE `^(u?int\d*|float\d+)$` $type | len | lt 0 }}
