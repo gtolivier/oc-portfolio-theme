@@ -1,0 +1,7 @@
+# Configuration added to exampleSite/hugo.toml by the tests of a site whose
+# birth date is a number rather than a date: this file replaces the site's
+# params.birthDate with a fictional year alone, written without quotes, which
+# TOML reads as an integer.
+[params]
+  # Fictional birth year, written alone rather than as a year-month-day date.
+  birthDate = 1980

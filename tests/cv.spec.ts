@@ -37,6 +37,8 @@ import {
   SITE_WITH_A_FRENCH_ENGAGEMENT_OF_ANOTHER_SECTION_LEFT_OFF_THE_CV,
   SITE_WITH_AN_ENGLISH_ENGAGEMENT_OF_ANOTHER_SECTION_LEFT_OFF_THE_CV,
   SITE_WITH_A_BIRTH_DATE_NOT_WRITTEN_YEAR_MONTH_DAY,
+  SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_NUMBER,
+  SITE_WITH_A_KEY_FIGURE_SINCE_A_NUMBER,
   SITE_WITH_A_CAREER_START_DATE_NOT_WRITTEN_YEAR_MONTH_DAY,
   TEMPLATE_EXECUTION_ERROR,
   type BuildAttempt,
@@ -1744,6 +1746,46 @@ test.describe('CV content errors: build failure', () => {
       expect(
         build.errors,
         `with a badly written ${name}, no template execution error should follow the error message`,
+      ).not.toMatch(TEMPLATE_EXECUTION_ERROR);
+    }
+  });
+
+  test('a birthDate param, or a key figure’s since, given as a number rather than a date makes the site build fail with the error message of a date not written YYYY-MM-DD, naming the value given, without a template execution error after it', () => {
+    /* SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_NUMBER gives params.birthDate as the year 1980 alone,
+       without quotes (see tests/fixtures/born-in-a-bare-year/hugo.toml), and
+       SITE_WITH_A_KEY_FIGURE_SINCE_A_NUMBER gives the since of a key figure on its French home page
+       as the year 2009 alone, without quotes (see
+       tests/fixtures/years-counted-from-a-bare-year/content/_index.md): TOML reads both as
+       integers, not as texts nor dates. Rather than a CV or a home page counting years from a date
+       nobody wrote, the person building the site must get, as for a date written as a text in
+       another format, a failure whose message names, on one same line, the param, the value as
+       they wrote it, and the format expected, YYYY-MM-DD, and no Go template execution error that
+       would follow it and bury it in technical jargon. The value is looked for as a whole number,
+       so that a message that shows the number in another form (a character, a quoted rune, a
+       timestamp) does not pass. Both params, on the CV and on the home page, so that handling
+       only one of them does not pass. */
+    const cases = [
+      { name: 'birthDate', value: '1980', site: SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_NUMBER },
+      { name: 'since', value: '2009', site: SITE_WITH_A_KEY_FIGURE_SINCE_A_NUMBER },
+    ];
+    for (const { name, value, site } of cases) {
+      const build = tryToBuildSite(site);
+      expect(build.succeeded, `with ${name} given as the number ${value}, the site build should fail`).toBe(false);
+      const messages = build.errors
+        .split('\n')
+        .filter(
+          (line) =>
+            new RegExp(`\\b${name}\\b`).test(line) &&
+            new RegExp(`(?<!\\d)${value}(?!\\d)`).test(line) &&
+            line.includes('YYYY-MM-DD'),
+        );
+      expect(
+        messages,
+        `with ${name} given as the number ${value}, error messages that name ${name}, ${value} and YYYY-MM-DD, in:\n${build.errors}`,
+      ).not.toEqual([]);
+      expect(
+        build.errors,
+        `with ${name} given as the number ${value}, no template execution error should follow the error message`,
       ).not.toMatch(TEMPLATE_EXECUTION_ERROR);
     }
   });

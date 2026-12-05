@@ -2020,6 +2020,22 @@ export const SITE_WITH_KEY_FIGURES_SINCE_A_DATE_NOT_WRITTEN_YEAR_MONTH_DAY = tes
   'years-counted-from-a-slashed-day',
 );
 
+/* The example site declares its author's birth date written YYYY-MM-DD, 1980-03-15 (see
+   exampleSite/hugo.toml): this site gives a year alone instead, as a number, 1980, written without
+   quotes, which TOML reads as an integer (see tests/fixtures/born-in-a-bare-year/hugo.toml); its
+   CV pages are still the example site's. Its folder name avoids the param's name, that value and
+   the format, which the error-message assertion looks for. */
+export const SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_NUMBER = testSite('born-in-a-bare-year');
+
+/* This site replaces the example site's French home page with
+   tests/fixtures/years-counted-from-a-bare-year/content/_index.md, without a hero, clients nor
+   projects, whose background declares a fictional wood turner's two key figures, the second of
+   which gives as its since a year alone, as a number, 2009, written without quotes, which TOML
+   reads as an integer, rather than a date; its English home page is still the example site's. Its
+   folder name avoids the word since, that value and the format, which the error-message assertion
+   looks for. */
+export const SITE_WITH_A_KEY_FIGURE_SINCE_A_NUMBER = testSite('years-counted-from-a-bare-year');
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */
