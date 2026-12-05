@@ -10,6 +10,7 @@ import {
   SITE_BUILT_ON_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START,
   SITE_BUILT_THE_DAY_BEFORE_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START,
   SITE_WITH_A_CONDENSED_CV,
+  SITE_WITH_A_CONDENSED_CV_BUILT_ON_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START,
   SITE_WITH_A_CONDENSED_CV_OF_TWO_HIGHLIGHTS,
   SITE_WITH_A_CONDENSED_CV_OF_THREE_HIGHLIGHTS,
   SITE_WITH_A_CONDENSED_CV_OF_TEN_HIGHLIGHTS,
@@ -962,6 +963,86 @@ test('the French and English CV pages each have a condensed version, at /fr/cv/c
       for (const text of [mission.title, mission.role, mission.years, ...mission.stack]) {
         await expect(missionPart.first().getByText(text, { exact: true }), `${version.address}: ${text}`).toBeVisible();
       }
+    }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('built on the anniversary of the author’s career start, the French and English condensed CVs show the same years of experience, age, phone and e-mail links and soft skills as the complete CV of their language', async ({
+  page,
+  context,
+}) => {
+  /* SITE_WITH_A_CONDENSED_CV_BUILT_ON_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START is SITE_WITH_A_CONDENSED_CV
+     built on 2027-09-01: 23 years after the author's career start (params.careerStartDate =
+     2004-09-01 in exampleSite/hugo.toml), when the author, born on 1980-03-15 (params.birthDate), is
+     47. The phone number and e-mail address come from params.phone and params.email there; the hero
+     title and skill groups from exampleSite/content/_index.<lang>.md; the free contact lines and soft
+     skills from params.contact and params.softSkills in exampleSite/content/cv/_index.<lang>.md. */
+  const phone = '+33 1 99 00 12 34';
+  const email = 'jean@example.org';
+  const versions = [
+    {
+      address: '/fr/cv/condensed.html',
+      heroTitle: 'Horloger indépendant',
+      experience: '23 ans d’expérience',
+      age: '47 ans',
+      contactLines: ['Exempleville-sur-Doubs (Jura)', 'atelier.jean-exemple.example'],
+      lastSkillGroup: { title: 'Finitions', items: ['Anglage', 'Perlage', 'Dorure à la feuille'] },
+      softSkills: ['Patience', 'Minutie', 'Sens de l’écoute', 'Goût de la transmission'],
+    },
+    {
+      address: '/en/cv/condensed.html',
+      heroTitle: 'Independent clockmaker',
+      experience: '23 years of experience',
+      age: '47 years old',
+      contactLines: ['Exempleville-sur-Doubs (Jura, France)', 'atelier.jean-exemple.example'],
+      lastSkillGroup: { title: 'Finishing', items: ['Bevelling', 'Circular graining', 'Gold leaf gilding'] },
+      softSkills: ['Steadiness', 'Painstaking care', 'Attentive listening', 'Eagerness to pass on the craft'],
+    },
+  ];
+  const site = SITE_WITH_A_CONDENSED_CV_BUILT_ON_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    for (const version of versions) {
+      const response = await page.goto(`${site.origin}${version.address}`);
+      expect(response?.status(), version.address).toBe(200);
+      const body = page.locator('body');
+
+      /* The contact list: the list of the condensed CV that holds the free contact lines. */
+      const contactList = version.contactLines.reduce(
+        (lists, line) => lists.filter({ hasText: line }),
+        body.getByRole('list'),
+      );
+      await expect(contactList, version.address).toHaveCount(1);
+
+      /* The years of experience right after the hero title, then the contact list: the age first,
+         the free contact lines, the phone number, then the e-mail address. */
+      await expect(body, `${version.address}: years of experience`).toHaveText(
+        new RegExp(`${literally(version.heroTitle)}\\s*${literally(version.experience)}`),
+      );
+      await expect(contactList, version.address).not.toContainText(version.experience);
+      await expect(contactList.getByRole('listitem').first(), `${version.address}: age`).toHaveText(version.age);
+      await expect(contactList, version.address).toHaveText(
+        inOrder([version.age, ...version.contactLines, phone, email]),
+      );
+
+      /* A link that calls the number and one that writes to the address, each with its value as text. */
+      const phoneLink = contactList.getByRole('link', { name: phone, exact: true });
+      await expect(phoneLink, `${version.address}: phone`).toBeVisible();
+      await expect(phoneLink, `${version.address}: phone`).toHaveAttribute('href', 'tel:+33199001234');
+      const emailLink = contactList.getByRole('link', { name: email, exact: true });
+      await expect(emailLink, `${version.address}: e-mail`).toBeVisible();
+      await expect(emailLink, `${version.address}: e-mail`).toHaveAttribute('href', `mailto:${email}`);
+
+      /* The soft skills, in the order declared, after the skill groups. */
+      for (const softSkill of version.softSkills) {
+        await expect(body.getByText(softSkill, { exact: true }), `${version.address}: ${softSkill}`).toBeVisible();
+      }
+      await expect(body, `${version.address}: soft skills`).toHaveText(
+        inOrder([version.lastSkillGroup.title, ...version.lastSkillGroup.items, ...version.softSkills]),
+      );
     }
   } finally {
     removeDirectory(siteDirectory);

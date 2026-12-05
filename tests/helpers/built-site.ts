@@ -47,13 +47,15 @@ const FIRST_TEST_SITE_PORT = EXAMPLE_SITE_UNDER_PORTFOLIO_PORT + 1;
 let testSiteCount = 0;
 
 /* The example site, modified by the tests/fixtures/<name>/ fixture, served
-   at the root of its origin or under the given subpath. */
-function testSite(fixtureName: string, { subpath = '/' }: { subpath?: string } = {}): BuiltSite {
+   at the root of its origin or under the given subpath, and built as if Hugo
+   ran at the given clock, if any (see BuiltSite.clock). */
+function testSite(fixtureName: string, { subpath = '/', clock }: { subpath?: string; clock?: string } = {}): BuiltSite {
   return {
     fixture: path.join(themeRoot, 'tests', 'fixtures', fixtureName),
     origin: nextTestSiteOrigin(),
     subpath,
     directoryPrefix: `oc-portfolio-${fixtureName}-`,
+    ...(clock === undefined ? {} : { clock }),
   };
 }
 
@@ -1958,6 +1960,14 @@ export const SITE_BUILT_THE_DAY_BEFORE_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_STA
   'built-the-day-before-the-anniversary-of-the-authors-career-start',
   '2027-08-31T12:00:00+02:00',
 );
+
+/* SITE_WITH_A_CONDENSED_CV, whose French and English CV pages also get a condensed version, built
+   on the 23rd anniversary of the author's career start (2004-09-01, see
+   SITE_BUILT_ON_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START), when the author, born on 1980-03-15,
+   is 47, at noon, far enough from midnight that no time zone moves it to another day. */
+export const SITE_WITH_A_CONDENSED_CV_BUILT_ON_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START = testSite('condensed-cv', {
+  clock: '2027-09-01T12:00:00+02:00',
+});
 
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content is written to a separate temporary directory, so that
