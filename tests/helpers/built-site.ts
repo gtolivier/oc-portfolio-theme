@@ -1940,8 +1940,8 @@ export const SITE_WITH_A_PHONE_NUMBER_WRITTEN_WITH_NON_BREAKING_SPACES = testSit
    still the example site's. */
 export const SITE_WITH_A_PHONE_NUMBER_WRITTEN_WITH_ITS_TRUNK_PREFIX = testSite('cv-phone-with-trunk-prefix');
 
-/* The example site declares an e-mail address, a phone number, a birth date and a career start, and
-   its French CV soft skills: this site leaves those four params unfilled, empty texts (see
+/* The example site declares an e-mail address, a phone number, a website, a birth date and a career
+   start, and its French CV soft skills: this site leaves those five params unfilled, empty texts (see
    tests/fixtures/cv-without-personal-details/hugo.toml), and replaces the French CV with the one of
    tests/fixtures/cv-without-personal-details/content, the example site's without its softSkills
    list. */

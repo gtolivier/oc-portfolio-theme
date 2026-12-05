@@ -102,7 +102,7 @@ test('the French CV page, /fr/cv/, shows the profile its front matter declares',
 
 test('the French CV page, /fr/cv/, shows the contact lines its front matter declares, in order', async ({ page }) => {
   /* The lines of params.contact in exampleSite/content/cv/_index.fr.md, in the order declared there. */
-  const contactLines = ['Exempleville-sur-Doubs (Jura)', 'atelier.jean-exemple.example'];
+  const contactLines = ['Exempleville-sur-Doubs (Jura)'];
   const response = await page.goto('/fr/cv/');
   expect(response?.status()).toBe(200);
   const main = page.getByRole('main');
@@ -120,7 +120,7 @@ test('the French CV page, /fr/cv/, shows the site’s e-mail address in its cont
      contact lines from params.contact in exampleSite/content/cv/_index.fr.md, in the order declared
      there, which no longer hold that address. */
   const email = 'jean@example.org';
-  const contactLines = ['Exempleville-sur-Doubs (Jura)', 'atelier.jean-exemple.example'];
+  const contactLines = ['Exempleville-sur-Doubs (Jura)'];
   const response = await page.goto('/fr/cv/');
   expect(response?.status()).toBe(200);
   const contactList = contactListHolding(page.getByRole('main'), contactLines);
@@ -143,7 +143,7 @@ test('the French CV page, /fr/cv/, shows the site’s phone number in its contac
      exampleSite/content/cv/_index.fr.md, in the order declared there. */
   const phone = '+33 1 99 00 12 34';
   const email = 'jean@example.org';
-  const contactLines = ['Exempleville-sur-Doubs (Jura)', 'atelier.jean-exemple.example'];
+  const contactLines = ['Exempleville-sur-Doubs (Jura)'];
   const response = await page.goto('/fr/cv/');
   expect(response?.status()).toBe(200);
   const contactList = contactListHolding(page.getByRole('main'), contactLines);
@@ -157,6 +157,30 @@ test('the French CV page, /fr/cv/, shows the site’s phone number in its contac
   await expect(contactList).toHaveText(inOrder([...contactLines, phone, email]));
 });
 
+test('the French CV page, /fr/cv/, shows the site’s website in its contact list, without its scheme, as a link that opens it, right after the e-mail address', async ({
+  page,
+}) => {
+  /* The website comes from params.website in exampleSite/hugo.toml, a fictional address; the e-mail
+     address from params.email there; the free contact lines from params.contact in
+     exampleSite/content/cv/_index.fr.md, which no longer hold the website. */
+  const website = 'https://atelier.jean-exemple.example';
+  const shownWebsite = 'atelier.jean-exemple.example';
+  const email = 'jean@example.org';
+  const contactLines = ['Exempleville-sur-Doubs (Jura)'];
+  const response = await page.goto('/fr/cv/');
+  expect(response?.status()).toBe(200);
+  const contactList = contactListHolding(page.getByRole('main'), contactLines);
+  await expect(contactList).toHaveCount(1);
+  /* A link that opens the website, the address without its scheme as its text. */
+  const websiteLink = contactList.getByRole('link', { name: shownWebsite, exact: true });
+  await expect(websiteLink).toBeVisible();
+  await expect(websiteLink).toHaveAttribute('href', website);
+  /* Shown once: the free lines no longer hold it. */
+  await expect(contactList.getByText(shownWebsite, { exact: true })).toHaveCount(1);
+  /* Right after the e-mail address. */
+  await expect(contactList).toHaveText(new RegExp(`${literally(email)}\\s*${literally(shownWebsite)}`));
+});
+
 test('built on the author’s birthday, the French and English CV pages show the author’s age, in their language, first in their contact list, before the contact lines their front matter declares', async ({
   page,
   context,
@@ -166,11 +190,11 @@ test('built on the author’s birthday, the French and English CV pages show the
      lines come from params.contact in exampleSite/content/cv/_index.<language>.md. */
   const site = SITE_BUILT_ON_THE_AUTHORS_BIRTHDAY;
   const versions = [
-    { path: '/fr/cv/', age: '47 ans', contactLines: ['Exempleville-sur-Doubs (Jura)', 'atelier.jean-exemple.example'] },
+    { path: '/fr/cv/', age: '47 ans', contactLines: ['Exempleville-sur-Doubs (Jura)'] },
     {
       path: '/en/cv/',
       age: '47 years old',
-      contactLines: ['Exempleville-sur-Doubs (Jura, France)', 'atelier.jean-exemple.example'],
+      contactLines: ['Exempleville-sur-Doubs (Jura, France)'],
     },
   ];
   const siteDirectory = buildSite(site);
@@ -199,7 +223,7 @@ test('built the day before the author’s birthday, the French CV page shows the
      exampleSite/hugo.toml): the author is still 46. The free contact lines come from params.contact in
      exampleSite/content/cv/_index.fr.md. */
   const site = SITE_BUILT_THE_DAY_BEFORE_THE_AUTHORS_BIRTHDAY;
-  const contactLines = ['Exempleville-sur-Doubs (Jura)', 'atelier.jean-exemple.example'];
+  const contactLines = ['Exempleville-sur-Doubs (Jura)'];
   const siteDirectory = buildSite(site);
   try {
     await serveSite(context, site, siteDirectory);
@@ -230,14 +254,14 @@ test('built on the anniversary of the author’s career start, the French and En
       heroTitle: 'Horloger indépendant',
       experience: '23 ans d’expérience',
       age: '47 ans',
-      contactLines: ['Exempleville-sur-Doubs (Jura)', 'atelier.jean-exemple.example'],
+      contactLines: ['Exempleville-sur-Doubs (Jura)'],
     },
     {
       path: '/en/cv/',
       heroTitle: 'Independent clockmaker',
       experience: '23 years of experience',
       age: '47 years old',
-      contactLines: ['Exempleville-sur-Doubs (Jura, France)', 'atelier.jean-exemple.example'],
+      contactLines: ['Exempleville-sur-Doubs (Jura, France)'],
     },
   ];
   const siteDirectory = buildSite(site);
@@ -408,12 +432,12 @@ test('the French CV page of a site that declares no e-mail address, phone number
   context,
 }) => {
   /* tests/fixtures/cv-without-personal-details (see SITE_WITHOUT_PERSONAL_DETAILS) leaves params.email,
-     params.phone, params.birthDate and params.careerStartDate unfilled, and gives the French CV the
+     params.phone, params.website, params.birthDate and params.careerStartDate unfilled, and gives the French CV the
      example site's front matter without its softSkills list. The hero title comes from [params.hero]
      in exampleSite/content/_index.fr.md, the free contact lines from params.contact, the skill groups
      from the home page's [[params.background.skills]]. */
   const site = SITE_WITHOUT_PERSONAL_DETAILS;
-  const contactLines = ['Exempleville-sur-Doubs (Jura)', 'atelier.jean-exemple.example'];
+  const contactLines = ['Exempleville-sur-Doubs (Jura)'];
   const lastSkillGroup = { title: 'Finitions', items: ['Anglage', 'Perlage', 'Dorure à la feuille'] };
   /* The build succeeds: buildSite throws otherwise. */
   const siteDirectory = buildSite(site);
@@ -839,7 +863,7 @@ test('the English CV page, /en/cv/, shows the English texts: its own profile and
      exampleSite/content/_index.en.md. */
   const englishProfile =
     'Independent watch and clock repairer, trained in the Jura. For twenty years, I have restored and serviced clocks, regulators and pocket watches, at the workshop as well as in their owners’ homes.';
-  const contactLines = ['Exempleville-sur-Doubs (Jura, France)', 'atelier.jean-exemple.example'];
+  const contactLines = ['Exempleville-sur-Doubs (Jura, France)'];
   const mission = {
     title: 'The workshop’s astronomical clock',
     role: 'Lead clockmaker',
@@ -1014,7 +1038,7 @@ test('the French and English CV pages each have a condensed version, at /fr/cv/c
       address: '/fr/cv/condensed.html',
       heroTitle: 'Horloger indépendant',
       profile: FRENCH_PROFILE,
-      contactLines: ['Exempleville-sur-Doubs (Jura)', 'atelier.jean-exemple.example'],
+      contactLines: ['Exempleville-sur-Doubs (Jura)'],
       educationEntries: [
         'CFC d’horloger rhabilleur — École d’horlogerie de Porrentruy, 2001',
         'Brevet de restaurateur de pendules — Lycée Victor-Bérard, Morez, 2003',
@@ -1035,7 +1059,7 @@ test('the French and English CV pages each have a condensed version, at /fr/cv/c
       heroTitle: 'Independent clockmaker',
       profile:
         'Independent watch and clock repairer, trained in the Jura. For twenty years, I have restored and serviced clocks, regulators and pocket watches, at the workshop as well as in their owners’ homes.',
-      contactLines: ['Exempleville-sur-Doubs (Jura, France)', 'atelier.jean-exemple.example'],
+      contactLines: ['Exempleville-sur-Doubs (Jura, France)'],
       educationEntries: [
         'Federal certificate in watch repair — Porrentruy School of Watchmaking, 2001',
         'Clock restoration diploma — Lycée Victor-Bérard, Morez, 2003',
@@ -1110,7 +1134,7 @@ test('built on the anniversary of the author’s career start, the French and En
       heroTitle: 'Horloger indépendant',
       experience: '23 ans d’expérience',
       age: '47 ans',
-      contactLines: ['Exempleville-sur-Doubs (Jura)', 'atelier.jean-exemple.example'],
+      contactLines: ['Exempleville-sur-Doubs (Jura)'],
       lastSkillGroup: { title: 'Finitions', items: ['Anglage', 'Perlage', 'Dorure à la feuille'] },
       softSkills: ['Patience', 'Minutie', 'Sens de l’écoute', 'Goût de la transmission'],
     },
@@ -1119,7 +1143,7 @@ test('built on the anniversary of the author’s career start, the French and En
       heroTitle: 'Independent clockmaker',
       experience: '23 years of experience',
       age: '47 years old',
-      contactLines: ['Exempleville-sur-Doubs (Jura, France)', 'atelier.jean-exemple.example'],
+      contactLines: ['Exempleville-sur-Doubs (Jura, France)'],
       lastSkillGroup: { title: 'Finishing', items: ['Bevelling', 'Circular graining', 'Gold leaf gilding'] },
       softSkills: ['Steadiness', 'Painstaking care', 'Attentive listening', 'Eagerness to pass on the craft'],
     },
