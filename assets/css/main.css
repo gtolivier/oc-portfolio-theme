@@ -1200,16 +1200,22 @@ main {
   gap: 10px;
 }
 
-/* From 768 px, two columns: the figures, the intro and the education on the
-   left, the skill groups on the right, two per row. The groups span every
-   row of the left column and the last row, which takes any height they need
-   beyond it: the left column's parts keep their spacing. */
+/* From 768 px, two columns: the figures, the intro, the paragraphs and the
+   education on the left, the skill groups on the right, two per row. Below
+   the heading's row, each part of the left column takes an auto row of its
+   own; the groups span them all and the last row, a flexible one that takes
+   any height they need beyond the left column: the left column's parts keep
+   their spacing. A grid cannot span to the end of its implicit rows, so
+   the auto rows are declared ahead, more than a background holds parts;
+   the rows left empty take no height. */
 @media (min-width: 768px) {
   .background {
     --background-heading-space: 56px;
+    /* Rows ready for the left column's parts: the paragraphs have no set number. */
+    --background-left-rows: 30;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-    grid-template-rows: repeat(30, auto) 1fr;
+    grid-template-rows: repeat(var(--background-left-rows), auto) 1fr;
     column-gap: 48px;
     align-items: start;
   }
