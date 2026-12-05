@@ -1,0 +1,7 @@
+# Configuration added to exampleSite/hugo.toml by the tests of a site whose
+# birth date is a boolean rather than a date: this file replaces the site's
+# params.birthDate with a boolean, written without quotes, which TOML reads as
+# a boolean.
+[params]
+  # A boolean, given by mistake in place of a year-month-day date.
+  birthDate = true

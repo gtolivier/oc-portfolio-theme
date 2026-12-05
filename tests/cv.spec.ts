@@ -42,6 +42,8 @@ import {
   SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_NUMBER,
   SITE_WITH_A_KEY_FIGURE_SINCE_A_NUMBER,
   SITE_WITH_A_KEY_FIGURE_SINCE_A_NUMBER_IN_YAML,
+  SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_BOOLEAN,
+  SITE_WITH_A_KEY_FIGURE_SINCE_A_BOOLEAN,
   SITE_WITH_A_BIRTH_DATE_ON_A_DAY_THAT_DOES_NOT_EXIST,
   SITE_WITH_A_KEY_FIGURE_SINCE_A_DAY_THAT_DOES_NOT_EXIST,
   SITE_WITH_A_CAREER_START_DATE_NOT_WRITTEN_YEAR_MONTH_DAY,
@@ -1911,6 +1913,43 @@ test.describe('CV content errors: build failure', () => {
       expect(
         build.errors,
         `with ${name} on the day that does not exist ${value}, no template execution error should follow the error message`,
+      ).not.toMatch(TEMPLATE_EXECUTION_ERROR);
+    }
+  });
+
+  test('a birthDate param, or a key figure’s since, given as a boolean rather than a date makes the site build fail with the error message of a date not written YYYY-MM-DD, naming the value given, without a template execution error after it', () => {
+    /* SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_BOOLEAN gives params.birthDate as true, without quotes
+       (see tests/fixtures/born-on-a-yes-or-no/hugo.toml), and SITE_WITH_A_KEY_FIGURE_SINCE_A_BOOLEAN
+       gives the since of a key figure on its French home page as true, without quotes (see
+       tests/fixtures/years-counted-from-a-yes-or-no/content/_index.md): TOML reads both as
+       booleans, neither texts, numbers nor dates. Rather than a failure in Go's date-parsing
+       jargon, or a CV or a home page counting years from a date nobody wrote, the person building
+       the site must get, as for a date written as a number, a failure whose message names, on one
+       same line, the param, the value as they wrote it, and the format expected, YYYY-MM-DD, and no
+       Go template execution error that would follow it and bury it in technical jargon. Both
+       params, on the CV and on the home page, so that handling only one of them does not pass. */
+    const cases = [
+      { name: 'birthDate', value: 'true', site: SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_BOOLEAN },
+      { name: 'since', value: 'true', site: SITE_WITH_A_KEY_FIGURE_SINCE_A_BOOLEAN },
+    ];
+    for (const { name, value, site } of cases) {
+      const build = tryToBuildSite(site);
+      expect(build.succeeded, `with ${name} given as the boolean ${value}, the site build should fail`).toBe(false);
+      const messages = build.errors
+        .split('\n')
+        .filter(
+          (line) =>
+            new RegExp(`\\b${name}\\b`).test(line) &&
+            new RegExp(`\\b${value}\\b`).test(line) &&
+            line.includes('YYYY-MM-DD'),
+        );
+      expect(
+        messages,
+        `with ${name} given as the boolean ${value}, error messages that name ${name}, ${value} and YYYY-MM-DD, in:\n${build.errors}`,
+      ).not.toEqual([]);
+      expect(
+        build.errors,
+        `with ${name} given as the boolean ${value}, no template execution error should follow the error message`,
       ).not.toMatch(TEMPLATE_EXECUTION_ERROR);
     }
   });
