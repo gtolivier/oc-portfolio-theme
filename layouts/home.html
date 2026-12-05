@@ -142,7 +142,7 @@
     {{- end }}
     {{- $intro := partial "text-list-or-empty.html" (dict "params" $background "key" "intro" "error" (printf "background: the intro must be a list (language: %s)" $lang) "entryError" "background: the intro lines must be texts") }}
     {{- with $intro }}
-    <p class="background-intro">
+    <p>
       {{- partial "lines.html" . -}}
     </p>
     {{- end }}
