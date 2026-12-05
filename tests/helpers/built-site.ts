@@ -2008,6 +2008,18 @@ export const SITE_WITH_A_BIRTH_DATE_NOT_WRITTEN_YEAR_MONTH_DAY = testSite('born-
    the error-message assertion looks for. */
 export const SITE_WITH_A_CAREER_START_DATE_NOT_WRITTEN_YEAR_MONTH_DAY = testSite('career-started-on-a-slashed-day');
 
+/* The example site's home pages declare key figures whose values are written: this site replaces
+   both its French and its English home pages with those of
+   tests/fixtures/years-counted-from-a-slashed-day/content, without a hero, clients nor projects,
+   whose background declares a fictional wood turner's three key figures, one of which gives a since
+   date written day/month/year, as a text, rather than YYYY-MM-DD: the second on the French home
+   page, '01/09/2009', the third on the English one, '15/04/2011'. Its folder name avoids the words
+   background and figure, those values, the format and the language codes, which the error-message
+   assertion looks for. */
+export const SITE_WITH_KEY_FIGURES_SINCE_A_DATE_NOT_WRITTEN_YEAR_MONTH_DAY = testSite(
+  'years-counted-from-a-slashed-day',
+);
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */
