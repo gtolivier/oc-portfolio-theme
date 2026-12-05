@@ -965,7 +965,8 @@ main {
   --section-number-color: var(--color-accent);
   /* From the heading to the first part. */
   --background-heading-space: 40px;
-  /* Between the key figures, the intro and the education. */
+  /* Between the key figures, the intro, the paragraphs and the education, and
+     between two paragraphs. */
   --background-part-gap: 36px;
   /* Above the skill groups on a phone, and between two groups. */
   --background-skills-gap: 40px;
