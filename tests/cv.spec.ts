@@ -44,6 +44,8 @@ import {
   SITE_WITH_A_KEY_FIGURE_SINCE_A_NUMBER_IN_YAML,
   SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_BOOLEAN,
   SITE_WITH_A_KEY_FIGURE_SINCE_A_BOOLEAN,
+  SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_TABLE,
+  SITE_WITH_A_KEY_FIGURE_SINCE_A_LIST,
   SITE_WITH_A_BIRTH_DATE_ON_A_DAY_THAT_DOES_NOT_EXIST,
   SITE_WITH_A_KEY_FIGURE_SINCE_A_DAY_THAT_DOES_NOT_EXIST,
   SITE_WITH_A_CAREER_START_DATE_NOT_WRITTEN_YEAR_MONTH_DAY,
@@ -1950,6 +1952,38 @@ test.describe('CV content errors: build failure', () => {
       expect(
         build.errors,
         `with ${name} given as the boolean ${value}, no template execution error should follow the error message`,
+      ).not.toMatch(TEMPLATE_EXECUTION_ERROR);
+    }
+  });
+
+  test('a birthDate param given as a table, or a key figure’s since given as a list, rather than a date makes the site build fail with the error message of a date not written YYYY-MM-DD, without a template execution error after it', () => {
+    /* SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_TABLE gives params.birthDate as { year = 1980 } (see
+       tests/fixtures/born-on-a-table-of-fields/hugo.toml), which TOML reads as a table, and
+       SITE_WITH_A_KEY_FIGURE_SINCE_A_LIST gives the since of a key figure on its French home page as
+       [2009] (see tests/fixtures/years-counted-from-a-one-item-list/content/_index.md), which TOML
+       reads as an array: neither texts, numbers, booleans nor dates. Rather than a failure in Go's
+       date-parsing jargon, the person building the site must get, as for a date written as a number
+       or a boolean, a failure whose message names, on one same line, the param and the format
+       expected, YYYY-MM-DD, and no Go template execution error that would follow it and bury it in
+       technical jargon. Both params, on the CV and on the home page, so that handling only one of
+       them does not pass. */
+    const cases = [
+      { name: 'birthDate', shape: 'a table', site: SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_TABLE },
+      { name: 'since', shape: 'a list', site: SITE_WITH_A_KEY_FIGURE_SINCE_A_LIST },
+    ];
+    for (const { name, shape, site } of cases) {
+      const build = tryToBuildSite(site);
+      expect(build.succeeded, `with ${name} given as ${shape}, the site build should fail`).toBe(false);
+      const messages = build.errors
+        .split('\n')
+        .filter((line) => new RegExp(`\\b${name}\\b`).test(line) && line.includes('YYYY-MM-DD'));
+      expect(
+        messages,
+        `with ${name} given as ${shape}, error messages that name ${name} and YYYY-MM-DD, in:\n${build.errors}`,
+      ).not.toEqual([]);
+      expect(
+        build.errors,
+        `with ${name} given as ${shape}, no template execution error should follow the error message`,
       ).not.toMatch(TEMPLATE_EXECUTION_ERROR);
     }
   });

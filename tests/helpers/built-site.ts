@@ -2076,6 +2076,21 @@ export const SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_BOOLEAN = testSite('born-on-a-yes
 export const SITE_WITH_A_KEY_FIGURE_SINCE_A_BOOLEAN = testSite('years-counted-from-a-yes-or-no');
 
 /* The example site declares its author's birth date written YYYY-MM-DD, 1980-03-15 (see
+   exampleSite/hugo.toml): this site gives a table instead, { year = 1980 }, which TOML reads as a
+   table of keys and values (see tests/fixtures/born-on-a-table-of-fields/hugo.toml); its CV pages
+   are still the example site's. Its folder name avoids the param's name and the format, which the
+   error-message assertion looks for. */
+export const SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_TABLE = testSite('born-on-a-table-of-fields');
+
+/* This site replaces the example site's French home page with
+   tests/fixtures/years-counted-from-a-one-item-list/content/_index.md, without a hero, clients nor
+   projects, whose background declares a fictional wood turner's two key figures, the second of
+   which gives as its since a list of one year, [2009], which TOML reads as an array, rather than a
+   date; its English home page is still the example site's. Its folder name avoids the word since
+   and the format, which the error-message assertion looks for. */
+export const SITE_WITH_A_KEY_FIGURE_SINCE_A_LIST = testSite('years-counted-from-a-one-item-list');
+
+/* The example site declares its author's birth date written YYYY-MM-DD, 1980-03-15 (see
    exampleSite/hugo.toml): this site writes it YYYY-MM-DD too, but on a day the calendar does not
    have, 30 February, as a text, '1980-02-30' (see tests/fixtures/born-on-a-day-that-never-was/hugo.toml):
    TOML itself rejects an impossible date written without quotes. Its CV pages are still the
