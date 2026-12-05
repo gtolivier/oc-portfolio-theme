@@ -1592,6 +1592,19 @@ export const SITE_WITH_A_PROJECT_WITH_A_LONG_LINK_NAME = testSite('long-link-nam
    second with name = '  ', the third without a label. Neither home page features them. */
 export const SITE_WITH_PROJECT_LINKS_MISSING_KEYS = testSite('links-with-missing-keys');
 
+/* Like SITE_WITH_PROJECT_LINKS_MISSING_KEYS, but the faulty links fill in a key with a value that
+   is not a text: this site adds to its work section the bilingual projects of
+   tests/fixtures/links-not-as-texts/content, one such key per faulty link, the other links
+   filling in all three keys as texts. "Pendule religieuse du presbytère"
+   (work/pendule-religieuse.md) declares three links: the first filled, the second with name = 42,
+   the third with url = a list of two addresses; its English version (.en.md) declares three
+   links: the first with label = { texte = 'Manual' }, the other two filled. "Horloge lanterne du
+   moulin" (work/horloge-lanterne.md) declares three links: the first with url = false, the second
+   with name = { texte = 'Plans de la lanterne' }, the third filled; its English version declares
+   three links: the first filled, the second with label = ['Plans', 'Croquis'], the third with
+   url = 1903. Neither home page features them. */
+export const SITE_WITH_PROJECT_LINKS_NOT_AS_TEXTS = testSite('links-not-as-texts');
+
 /* The example site's home pages both declare a contact intro ([params.contact] table, intro key):
    this site replaces them with those of tests/fixtures/home-pages-without-contact-intro/content,
    which declare none. The French one has no contact params at all; the English one has a

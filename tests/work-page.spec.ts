@@ -10,6 +10,7 @@ import {
   SITE_WITH_PROJECT_FACTS_NOT_AS_TEXTS,
   SITE_WITH_PROJECT_FACTS_READ_AS_EMPTY,
   SITE_WITH_PROJECT_LINKS_MISSING_KEYS,
+  SITE_WITH_PROJECT_LINKS_NOT_AS_TEXTS,
   SITE_WITH_A_SUBSECTION_OF_AN_UNWRITTEN_WORK_LIST,
   SITE_WITH_PROJECTS_IN_A_SUBSECTION,
   SITE_WITH_PROJECTS_IN_THE_CONFIGURED_SECTION,
@@ -1003,6 +1004,73 @@ test.describe('project pages whose links miss a key: build failure', () => {
       expect(
         messagesAbout(page, position, language),
         `no error message citing link ${position} of ${page} and ${language}, whose keys are all filled in, in:\n${build.errors}`,
+      ).toEqual([]);
+    }
+  });
+});
+
+test.describe('project pages whose links are not texts: build failure', () => {
+  runBuildTestsInOneProjectOnly();
+
+  test('a project page with a link whose label, name or url is not a text (a number, false, a list, a table) makes the site build fail, with an error message that cites that key, the link’s position, the page and its language', () => {
+    /* tests/fixtures/links-not-as-texts/content/work/ holds two bilingual projects, some of whose
+       links fill in one of their three keys with a number, false, a list or a table rather than a
+       text (see SITE_WITH_PROJECT_LINKS_NOT_AS_TEXTS). Rather than a page showing "42",
+       "[Plans Croquis]" or "map[texte:…]", or a link without an address, the person building the
+       site must get, for each such link, the same kind of failure as for a link that misses a
+       key: a message that, on one line, cites the key, the link's position in the page's list
+       (1 for the first), as a word, the page by its path and the page's language, looked for as a
+       word that no other word follows, whatever the rest of the wording, and does not cite, as
+       words, the two keys the link fills in as texts. A message about a link is a line that cites
+       the page, the language and the link's position: a link whose three keys are texts gets
+       none. Two pages, both languages, all three keys, three positions and the four kinds of
+       values, so that no fixed message passes. */
+    const build = tryToBuildSite(SITE_WITH_PROJECT_LINKS_NOT_AS_TEXTS);
+    expect(build.succeeded, 'the site build should fail').toBe(false);
+    const lines = build.errors.split('\n');
+    const messagesAbout = (page: string, position: number, language: string) =>
+      lines.filter(
+        (line) =>
+          line.includes(page) &&
+          new RegExp(`\\b${position}\\b`).test(line) &&
+          new RegExp(languageCodePattern(language), 'u').test(line),
+      );
+    const keys = ['label', 'name', 'url'];
+    for (const { page, position, language, key } of [
+      { page: 'work/pendule-religieuse', position: 2, language: 'fr', key: 'name' },
+      { page: 'work/pendule-religieuse', position: 3, language: 'fr', key: 'url' },
+      { page: 'work/pendule-religieuse', position: 1, language: 'en', key: 'label' },
+      { page: 'work/horloge-lanterne', position: 1, language: 'fr', key: 'url' },
+      { page: 'work/horloge-lanterne', position: 2, language: 'fr', key: 'name' },
+      { page: 'work/horloge-lanterne', position: 2, language: 'en', key: 'label' },
+      { page: 'work/horloge-lanterne', position: 3, language: 'en', key: 'url' },
+    ]) {
+      const messages = messagesAbout(page, position, language);
+      expect(
+        messages,
+        `one error message citing link ${position} of ${page} and ${language}, in:\n${build.errors}`,
+      ).toHaveLength(1);
+      expect(
+        messages[0],
+        `the error message about link ${position} of ${page} (${language}) should cite ${key}`,
+      ).toMatch(new RegExp(`\\b${key}\\b`));
+      for (const textKey of keys.filter((other) => other !== key)) {
+        expect(
+          messages[0],
+          `the error message about link ${position} of ${page} (${language}) should not cite ${textKey}, which that link fills in as a text`,
+        ).not.toMatch(new RegExp(`\\b${textKey}\\b`));
+      }
+    }
+    for (const { page, position, language } of [
+      { page: 'work/pendule-religieuse', position: 1, language: 'fr' },
+      { page: 'work/pendule-religieuse', position: 2, language: 'en' },
+      { page: 'work/pendule-religieuse', position: 3, language: 'en' },
+      { page: 'work/horloge-lanterne', position: 3, language: 'fr' },
+      { page: 'work/horloge-lanterne', position: 1, language: 'en' },
+    ]) {
+      expect(
+        messagesAbout(page, position, language),
+        `no error message citing link ${position} of ${page} and ${language}, whose keys are all texts, in:\n${build.errors}`,
       ).toEqual([]);
     }
   });
