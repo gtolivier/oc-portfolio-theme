@@ -8,6 +8,7 @@ other = '{{ .Count }} ans'
 other = 'Savoir-être'
 
 [experience]
+one = '{{ .Count }} an d’expérience'
 other = '{{ .Count }} ans d’expérience'
 
 [notFoundTitle]
