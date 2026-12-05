@@ -4,6 +4,9 @@ other = 'Skip to content'
 [age]
 other = '{{ .Count }} years old'
 
+[softSkills]
+other = 'Soft skills'
+
 [experience]
 other = '{{ .Count }} years of experience'
 
