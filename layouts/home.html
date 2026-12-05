@@ -127,8 +127,10 @@
     {{- $statsNotTablesError := printf "background: the key figures must be written as a list of tables, [[params.background.stats]], with double brackets (language: %s)" $lang }}
     {{- $stats := partial "param-list-or-empty.html" (dict "params" $background "key" "stats" "error" $statsNotTablesError) }}
     {{- range $index, $stat := $stats }}
-    {{- if not (reflect.IsMap $stat) }}{{ errorf $statsNotTablesError }}{{ $stats = slice }}
-    {{- else if and (not $stat.since) (not (partial "is-number-or-boolean.html" $stat.since)) (ne (printf "%T" $stat.since) "string") (not (findRE `^\s*\d` (printf "%v" $stat.value))) }}{{ errorf "background: key figure %d must start with a whole number" (add $index 1) }}{{ $stats = slice }}
+    {{- if not (reflect.IsMap $stat) }}{{ errorf $statsNotTablesError }}{{ $stats = slice }}{{ continue }}{{ end }}
+    {{- /* A since written but empty ('', 0, false) is a badly written date, not a since left out that the value stands in for. */}}
+    {{- $isSinceWritten := or $stat.since (partial "is-number-or-boolean.html" $stat.since) (eq (printf "%T" $stat.since) "string") }}
+    {{- if and (not $isSinceWritten) (not (findRE `^\s*\d` (printf "%v" $stat.value))) }}{{ errorf "background: key figure %d must start with a whole number" (add $index 1) }}{{ $stats = slice }}
     {{- else if partial "is-badly-written-date.html" $stat.since }}{{ errorf "background: key figure %d: since %v is not a date written YYYY-MM-DD (language: %s)" (add $index 1) $stat.since $lang }}{{ $stats = slice }}{{ end }}
     {{- end }}
     {{- with $stats }}
