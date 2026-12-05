@@ -25,6 +25,12 @@
       {{ with .items }}<ul>{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
     </div>
     {{ end }}{{ end }}
+    {{ with .Params.softSkills }}
+    <div class="soft-skills">
+      <h3>{{ i18n "softSkills" }}</h3>
+      <ul>{{ range . }}<li>{{ . }}</li>{{ end }}</ul>
+    </div>
+    {{ end }}
   </main>
 </body>
 </html>
