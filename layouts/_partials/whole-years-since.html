@@ -1,9 +1,13 @@
 {{- /* The whole years elapsed at build time (now, which hugo build --clock can set) since the date given — an age from a birth date, years of experience from a career start: one year less before the anniversary comes round, which the zero-padded month and day, compared as texts, tell. */}}
 {{- /* The context is a dict: `date`, and `name`, the param named in the error raised when the date is not written YYYY-MM-DD. */}}
-{{- if partial "is-badly-written-date.html" .date }}{{ errorf "%s: %q is not a date written YYYY-MM-DD" .name .date }}{{ end }}
-{{- $start := .date | time.AsTime }}
-{{- $today := now }}
-{{- $years := sub $today.Year $start.Year }}
-{{- $monthDay := "0102" }}
-{{- if lt ($today.Format $monthDay) ($start.Format $monthDay) }}{{ $years = sub $years 1 }}{{ end }}
+{{- /* errorf does not stop the template: after it, the partial returns 0, so that no template execution error buries the message. */}}
+{{- $years := 0 }}
+{{- if partial "is-badly-written-date.html" .date }}{{ errorf "%s: %q is not a date written YYYY-MM-DD" .name .date }}
+{{- else }}
+  {{- $start := .date | time.AsTime }}
+  {{- $today := now }}
+  {{- $years = sub $today.Year $start.Year }}
+  {{- $monthDay := "0102" }}
+  {{- if lt ($today.Format $monthDay) ($start.Format $monthDay) }}{{ $years = sub $years 1 }}{{ end }}
+{{- end }}
 {{- return $years }}
