@@ -14,14 +14,19 @@ export interface BuiltSite {
      it exists, is mounted in front of the example site's content, whose
      pages with the same path it replaces. That path is the page's, language
      included, not the file's: content/_index.md, read as French, the
-     default language, replaces the example site's content/_index.fr.md. */
-  fixture: string;
+     default language, replaces the example site's content/_index.fr.md.
+     Unset for the example site as it is, without a fixture. */
+  fixture?: string;
   origin: string;
   /* Path under which the site is served, of the form '/…/': '/' for a site
      served at the root of its origin, '/portfolio/' for a site deployed in
      a subdirectory. It completes the origin in the build's baseURL. */
   subpath: string;
   directoryPrefix: string;
+  /* The date and time the templates' `now` returns during the build
+     (hugo build --clock), in ISO 8601 with its time zone, for a site whose
+     pages depend on the build date. Unset, the time the build runs. */
+  clock?: string;
 }
 
 const themeRoot = path.resolve(__dirname, '..', '..');
@@ -44,13 +49,28 @@ let testSiteCount = 0;
 /* The example site, modified by the tests/fixtures/<name>/ fixture, served
    at the root of its origin or under the given subpath. */
 function testSite(fixtureName: string, { subpath = '/' }: { subpath?: string } = {}): BuiltSite {
-  const port = FIRST_TEST_SITE_PORT + testSiteCount++;
   return {
     fixture: path.join(themeRoot, 'tests', 'fixtures', fixtureName),
-    origin: `http://localhost:${port}`,
+    origin: nextTestSiteOrigin(),
     subpath,
     directoryPrefix: `oc-portfolio-${fixtureName}-`,
   };
+}
+
+/* The example site as it is, without a fixture, built as if Hugo ran at the
+   given clock (see BuiltSite.clock); name only tells its build directories
+   apart. */
+function exampleSiteBuiltAt(name: string, clock: string): BuiltSite {
+  return {
+    origin: nextTestSiteOrigin(),
+    subpath: '/',
+    directoryPrefix: `oc-portfolio-${name}-`,
+    clock,
+  };
+}
+
+function nextTestSiteOrigin(): string {
+  return `http://localhost:${FIRST_TEST_SITE_PORT + testSiteCount++}`;
 }
 
 /* The example site has no page with aliases: this site adds to it the pages
@@ -1905,6 +1925,14 @@ export const SITE_WITH_AN_ENGLISH_ENGAGEMENT_OF_ANOTHER_SECTION_LEFT_OFF_THE_CV 
    tests/fixtures/other-cv-contact/hugo.toml); its CV pages are still the example site's. */
 export const SITE_WITH_OTHER_CONTACT_DETAILS = testSite('other-cv-contact');
 
+/* The example site declares its author's birth date, 1980-03-15, in its birthDate param (see
+   exampleSite/hugo.toml): this site is the example site as it is, built on the author's 47th
+   birthday, at noon, far enough from midnight that no time zone moves it to another day. */
+export const SITE_BUILT_ON_THE_AUTHORS_BIRTHDAY = exampleSiteBuiltAt(
+  'built-on-the-authors-birthday',
+  '2027-03-15T12:00:00+01:00',
+);
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */
@@ -1919,6 +1947,7 @@ function withSiteConfiguration<T>(site: BuiltSite, build: (configuration: string
 }
 
 function fixtureContentMount(site: BuiltSite, configurationDirectory: string): string[] {
+  if (site.fixture === undefined) return [];
   const content = path.join(site.fixture, 'content');
   if (!existsSync(content)) return [];
   const file = path.join(configurationDirectory, 'content.json');
@@ -1932,6 +1961,7 @@ function fixtureContentMount(site: BuiltSite, configurationDirectory: string): s
 }
 
 function fixtureConfiguration(site: BuiltSite): string[] {
+  if (site.fixture === undefined) return [];
   const file = path.join(site.fixture, 'hugo.toml');
   return existsSync(file) ? [file] : [];
 }
@@ -1953,7 +1983,15 @@ function baseBuildArguments(destination: string): string[] {
 }
 
 function buildArguments(site: BuiltSite, configuration: string, destination: string): string[] {
-  return [...baseBuildArguments(destination), '--config', configuration, '--baseURL', `${site.origin}${site.subpath}`];
+  const clock = site.clock === undefined ? [] : ['--clock', site.clock];
+  return [
+    ...baseBuildArguments(destination),
+    '--config',
+    configuration,
+    '--baseURL',
+    `${site.origin}${site.subpath}`,
+    ...clock,
+  ];
 }
 
 function createBuildDirectory(site: BuiltSite): string {

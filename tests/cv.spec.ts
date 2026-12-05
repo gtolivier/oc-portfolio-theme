@@ -5,6 +5,7 @@ import {
   SITE_WITH_CV_EXPERIENCES_AGAINST_THE_SECTION_ORDER,
   SITE_WITH_ANOTHER_HERO,
   SITE_WITH_OTHER_CONTACT_DETAILS,
+  SITE_BUILT_ON_THE_AUTHORS_BIRTHDAY,
   SITE_WITH_A_CONDENSED_CV,
   SITE_WITH_A_CONDENSED_CV_OF_TWO_HIGHLIGHTS,
   SITE_WITH_A_CONDENSED_CV_OF_THREE_HIGHLIGHTS,
@@ -137,6 +138,43 @@ test('the French CV page, /fr/cv/, shows the site’s phone number in its contac
   await expect(phoneLink).toHaveAttribute('href', 'tel:+33199001234');
   /* Between the free contact lines and the e-mail address. */
   await expect(contactList).toHaveText(inOrder([...contactLines, phone, email]));
+});
+
+test('built on the author’s birthday, the French and English CV pages show the author’s age, in their language, first in their contact list, before the contact lines their front matter declares', async ({
+  page,
+  context,
+}) => {
+  /* SITE_BUILT_ON_THE_AUTHORS_BIRTHDAY is the example site built on 2027-03-15, the 47th birthday
+     of the author born on 1980-03-15 (params.birthDate in exampleSite/hugo.toml); the free contact
+     lines come from params.contact in exampleSite/content/cv/_index.<language>.md. */
+  const site = SITE_BUILT_ON_THE_AUTHORS_BIRTHDAY;
+  const versions = [
+    { path: '/fr/cv/', age: '47 ans', contactLines: ['Exempleville-sur-Doubs (Jura)', 'atelier.jean-exemple.example'] },
+    {
+      path: '/en/cv/',
+      age: '47 years old',
+      contactLines: ['Exempleville-sur-Doubs (Jura, France)', 'atelier.jean-exemple.example'],
+    },
+  ];
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    for (const version of versions) {
+      const response = await page.goto(`${site.origin}${version.path}`);
+      expect(response?.status(), version.path).toBe(200);
+      /* The contact list: the list of the CV that holds the free contact lines. */
+      const contactList = version.contactLines.reduce(
+        (lists, line) => lists.filter({ hasText: line }),
+        page.getByRole('main').getByRole('list'),
+      );
+      await expect(contactList, version.path).toHaveCount(1);
+      /* The age, on the birthday itself, is its first item, before the free contact lines. */
+      await expect(contactList.getByRole('listitem').first(), version.path).toHaveText(version.age);
+      await expect(contactList, version.path).toHaveText(inOrder([version.age, ...version.contactLines]));
+    }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
 });
 
 test('the French CV page of another site, whose e-mail address and phone number differ, shows that site’s address and number as links that write to and call them, not the example site’s', async ({
