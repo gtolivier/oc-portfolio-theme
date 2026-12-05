@@ -32,6 +32,9 @@ disableKinds = ['taxonomy', 'term']
   # The site's own e-mail address, shown as a mailto link in the CV's
   # contact list, after the free contact lines.
   email = 'jean@example.org'
+  # The site's phone number, shown as a tel link in the CV's contact list,
+  # between the free contact lines and the e-mail address.
+  phone = '+33 1 99 00 12 34'
   # The address the contact form posts to: a path on the site's own domain,
   # written from the domain's root, as the form posts to it as given (a
   # baseURL with a subpath does not prefix it).
