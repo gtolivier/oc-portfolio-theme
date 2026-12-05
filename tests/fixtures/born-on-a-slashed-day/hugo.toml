@@ -1,0 +1,6 @@
+# Configuration added to exampleSite/hugo.toml by the tests of a site whose
+# birth date is not written YYYY-MM-DD: this file replaces the site's
+# params.birthDate with a fictional date written day/month/year, as a text.
+[params]
+  # Fictional birth date, written the French way rather than year-month-day.
+  birthDate = '15/03/1980'

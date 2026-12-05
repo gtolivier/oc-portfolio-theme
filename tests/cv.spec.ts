@@ -36,6 +36,7 @@ import {
   SITE_WITH_AN_ENGLISH_ENGAGEMENT_LEFT_OFF_THE_CV,
   SITE_WITH_A_FRENCH_ENGAGEMENT_OF_ANOTHER_SECTION_LEFT_OFF_THE_CV,
   SITE_WITH_AN_ENGLISH_ENGAGEMENT_OF_ANOTHER_SECTION_LEFT_OFF_THE_CV,
+  SITE_WITH_A_BIRTH_DATE_NOT_WRITTEN_YEAR_MONTH_DAY,
   type BuildAttempt,
   type BuiltSite,
   buildSite,
@@ -1703,5 +1704,22 @@ test.describe('CV content errors: build failure', () => {
     for (const buildErrorCase of cases) {
       expectBuildToFailNamingPageAndLanguage(buildErrorCase, 'the language');
     }
+  });
+
+  test('a birthDate param that is not a date written YYYY-MM-DD makes the site build fail with an error message that names birthDate, the value given and the expected format', () => {
+    /* SITE_WITH_A_BIRTH_DATE_NOT_WRITTEN_YEAR_MONTH_DAY writes params.birthDate day/month/year, as
+       the text '15/03/1980' (see tests/fixtures/born-on-a-slashed-day/hugo.toml). Rather than a CV
+       showing a wrong age, or a failure in Go's date-parsing jargon, the person building the site
+       must get a failure whose message names, on one same line, the param, the value they wrote and
+       the format expected, YYYY-MM-DD, so that they can fix the value from that line alone. */
+    const value = '15/03/1980';
+    const build = tryToBuildSite(SITE_WITH_A_BIRTH_DATE_NOT_WRITTEN_YEAR_MONTH_DAY);
+    expect(build.succeeded, 'the site build should fail').toBe(false);
+    const messages = build.errors
+      .split('\n')
+      .filter((line) => /\bbirthDate\b/.test(line) && line.includes(value) && line.includes('YYYY-MM-DD'));
+    expect(messages, `error messages that name birthDate, ${value} and YYYY-MM-DD, in:\n${build.errors}`).not.toEqual(
+      [],
+    );
   });
 });
