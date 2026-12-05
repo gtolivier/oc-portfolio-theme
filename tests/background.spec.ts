@@ -1504,6 +1504,43 @@ test.describe('home page of another site, with a background told in paragraphs',
     }
   });
 
+  test('on the French home page of another site whose background declares only paragraphs, the section "Parcours" shows them, with no empty slot for key figures, intro lines, education entries or skill groups', async ({
+    page,
+    context,
+  }) => {
+    await serveSite(context, SITE_WITH_BACKGROUND_PARAGRAPHS, siteDirectory);
+    await page.goto(`${SITE_WITH_BACKGROUND_PARAGRAPHS.origin}/fr/`);
+    const section = backgroundSection(page);
+    await expect(section).toBeVisible();
+    await expect(section.getByRole('paragraph'), 'paragraphs of the section').toHaveCount(BACKGROUND_PARAGRAPHS.length);
+    /* No empty slot an assistive technology would announce: no term or definition of a key figure,
+       no list of education entries or of skill items, and no skill group heading. */
+    await expect(section.getByRole('term'), 'terms of the section').toHaveCount(0);
+    await expect(section.getByRole('definition'), 'definitions of the section').toHaveCount(0);
+    await expect(section.getByRole('list'), 'lists of the section').toHaveCount(0);
+    await expect(section.getByRole('heading', { level: 3 }), 'group headings of the section').toHaveCount(0);
+    /* No empty slot a visitor would see: every element of the section that takes room on screen
+       is the section heading or a paragraph, holds one of them or sits inside one of them. */
+    const filled = [
+      ...(await section.getByRole('heading', { level: 2 }).elementHandles()),
+      ...(await section.getByRole('paragraph').elementHandles()),
+    ];
+    const strayElements = await section.evaluate(
+      (root, parts) =>
+        Array.from(root.querySelectorAll('*'))
+          .filter((element) => {
+            const box = element.getBoundingClientRect();
+            return box.width > 0 && box.height > 0;
+          })
+          .filter((element) => !parts.some((part) => part.contains(element) || element.contains(part)))
+          .map((element) => element.outerHTML),
+      filled,
+    );
+    expect(strayElements, 'elements of the section taking room on screen outside its heading and paragraphs').toEqual(
+      [],
+    );
+  });
+
   test('on the French home page of another site whose background declares paragraphs, two consecutive paragraphs of the section "Parcours" are set apart by a visible space, larger than the space between two lines inside a paragraph', async ({
     page,
     context,
