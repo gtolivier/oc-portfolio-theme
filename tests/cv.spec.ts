@@ -5,6 +5,7 @@ import {
   SITE_WITH_CV_EXPERIENCES_AGAINST_THE_SECTION_ORDER,
   SITE_WITH_ANOTHER_HERO,
   SITE_WITH_OTHER_CONTACT_DETAILS,
+  SITE_WITHOUT_PERSONAL_DETAILS,
   SITE_BUILT_ON_THE_AUTHORS_BIRTHDAY,
   SITE_BUILT_THE_DAY_BEFORE_THE_AUTHORS_BIRTHDAY,
   SITE_BUILT_ON_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START,
@@ -315,6 +316,47 @@ test('the French CV page of another site, whose e-mail address and phone number 
     await expect(main.getByText('jean@example.org')).toHaveCount(0);
     await expect(main.getByText('+33 1 99 00 12 34')).toHaveCount(0);
     await expect(main.locator('a[href="mailto:jean@example.org"], a[href="tel:+33199001234"]')).toHaveCount(0);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('the French CV page of a site that declares no e-mail address, phone number, birth date nor career start, and no soft skills, builds and shows no empty contact item, no age, no years of experience and no soft skills heading', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/cv-without-personal-details (see SITE_WITHOUT_PERSONAL_DETAILS) leaves params.email,
+     params.phone, params.birthDate and params.careerStartDate unfilled, and gives the French CV the
+     example site's front matter without its softSkills list. The hero title comes from [params.hero]
+     in exampleSite/content/_index.fr.md, the free contact lines from params.contact, the skill groups
+     from the home page's [[params.background.skills]]. */
+  const site = SITE_WITHOUT_PERSONAL_DETAILS;
+  const contactLines = ['Exempleville-sur-Doubs (Jura)', 'atelier.jean-exemple.example'];
+  const lastSkillGroup = { title: 'Finitions', items: ['Anglage', 'Perlage', 'Dorure à la feuille'] };
+  /* The build succeeds: buildSite throws otherwise. */
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/`);
+    expect(response?.status()).toBe(200);
+    const main = page.getByRole('main');
+    /* The contact list: the list of the CV that holds the free contact lines. */
+    const contactList = contactLines.reduce((lists, line) => lists.filter({ hasText: line }), main.getByRole('list'));
+    await expect(contactList).toHaveCount(1);
+    /* Its items are the free contact lines alone: no age, no empty item for the phone or the e-mail. */
+    await expect(contactList.getByRole('listitem')).toHaveText(contactLines);
+    /* No link that writes or calls to nowhere. */
+    await expect(main.locator('a[href^="mailto:"], a[href^="tel:"]')).toHaveCount(0);
+    /* No years of experience nor age: the hero title is followed right away by the first contact line. */
+    await expect(main).toHaveText(
+      new RegExp(`^\\s*Jean Exemple\\s*Horloger indépendant\\s*${literally(contactLines[0])}`),
+    );
+    /* No soft skills heading: the last skill group is the CV's last heading, its last item the CV's
+       last text. */
+    await expect(main.getByRole('heading').last()).toHaveText(lastSkillGroup.title);
+    await expect(main).toHaveText(
+      new RegExp(`${inOrder([lastSkillGroup.title, ...lastSkillGroup.items]).source}\\s*$`),
+    );
   } finally {
     removeDirectory(siteDirectory);
   }

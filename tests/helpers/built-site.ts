@@ -1927,6 +1927,13 @@ export const SITE_WITH_AN_ENGLISH_ENGAGEMENT_OF_ANOTHER_SECTION_LEFT_OFF_THE_CV 
    tests/fixtures/other-cv-contact/hugo.toml); its CV pages are still the example site's. */
 export const SITE_WITH_OTHER_CONTACT_DETAILS = testSite('other-cv-contact');
 
+/* The example site declares an e-mail address, a phone number, a birth date and a career start, and
+   its French CV soft skills: this site leaves those four params unfilled, empty texts (see
+   tests/fixtures/cv-without-personal-details/hugo.toml), and replaces the French CV with the one of
+   tests/fixtures/cv-without-personal-details/content, the example site's without its softSkills
+   list. */
+export const SITE_WITHOUT_PERSONAL_DETAILS = testSite('cv-without-personal-details');
+
 /* The example site declares its author's birth date, 1980-03-15, in its birthDate param (see
    exampleSite/hugo.toml): this site is the example site as it is, built on the author's 47th
    birthday, at noon, far enough from midnight that no time zone moves it to another day. */
