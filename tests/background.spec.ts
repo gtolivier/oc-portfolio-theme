@@ -24,6 +24,7 @@ import {
   SITE_WITH_A_BACKGROUND_PARAGRAPH_AS_A_TABLE,
   SITE_WITH_A_BACKGROUND_PARAGRAPH_AS_A_NUMBER,
   SITE_WITH_BACKGROUND_PARTS_AS_EMPTY_VALUES,
+  SITE_WITH_BACKGROUND_PARAGRAPHS_AS_EMPTY_VALUES,
   SITE_WITH_SKILL_GROUP_ITEMS_AS_EMPTY_VALUES,
   SITE_WITH_AN_ENGLISH_HOME_WITH_BACKGROUND_PARTS_NOT_AS_LISTS,
   TEMPLATE_EXECUTION_ERROR,
@@ -2263,6 +2264,37 @@ test.describe('background content errors: build failure', () => {
     expect(
       backgroundMessages(build.errors).sort(),
       `with every part written as an empty value, the error message of each part not written as a list, in:\n${build.errors}`,
+    ).toEqual(expectedMessages.sort());
+    expect(build.errors, 'no template execution error should follow the error messages').not.toMatch(
+      TEMPLATE_EXECUTION_ERROR,
+    );
+  });
+
+  test("a home page whose paragraphs are written as an empty value ('', false) makes the site build fail with the error message the paragraphs get when they are not written as a list, naming the home page's language, for a French home page and an English one, without a template execution error after it", () => {
+    /* tests/fixtures/blank-story/content declares paragraphs = '' on its French home page and
+       paragraphs = false on its English one, its background's only part: empty values written
+       where a list belongs. Unlike a background that leaves the paragraphs out or writes them as an
+       empty list, this is a content mistake: rather than paragraphs that quietly disappear, the
+       person building the site must get, for each home page, the failure the paragraphs get when
+       they are not written as a list, with the same message, the very line it gets, whatever its
+       wording: the one tests/fixtures/story-as-text raises for its French and its English home
+       pages, whose paragraphs are written as texts, each naming its home page's language. Two
+       background error messages then, one per home page, and no Go template execution error that
+       would follow them and bury them in technical jargon. One home page per empty value, '' and
+       false, so that rejecting only one of them does not pass; a French and an English one, so
+       that a language written in the template does not pass either. */
+    const reference = tryToBuildSite(SITE_WITH_BACKGROUND_PARAGRAPHS_AS_A_TEXT);
+    expect(reference.succeeded, 'with paragraphs written as texts, the site build should fail').toBe(false);
+    const expectedMessages = backgroundMessages(reference.errors);
+    expect(
+      expectedMessages,
+      `with paragraphs written as texts, one background error message per home page, in:\n${reference.errors}`,
+    ).toHaveLength(2);
+    const build = tryToBuildSite(SITE_WITH_BACKGROUND_PARAGRAPHS_AS_EMPTY_VALUES);
+    expect(build.succeeded, 'with paragraphs written as empty values, the site build should fail').toBe(false);
+    expect(
+      backgroundMessages(build.errors).sort(),
+      `with paragraphs written as empty values, the error message of paragraphs not written as a list, for each home page, in:\n${build.errors}`,
     ).toEqual(expectedMessages.sort());
     expect(build.errors, 'no template execution error should follow the error messages').not.toMatch(
       TEMPLATE_EXECUTION_ERROR,

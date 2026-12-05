@@ -947,6 +947,15 @@ export const SITE_WITH_A_BACKGROUND_PARAGRAPH_AS_A_NUMBER = testSite('story-with
    error-message assertions look for. */
 export const SITE_WITH_BACKGROUND_PARTS_AS_EMPTY_VALUES = testSite('blank-background-values');
 
+/* The example site's home pages write their background as parts other than paragraphs: this site
+   replaces both its French and its English home pages with those of
+   tests/fixtures/blank-story/content, without a hero, clients nor projects, whose
+   [params.background], a fictional bookbinder's, writes only its paragraphs, as an empty value
+   rather than leaving them out: paragraphs = '' on the French home page, paragraphs = false on
+   the English one. Its folder name avoids the words background, paragraphs and list and the
+   language codes, which the error-message assertions look for. */
+export const SITE_WITH_BACKGROUND_PARAGRAPHS_AS_EMPTY_VALUES = testSite('blank-story');
+
 /* The example site's French home page writes each skill group's items as a list: this site
    replaces that home page with the one of tests/fixtures/blank-know-how/content, without a hero,
    clients nor projects, whose [params.background] declares only a fictional cabinetmaker's two
