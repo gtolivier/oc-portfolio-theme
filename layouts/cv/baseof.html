@@ -1,5 +1,8 @@
 <!DOCTYPE html>
 {{/* The complete CV and the condensed one share everything but their experiences, which each defines. */ -}}
+{{/* Not with: a date written 0 or false, which TOML reads as a number or a boolean, is still given, for whole-years-since.html to reject. */ -}}
+{{ $hasCareerStartDate := and (isset site.Params "careerstartdate") (ne site.Params.careerStartDate "") -}}
+{{ $hasBirthDate := and (isset site.Params "birthdate") (ne site.Params.birthDate "") -}}
 <html lang="{{ site.Language.Locale }}" dir="{{ or site.Language.Direction `ltr` }}">
 <head>
   <meta charset="utf-8">
@@ -10,12 +13,12 @@
 <body>
   <main>
     <h1>{{ site.Params.author }}</h1>
-    {{ if or site.Home.Params.hero (and (isset site.Params "careerstartdate") (ne site.Params.careerStartDate "")) }}<div class="headline">
+    {{ if or site.Home.Params.hero $hasCareerStartDate }}<div class="headline">
       {{ with site.Home.Params.hero }}<p class="title">{{ .title }}</p>{{ end }}
-      {{ if and (isset site.Params "careerstartdate") (ne site.Params.careerStartDate "") }}<p class="years-of-experience">{{ i18n "experience" (dict "Count" (partial "whole-years-since.html" (dict "date" site.Params.careerStartDate "name" "careerStartDate"))) }}</p>{{ end }}
+      {{ if $hasCareerStartDate }}<p class="years-of-experience">{{ i18n "experience" (dict "Count" (partial "whole-years-since.html" (dict "date" site.Params.careerStartDate "name" "careerStartDate"))) }}</p>{{ end }}
     </div>{{ end }}
-    {{ if or .Params.contact site.Params.phone site.Params.email site.Params.website (and (isset site.Params "birthdate") (ne site.Params.birthDate "")) }}<ul class="contact">
-      {{- if and (isset site.Params "birthdate") (ne site.Params.birthDate "") }}<li>{{ i18n "age" (dict "Count" (partial "whole-years-since.html" (dict "date" site.Params.birthDate "name" "birthDate"))) }}</li>{{ end }}
+    {{ if or .Params.contact site.Params.phone site.Params.email site.Params.website $hasBirthDate }}<ul class="contact">
+      {{- if $hasBirthDate }}<li>{{ i18n "age" (dict "Count" (partial "whole-years-since.html" (dict "date" site.Params.birthDate "name" "birthDate"))) }}</li>{{ end }}
       {{- range .Params.contact }}<li>{{ . }}</li>{{ end }}
       {{- with site.Params.phone }}<li class="coordinate"><a href="tel:{{ . | replaceRE `\(0\)` "" | replaceRE `[\s\x{00A0}\x{202F}]` "" }}">{{ . }}</a></li>{{ end }}
       {{- with site.Params.email }}<li class="coordinate"><a href="mailto:{{ . }}">{{ . }}</a></li>{{ end }}
