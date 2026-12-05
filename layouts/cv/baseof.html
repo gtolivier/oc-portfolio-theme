@@ -22,7 +22,7 @@
     {{ if or .Params.contact site.Params.phone site.Params.email site.Params.website $hasBirthDate }}<ul class="contact">
       {{- if $hasBirthDate }}<li>{{ i18n "age" (dict "Count" (partial "whole-years-since.html" (dict "date" site.Params.birthDate "name" "birthDate"))) }}</li>{{ end }}
       {{- range .Params.contact }}<li>{{ . }}</li>{{ end }}
-      {{- with site.Params.phone }}<li class="coordinate"><a href="tel:{{ . | replaceRE `\(0\)` "" | replaceRE `[\s\x{00A0}\x{202F}]` "" }}">{{ . }}</a></li>{{ end }}
+      {{- with site.Params.phone }}<li class="coordinate"><a href="tel:{{ . | replaceRE `\(0\)` "" | replaceRE `[\s\p{Zs}]` "" }}">{{ . }}</a></li>{{ end }}
       {{- with site.Params.email }}<li class="coordinate"><a href="mailto:{{ . }}">{{ . }}</a></li>{{ end }}
       {{- with site.Params.website }}{{ $scheme := `^[a-zA-Z][a-zA-Z0-9+.-]*://` }}<li class="coordinate"><a href="{{ if findRE $scheme . }}{{ . }}{{ else }}https://{{ . }}{{ end }}">{{ . | replaceRE $scheme "" | strings.TrimSuffix "/" }}</a></li>{{ end -}}
     </ul>{{ end }}
