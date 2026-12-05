@@ -864,7 +864,7 @@ tick-field > canvas {
      focus keeps the browser's own outline. */
   @media (hover: hover) {
     .clients.is-scrolling .clients-pause:hover {
-      color: var(--color-accent);
+      color: var(--color-accent-light);
     }
   }
 
