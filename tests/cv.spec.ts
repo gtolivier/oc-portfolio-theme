@@ -8,6 +8,7 @@ import {
   SITE_BUILT_ON_THE_AUTHORS_BIRTHDAY,
   SITE_BUILT_THE_DAY_BEFORE_THE_AUTHORS_BIRTHDAY,
   SITE_BUILT_ON_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START,
+  SITE_BUILT_THE_DAY_BEFORE_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START,
   SITE_WITH_A_CONDENSED_CV,
   SITE_WITH_A_CONDENSED_CV_OF_TWO_HIGHLIGHTS,
   SITE_WITH_A_CONDENSED_CV_OF_THREE_HIGHLIGHTS,
@@ -255,6 +256,30 @@ test('built on the anniversary of the author’s career start, the French and En
       );
       await expect(contactList, version.path).not.toContainText(version.experience);
     }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('built the day before the anniversary of the author’s career start, the French CV page shows the years of experience the author still has, right after the hero title', async ({
+  page,
+  context,
+}) => {
+  /* SITE_BUILT_THE_DAY_BEFORE_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START is the example site built on
+     2027-08-31, the day before the 23rd anniversary of the author's career start (params.careerStartDate
+     = 2004-09-01 in exampleSite/hugo.toml): the author still has 22 years of experience. The hero title
+     comes from [params.hero] in exampleSite/content/_index.fr.md. */
+  const site = SITE_BUILT_THE_DAY_BEFORE_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/`);
+    expect(response?.status()).toBe(200);
+    const main = page.getByRole('main');
+    await expect(main).toHaveText(
+      new RegExp(`${literally('Horloger indépendant')}\\s*${literally('22 ans d’expérience')}`),
+    );
+    await expect(main).not.toContainText('23 ans d’expérience');
   } finally {
     removeDirectory(siteDirectory);
   }
