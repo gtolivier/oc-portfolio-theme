@@ -682,8 +682,8 @@ test('a project page shows the stack of its front matter, in its language, after
 test('a project page whose front matter lists links shows each of them among its facts, under the label of its group, leading to its URL in the same tab', async ({
   page,
 }) => {
-  /* The French page of the example site's horloge-astronomique declares one link in its params.links:
-     label 'En ligne', name 'Musée des Arts du Temps', url 'https://example.com/musee'. Among its
+  /* The French page of the example site's horloge-astronomique declares, among its params.links, one
+     link labelled 'En ligne': name 'Musée des Arts du Temps', url 'https://example.com/musee'. Among its
      facts: after its first fact, in reading order, and before its body's first section heading,
      "Le besoin". Under its label: the last text before the link, in reading order, is the label of
      its group, as a fact's label heads its value. */
@@ -728,6 +728,80 @@ test('a project page whose front matter lists links shows each of them among its
   );
   expect(afterFirstFact, `"Musée des Arts du Temps" link after the first fact on ${url}`).toBe(true);
   expect(beforeBody, `"Musée des Arts du Temps" link before the body on ${url}`).toBe(true);
+});
+
+test('a project page groups the links of its front matter that share a label under that label, shown once, one link per line, in the order of the front matter, in its language', async ({
+  page,
+}) => {
+  /* The example site's horloge-astronomique declares three links in its params.links, in each
+     language: a 'Code source' link (English: 'Source code'), an 'En ligne' link (English: 'Live'),
+     then a second 'Code source' link. A group's links are those that follow its label, in reading
+     order, before the next label of the list of facts. */
+  const pages = [
+    {
+      url: '/fr/realisations/horloge-astronomique/',
+      groups: [
+        {
+          label: 'Code source',
+          links: [
+            { name: 'Régulateur de parquet', href: 'https://example.com/regulateur' },
+            { name: 'Cadran lunaire', href: 'https://example.com/cadran-lunaire' },
+          ],
+        },
+        { label: 'En ligne', links: [{ name: 'Musée des Arts du Temps', href: 'https://example.com/musee' }] },
+      ],
+    },
+    {
+      url: '/en/work/astronomical-clock/',
+      groups: [
+        {
+          label: 'Source code',
+          links: [
+            { name: 'Floor regulator', href: 'https://example.com/regulateur' },
+            { name: 'Lunar dial', href: 'https://example.com/cadran-lunaire' },
+          ],
+        },
+        { label: 'Live', links: [{ name: 'Museum of the Arts of Time', href: 'https://example.com/musee' }] },
+      ],
+    },
+  ];
+  for (const { url, groups } of pages) {
+    await page.goto(url);
+    const main = page.getByRole('main');
+    const shownGroups = await main.getByRole('term').evaluateAll((terms) =>
+      terms.map((term, index) => {
+        const next = terms[index + 1] ?? null;
+        const list = term.closest('dl') ?? term.parentElement!;
+        const links = [...list.querySelectorAll('a')].filter(
+          (anchor) =>
+            (term.compareDocumentPosition(anchor) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0 &&
+            (next === null || (next.compareDocumentPosition(anchor) & Node.DOCUMENT_POSITION_PRECEDING) !== 0),
+        );
+        return {
+          label: term.textContent!.trim(),
+          links: links.map((anchor) => ({ name: anchor.textContent!.trim(), href: anchor.getAttribute('href') })),
+        };
+      }),
+    );
+    for (const { label, links } of groups) {
+      const matching = shownGroups.filter((group) => group.label === label);
+      expect(
+        matching.length,
+        `"${label}" label shown once on ${url} (labels shown: ${shownGroups.map((group) => group.label).join(', ')})`,
+      ).toBe(1);
+      expect(matching[0].links, `links under "${label}" on ${url}`).toEqual(links);
+
+      /* One per line: each link of the group starts below the previous one. */
+      for (let index = 1; index < links.length; index++) {
+        const previous = await main.getByRole('link', { name: links[index - 1].name, exact: true }).boundingBox();
+        const current = await main.getByRole('link', { name: links[index].name, exact: true }).boundingBox();
+        expect(
+          current!.y,
+          `"${links[index].name}" on a line below "${links[index - 1].name}" on ${url}`,
+        ).toBeGreaterThanOrEqual(previous!.y + previous!.height - 1);
+      }
+    }
+  }
 });
 
 test('a project page shows its body, in its language: its section headings, paragraphs, list and captures, each capture loaded with its alternative text', async ({

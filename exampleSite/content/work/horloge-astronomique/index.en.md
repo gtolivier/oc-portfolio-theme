@@ -23,6 +23,21 @@ description = 'A wall clock showing the phases of the moon, the equation of time
     'Engraved the glass disc that marks sunrise at the workshop’s latitude.',
     'Trained the museum’s staff in the clock’s weekly winding and adjustment.',
   ]
+
+[[params.links]]
+  label = 'Source code'
+  name = 'Floor regulator'
+  url = 'https://example.com/regulateur'
+
+[[params.links]]
+  label = 'Live'
+  name = 'Museum of the Arts of Time'
+  url = 'https://example.com/musee'
+
+[[params.links]]
+  label = 'Source code'
+  name = 'Lunar dial'
+  url = 'https://example.com/cadran-lunaire'
 +++
 
 ## The need
