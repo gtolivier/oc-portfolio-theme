@@ -1,6 +1,9 @@
 [skipToContent]
 other = 'Aller au contenu'
 
+[age]
+other = '{{ .Count }} ans'
+
 [notFoundTitle]
 other = 'Page introuvable'
 

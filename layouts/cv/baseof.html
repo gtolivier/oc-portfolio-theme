@@ -11,7 +11,7 @@
   <main>
     <h1>{{ site.Params.author }}</h1>
     {{ with site.Home.Params.hero }}<p class="title">{{ .title }}</p>{{ end }}
-    {{ if or .Params.contact site.Params.phone site.Params.email }}<ul class="contact">{{ range .Params.contact }}<li>{{ . }}</li>{{ end }}{{ with site.Params.phone }}<li><a href="tel:{{ replace . " " "" }}">{{ . }}</a></li>{{ end }}{{ with site.Params.email }}<li><a href="mailto:{{ . }}">{{ . }}</a></li>{{ end }}</ul>{{ end }}
+    {{ if or .Params.contact site.Params.phone site.Params.email site.Params.birthDate }}<ul class="contact">{{ with site.Params.birthDate }}{{ $birth := . | time.AsTime }}{{ $today := now }}{{ $age := sub $today.Year $birth.Year }}{{ if lt (add (mul (int $today.Month) 100) $today.Day) (add (mul (int $birth.Month) 100) $birth.Day) }}{{ $age = sub $age 1 }}{{ end }}<li>{{ i18n "age" (dict "Count" $age) }}</li>{{ end }}{{ range .Params.contact }}<li>{{ . }}</li>{{ end }}{{ with site.Params.phone }}<li><a href="tel:{{ replace . " " "" }}">{{ . }}</a></li>{{ end }}{{ with site.Params.email }}<li><a href="mailto:{{ . }}">{{ . }}</a></li>{{ end }}</ul>{{ end }}
     {{ with .Params.profile }}<p class="profile">{{ . }}</p>{{ end }}
     {{ partial "cv/report-duplicate-citation.html" . }}
     {{ partial "cv/report-left-out-engagement.html" . }}
