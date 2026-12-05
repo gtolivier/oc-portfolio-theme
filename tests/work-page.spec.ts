@@ -872,6 +872,74 @@ test('a project page shows its link groups right after its list of facts and bef
   }
 });
 
+test('a project page whose front matter lists no links shows no link group: its facts column holds its facts and nothing else, no link and no other label', async ({
+  page,
+}) => {
+  /* Only horloge-astronomique declares params.links on the example site; montre-grande-complication,
+     regulateur-noyer and restauration-pendule declare none, in either language, and show no logo.
+     Their facts column: the labels of the list of facts, and whatever comes from its first label
+     to the stack line, in reading order. Their order among them is the subject of other tests. */
+  const pages = [
+    {
+      url: '/fr/realisations/montre-grande-complication/',
+      factLabels: ['Rôle', 'Période'],
+      stack: ['Or rose', 'Acier trempé', 'Rubis', 'Émail grand feu'],
+    },
+    {
+      url: '/en/work/montre-grande-complication/',
+      factLabels: ['Role', 'Period'],
+      stack: ['Rose gold', 'Hardened steel', 'Ruby', 'Grand feu enamel'],
+    },
+    {
+      url: '/fr/realisations/regulateur-noyer/',
+      factLabels: ['Client', 'Rôle', 'Période'],
+      stack: PROJECTS[1].frenchStack,
+    },
+    {
+      url: '/en/work/regulateur-noyer/',
+      factLabels: ['Client', 'Role', 'Period'],
+      stack: PROJECTS[1].englishStack,
+    },
+    {
+      url: '/fr/realisations/restauration-pendule/',
+      factLabels: ['Rôle', 'Période', 'Durée', 'Contrat'],
+      stack: ['Bronze doré', 'Laiton', 'Soie'],
+    },
+    {
+      url: '/en/work/restauration-pendule/',
+      factLabels: ['Role', 'Period', 'Duration', 'Contract'],
+      stack: ['Gilt bronze', 'Brass', 'Silk'],
+    },
+  ];
+  for (const { url, factLabels, stack } of pages) {
+    await page.goto(url);
+    const main = page.getByRole('main');
+    const terms = main.getByRole('term');
+    await expect(terms.first(), `list of facts on ${url}`).toBeVisible();
+    const shownLabels = (await terms.allTextContents()).map((text) => text.trim());
+    expect([...shownLabels].sort(), `labels shown on ${url}`).toEqual([...factLabels].sort());
+
+    const stackText = main.getByText(stack.join(' · '), { exact: true });
+    await expect(stackText, `stack on ${url}`).toHaveCount(1);
+    const firstLabel = await terms.first().elementHandle();
+    const stackLine = await stackText.elementHandle();
+    const linksInFactsColumn = await main
+      .getByRole('link')
+      .evaluateAll(
+        (links, [label, stackElement]) =>
+          links
+            .filter(
+              (link) =>
+                (label!.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0 &&
+                (stackElement!.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_PRECEDING) !== 0,
+            )
+            .map((link) => link.textContent!.trim()),
+        [firstLabel, stackLine] as const,
+      );
+    expect(linksInFactsColumn, `links between the first fact and the stack on ${url}`).toEqual([]);
+  }
+});
+
 test('a project page shows its body, in its language: its section headings, paragraphs, list and captures, each capture loaded with its alternative text', async ({
   page,
 }) => {
