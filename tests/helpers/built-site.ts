@@ -778,6 +778,13 @@ export const SITE_WITH_ANOTHER_BACKGROUND = testSite('other-background');
    education entries. */
 export const SITE_WITH_A_SKILLS_ONLY_BACKGROUND = testSite('skills-only-background');
 
+/* The example site's French home page declares its background intro as lines of one paragraph:
+   this site replaces that home page with the one of tests/fixtures/background-paragraphs/content,
+   without a hero, clients nor projects, whose [params.background] declares only paragraphs, a
+   fictional weaver's three paragraphs of two sentences each; no key figures, intro lines,
+   education entries nor skill groups. */
+export const SITE_WITH_BACKGROUND_PARAGRAPHS = testSite('background-paragraphs');
+
 /* The example site's French home page declares every part of its background: this site replaces
    that home page with the one of tests/fixtures/background-without-skills/content, without a hero,
    clients nor projects, whose [params.background] declares a fictional bookbinder's four key

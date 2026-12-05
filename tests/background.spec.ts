@@ -3,6 +3,7 @@ import {
   SITE_WITHOUT_HERO,
   SITE_WITH_ANOTHER_BACKGROUND,
   SITE_WITH_A_SKILLS_ONLY_BACKGROUND,
+  SITE_WITH_BACKGROUND_PARAGRAPHS,
   SITE_WITH_A_BACKGROUND_WITHOUT_SKILLS,
   SITE_WITH_AN_EMPTY_BACKGROUND,
   SITE_WITH_LONG_BACKGROUND_WORDS,
@@ -1434,6 +1435,42 @@ test.describe('home page of another site, with a background of skill groups only
       Math.abs(groupsLeft - heading.left),
       `left edge of the skill groups (${groupsLeft} px) against the left edge of the section heading (${heading.left} px)`,
     ).toBeLessThanOrEqual(1);
+  });
+});
+
+/* The paragraphs tests/fixtures/background-paragraphs/content/_index.md declares for its
+   background (paragraphs key: a list of texts, one per paragraph), in the order its front matter
+   lists them: a weaver's, of two sentences each, and nothing else in its background. */
+const BACKGROUND_PARAGRAPHS = [
+  'Tisserande formée aux métiers à bras dans les Cévennes. J’ai appris le tissage de la soie auprès d’une maîtresse d’atelier fictive.',
+  'Installée à mon compte depuis 2012, je tisse des étoffes d’ameublement. Chaque pièce part d’un échantillon dessiné avec le client.',
+  'Je restaure aussi des tapisseries anciennes. Les fils manquants sont teints à la main, puis repris point par point.',
+];
+
+test.describe('home page of another site, with a background told in paragraphs', () => {
+  let siteDirectory: string;
+  test.beforeAll(() => {
+    siteDirectory = buildSite(SITE_WITH_BACKGROUND_PARAGRAPHS);
+  });
+  test.afterAll(() => {
+    removeDirectory(siteDirectory);
+  });
+
+  test('on the French home page of another site whose background declares paragraphs, the section "Parcours" shows each entry as its own paragraph, in order', async ({
+    page,
+    context,
+  }) => {
+    await serveSite(context, SITE_WITH_BACKGROUND_PARAGRAPHS, siteDirectory);
+    await page.goto(`${SITE_WITH_BACKGROUND_PARAGRAPHS.origin}/fr/`);
+    const section = backgroundSection(page);
+    await expect(section).toBeVisible();
+    /* As many paragraphs as entries, each holding exactly its own entry, in the order declared:
+       the background declares nothing else that would show as a paragraph. */
+    const paragraphs = section.getByRole('paragraph');
+    await expect(paragraphs, 'paragraphs of the section').toHaveText(BACKGROUND_PARAGRAPHS);
+    for (const paragraph of await paragraphs.all()) {
+      await expect(paragraph).toBeVisible();
+    }
   });
 });
 
