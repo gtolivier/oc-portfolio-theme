@@ -922,6 +922,22 @@ export const SITE_WITH_A_BACKGROUND_INTRO_AS_A_LIST_OF_TABLES = testSite('preamb
    codes, which the error-message assertions look for. */
 export const SITE_WITH_BACKGROUND_PARAGRAPHS_AS_A_TEXT = testSite('story-as-text');
 
+/* The example site's French home page writes its background as parts other than paragraphs: this
+   site replaces that home page with the one of tests/fixtures/story-with-a-record/content, without
+   a hero, clients nor projects, whose background declares a fictional cabinetmaker's paragraphs as
+   a list whose first entry is a text and whose second is a table, written inline, with a workshop
+   and a town field, rather than a text. Its folder name avoids the words background, paragraphs
+   and text, which the error-message assertion looks for. */
+export const SITE_WITH_A_BACKGROUND_PARAGRAPH_AS_A_TABLE = testSite('story-with-a-record');
+
+/* The example site's French home page writes its background as parts other than paragraphs: this
+   site replaces that home page with the one of tests/fixtures/story-with-a-count/content, without
+   a hero, clients nor projects, whose background declares a fictional upholsterer's paragraphs as
+   a list whose first entry is a text and whose second is a number, 2014, rather than a text. Its
+   folder name avoids the words background, paragraphs and text, which the error-message assertion
+   looks for. */
+export const SITE_WITH_A_BACKGROUND_PARAGRAPH_AS_A_NUMBER = testSite('story-with-a-count');
+
 /* The example site's French home page declares every part of its background as a list: this site
    replaces that home page with the one of tests/fixtures/blank-background-values/content, without
    a hero, clients nor projects, whose [params.background], a fictional basket weaver's, writes

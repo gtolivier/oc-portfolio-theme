@@ -21,6 +21,8 @@ import {
   SITE_WITH_A_BACKGROUND_INTRO_AS_A_TEXT,
   SITE_WITH_A_BACKGROUND_INTRO_AS_A_LIST_OF_TABLES,
   SITE_WITH_BACKGROUND_PARAGRAPHS_AS_A_TEXT,
+  SITE_WITH_A_BACKGROUND_PARAGRAPH_AS_A_TABLE,
+  SITE_WITH_A_BACKGROUND_PARAGRAPH_AS_A_NUMBER,
   SITE_WITH_BACKGROUND_PARTS_AS_EMPTY_VALUES,
   SITE_WITH_SKILL_GROUP_ITEMS_AS_EMPTY_VALUES,
   SITE_WITH_AN_ENGLISH_HOME_WITH_BACKGROUND_PARTS_NOT_AS_LISTS,
@@ -2213,6 +2215,32 @@ test.describe('background content errors: build failure', () => {
     expect(build.errors, 'no template execution error should follow the error messages').not.toMatch(
       TEMPLATE_EXECUTION_ERROR,
     );
+  });
+
+  test('a home page whose paragraphs hold an entry that is not a text, a table or a number, makes the site build fail, with an error message that says the paragraphs must be texts, without a template execution error after it', () => {
+    /* tests/fixtures/story-with-a-record/content/_index.md and
+       tests/fixtures/story-with-a-count/content/_index.md each write their paragraphs as a list
+       whose first entry is a text and whose second is not: a table, written inline, in the first,
+       and a number, 2014, in the second. The section would show the table's raw printout, or the
+       bare number, as a paragraph. Rather than that, the person building the site must get, for
+       each, an error message that says, on its own line, that the paragraphs must be texts,
+       whatever the rest of the wording, and no Go template execution error that would follow it
+       and bury it in technical jargon. A table and a number, so that rejecting only one kind of
+       value does not pass; the bad entry second, so that checking only the first does not. */
+    const cases = [
+      { name: 'a paragraph written as a table', site: SITE_WITH_A_BACKGROUND_PARAGRAPH_AS_A_TABLE },
+      { name: 'a paragraph written as a number', site: SITE_WITH_A_BACKGROUND_PARAGRAPH_AS_A_NUMBER },
+    ];
+    for (const { name, site } of cases) {
+      const build = tryToBuildSite(site);
+      expect(build.succeeded, `with ${name}, the site build should fail`).toBe(false);
+      expect(build.errors, `with ${name}, the error message should say the paragraphs must be texts`).toMatch(
+        /\bbackground:.*\bparagraphs\b.*\btexts?\b/,
+      );
+      expect(build.errors, `with ${name}, no template execution error should follow the error message`).not.toMatch(
+        TEMPLATE_EXECUTION_ERROR,
+      );
+    }
   });
 
   test("a home page whose key figures, intro, education and skill groups are written as empty values ('', false, 0) makes the site build fail with, for each of them, the error message it gets when it is not written as a list, without a template execution error after them", () => {
