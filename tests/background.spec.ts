@@ -4,6 +4,7 @@ import {
   SITE_WITH_ANOTHER_BACKGROUND,
   SITE_WITH_A_SKILLS_ONLY_BACKGROUND,
   SITE_WITH_BACKGROUND_PARAGRAPHS,
+  SITE_WITH_BACKGROUND_PARAGRAPHS_AND_OTHER_PARTS,
   SITE_WITH_A_BACKGROUND_WITHOUT_SKILLS,
   SITE_WITH_AN_EMPTY_BACKGROUND,
   SITE_WITH_LONG_BACKGROUND_WORDS,
@@ -1594,6 +1595,57 @@ test.describe('home page of another site, with a background told in paragraphs',
         await expect(paragraph).toBeVisible();
       }
     });
+  });
+});
+
+test.describe('home page of another site, with a background told in paragraphs along with its other parts', () => {
+  let siteDirectory: string;
+  test.beforeAll(() => {
+    siteDirectory = buildSite(SITE_WITH_BACKGROUND_PARAGRAPHS_AND_OTHER_PARTS);
+  });
+  test.afterAll(() => {
+    removeDirectory(siteDirectory);
+  });
+
+  test('on a phone, in the section "Parcours" of a home page whose background declares paragraphs along with key figures, education entries and skill groups, the paragraphs end above the first skill group, in the same column, and the page does not scroll horizontally, even when a paragraph holds a word wider than the screen', async ({
+    page,
+    context,
+  }) => {
+    await serveSite(context, SITE_WITH_BACKGROUND_PARAGRAPHS_AND_OTHER_PARTS, siteDirectory);
+    await page.setViewportSize(PHONE);
+    await page.goto(`${SITE_WITH_BACKGROUND_PARAGRAPHS_AND_OTHER_PARTS.origin}/fr/`);
+    await page.evaluate(() => document.fonts.ready);
+    const section = backgroundSection(page);
+    await expect(section).toBeVisible();
+    /* tests/fixtures/background-paragraphs-with-other-parts/content/_index.md declares three
+       paragraphs, the second holding a web address, a single word, without a hyphen nor a space,
+       wider than the screen, and no intro lines: the section's only paragraphs are those. */
+    const paragraphStarts = [
+      'Horlogère formée dans un atelier fictif',
+      'Chaque restauration est documentée',
+      'Je travaille aujourd’hui pour des musées',
+    ];
+    await expect(section.getByRole('paragraph'), 'paragraphs of the section').toHaveCount(paragraphStarts.length);
+    /* The first skill group, "Mouvements": its heading and its list. */
+    const firstGroup = await unionBox(
+      section.getByRole('heading', { level: 3, name: 'Mouvements', exact: true }),
+      section.getByRole('list').filter({ has: page.getByRole('listitem').filter({ hasText: 'Pendules comtoises' }) }),
+    );
+    for (const start of paragraphStarts) {
+      const name = `the paragraph starting "${start}"`;
+      const box = await unionBox(section.getByRole('paragraph').filter({ hasText: start }));
+      expect
+        .soft(box.bottom, `bottom of ${name} against the top of the first skill group (${firstGroup.top} px)`)
+        .toBeLessThanOrEqual(firstGroup.top + 1);
+      expect
+        .soft(
+          Math.abs(box.left - firstGroup.left),
+          `${name}: left edge ${box.left} px against the first skill group's left edge ${firstGroup.left} px`,
+        )
+        .toBeLessThanOrEqual(1);
+    }
+    const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect.soft(pageWidth, 'width of the page content').toBeLessThanOrEqual(PHONE.width);
   });
 });
 

@@ -786,6 +786,15 @@ export const SITE_WITH_A_SKILLS_ONLY_BACKGROUND = testSite('skills-only-backgrou
    weaver's own two English paragraphs, different texts from the French ones. */
 export const SITE_WITH_BACKGROUND_PARAGRAPHS = testSite('background-paragraphs');
 
+/* The example site's French home page declares its background intro as lines of one paragraph:
+   this site replaces that home page with the one of
+   tests/fixtures/background-paragraphs-with-other-parts/content, without a hero, clients nor
+   projects, whose [params.background] declares a fictional clockmaker's two key figures, three
+   paragraphs, two education entries and two skill groups, "Mouvements" then "Automates", and no
+   intro lines. Its second paragraph holds a web address, a single word, without a hyphen nor a
+   space, wider than a phone. */
+export const SITE_WITH_BACKGROUND_PARAGRAPHS_AND_OTHER_PARTS = testSite('background-paragraphs-with-other-parts');
+
 /* The example site's French home page declares every part of its background: this site replaces
    that home page with the one of tests/fixtures/background-without-skills/content, without a hero,
    clients nor projects, whose [params.background] declares a fictional bookbinder's four key
