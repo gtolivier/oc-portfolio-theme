@@ -327,7 +327,7 @@ h1 {
   margin-top: 20px;
   /* The buttons' margin alone sets the space below the stack. */
   margin-bottom: 0;
-  color: var(--color-accent);
+  color: var(--color-accent-light);
 }
 
 .hero-actions {
