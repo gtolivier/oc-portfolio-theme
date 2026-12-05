@@ -1,0 +1,7 @@
+{{- /* The whole years elapsed at build time (now, which hugo build --clock can set) since the date given as context — an age from a birth date, years of experience from a career start: one year less before the anniversary comes round, which the zero-padded month and day, compared as texts, tell. */}}
+{{- $start := . | time.AsTime }}
+{{- $today := now }}
+{{- $years := sub $today.Year $start.Year }}
+{{- $monthDay := "0102" }}
+{{- if lt ($today.Format $monthDay) ($start.Format $monthDay) }}{{ $years = sub $years 1 }}{{ end }}
+{{- return $years }}

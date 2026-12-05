@@ -1,7 +1,0 @@
-{{- /* The age, in whole years at build time (now, which hugo build --clock can set), of a person born on the date given as context: one year less before the birthday comes round, which the zero-padded month and day, compared as texts, tell. */}}
-{{- $birth := . | time.AsTime }}
-{{- $today := now }}
-{{- $age := sub $today.Year $birth.Year }}
-{{- $monthDay := "0102" }}
-{{- if lt ($today.Format $monthDay) ($birth.Format $monthDay) }}{{ $age = sub $age 1 }}{{ end }}
-{{- return $age }}
