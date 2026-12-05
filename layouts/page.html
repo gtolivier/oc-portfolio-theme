@@ -65,9 +65,7 @@
   {{- /* Spaces at the edges of a label or a url are not part of it. */}}
   {{- $trimmedLinks := slice }}
   {{- range $allLinks }}
-  {{- $label := .label }}{{ if eq (printf "%T" $label) "string" }}{{ $label = strings.TrimSpace $label }}{{ end }}
-  {{- $url := .url }}{{ if eq (printf "%T" $url) "string" }}{{ $url = strings.TrimSpace $url }}{{ end }}
-  {{- $trimmedLinks = $trimmedLinks | append (dict "label" $label "name" .name "url" $url) }}
+  {{- $trimmedLinks = $trimmedLinks | append (dict "label" (partial "inline/without-edge-spaces.html" .label) "name" .name "url" (partial "inline/without-edge-spaces.html" .url)) }}
   {{- end }}
   {{- $allLinks = $trimmedLinks }}
   <div class="work-page">
@@ -133,4 +131,11 @@
 {{- define "_partials/inline/work-hero-lead.html" }}
     {{ .allWorkLink }}
     <p class="work-kicker">{{ i18n "caseStudy" }}</p>
+{{- end }}
+
+{{- /* A front matter value without the spaces at its edges, if it is a text; any other value as it is, since its own error has already been raised. */}}
+{{- define "_partials/inline/without-edge-spaces.html" }}
+  {{- $value := . }}
+  {{- if eq (partial "text-problem.html" .) "padded" }}{{ $value = strings.TrimSpace . }}{{ end }}
+  {{- return $value }}
 {{- end }}
