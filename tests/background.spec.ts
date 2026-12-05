@@ -1440,11 +1440,12 @@ test.describe('home page of another site, with a background of skill groups only
 
 /* The paragraphs tests/fixtures/background-paragraphs/content/_index.md declares for its
    background (paragraphs key: a list of texts, one per paragraph), in the order its front matter
-   lists them: a weaver's, of two sentences each, and nothing else in its background. */
+   lists them: a weaver's, of two long sentences each, so that each paragraph wraps on several
+   lines even on a desktop, and nothing else in its background. */
 const BACKGROUND_PARAGRAPHS = [
-  'Tisserande formée aux métiers à bras dans les Cévennes. J’ai appris le tissage de la soie auprès d’une maîtresse d’atelier fictive.',
-  'Installée à mon compte depuis 2012, je tisse des étoffes d’ameublement. Chaque pièce part d’un échantillon dessiné avec le client.',
-  'Je restaure aussi des tapisseries anciennes. Les fils manquants sont teints à la main, puis repris point par point.',
+  'Tisserande formée aux métiers à bras dans un atelier fictif des Cévennes, où les métiers anciens tournaient encore du matin au soir, entre les bobines de soie grège et les cartons de motifs jaunis. J’ai appris le tissage de la soie auprès d’une maîtresse d’atelier patiente, qui m’a fait reprendre chaque lisière jusqu’à ce qu’elle tombe parfaitement droite.',
+  'Installée à mon compte depuis 2012, je tisse des étoffes d’ameublement pour des fauteuils, des rideaux et des tentures, dans des laines, des lins et des soies que je choisis avec soin. Chaque pièce part d’un échantillon dessiné avec le client, puis tissé sur un petit métier d’essai avant de monter la chaîne définitive sur le grand métier.',
+  'Je restaure aussi des tapisseries anciennes confiées par des musées, des châteaux et des particuliers, parfois rongées par les mites ou décolorées par des siècles de lumière. Les fils manquants sont teints à la main pour retrouver la nuance d’origine, puis repris point par point, sans jamais effacer les traces honnêtes du temps.',
 ];
 
 /* The paragraphs tests/fixtures/background-paragraphs/content/_index.en.md declares for its
@@ -1454,6 +1455,28 @@ const ENGLISH_BACKGROUND_PARAGRAPHS = [
   'Weaver trained on hand looms in a fictional mountain workshop. I learned to weave linen before moving on to wool.',
   'I now weave rugs to order, each one dyed with plants gathered in the valley.',
 ];
+
+/* A line of text on screen: the vertical extent of its glyph boxes, in px. */
+type TextLine = { top: number; bottom: number };
+
+/* The lines of text an element shows, top to bottom, whatever the markup inside it: the boxes of
+   its text, merged when they overlap vertically. */
+async function textLines(element: Locator): Promise<TextLine[]> {
+  return element.evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const boxes = Array.from(range.getClientRects())
+      .filter((box) => box.width > 0 && box.height > 0)
+      .sort((a, b) => a.top - b.top);
+    const found: { top: number; bottom: number }[] = [];
+    for (const box of boxes) {
+      const last = found[found.length - 1];
+      if (last && box.top < last.bottom) last.bottom = Math.max(last.bottom, box.bottom);
+      else found.push({ top: box.top, bottom: box.bottom });
+    }
+    return found;
+  });
+}
 
 test.describe('home page of another site, with a background told in paragraphs', () => {
   let siteDirectory: string;
@@ -1478,6 +1501,40 @@ test.describe('home page of another site, with a background told in paragraphs',
     await expect(paragraphs, 'paragraphs of the section').toHaveText(BACKGROUND_PARAGRAPHS);
     for (const paragraph of await paragraphs.all()) {
       await expect(paragraph).toBeVisible();
+    }
+  });
+
+  test('on the French home page of another site whose background declares paragraphs, two consecutive paragraphs of the section "Parcours" are set apart by a visible space, larger than the space between two lines inside a paragraph', async ({
+    page,
+    context,
+  }) => {
+    await serveSite(context, SITE_WITH_BACKGROUND_PARAGRAPHS, siteDirectory);
+    await page.goto(`${SITE_WITH_BACKGROUND_PARAGRAPHS.origin}/fr/`);
+    await page.evaluate(() => document.fonts.ready);
+    const section = backgroundSection(page);
+    await expect(section).toBeVisible();
+    const paragraphs = section.getByRole('paragraph');
+    await expect(paragraphs, 'paragraphs of the section').toHaveCount(BACKGROUND_PARAGRAPHS.length);
+    const lines: TextLine[][] = [];
+    for (const paragraph of await paragraphs.all()) lines.push(await textLines(paragraph));
+    /* Each paragraph wraps, so that the space between two of its lines can be measured. */
+    lines.forEach((paragraphLines, index) =>
+      expect(paragraphLines.length, `lines of paragraph ${index + 1}`).toBeGreaterThanOrEqual(2),
+    );
+    /* The largest space between the text of a line and that of the next, inside a paragraph. */
+    const lineSpace = Math.max(
+      ...lines.flatMap((paragraphLines) =>
+        paragraphLines.slice(1).map((line, index) => line.top - paragraphLines[index].bottom),
+      ),
+    );
+    /* Between the last line of a paragraph and the first of the next: more than that, by more than
+       a rounding pixel. */
+    for (let index = 1; index < lines.length; index++) {
+      const paragraphSpace = lines[index][0].top - lines[index - 1][lines[index - 1].length - 1].bottom;
+      expect(
+        paragraphSpace,
+        `space between paragraphs ${index} and ${index + 1} (${paragraphSpace} px) against the space between two lines inside a paragraph (${lineSpace} px)`,
+      ).toBeGreaterThan(lineSpace + 1);
     }
   });
 
