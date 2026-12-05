@@ -3,6 +3,8 @@
 {{/* Not with: a date written 0 or false, which TOML reads as a number or a boolean, is still given, for whole-years-since.html to reject. */ -}}
 {{ $hasCareerStartDate := and (isset site.Params "careerstartdate") (ne site.Params.careerStartDate "") -}}
 {{ $hasBirthDate := and (isset site.Params "birthdate") (ne site.Params.birthDate "") -}}
+{{/* The hero title, when the home page gives one: no empty paragraph to take the gap before the years of experience. */ -}}
+{{ $title := "" }}{{ with site.Home.Params.hero }}{{ $title = .title }}{{ end -}}
 <html lang="{{ site.Language.Locale }}" dir="{{ or site.Language.Direction `ltr` }}">
 <head>
   <meta charset="utf-8">
@@ -13,8 +15,8 @@
 <body>
   <main>
     <h1>{{ site.Params.author }}</h1>
-    {{ if or site.Home.Params.hero $hasCareerStartDate }}<div class="headline">
-      {{ with site.Home.Params.hero }}<p class="title">{{ .title }}</p>{{ end }}
+    {{ if or $title $hasCareerStartDate }}<div class="headline">
+      {{ with $title }}<p class="title">{{ . }}</p>{{ end }}
       {{ if $hasCareerStartDate }}<p class="years-of-experience">{{ i18n "experience" (dict "Count" (partial "whole-years-since.html" (dict "date" site.Params.careerStartDate "name" "careerStartDate"))) }}</p>{{ end }}
     </div>{{ end }}
     {{ if or .Params.contact site.Params.phone site.Params.email site.Params.website $hasBirthDate }}<ul class="contact">
