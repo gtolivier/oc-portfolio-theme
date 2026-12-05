@@ -76,6 +76,9 @@
   --color-paper: rgb(var(--color-paper-channels));
   --color-accent: #2a888d;
   --color-accent-dark: #1e6c58;
+  /* The accent's hue, lightened to keep small text readable on the ink
+     background (4.9:1, above the 4.5:1 of WCAG AA). */
+  --color-accent-light: #36aeb4;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
   --font-sans: 'IBM Plex Sans', Helvetica, sans-serif;
   /* Sizes of the sticky header, read both by its rules and by
@@ -1725,6 +1728,7 @@ main {
   letter-spacing: 0.22em;
   text-transform: uppercase;
   overflow-wrap: anywhere;
+  color: var(--color-accent-light);
 }
 
 /* The marker is decorative, as the section numbers are: its empty
@@ -2057,6 +2061,7 @@ main {
   font-size: 14px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
+  color: var(--color-accent-light);
 }
 
 /* Decorative, as the page eyebrow's marker is: assistive technologies get
