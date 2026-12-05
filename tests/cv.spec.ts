@@ -76,6 +76,11 @@ function partsHolding(scope: Locator, holding: string[], apartFrom: string[] = [
   return parts;
 }
 
+/* The contact list: the lists within scope that hold every one of the free contact lines. */
+function contactListHolding(scope: Locator, contactLines: string[]): Locator {
+  return contactLines.reduce((lists, line) => lists.filter({ hasText: line }), scope.getByRole('list'));
+}
+
 test('the French CV page, /fr/cv/, shows the profile its front matter declares', async ({ page }) => {
   const response = await page.goto('/fr/cv/');
   expect(response?.status()).toBe(200);
@@ -105,11 +110,7 @@ test('the French CV page, /fr/cv/, shows the site’s e-mail address in its cont
   const contactLines = ['Exempleville-sur-Doubs (Jura)', 'atelier.jean-exemple.example'];
   const response = await page.goto('/fr/cv/');
   expect(response?.status()).toBe(200);
-  /* The contact list: the list of the CV that holds the free contact lines. */
-  const contactList = contactLines.reduce(
-    (lists, line) => lists.filter({ hasText: line }),
-    page.getByRole('main').getByRole('list'),
-  );
+  const contactList = contactListHolding(page.getByRole('main'), contactLines);
   await expect(contactList).toHaveCount(1);
   /* A link that writes to the address, the address as its text. */
   const emailLink = contactList.getByRole('link', { name: email, exact: true });
@@ -132,11 +133,7 @@ test('the French CV page, /fr/cv/, shows the site’s phone number in its contac
   const contactLines = ['Exempleville-sur-Doubs (Jura)', 'atelier.jean-exemple.example'];
   const response = await page.goto('/fr/cv/');
   expect(response?.status()).toBe(200);
-  /* The contact list: the list of the CV that holds the free contact lines. */
-  const contactList = contactLines.reduce(
-    (lists, line) => lists.filter({ hasText: line }),
-    page.getByRole('main').getByRole('list'),
-  );
+  const contactList = contactListHolding(page.getByRole('main'), contactLines);
   await expect(contactList).toHaveCount(1);
   /* A link that calls the number, the number as written as its text, without the spaces in its
      address. */
@@ -169,11 +166,7 @@ test('built on the author’s birthday, the French and English CV pages show the
     for (const version of versions) {
       const response = await page.goto(`${site.origin}${version.path}`);
       expect(response?.status(), version.path).toBe(200);
-      /* The contact list: the list of the CV that holds the free contact lines. */
-      const contactList = version.contactLines.reduce(
-        (lists, line) => lists.filter({ hasText: line }),
-        page.getByRole('main').getByRole('list'),
-      );
+      const contactList = contactListHolding(page.getByRole('main'), version.contactLines);
       await expect(contactList, version.path).toHaveCount(1);
       /* The age, on the birthday itself, is its first item, before the free contact lines. */
       await expect(contactList.getByRole('listitem').first(), version.path).toHaveText(version.age);
@@ -199,11 +192,7 @@ test('built the day before the author’s birthday, the French CV page shows the
     await serveSite(context, site, siteDirectory);
     const response = await page.goto(`${site.origin}/fr/cv/`);
     expect(response?.status()).toBe(200);
-    /* The contact list: the list of the CV that holds the free contact lines. */
-    const contactList = contactLines.reduce(
-      (lists, line) => lists.filter({ hasText: line }),
-      page.getByRole('main').getByRole('list'),
-    );
+    const contactList = contactListHolding(page.getByRole('main'), contactLines);
     await expect(contactList).toHaveCount(1);
     await expect(contactList.getByRole('listitem').filter({ hasText: /\bans\b/ })).toHaveText(['46 ans']);
   } finally {
@@ -216,8 +205,8 @@ test('built on the anniversary of the author’s career start, the French and En
   context,
 }) => {
   /* SITE_BUILT_ON_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START is the example site built on
-     2027-09-01, 23 years to the day after the author's career start, which exampleSite/hugo.toml is
-     to declare in its [params] as careerStartDate = '2004-09-01' (it does not yet). The hero
+     2027-09-01, 23 years to the day after the author's career start, which exampleSite/hugo.toml
+     declares in its [params] as careerStartDate = '2004-09-01'. The hero
      titles come from [params.hero] in exampleSite/content/_index.<language>.md; the age, the contact
      list's first item, from params.birthDate (1980-03-15: 47 on that day), and the free contact
      lines from params.contact in exampleSite/content/cv/_index.<language>.md. */
@@ -245,11 +234,7 @@ test('built on the anniversary of the author’s career start, the French and En
       const response = await page.goto(`${site.origin}${version.path}`);
       expect(response?.status(), version.path).toBe(200);
       const main = page.getByRole('main');
-      /* The contact list: the list of the CV that holds the free contact lines. */
-      const contactList = version.contactLines.reduce(
-        (lists, line) => lists.filter({ hasText: line }),
-        main.getByRole('list'),
-      );
+      const contactList = contactListHolding(main, version.contactLines);
       await expect(contactList, version.path).toHaveCount(1);
       /* The years of experience come right after the hero title, then the contact list, which opens
          with the age; they are not one of its items. */
@@ -342,8 +327,7 @@ test('the French CV page of a site that declares no e-mail address, phone number
     const response = await page.goto(`${site.origin}/fr/cv/`);
     expect(response?.status()).toBe(200);
     const main = page.getByRole('main');
-    /* The contact list: the list of the CV that holds the free contact lines. */
-    const contactList = contactLines.reduce((lists, line) => lists.filter({ hasText: line }), main.getByRole('list'));
+    const contactList = contactListHolding(main, contactLines);
     await expect(contactList).toHaveCount(1);
     /* Its items are the free contact lines alone: no age, no empty item for the phone or the e-mail. */
     await expect(contactList.getByRole('listitem')).toHaveText(contactLines);
@@ -705,8 +689,8 @@ test('the French CV page, /fr/cv/, shows the skill groups of the French home pag
 test('the French CV page, /fr/cv/, shows the soft skills its front matter declares, in order, under a heading of their own, after the skill groups', async ({
   page,
 }) => {
-  /* The soft skills come from the front matter of exampleSite/content/cv/_index.fr.md, which is to
-     declare them in its params.softSkills list, in this order. The skill groups come from
+  /* The soft skills come from the front matter of exampleSite/content/cv/_index.fr.md, which
+     declares them in its params.softSkills list, in this order. The skill groups come from
      exampleSite/content/_index.fr.md, [[params.background.skills]], in the order declared there. */
   const softSkills = ['Patience', 'Minutie', 'Sens de l’écoute', 'Goût de la transmission'];
   const skillGroups = [
@@ -880,8 +864,8 @@ test('the English CV page, /en/cv/, shows the English texts: its own profile and
 test('the English CV page, /en/cv/, shows the soft skills its own front matter declares, in order, under a heading of their own, after the skill groups, and none of the French CV’s soft skills nor its heading', async ({
   page,
 }) => {
-  /* The soft skills come from the front matter of exampleSite/content/cv/_index.en.md, which is to
-     declare them in its params.softSkills list, in this order; the French ones from
+  /* The soft skills come from the front matter of exampleSite/content/cv/_index.en.md, which
+     declares them in its params.softSkills list, in this order; the French ones from
      exampleSite/content/cv/_index.fr.md, params.softSkills. The skill groups come from
      exampleSite/content/_index.en.md, [[params.background.skills]], in the order declared there. */
   const softSkills = ['Steadiness', 'Painstaking care', 'Attentive listening', 'Eagerness to pass on the craft'];
@@ -1054,11 +1038,7 @@ test('built on the anniversary of the author’s career start, the French and En
       expect(response?.status(), version.address).toBe(200);
       const body = page.locator('body');
 
-      /* The contact list: the list of the condensed CV that holds the free contact lines. */
-      const contactList = version.contactLines.reduce(
-        (lists, line) => lists.filter({ hasText: line }),
-        body.getByRole('list'),
-      );
+      const contactList = contactListHolding(body, version.contactLines);
       await expect(contactList, version.address).toHaveCount(1);
 
       /* The years of experience right after the hero title, then the contact list: the age first,
