@@ -4,6 +4,9 @@ other = 'Aller au contenu'
 [age]
 other = '{{ .Count }} ans'
 
+[experience]
+other = '{{ .Count }} ans d’expérience'
+
 [notFoundTitle]
 other = 'Page introuvable'
 

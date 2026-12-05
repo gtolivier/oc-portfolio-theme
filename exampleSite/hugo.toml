@@ -31,6 +31,9 @@ disableKinds = ['taxonomy', 'term']
   author = 'Jean Exemple'
   # The author's birth date, whose age comes first in the CV's contact list.
   birthDate = 1980-03-15
+  # The start of the author's career, whose years of experience come right
+  # after the hero title in the CV's header.
+  careerStartDate = 2004-09-01
   # The site's own e-mail address, shown as a mailto link in the CV's
   # contact list, after the free contact lines.
   email = 'jean@example.org'
