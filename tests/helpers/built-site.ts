@@ -1581,6 +1581,17 @@ export const SITE_WITH_A_PROJECT_WITH_LINKS_ONLY = testSite('project-with-links-
    mouvement". Neither home page features it. */
 export const SITE_WITH_A_PROJECT_WITH_A_LONG_LINK_NAME = testSite('long-link-name');
 
+/* Each link of the example site's projects fills in its label, its name and its url: this site
+   adds to its work section the bilingual projects of tests/fixtures/links-with-missing-keys/content,
+   some of whose links leave one of those keys out or blank, one key per faulty link, the other
+   links filling in all three. "Pendule cartel du salon" (work/pendule-cartel.md) declares three
+   links: the first filled, the second without a name, the third with url = '   '; its English
+   version (.en.md) declares three links: the first with label = '', the other two filled.
+   "Horloge comtoise de la ferme" (work/horloge-comtoise.md) declares two links: the first without
+   a url, the second filled; its English version declares three links: the first filled, the
+   second with name = '  ', the third without a label. Neither home page features them. */
+export const SITE_WITH_PROJECT_LINKS_MISSING_KEYS = testSite('links-with-missing-keys');
+
 /* The example site's home pages both declare a contact intro ([params.contact] table, intro key):
    this site replaces them with those of tests/fixtures/home-pages-without-contact-intro/content,
    which declare none. The French one has no contact params at all; the English one has a

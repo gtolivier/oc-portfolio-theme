@@ -9,6 +9,7 @@ import {
   SITE_WITH_LOGOS_THAT_ARE_NOT_IMAGES,
   SITE_WITH_PROJECT_FACTS_NOT_AS_TEXTS,
   SITE_WITH_PROJECT_FACTS_READ_AS_EMPTY,
+  SITE_WITH_PROJECT_LINKS_MISSING_KEYS,
   SITE_WITH_A_SUBSECTION_OF_AN_UNWRITTEN_WORK_LIST,
   SITE_WITH_PROJECTS_IN_A_SUBSECTION,
   SITE_WITH_PROJECTS_IN_THE_CONFIGURED_SECTION,
@@ -940,6 +941,71 @@ test('a project page whose front matter lists no links shows no link group: its 
       );
     expect(linksInFactsColumn, `links between the first fact and the stack on ${url}`).toEqual([]);
   }
+});
+
+test.describe('project pages whose links miss a key: build failure', () => {
+  runBuildTestsInOneProjectOnly();
+
+  test('a project page with a link that misses its label, name or url, or leaves it blank, makes the site build fail, with an error message that cites that key, the link’s position, the page and its language', () => {
+    /* tests/fixtures/links-with-missing-keys/content/work/ holds two bilingual projects, some of
+       whose links leave out one of their three keys, or fill it with an empty text or spaces only
+       (see SITE_WITH_PROJECT_LINKS_MISSING_KEYS). Rather than a page showing a link without a
+       name, an address or a group, the person building the site must get, for each such link, a
+       failure whose message, on one line, cites the key, the link's position in the page's list
+       (1 for the first), as a word, the page by its path and the page's language, looked for as a
+       word that no other word follows, whatever the rest of the wording, and does not cite, as
+       words, the two keys the link fills in. A message about a link is a line that cites the page,
+       the language and the link's position: a link that fills in all three keys gets none. Two
+       pages, both languages, all three keys, three positions, keys missing and blank, so that no
+       fixed message passes. */
+    const build = tryToBuildSite(SITE_WITH_PROJECT_LINKS_MISSING_KEYS);
+    expect(build.succeeded, 'the site build should fail').toBe(false);
+    const lines = build.errors.split('\n');
+    const messagesAbout = (page: string, position: number, language: string) =>
+      lines.filter(
+        (line) =>
+          line.includes(page) &&
+          new RegExp(`\\b${position}\\b`).test(line) &&
+          new RegExp(languageCodePattern(language), 'u').test(line),
+      );
+    const keys = ['label', 'name', 'url'];
+    for (const { page, position, language, key } of [
+      { page: 'work/pendule-cartel', position: 2, language: 'fr', key: 'name' },
+      { page: 'work/pendule-cartel', position: 3, language: 'fr', key: 'url' },
+      { page: 'work/pendule-cartel', position: 1, language: 'en', key: 'label' },
+      { page: 'work/horloge-comtoise', position: 1, language: 'fr', key: 'url' },
+      { page: 'work/horloge-comtoise', position: 2, language: 'en', key: 'name' },
+      { page: 'work/horloge-comtoise', position: 3, language: 'en', key: 'label' },
+    ]) {
+      const messages = messagesAbout(page, position, language);
+      expect(
+        messages,
+        `one error message citing link ${position} of ${page} and ${language}, in:\n${build.errors}`,
+      ).toHaveLength(1);
+      expect(
+        messages[0],
+        `the error message about link ${position} of ${page} (${language}) should cite ${key}`,
+      ).toMatch(new RegExp(`\\b${key}\\b`));
+      for (const filledKey of keys.filter((other) => other !== key)) {
+        expect(
+          messages[0],
+          `the error message about link ${position} of ${page} (${language}) should not cite ${filledKey}, which that link fills in`,
+        ).not.toMatch(new RegExp(`\\b${filledKey}\\b`));
+      }
+    }
+    for (const { page, position, language } of [
+      { page: 'work/pendule-cartel', position: 1, language: 'fr' },
+      { page: 'work/pendule-cartel', position: 2, language: 'en' },
+      { page: 'work/pendule-cartel', position: 3, language: 'en' },
+      { page: 'work/horloge-comtoise', position: 2, language: 'fr' },
+      { page: 'work/horloge-comtoise', position: 1, language: 'en' },
+    ]) {
+      expect(
+        messagesAbout(page, position, language),
+        `no error message citing link ${position} of ${page} and ${language}, whose keys are all filled in, in:\n${build.errors}`,
+      ).toEqual([]);
+    }
+  });
 });
 
 test('a project page shows its body, in its language: its section headings, paragraphs, list and captures, each capture loaded with its alternative text', async ({
