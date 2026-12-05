@@ -38,6 +38,7 @@ import {
   SITE_WITH_AN_ENGLISH_ENGAGEMENT_OF_ANOTHER_SECTION_LEFT_OFF_THE_CV,
   SITE_WITH_A_BIRTH_DATE_NOT_WRITTEN_YEAR_MONTH_DAY,
   SITE_WITH_A_CAREER_START_DATE_NOT_WRITTEN_YEAR_MONTH_DAY,
+  TEMPLATE_EXECUTION_ERROR,
   type BuildAttempt,
   type BuiltSite,
   buildSite,
@@ -1722,5 +1723,28 @@ test.describe('CV content errors: build failure', () => {
       messages,
       `error messages that name careerStartDate, ${value} and YYYY-MM-DD, in:\n${build.errors}`,
     ).not.toEqual([]);
+  });
+
+  test('a birthDate or a careerStartDate param that is not a date written YYYY-MM-DD makes the site build fail with its error message alone, without a template execution error after it', () => {
+    /* The two sites above write params.birthDate, then params.careerStartDate, day/month/year. The
+       message that names the param, the value and YYYY-MM-DD must be all the person building the
+       site reads: no Go template execution error, about the partial that raised it or the CV
+       template that called that partial, that would follow it and bury it in technical jargon.
+       Both params, so that keeping only one of them clear of that error does not pass. */
+    const cases = [
+      { name: 'birthDate', site: SITE_WITH_A_BIRTH_DATE_NOT_WRITTEN_YEAR_MONTH_DAY },
+      { name: 'careerStartDate', site: SITE_WITH_A_CAREER_START_DATE_NOT_WRITTEN_YEAR_MONTH_DAY },
+    ];
+    for (const { name, site } of cases) {
+      const build = tryToBuildSite(site);
+      expect(build.succeeded, `with a badly written ${name}, the site build should fail`).toBe(false);
+      expect(build.errors, `with a badly written ${name}, the error message should name ${name}`).toMatch(
+        new RegExp(`\\b${name}\\b.*YYYY-MM-DD`),
+      );
+      expect(
+        build.errors,
+        `with a badly written ${name}, no template execution error should follow the error message`,
+      ).not.toMatch(TEMPLATE_EXECUTION_ERROR);
+    }
   });
 });
