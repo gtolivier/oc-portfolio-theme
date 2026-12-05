@@ -8,6 +8,7 @@ import {
   SITE_WITH_ANOTHER_WEBSITE,
   SITE_WITH_A_WEBSITE_WRITTEN_WITHOUT_ITS_SCHEME,
   SITE_WITH_A_PHONE_NUMBER_WRITTEN_WITH_NON_BREAKING_SPACES,
+  SITE_WITH_A_PHONE_NUMBER_SPACED_WITH_OTHER_UNICODE_SPACES,
   SITE_WITH_A_PHONE_NUMBER_WRITTEN_WITH_ITS_TRUNK_PREFIX,
   SITE_WITHOUT_PERSONAL_DETAILS,
   SITE_BUILT_ON_THE_AUTHORS_BIRTHDAY,
@@ -456,6 +457,34 @@ test('the French CV page of a site whose phone number is written with non-breaki
     await expect(phoneLink).toHaveText(new RegExp(`^${literally(phone)}$`));
     /* A link that calls the number, without those spaces in its address. */
     await expect(phoneLink).toHaveAttribute('href', 'tel:+33199004321');
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('the French CV page of a site whose phone number is spaced with other Unicode spaces shows that number as written, as a link that calls it without those spaces', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/cv-phone-with-other-unicode-spaces (see
+     SITE_WITH_A_PHONE_NUMBER_SPACED_WITH_OTHER_UNICODE_SPACES) sets params.phone to a fictional number
+     spaced with an en space (U+2002), a figure space (U+2007) and thin spaces (U+2009), and no ordinary
+     space; the CV page itself is still the example site's. */
+  const site = SITE_WITH_A_PHONE_NUMBER_SPACED_WITH_OTHER_UNICODE_SPACES;
+  /* The number as the fixture writes it, its spaces as escapes. */
+  const phone = '+33\u20021\u200799\u200900\u200987\u200965';
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/`);
+    expect(response?.status()).toBe(200);
+    const main = page.getByRole('main');
+    const phoneLink = main.getByRole('link', { name: phone, exact: true });
+    await expect(phoneLink).toBeVisible();
+    /* The number as written as its text, its en, figure and thin spaces kept. */
+    await expect(phoneLink).toHaveText(new RegExp(`^${literally(phone)}$`));
+    /* A link that calls the number, without those spaces in its address. */
+    await expect(phoneLink).toHaveAttribute('href', 'tel:+33199008765');
   } finally {
     removeDirectory(siteDirectory);
   }

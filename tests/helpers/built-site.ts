@@ -2036,6 +2036,13 @@ export const SITE_WITH_A_WEBSITE_WRITTEN_WITHOUT_ITS_SCHEME = testSite('cv-websi
    its CV pages are still the example site's. */
 export const SITE_WITH_A_PHONE_NUMBER_WRITTEN_WITH_NON_BREAKING_SPACES = testSite('cv-phone-with-non-breaking-spaces');
 
+/* The example site's phone number, '+33 1 99 00 12 34', is written with ordinary spaces: this site
+   writes another one, '+33 1 99 00 87 65', spaced with other Unicode spaces, an en space (U+2002)
+   after '+33', a figure space (U+2007) after '1', and thin spaces (U+2009) between the other pairs of
+   digits, without any ordinary space (see tests/fixtures/cv-phone-with-other-unicode-spaces/hugo.toml);
+   its CV pages are still the example site's. */
+export const SITE_WITH_A_PHONE_NUMBER_SPACED_WITH_OTHER_UNICODE_SPACES = testSite('cv-phone-with-other-unicode-spaces');
+
 /* The example site's phone number, '+33 1 99 00 12 34', is written without its trunk prefix: this site
    writes the same number with the French trunk prefix in brackets after the country code,
    '+33 (0)1 99 00 12 34' (see tests/fixtures/cv-phone-with-trunk-prefix/hugo.toml); its CV pages are

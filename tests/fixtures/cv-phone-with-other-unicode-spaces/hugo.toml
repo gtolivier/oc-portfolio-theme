@@ -1,0 +1,10 @@
+# Configuration added to exampleSite/hugo.toml by the test of a site whose
+# phone number is spaced with Unicode spaces other than the non-breaking ones:
+# this file replaces the site's phone number (params.phone).
+[params]
+  # Fictional number, in the range kept for fiction, distinct from the other
+  # fixtures', written with an en space (U+2002) after the country code, a
+  # figure space (U+2007) after the area code, and thin spaces (U+2009)
+  # between the other pairs of digits, without any ordinary space. The spaces
+  # are written as TOML escapes so that they stay visible in this file.
+  phone = "+33\u20021\u200799\u200900\u200987\u200965"
