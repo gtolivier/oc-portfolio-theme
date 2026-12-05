@@ -6,6 +6,7 @@ import {
   SITE_WITH_ANOTHER_HERO,
   SITE_WITH_OTHER_CONTACT_DETAILS,
   SITE_WITH_A_PHONE_NUMBER_WRITTEN_WITH_NON_BREAKING_SPACES,
+  SITE_WITH_A_PHONE_NUMBER_WRITTEN_WITH_ITS_TRUNK_PREFIX,
   SITE_WITHOUT_PERSONAL_DETAILS,
   SITE_BUILT_ON_THE_AUTHORS_BIRTHDAY,
   SITE_BUILT_THE_DAY_BEFORE_THE_AUTHORS_BIRTHDAY,
@@ -370,6 +371,33 @@ test('the French CV page of a site whose phone number is written with non-breaki
     await expect(phoneLink).toHaveText(new RegExp(`^${literally(phone)}$`));
     /* A link that calls the number, without those spaces in its address. */
     await expect(phoneLink).toHaveAttribute('href', 'tel:+33199004321');
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('the French CV page of a site whose phone number is written with the trunk prefix in brackets after the country code shows that number as written, as a link that calls it without that prefix', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/cv-phone-with-trunk-prefix (see SITE_WITH_A_PHONE_NUMBER_WRITTEN_WITH_ITS_TRUNK_PREFIX)
+     sets params.phone to a fictional number written with the French trunk prefix, 0, in brackets after
+     the country code; the CV page itself is still the example site's. */
+  const site = SITE_WITH_A_PHONE_NUMBER_WRITTEN_WITH_ITS_TRUNK_PREFIX;
+  const phone = '+33 (0)1 99 00 12 34';
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/`);
+    expect(response?.status()).toBe(200);
+    const main = page.getByRole('main');
+    const phoneLink = main.getByRole('link', { name: phone, exact: true });
+    await expect(phoneLink).toBeVisible();
+    /* The number as written as its text, its trunk prefix and brackets kept. */
+    await expect(phoneLink).toHaveText(new RegExp(`^${literally(phone)}$`));
+    /* A link that calls the number in its international form, without the trunk prefix, its brackets
+       nor its spaces in its address. */
+    await expect(phoneLink).toHaveAttribute('href', 'tel:+33199001234');
   } finally {
     removeDirectory(siteDirectory);
   }

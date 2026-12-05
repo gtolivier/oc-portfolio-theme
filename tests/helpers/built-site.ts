@@ -1934,6 +1934,12 @@ export const SITE_WITH_OTHER_CONTACT_DETAILS = testSite('other-cv-contact');
    its CV pages are still the example site's. */
 export const SITE_WITH_A_PHONE_NUMBER_WRITTEN_WITH_NON_BREAKING_SPACES = testSite('cv-phone-with-non-breaking-spaces');
 
+/* The example site's phone number, '+33 1 99 00 12 34', is written without its trunk prefix: this site
+   writes the same number with the French trunk prefix in brackets after the country code,
+   '+33 (0)1 99 00 12 34' (see tests/fixtures/cv-phone-with-trunk-prefix/hugo.toml); its CV pages are
+   still the example site's. */
+export const SITE_WITH_A_PHONE_NUMBER_WRITTEN_WITH_ITS_TRUNK_PREFIX = testSite('cv-phone-with-trunk-prefix');
+
 /* The example site declares an e-mail address, a phone number, a birth date and a career start, and
    its French CV soft skills: this site leaves those four params unfilled, empty texts (see
    tests/fixtures/cv-without-personal-details/hugo.toml), and replaces the French CV with the one of
