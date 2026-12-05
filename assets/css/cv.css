@@ -72,11 +72,14 @@ h1 {
   color: var(--cv-text-muted);
 }
 
+/* No row gap: each item's top margin spaces the lines, so that the empty item
+   that breaks the line (below), on a line of its own, adds no second gap. The
+   list's margin leaves room for the first line's. */
 .contact {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.2em 1.4em;
-  margin-top: 0.8em;
+  column-gap: 1.4em;
+  margin-top: 0.6em;
   padding: 0;
   list-style: none;
   font-family: var(--font-mono);
@@ -92,6 +95,10 @@ h1 {
   content: '';
   flex-basis: 100%;
   order: 1;
+}
+
+.contact > li {
+  margin-top: 0.2em;
 }
 
 .contact .coordinate {
