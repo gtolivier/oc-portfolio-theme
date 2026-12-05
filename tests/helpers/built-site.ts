@@ -1933,6 +1933,14 @@ export const SITE_BUILT_ON_THE_AUTHORS_BIRTHDAY = exampleSiteBuiltAt(
   '2027-03-15T12:00:00+01:00',
 );
 
+/* The example site as it is, built the day before its author's 47th birthday (born 1980-03-15, see
+   SITE_BUILT_ON_THE_AUTHORS_BIRTHDAY), at noon, far enough from midnight that no time zone moves it
+   to another day: the author is still 46. */
+export const SITE_BUILT_THE_DAY_BEFORE_THE_AUTHORS_BIRTHDAY = exampleSiteBuiltAt(
+  'built-the-day-before-the-authors-birthday',
+  '2027-03-14T12:00:00+01:00',
+);
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */

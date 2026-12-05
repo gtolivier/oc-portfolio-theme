@@ -6,6 +6,7 @@ import {
   SITE_WITH_ANOTHER_HERO,
   SITE_WITH_OTHER_CONTACT_DETAILS,
   SITE_BUILT_ON_THE_AUTHORS_BIRTHDAY,
+  SITE_BUILT_THE_DAY_BEFORE_THE_AUTHORS_BIRTHDAY,
   SITE_WITH_A_CONDENSED_CV,
   SITE_WITH_A_CONDENSED_CV_OF_TWO_HIGHLIGHTS,
   SITE_WITH_A_CONDENSED_CV_OF_THREE_HIGHLIGHTS,
@@ -172,6 +173,33 @@ test('built on the author’s birthday, the French and English CV pages show the
       await expect(contactList.getByRole('listitem').first(), version.path).toHaveText(version.age);
       await expect(contactList, version.path).toHaveText(inOrder([version.age, ...version.contactLines]));
     }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('built the day before the author’s birthday, the French CV page shows the age the author still has, in its contact list', async ({
+  page,
+  context,
+}) => {
+  /* SITE_BUILT_THE_DAY_BEFORE_THE_AUTHORS_BIRTHDAY is the example site built on 2027-03-14, the day
+     before the 47th birthday of the author born on 1980-03-15 (params.birthDate in
+     exampleSite/hugo.toml): the author is still 46. The free contact lines come from params.contact in
+     exampleSite/content/cv/_index.fr.md. */
+  const site = SITE_BUILT_THE_DAY_BEFORE_THE_AUTHORS_BIRTHDAY;
+  const contactLines = ['Exempleville-sur-Doubs (Jura)', 'atelier.jean-exemple.example'];
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/`);
+    expect(response?.status()).toBe(200);
+    /* The contact list: the list of the CV that holds the free contact lines. */
+    const contactList = contactLines.reduce(
+      (lists, line) => lists.filter({ hasText: line }),
+      page.getByRole('main').getByRole('list'),
+    );
+    await expect(contactList).toHaveCount(1);
+    await expect(contactList.getByRole('listitem').filter({ hasText: /\bans\b/ })).toHaveText(['46 ans']);
   } finally {
     removeDirectory(siteDirectory);
   }
