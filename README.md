@@ -1,0 +1,256 @@
+# oc-portfolio-theme
+
+A Hugo theme for a freelance developer's portfolio, in French and English:
+a home page with a hero, a client band, featured work, a background section
+and a contact form; a work list split into engagements and projects; a case
+study page per entry; and a printable CV built from the same content. It is
+the theme of Olivier Charvoz's portfolio, whose content lives in a separate,
+private repository.
+
+**Developed since 2026.**
+
+## Example site
+
+`exampleSite/` is a bilingual demo site (French by default, English) about
+an imaginary clockmaker. Its content is fictional. The tests run against it,
+and it shows every front matter parameter described below:
+
+- `exampleSite/hugo.toml`: the site configuration;
+- `exampleSite/content/_index.*.md`: the home page;
+- `exampleSite/content/work/`: the work list and its entries, one of them a
+  page bundle with images and logos (`horloge-astronomique/`);
+- `exampleSite/content/cv/`: the CV page.
+
+```sh
+npm run dev
+```
+
+serves it at http://localhost:1313/.
+
+## Contents
+
+- `layouts/`: the Hugo templates — home page, work list (`section.html`),
+  work entry (`page.html`), CV (`cv/`), error page and partials.
+- `assets/css/`: the styles, mobile first (`main.css`, `base.css`, and
+  `cv.css` for the CV).
+- `assets/js/`: the TypeScript enhancements (hero and card patterns, text
+  decoding, client band, contact form), compiled by Hugo with `js.Build`.
+  The content reads without JavaScript.
+- `i18n/`: the interface strings, in French (`fr.toml`) and English
+  (`en.toml`).
+- `static/fonts/`: the IBM Plex font files and their licenses.
+- `archetypes/`: the default front matter of a new page.
+- `exampleSite/`: the demo site (see above).
+- `tests/`: the Playwright end-to-end tests, run against the example site.
+- `scripts/fonts.mjs`: copies the font files from `node_modules/` to
+  `static/fonts/`.
+- `AGENTS.md`: the working rules of the repository (test-driven
+  development, test granularity, pull requests).
+
+## Tech stack
+
+- Hugo, standard edition (not extended), 0.158.0 or later; the CI pins
+  0.168.0.
+- Go templates, plain CSS, TypeScript compiled by Hugo (no bundler, no npm
+  needed by a site that uses the theme).
+- IBM Plex Sans and IBM Plex Mono, self-hosted.
+- Playwright for the tests, on Chromium, Firefox and WebKit, desktop and
+  mobile; Prettier for formatting; GitHub Actions for the CI.
+
+## Installation
+
+The theme is imported as a Hugo module, which needs Go and Git installed.
+In the site's folder:
+
+```sh
+hugo mod init github.com/<you>/<your-site>
+```
+
+then, in the site's `hugo.toml`:
+
+```toml
+[module]
+  [[module.imports]]
+    path = 'github.com/gtolivier/oc-portfolio-theme'
+```
+
+`hugo mod get -u github.com/gtolivier/oc-portfolio-theme` updates it. To
+work on the theme from a local clone, a `replacements` setting points the
+module at it, as `exampleSite/hugo.toml` does.
+
+The interface strings exist in French and English only: a site in another
+language needs its own `i18n/` file.
+
+## Site configuration
+
+In `hugo.toml`:
+
+| Key                                    | Role                                                                                      |
+| -------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `[params] author`                      | The name shown in the hero, the footer and the CV header. Required by the hero.           |
+| `[params] initials`                    | A list of letters drawn by the header and footer logo.                                    |
+| `[params] contactAction`               | The address the contact form posts to. Required when the home page has a contact section. |
+| `[params] workSection`                 | The section that holds the work entries. Defaults to `work`.                              |
+| `[languages.<lang>.params] footerNote` | A short line in the footer and above the title of a section page, per language.           |
+| `[[languages.<lang>.menus.main]]`      | The header menu, per language (`name`, `pageRef` or `url`, `weight`).                     |
+
+The comments of `exampleSite/hugo.toml` describe the contract of the
+contact endpoint (fields, redirects, JSON answer) and the 404 redirects that
+`hugo server` needs.
+
+## Front matter
+
+The examples are in TOML, as in the example site. A badly filled parameter
+(a text where a list is expected, a missing field, a reference to a page
+that does not exist) makes the build fail with a message that names the
+parameter, the page and the language.
+
+### Home page (`content/_index.<lang>.md`)
+
+| Key                              | Role                                                                                                            |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `[params] clients`               | A list of names shown in the scrolling client band.                                                             |
+| `[params] work`                  | A list of work entries featured as cards, by page reference (`'work/my-entry'`).                                |
+| `[params.hero] title`            | The title shown after the author's name.                                                                        |
+| `[params.hero] tagline`          | A list of lines, one per line break.                                                                            |
+| `[params.hero] stack`            | A list of technologies.                                                                                         |
+| `[[params.hero.actions]]`        | The hero's buttons: `label`, and either `pageRef` (a page of the site) or `url`.                                |
+| `[params.background] stats`      | Key figures, as `[[params.background.stats]]` tables with `value` (starting with a whole number) and `label`.   |
+| `[params.background] intro`      | A list of lines, shown as one paragraph with line breaks.                                                       |
+| `[params.background] paragraphs` | A list of paragraphs.                                                                                           |
+| `[params.background] education`  | A list of degrees, also shown on the CV.                                                                        |
+| `[params.background] skills`     | Skill groups, as `[[params.background.skills]]` tables with `title` and `items` (a list); also shown on the CV. |
+| `[params.contact] intro`         | The text above the contact form. Without it, the site has no contact section.                                   |
+| `[params.contact] sent`          | Replaces the default message shown once the form is sent.                                                       |
+
+Plain keys of `[params]` (`clients`, `work`) go before the `[params.hero]`
+table: in TOML, a key written after a table header belongs to that table.
+
+```toml
+[params]
+clients = ['Client A', 'Client B']
+work = ['work/first-project', 'work/second-project']
+
+[params.hero]
+title = 'Freelance software engineer'
+tagline = ['First line', 'Second line']
+stack = ['Python', 'Django', 'TypeScript']
+
+[[params.hero.actions]]
+label = 'View work'
+pageRef = '/work'
+```
+
+### Work list (`content/work/_index.<lang>.md`)
+
+| Key                     | Role                                                              |
+| ----------------------- | ----------------------------------------------------------------- |
+| `title`                 | The page title.                                                   |
+| `description`           | The introduction under the title.                                 |
+| `[params] contactIntro` | Replaces the home page's contact intro at the bottom of the list. |
+
+The body of the page is shown as a further introduction. The list shows the
+engagements first, then the projects, each group in Hugo's page order
+(`weight`, then date).
+
+### Work entry (`content/work/<entry>.<lang>.md` or a page bundle)
+
+| Key                                                                        | Role                                                                                                                                                                                                        |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`, `description`                                                     | The entry's title and summary, on its card and its page.                                                                                                                                                    |
+| `[params] kind`                                                            | Required: `'engagement'` (a mission, listed with its years, contract, duration and parts) or `'project'` (a card in the projects grid).                                                                     |
+| `[params] client`, `agency`, `role`, `years`, `duration`, `mode`, `format` | The facts, each a text, shown in the facts column beside the case study. `mode` is labelled “Contract” and `years` “Period”. Leave out those that do not apply.                                             |
+| `[params] clientLogo`, `agencyLogo`                                        | An image of the page bundle shown instead of the client or agency fact, with its name as alternative text.                                                                                                  |
+| `[params] stack`                                                           | A list of technologies, on the card and under the facts.                                                                                                                                                    |
+| `[[params.links]]`                                                         | Links shown in the facts column, between the facts and the stack: `label` (the heading, such as “Live” or “Source code”), `name` (the link text) and `url`. Links with the same label are grouped under it. |
+| `[[params.parts]]`                                                         | On an engagement, the parts of the mission listed under it in the work list: `name` and `description`.                                                                                                      |
+| `[params] contactIntro`                                                    | Replaces the home page's contact intro at the bottom of the entry's page.                                                                                                                                   |
+| `[params.cv] highlights`                                                   | On an engagement cited as a mission by the CV, the list of its achievements.                                                                                                                                |
+| `[params.cv] line`                                                         | On an entry cited as a client of a fixed-price block of the CV, its one-line summary. Required there.                                                                                                       |
+| `[params.cv] exclude`                                                      | `true` keeps an engagement off the CV.                                                                                                                                                                      |
+
+The body is the case study, in Markdown.
+
+```toml
++++
+title = 'My project'
+description = 'What it is and who it is for.'
+
+[params]
+  kind = 'project'
+  client = 'A client'
+  role = 'Technical lead'
+  years = '2024 – 2026'
+  stack = ['Django', 'PostgreSQL']
+
+[[params.links]]
+  label = 'Live'
+  name = 'My project'
+  url = 'https://example.com/'
+
+[[params.links]]
+  label = 'Source code'
+  name = 'my-project'
+  url = 'https://github.com/example/my-project'
++++
+```
+
+### CV page (`content/cv/_index.<lang>.md`)
+
+The CV is built in two variants from the same page: complete (`/cv/`) and
+condensed (`/cv/condensed.html`). Its header shows the site's author and the
+home page's hero title; it ends with the home page's education and skills.
+
+| Key                             | Role                                                                                                                                                                                                                                                                                                                                     |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`                         | The document title.                                                                                                                                                                                                                                                                                                                      |
+| `[params] profile`              | The profile paragraph.                                                                                                                                                                                                                                                                                                                   |
+| `[params] contact`              | A list of contact lines.                                                                                                                                                                                                                                                                                                                 |
+| `[[params.experiences]]`        | The experiences, in order. A mission: `page`, the reference of an engagement entry, shown with its role, years, stack and `[params.cv] highlights`. A fixed-price block: `title`, `years`, `intro` and `clients`, a list of entry references, each shown with its `[params.cv] line` and stack (by its title alone on the condensed CV). |
+| `[params.condensed] highlights` | How many highlights of each mission the condensed CV keeps.                                                                                                                                                                                                                                                                              |
+
+Every engagement of the work section must be cited by the CV or carry
+`[params.cv] exclude = true`, and no page may be cited twice.
+
+## Development
+
+Requirements: Node.js and npm, and Hugo installed apart from npm, in the
+version `.github/workflows/playwright.yml` pins.
+
+```sh
+npm install
+npx playwright install
+npm run dev
+```
+
+- `npm run dev`: serves the example site at http://localhost:1313/, without
+  the browser's HTTP cache.
+- `npx playwright test --project=chromium --project=mobile-chrome`: the
+  tests on desktop and mobile Chromium.
+- `npm test`: the tests on all five Playwright projects, as the CI runs
+  them on every pull request.
+- `npm run typecheck`: the TypeScript type check.
+- `npm run format`, `npm run format:check`: Prettier.
+- `npm run fonts`: copies the font files to `static/fonts/` after an update
+  of the font packages.
+
+`AGENTS.md` details the test commands and the working rules.
+
+## License
+
+No license is granted. The code is public to be read and to draw inspiration
+from; all other rights are reserved: it may not be copied, reused or
+redistributed.
+
+The IBM Plex fonts in `static/fonts/` keep their own license, the SIL Open
+Font License 1.1 (the `*-LICENSE.txt` files next to them).
+
+## Credits
+
+- **Design and development** — Olivier Charvoz
+- **Logo and graphic charter** —
+  [Atelier Barbichettes](https://www.atelier-barbichettes.fr/accueil/oc-consultant-en-informatique/)
+- **Fonts** — IBM Plex Sans and IBM Plex Mono, by IBM, under the SIL Open
+  Font License
+
+Copyright © 2026 Olivier Charvoz. All rights reserved.
