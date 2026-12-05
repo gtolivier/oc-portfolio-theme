@@ -23,6 +23,7 @@ import {
   type BuiltSite,
 } from './helpers/built-site';
 import { clientBandBox, clientList } from './helpers/clients';
+import { backgroundChain, contrastRatio, effectiveBackground, paintOver } from './helpers/colors';
 import { blockRequests, holdRequests, themeScriptUrl, themeStylesheetUrl } from './helpers/held-requests';
 import { heroRegion } from './helpers/hero';
 import { tabKey } from './helpers/keyboard';
@@ -1164,6 +1165,32 @@ test('on a desktop, the client band stays still wherever the names fit, even onl
   /* Narrowed back to 1280 px once more: the band scrolls again. */
   await resizeWithoutReloading(page, DESKTOP_VIEWPORT);
   await expectNamesScroll('narrowed back from 1920 px to 1280 px');
+});
+
+test('on a phone and on a desktop, on the French home page, every client name of the client band contrasts at least 4.5:1 with the band’s background behind it', async ({
+  page,
+}) => {
+  for (const { width, height } of PHONE_AND_DESKTOP_VIEWPORTS) {
+    await page.setViewportSize({ width, height });
+    const list = await openClientList(page);
+    /* The names scroll, but the list exposed to assistive technologies holds each of them once;
+       the copy that makes the loop seamless repeats it. */
+    const names = list.getByRole('listitem');
+    await expect(names).toHaveCount(CLIENTS.length);
+    for (const client of CLIENTS) {
+      const name = names.filter({ hasText: client });
+      /* The name's text color, painted over the opaque background its ancestors give it. WCAG AA
+         for normal text: 4.5:1. */
+      const color = await name.evaluate((el) => getComputedStyle(el).color);
+      const background = effectiveBackground(await backgroundChain(name));
+      expect
+        .soft(
+          contrastRatio(paintOver(color, background), background),
+          `at ${width} px, contrast of "${client}" (${color}) with what is behind it`,
+        )
+        .toBeGreaterThanOrEqual(4.5);
+    }
+  }
 });
 
 test('the client list keeps its list semantics in every browser: with its bullets removed, the list exposed to assistive technologies declares itself a list, alongside its label', async ({
