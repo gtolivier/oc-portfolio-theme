@@ -1,6 +1,7 @@
 {{- /* The whole years elapsed at build time (now, which hugo build --clock can set) since the date given as context — an age from a birth date, years of experience from a career start: one year less before the anniversary comes round, which the zero-padded month and day, compared as texts, tell. */}}
-{{- if and (eq (printf "%T" .) "string") (not (findRE `^\d{4}-\d{2}-\d{2}$` .)) }}{{ errorf "birthDate: %q is not a date written YYYY-MM-DD" . }}{{ end }}
-{{- $start := . | time.AsTime }}
+{{- /* The context is a dict: `date`, and `name`, the param named in the error raised when the date is not written YYYY-MM-DD. */}}
+{{- if and (eq (printf "%T" .date) "string") (not (findRE `^\d{4}-\d{2}-\d{2}$` .date)) }}{{ errorf "%s: %q is not a date written YYYY-MM-DD" .name .date }}{{ end }}
+{{- $start := .date | time.AsTime }}
 {{- $today := now }}
 {{- $years := sub $today.Year $start.Year }}
 {{- $monthDay := "0102" }}

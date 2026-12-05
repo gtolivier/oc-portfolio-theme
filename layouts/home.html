@@ -134,7 +134,7 @@
     <dl class="background-stats">
       {{- range . }}
       <div>
-        <dt>{{ if .since }}{{ partial "whole-years-since.html" .since }}{{ else }}{{ .value }}{{ end }}</dt>
+        <dt>{{ if .since }}{{ partial "whole-years-since.html" (dict "date" .since "name" "since")}}{{ else }}{{ .value }}{{ end }}</dt>
         <dd>{{ .label }}</dd>
       </div>
       {{- end }}
