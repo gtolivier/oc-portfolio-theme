@@ -2,7 +2,7 @@
 {{- /* The context is a dict: `date`, and `name`, the param named in the error raised when the date is not written YYYY-MM-DD. */}}
 {{- /* errorf does not stop the template: after it, the partial returns 0, so that no template execution error buries the message. */}}
 {{- $years := 0 }}
-{{- if partial "is-badly-written-date.html" .date }}{{ errorf "%s: %q is not a date written YYYY-MM-DD" .name .date }}
+{{- if partial "is-badly-written-date.html" .date }}{{ errorf "%s: %v is not a date written YYYY-MM-DD" .name .date }}
 {{- else }}
   {{- $start := .date | time.AsTime }}
   {{- $today := now }}
