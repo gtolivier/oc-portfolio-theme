@@ -1,0 +1,7 @@
+# Configuration added to exampleSite/hugo.toml by the test of a site whose
+# own website differs from the example site's: this file replaces the site's
+# website (params.website).
+[params]
+  # Fictional address, on a reserved example domain, distinct from the
+  # example site's, written with another scheme and a final slash.
+  website = 'http://www.autre-exemple.example/'

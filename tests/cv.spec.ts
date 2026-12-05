@@ -5,6 +5,7 @@ import {
   SITE_WITH_CV_EXPERIENCES_AGAINST_THE_SECTION_ORDER,
   SITE_WITH_ANOTHER_HERO,
   SITE_WITH_OTHER_CONTACT_DETAILS,
+  SITE_WITH_ANOTHER_WEBSITE,
   SITE_WITH_A_PHONE_NUMBER_WRITTEN_WITH_NON_BREAKING_SPACES,
   SITE_WITH_A_PHONE_NUMBER_WRITTEN_WITH_ITS_TRUNK_PREFIX,
   SITE_WITHOUT_PERSONAL_DETAILS,
@@ -368,6 +369,32 @@ test('the French CV page of another site, whose e-mail address and phone number 
     await expect(main.getByText('jean@example.org')).toHaveCount(0);
     await expect(main.getByText('+33 1 99 00 12 34')).toHaveCount(0);
     await expect(main.locator('a[href="mailto:jean@example.org"], a[href="tel:+33199001234"]')).toHaveCount(0);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('the French CV page of another site, whose website differs, shows that website without its scheme nor its final slash, as a link that opens it', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/other-cv-website (see SITE_WITH_ANOTHER_WEBSITE) sets params.website to a fictional
+     address distinct from the example site's, written with a final slash; the CV page itself is still
+     the example site's, exampleSite/content/cv/_index.fr.md. */
+  const site = SITE_WITH_ANOTHER_WEBSITE;
+  const website = 'http://www.autre-exemple.example/';
+  const shownWebsite = 'www.autre-exemple.example';
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/`);
+    expect(response?.status()).toBe(200);
+    const main = page.getByRole('main');
+    /* A link that opens the website, the address without its scheme nor its final slash as its text. */
+    const websiteLink = main.getByRole('link', { name: shownWebsite, exact: true });
+    await expect(websiteLink).toBeVisible();
+    await expect(websiteLink).toHaveText(new RegExp(`^\\s*${literally(shownWebsite)}\\s*$`));
+    await expect(websiteLink).toHaveAttribute('href', website);
   } finally {
     removeDirectory(siteDirectory);
   }
