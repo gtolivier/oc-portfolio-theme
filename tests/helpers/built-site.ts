@@ -1976,6 +1976,16 @@ export const SITE_WITH_A_CONDENSED_CV_BUILT_ON_THE_ANNIVERSARY_OF_THE_AUTHORS_CA
   clock: '2027-09-01T12:00:00+02:00',
 });
 
+/* The example site's French home page declares key figures whose values are written: this site
+   replaces that home page with the one of tests/fixtures/key-figure-since-a-date/content, without a
+   hero, clients nor projects, whose [params.background] declares a single key figure, a fictional
+   wood turner's, with a since date, 2009-01-01, and no value, labelled "Ans au tour". It is built
+   on the 18th anniversary of that date, at noon, far enough from midnight that no time zone moves
+   it to another day. */
+export const SITE_WITH_A_KEY_FIGURE_SINCE_A_DATE_BUILT_ON_ITS_ANNIVERSARY = testSite('key-figure-since-a-date', {
+  clock: '2027-01-01T12:00:00+01:00',
+});
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */

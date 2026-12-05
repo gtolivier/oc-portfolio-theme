@@ -27,6 +27,7 @@ import {
   SITE_WITH_BACKGROUND_PARAGRAPHS_AS_EMPTY_VALUES,
   SITE_WITH_SKILL_GROUP_ITEMS_AS_EMPTY_VALUES,
   SITE_WITH_AN_ENGLISH_HOME_WITH_BACKGROUND_PARTS_NOT_AS_LISTS,
+  SITE_WITH_A_KEY_FIGURE_SINCE_A_DATE_BUILT_ON_ITS_ANNIVERSARY,
   TEMPLATE_EXECUTION_ERROR,
   type BuiltSite,
   buildSite,
@@ -1976,6 +1977,31 @@ test.describe('home page of another site, with a long word in a skill group titl
       .toBeLessThanOrEqual(Math.min(sectionBox.right, PHONE.width) + 1);
     const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     expect.soft(pageWidth, 'width of the page content').toBeLessThanOrEqual(PHONE.width);
+  });
+});
+
+test.describe('home page of another site, with a key figure counted since a date, without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('without JavaScript, on a French home page built on the anniversary of a key figure’s since date, the section "Parcours" shows that key figure as the full years elapsed since that date, next to its label', async ({
+    page,
+    context,
+  }) => {
+    /* tests/fixtures/key-figure-since-a-date/content/_index.md declares a single key figure with
+       since = '2009-01-01', no value, and the label "Ans au tour"; the site is built on 2027-01-01,
+       18 years to the day after that date, so that a count one year short on the anniversary
+       cannot pass. */
+    const site = SITE_WITH_A_KEY_FIGURE_SINCE_A_DATE_BUILT_ON_ITS_ANNIVERSARY;
+    const siteDirectory = buildSite(site);
+    try {
+      await serveSite(context, site, siteDirectory);
+      await page.goto(`${site.origin}/fr/`);
+      const section = backgroundSection(page);
+      await expect(section).toBeVisible();
+      await expectKeyFigures(section, [{ value: '18', label: 'Ans au tour' }]);
+    } finally {
+      removeDirectory(siteDirectory);
+    }
   });
 });
 
