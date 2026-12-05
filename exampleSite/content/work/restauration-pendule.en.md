@@ -10,6 +10,9 @@ description = 'An Empire gilt-bronze clock brought back to life: movement cleane
   duration = '14 months'
   stack = ['Gilt bronze', 'Brass', 'Silk']
 
+[params.cv]
+  line = 'Brought an Empire gilt-bronze clock back to life, from the striking train to the pendulum suspension.'
+
 [[params.parts]]
   name = 'Striking movement'
   description = 'Wheels and barrel taken apart, cleaned and oiled.'

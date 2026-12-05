@@ -15,6 +15,14 @@ description = 'A wall clock showing the phases of the moon, the equation of time
   mode = 'Time and materials'
   duration = '26 months'
   stack = ['Brass', 'Steel', 'Glass']
+
+[params.cv]
+  highlights = [
+    'Designed the gear train that corrects the equation of time every day.',
+    'Hand-cut the hardened steel cam and the lunar month wheel.',
+    'Engraved the glass disc that marks sunrise at the workshop’s latitude.',
+    'Trained the museum’s staff in the clock’s weekly winding and adjustment.',
+  ]
 +++
 
 ## The need

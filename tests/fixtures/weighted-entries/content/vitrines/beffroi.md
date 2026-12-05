@@ -9,4 +9,7 @@ weight = 10
   years = '2021 – 2022'
   mode = 'Forfait'
   duration = '8 mois'
+
+[params.cv]
+  exclude = true
 +++

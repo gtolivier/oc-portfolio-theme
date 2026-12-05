@@ -12,4 +12,7 @@ description = 'Remplacement de l’échappement à ancre usé de la pendule de l
   mode = 'Forfait'
   format = 'Atelier'
   stack = ['Acier', 'Laiton']
+
+[params.cv]
+  exclude = true
 +++

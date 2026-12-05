@@ -1,0 +1,8 @@
+{{- /* The pages that the experience entries of a CV page, given as context, cite, in order and as written: a mission entry cites its page, a forfait block the pages of its clients. */}}
+{{- $citedPages := slice }}
+{{- range .Params.experiences }}
+  {{- $entryPages := slice }}
+  {{- if .page }}{{ $entryPages = slice .page }}{{ else }}{{ $entryPages = .clients | default slice }}{{ end }}
+  {{- range $entryPages }}{{ $citedPages = $citedPages | append . }}{{ end }}
+{{- end }}
+{{- return $citedPages }}

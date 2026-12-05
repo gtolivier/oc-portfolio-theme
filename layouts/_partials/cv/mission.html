@@ -1,0 +1,5 @@
+{{- /* The mission page an experience entry of a CV page cites, the entry's page reference given as context: that page, or else nothing, after raising the build error that names the reference and the language; a page that declares [params.cv] exclude = true raises one too. The complete CV and the condensed one both look it up. */}}
+{{- $mission := site.GetPage . }}
+{{- if not $mission }}{{ errorf "cv: the CV page cites a mission page that cannot be found (language: %s): %q. Possible causes: %s" site.Language.Lang . (partial "page-not-found-causes.html") }}
+{{- else if index $mission.Params "cv" "exclude" }}{{ errorf "cv: the CV page cites a mission page that declares [params.cv] exclude = true (language: %s): %q" site.Language.Lang . }}{{ end }}
+{{- return $mission }}

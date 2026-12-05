@@ -8,4 +8,7 @@ description = 'Remise en service d’une horloge d’édifice : rouages nettoyé
   mode = 'Forfait'
   duration = '9 mois'
   stack = ['Fonte', 'Acier']
+
+[params.cv]
+  exclude = true
 +++
