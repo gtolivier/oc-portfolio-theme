@@ -29,12 +29,15 @@ serves it at http://localhost:1313/.
 
 ## Contents
 
+- `hugo.toml`: the module's configuration — the minimum Hugo version and
+  the `condensed` output format of the CV.
 - `layouts/`: the Hugo templates — home page, work list (`section.html`),
   work entry (`page.html`), CV (`cv/`), error page and partials.
 - `assets/css/`: the styles, mobile first (`main.css`, `base.css`, and
   `cv.css` for the CV).
-- `assets/js/`: the TypeScript enhancements (hero and card patterns, text
-  decoding, client band, contact form), compiled by Hugo with `js.Build`.
+- `assets/js/`: the TypeScript enhancements, such as the hero and card
+  patterns, the text decoding, the key figures, the client band and the
+  contact form, compiled by Hugo with `js.Build`.
   The content reads without JavaScript.
 - `i18n/`: the interface strings, in French (`fr.toml`) and English
   (`en.toml`).
@@ -49,7 +52,8 @@ serves it at http://localhost:1313/.
 
 ## Tech stack
 
-- Hugo, standard edition (not extended), 0.158.0 or later; the CI pins
+- Hugo 0.158.0 or later; the standard edition is enough, extended is not
+  required; the CI pins
   0.168.0.
 - Go templates, plain CSS, TypeScript compiled by Hugo (no bundler, no npm
   needed by a site that uses the theme).
@@ -65,7 +69,7 @@ module; these steps describe that setup and grant no right to use the theme
 site's folder:
 
 ```sh
-hugo mod init github.com/<you>/<your-site>
+hugo mod init <site-module-path>
 ```
 
 then, in the site's `hugo.toml`:
@@ -102,10 +106,15 @@ contact endpoint (fields, redirects, JSON answer) and the 404 redirects that
 
 ## Front matter
 
-The examples are in TOML, as in the example site. A badly filled parameter
-(a text where a list is expected, a missing field, a reference to a page
-that does not exist) makes the build fail with a message that says what is
-wrong and where.
+The examples are in TOML, as in the example site. The theme checks most
+parameters of the home page, the work entries (facts, stack, links) and the
+CV's citations: badly filled (a text where a list is expected, a missing
+field, a reference to a page that does not exist), they make the build fail
+with a message that says what is wrong and where. Others are not checked:
+the CV's `profile` and `contact`, a fixed-price block's `title`, `years` and
+`intro`, `[[params.parts]]` and the highlights. A wrong type there may fail
+with a raw template error or show as it is, and a missing value leaves an
+empty element.
 
 ### Home page (`content/_index.<lang>.md`)
 
@@ -153,23 +162,24 @@ pageRef = '/work'
 
 The body of the page is shown as a further introduction. The list shows the
 engagements first, then the projects, each group in Hugo's page order
-(`weight`, then date).
+(`weight`, then the newest date first; pages without a weight come after
+the weighted ones).
 
 ### Work entry (`content/work/<entry>.<lang>.md` or a page bundle)
 
-| Key                                                                        | Role                                                                                                                                                                                                        |
-| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `title`, `description`                                                     | The entry's title and summary, on its card and its page.                                                                                                                                                    |
-| `[params] kind`                                                            | Required: `'engagement'` (a mission, listed with its years, contract, duration and parts) or `'project'` (a card in the projects grid).                                                                     |
-| `[params] client`, `agency`, `role`, `years`, `duration`, `mode`, `format` | The facts, each a text, shown in the facts column beside the case study. `mode` is labelled “Contract” and `years` “Period”. Leave out those that do not apply.                                             |
-| `[params] clientLogo`, `agencyLogo`                                        | An image of the page bundle shown instead of the client or agency fact, with its name as alternative text.                                                                                                  |
-| `[params] stack`                                                           | A list of technologies, on the card and under the facts.                                                                                                                                                    |
-| `[[params.links]]`                                                         | Links shown in the facts column, between the facts and the stack: `label` (the heading, such as “Live” or “Source code”), `name` (the link text) and `url`. Links with the same label are grouped under it. |
-| `[[params.parts]]`                                                         | On an engagement, the parts of the mission listed under it in the work list: `name` and `description`.                                                                                                      |
-| `[params] contactIntro`                                                    | Replaces the home page's contact intro at the bottom of the entry's page.                                                                                                                                   |
-| `[params.cv] highlights`                                                   | On an engagement cited as a mission by the CV, the list of its achievements.                                                                                                                                |
-| `[params.cv] line`                                                         | On an entry cited as a client of a fixed-price block of the CV, its one-line summary. Required there.                                                                                                       |
-| `[params.cv] exclude`                                                      | `true` exempts an engagement from the rule that the CV cites every engagement; the CV must then not cite it, or the build fails.                                                                            |
+| Key                                                                        | Role                                                                                                                                                                                                               |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `title`, `description`                                                     | The entry's title and summary, on its card and its page.                                                                                                                                                           |
+| `[params] kind`                                                            | Required: `'engagement'` (a mission, listed with its years, contract, duration and parts) or `'project'` (a card in the projects grid).                                                                            |
+| `[params] client`, `agency`, `role`, `years`, `duration`, `mode`, `format` | The facts, each a text, shown in the facts column beside the case study. `mode` is labelled “Contract” and `years` “Period”. Leave out those that do not apply.                                                    |
+| `[params] clientLogo`, `agencyLogo`                                        | An image of the page bundle shown instead of the client or agency fact. Its alternative text is the `client` or `agency` param, which must then be filled in: without it, the image has an empty alternative text. |
+| `[params] stack`                                                           | A list of technologies, on the card and under the facts.                                                                                                                                                           |
+| `[[params.links]]`                                                         | Links shown in the facts column, between the facts and the stack: `label` (the heading, such as “Live” or “Source code”), `name` (the link text) and `url`. Links with the same label are grouped under it.        |
+| `[[params.parts]]`                                                         | On an engagement, the parts of the mission listed under it in the work list: `name` and `description`.                                                                                                             |
+| `[params] contactIntro`                                                    | Replaces the home page's contact intro at the bottom of the entry's page.                                                                                                                                          |
+| `[params.cv] highlights`                                                   | On an engagement cited as a mission by the CV, the list of its achievements.                                                                                                                                       |
+| `[params.cv] line`                                                         | On an entry cited as a client of a fixed-price block of the CV, its one-line summary. Required there.                                                                                                              |
+| `[params.cv] exclude`                                                      | `true` exempts an engagement from the rule that the CV cites every engagement; the CV must then not cite it, or the build fails.                                                                                   |
 
 The body is the case study, in Markdown.
 
@@ -265,8 +275,8 @@ npm run dev
 ## License
 
 No license is granted. The code is public to be read and to draw inspiration
-from; all other rights are reserved: it may not be copied, reused or
-redistributed.
+from; all other rights are reserved: it may not be reused or redistributed.
+GitHub's terms of service still let anyone view it and fork it on GitHub.
 
 The IBM Plex fonts in `static/fonts/` keep their own license, the SIL Open
 Font License 1.1 (the `*-LICENSE.txt` files next to them).
