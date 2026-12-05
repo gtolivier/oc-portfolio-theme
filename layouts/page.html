@@ -52,18 +52,19 @@
   {{- $isListOfLinks := true }}
   {{- range $allLinks }}{{ if not (reflect.IsMap .) }}{{ $isListOfLinks = false }}{{ end }}{{ end }}
   {{- if not $isListOfLinks }}{{ errorf $linksNotTablesError }}{{ $allLinks = slice }}{{ end }}
-  {{- range $position, $link := $allLinks }}
+  {{- range $index, $link := $allLinks }}
+  {{- $position := add $index 1 }}
   {{- range $key := slice "label" "name" "url" }}
   {{- $value := index $link $key }}
   {{- $problem := partial "text-problem.html" $value }}
   {{- /* YAML reads a field left without a value as null: a field not filled in, not a value of another type. */}}
-  {{- if or (eq $value nil) (eq $problem "empty") }}{{ errorf "work: link %d of the page %s must fill in its %s (language: %s)" (add $position 1) $.Path $key $.Language.Lang }}
-  {{- else if eq $problem "not-text" }}{{ errorf "work: the %s of link %d of the page %s must be a text (language: %s)" $key (add $position 1) $.Path $.Language.Lang }}{{ end }}
+  {{- if or (eq $value nil) (eq $problem "empty") }}{{ errorf "work: link %d of the page %s must fill in its %s (language: %s)" $position $.Path $key $.Language.Lang }}
+  {{- else if eq $problem "not-text" }}{{ errorf "work: the %s of link %d of the page %s must be a text (language: %s)" $key $position $.Path $.Language.Lang }}{{ end }}
   {{- end }}
   {{- end }}
   <div class="work-page">
     {{- /* Nothing to show beside the body: no facts column. */}}
-    {{- if or $logos $filledFacts .Params.links .Params.stack }}
+    {{- if or $logos $filledFacts $allLinks .Params.stack }}
     <div class="work-facts">
       {{- with $logos }}
       <div class="work-logos">
@@ -75,7 +76,7 @@
         {{- end }}
       </div>
       {{- end }}
-      {{- if or $filledFacts .Params.links }}
+      {{- if or $filledFacts $allLinks }}
       <dl>
         {{- range $filledFacts }}
         <dt>{{ i18n .label }}</dt>
