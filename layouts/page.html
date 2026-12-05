@@ -46,6 +46,13 @@
   {{- $filledFacts = $filledFacts | append (dict "label" .label "value" $fact) }}
   {{- end }}
   {{- end }}
+  {{- $allLinks := .Params.links | default slice }}
+  {{- range $position, $link := $allLinks }}
+  {{- range $key := slice "label" "name" "url" }}
+  {{- $value := index $link $key }}
+  {{- if or (not $value) (eq (strings.TrimSpace (printf "%v" $value)) "") }}{{ errorf "work: link %d of the page %s must fill in its %s (language: %s)" (add $position 1) $.Path $key $.Language.Lang }}{{ end }}
+  {{- end }}
+  {{- end }}
   <div class="work-page">
     {{- /* Nothing to show beside the body: no facts column. */}}
     {{- if or $logos $filledFacts .Params.links .Params.stack }}
@@ -65,13 +72,6 @@
         {{- range $filledFacts }}
         <dt>{{ i18n .label }}</dt>
         <dd>{{ .value }}</dd>
-        {{- end }}
-        {{- $allLinks := .Params.links | default slice }}
-        {{- range $position, $link := $allLinks }}
-        {{- range $key := slice "label" "name" "url" }}
-        {{- $value := index $link $key }}
-        {{- if or (not $value) (eq (strings.TrimSpace (printf "%v" $value)) "") }}{{ errorf "work: link %d of the page %s must fill in its %s (language: %s)" (add $position 1) $.Path $key $.Language.Lang }}{{ end }}
-        {{- end }}
         {{- end }}
         {{- $labels := slice }}
         {{- range $allLinks }}{{ $labels = $labels | append .label }}{{ end }}
