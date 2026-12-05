@@ -23,7 +23,7 @@ import {
   type BuiltSite,
 } from './helpers/built-site';
 import { clientBandBox, clientList } from './helpers/clients';
-import { backgroundChain, contrastRatio, effectiveBackground, paintOver } from './helpers/colors';
+import { textContrast } from './helpers/colors';
 import { blockRequests, holdRequests, themeScriptUrl, themeStylesheetUrl } from './helpers/held-requests';
 import { heroRegion } from './helpers/hero';
 import { tabKey } from './helpers/keyboard';
@@ -1179,15 +1179,10 @@ test('on a phone and on a desktop, on the French home page, every client name of
     await expect(names).toHaveCount(CLIENTS.length);
     for (const client of CLIENTS) {
       const name = names.filter({ hasText: client });
-      /* The name's text color, painted over the opaque background its ancestors give it. WCAG AA
-         for normal text: 4.5:1. */
-      const color = await name.evaluate((el) => getComputedStyle(el).color);
-      const background = effectiveBackground(await backgroundChain(name));
+      /* WCAG AA for normal text: 4.5:1. */
+      const { color, ratio } = await textContrast(name);
       expect
-        .soft(
-          contrastRatio(paintOver(color, background), background),
-          `at ${width} px, contrast of "${client}" (${color}) with what is behind it`,
-        )
+        .soft(ratio, `at ${width} px, contrast of "${client}" (${color}) with what is behind it`)
         .toBeGreaterThanOrEqual(4.5);
     }
   }

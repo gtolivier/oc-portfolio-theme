@@ -1027,6 +1027,15 @@ async function unionBox(...locators: Locator[]): Promise<Box> {
   };
 }
 
+/* The box of a skill group of the section, in the viewport's coordinates: its heading, found by
+   its title, and its list, found by its first item. */
+async function skillGroupBox(section: Locator, title: string, firstItem: string): Promise<Box> {
+  return unionBox(
+    section.getByRole('heading', { level: 3, name: title, exact: true }),
+    section.getByRole('list').filter({ has: section.page().getByRole('listitem').filter({ hasText: firstItem }) }),
+  );
+}
+
 /* The boxes of the parts of the example site's French background section, in the viewport's
    coordinates: the key figures, the intro, the education entries and each skill group. */
 async function backgroundPartBoxes(
@@ -1044,16 +1053,8 @@ async function backgroundPartBoxes(
   const education = await unionBox(
     section.getByRole('list').filter({ has: page.getByRole('listitem').filter({ hasText: EDUCATION_ENTRIES[0] }) }),
   );
-  /* Each skill group: its heading and its list. */
   const groups: Box[] = [];
-  for (const { title, items } of SKILL_GROUPS) {
-    groups.push(
-      await unionBox(
-        section.getByRole('heading', { level: 3, name: title, exact: true }),
-        section.getByRole('list').filter({ has: page.getByRole('listitem').filter({ hasText: items[0] }) }),
-      ),
-    );
-  }
+  for (const { title, items } of SKILL_GROUPS) groups.push(await skillGroupBox(section, title, items[0]));
   return { figures, intro, education, groups };
 }
 
@@ -1424,16 +1425,8 @@ test.describe('home page of another site, with a background of skill groups only
     const section = backgroundSection(page);
     await expect(section).toBeVisible();
     const heading = await unionBox(section.getByRole('heading', { level: 2 }));
-    /* Each skill group: its heading and its list. */
     const groups: Box[] = [];
-    for (const { title, items } of SKILLS_ONLY_GROUPS) {
-      groups.push(
-        await unionBox(
-          section.getByRole('heading', { level: 3, name: title, exact: true }),
-          section.getByRole('list').filter({ has: page.getByRole('listitem').filter({ hasText: items[0] }) }),
-        ),
-      );
-    }
+    for (const { title, items } of SKILLS_ONLY_GROUPS) groups.push(await skillGroupBox(section, title, items[0]));
     const groupsLeft = Math.min(...groups.map((box) => box.left));
     expect(
       Math.abs(groupsLeft - heading.left),
@@ -1472,7 +1465,7 @@ async function textLines(element: Locator): Promise<TextLine[]> {
     const boxes = Array.from(range.getClientRects())
       .filter((box) => box.width > 0 && box.height > 0)
       .sort((a, b) => a.top - b.top);
-    const found: { top: number; bottom: number }[] = [];
+    const found: TextLine[] = [];
     for (const box of boxes) {
       const last = found[found.length - 1];
       if (last && box.top < last.bottom) last.bottom = Math.max(last.bottom, box.bottom);
@@ -1601,6 +1594,16 @@ test.describe('home page of another site, with a background told in paragraphs',
   });
 });
 
+/* The starts of the paragraphs tests/fixtures/background-paragraphs-with-other-parts/content/_index.md
+   declares for its background, in order: a clockmaker's three paragraphs, the second holding a web
+   address, a single word, without a hyphen nor a space, wider than a phone. The fixture declares no
+   intro lines: the section's only paragraphs are those. */
+const PARAGRAPH_STARTS_ALONG_OTHER_PARTS = [
+  'Horlogère formée dans un atelier fictif',
+  'Chaque restauration est documentée',
+  'Je travaille aujourd’hui pour des musées',
+];
+
 test.describe('home page of another site, with a background told in paragraphs along with its other parts', () => {
   let siteDirectory: string;
   test.beforeAll(() => {
@@ -1620,21 +1623,11 @@ test.describe('home page of another site, with a background told in paragraphs a
     await page.evaluate(() => document.fonts.ready);
     const section = backgroundSection(page);
     await expect(section).toBeVisible();
-    /* tests/fixtures/background-paragraphs-with-other-parts/content/_index.md declares three
-       paragraphs, the second holding a web address, a single word, without a hyphen nor a space,
-       wider than the screen, and no intro lines: the section's only paragraphs are those. */
-    const paragraphStarts = [
-      'Horlogère formée dans un atelier fictif',
-      'Chaque restauration est documentée',
-      'Je travaille aujourd’hui pour des musées',
-    ];
-    await expect(section.getByRole('paragraph'), 'paragraphs of the section').toHaveCount(paragraphStarts.length);
-    /* The first skill group, "Mouvements": its heading and its list. */
-    const firstGroup = await unionBox(
-      section.getByRole('heading', { level: 3, name: 'Mouvements', exact: true }),
-      section.getByRole('list').filter({ has: page.getByRole('listitem').filter({ hasText: 'Pendules comtoises' }) }),
+    await expect(section.getByRole('paragraph'), 'paragraphs of the section').toHaveCount(
+      PARAGRAPH_STARTS_ALONG_OTHER_PARTS.length,
     );
-    for (const start of paragraphStarts) {
+    const firstGroup = await skillGroupBox(section, 'Mouvements', 'Pendules comtoises');
+    for (const start of PARAGRAPH_STARTS_ALONG_OTHER_PARTS) {
       const name = `the paragraph starting "${start}"`;
       const box = await unionBox(section.getByRole('paragraph').filter({ hasText: start }));
       expect
@@ -1665,11 +1658,6 @@ test.describe('home page of another site, with a background told in paragraphs a
        figures, three paragraphs, two education entries and six skill groups of eight items each:
        the left column's parts, top to bottom, are the key figures, the paragraphs in order, then
        the education entries. */
-    const paragraphStarts = [
-      'Horlogère formée dans un atelier fictif',
-      'Chaque restauration est documentée',
-      'Je travaille aujourd’hui pour des musées',
-    ];
     const skillGroups = [
       { title: 'Mouvements', firstItem: 'Pendules comtoises' },
       { title: 'Automates', firstItem: 'Cames' },
@@ -1678,11 +1666,13 @@ test.describe('home page of another site, with a background told in paragraphs a
       { title: 'Atelier', firstItem: 'Tour d’horloger' },
       { title: 'Transmission', firstItem: 'Stages d’initiation' },
     ];
-    await expect(section.getByRole('paragraph'), 'paragraphs of the section').toHaveCount(paragraphStarts.length);
+    await expect(section.getByRole('paragraph'), 'paragraphs of the section').toHaveCount(
+      PARAGRAPH_STARTS_ALONG_OTHER_PARTS.length,
+    );
     /* The key figures: every value and label shown. */
     const figures = await unionBox(section.getByRole('term'), section.getByRole('definition'));
     const paragraphs: Box[] = [];
-    for (const start of paragraphStarts) {
+    for (const start of PARAGRAPH_STARTS_ALONG_OTHER_PARTS) {
       paragraphs.push(await unionBox(section.getByRole('paragraph').filter({ hasText: start })));
     }
     const education = await unionBox(
@@ -1690,19 +1680,14 @@ test.describe('home page of another site, with a background told in paragraphs a
         has: page.getByRole('listitem').filter({ hasText: 'Diplôme des métiers d’art en horlogerie' }),
       }),
     );
-    /* Each skill group: its heading and its list. */
     const groups: Box[] = [];
-    for (const { title, firstItem } of skillGroups) {
-      groups.push(
-        await unionBox(
-          section.getByRole('heading', { level: 3, name: title, exact: true }),
-          section.getByRole('list').filter({ has: page.getByRole('listitem').filter({ hasText: firstItem }) }),
-        ),
-      );
-    }
+    for (const { title, firstItem } of skillGroups) groups.push(await skillGroupBox(section, title, firstItem));
     const leftColumn: [string, Box][] = [
       ['the key figures', figures],
-      ...paragraphStarts.map((start, index): [string, Box] => [`the paragraph starting "${start}"`, paragraphs[index]]),
+      ...PARAGRAPH_STARTS_ALONG_OTHER_PARTS.map((start, index): [string, Box] => [
+        `the paragraph starting "${start}"`,
+        paragraphs[index],
+      ]),
       ['the education entries', education],
     ];
     /* The left column: each of its parts ends before the left edge of every skill group. */
@@ -1713,10 +1698,11 @@ test.describe('home page of another site, with a background told in paragraphs a
         .toBeLessThanOrEqual(groupsLeft + 1);
     }
     /* The skill groups make the right column taller than the left one would be on its own: they
-       end below the left column's first parts. */
+       end below the left column's last paragraph. */
     const groupsBottom = Math.max(...groups.map((box) => box.bottom));
-    expect(groupsBottom, `bottom of the skill groups against the bottom of ${leftColumn[3][0]}`).toBeGreaterThan(
-      leftColumn[3][1].bottom,
+    const [lastParagraphName, lastParagraph] = leftColumn[PARAGRAPH_STARTS_ALONG_OTHER_PARTS.length];
+    expect(groupsBottom, `bottom of the skill groups against the bottom of ${lastParagraphName}`).toBeGreaterThan(
+      lastParagraph.bottom,
     );
     /* Regular spacing: the space between two consecutive parts of the left column is the space
        between the key figures and the first paragraph, within a rounding pixel, so that no part is
@@ -2217,7 +2203,7 @@ test.describe('background content errors: build failure', () => {
     );
   });
 
-  test('a home page whose paragraphs hold an entry that is not a text, a table or a number, makes the site build fail, with an error message that says the paragraphs must be texts, without a template execution error after it', () => {
+  test('a home page whose paragraphs hold an entry that is not a text (a table or a number) makes the site build fail, with an error message that says the paragraphs must be texts, without a template execution error after it', () => {
     /* tests/fixtures/story-with-a-record/content/_index.md and
        tests/fixtures/story-with-a-count/content/_index.md each write their paragraphs as a list
        whose first entry is a text and whose second is not: a table, written inline, in the first,

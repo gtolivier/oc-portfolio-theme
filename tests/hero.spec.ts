@@ -87,7 +87,7 @@ import {
   tryToBuildSite,
 } from './helpers/built-site';
 import { clientBandBox, clientList } from './helpers/clients';
-import { backgroundChain, colorComponents, contrastRatio, effectiveBackground, paintOver } from './helpers/colors';
+import { colorComponents, contrastRatio, textContrast } from './helpers/colors';
 import { stopClockBeforeLoad } from './helpers/clock';
 import { blockRequests, fontFilesUrl, holdRequests, themeScriptUrl } from './helpers/held-requests';
 import { heroRegion } from './helpers/hero';
@@ -424,11 +424,8 @@ test('on the French home page, the hero’s stack contrasts at least 4.5:1 with 
   await page.goto('/fr/');
   const stack = heroRegion(page).getByText('Laiton · Acier · Rubis · Émail', { exact: true });
   await expect(stack).toBeVisible();
-  /* The stack's text color, painted over the opaque background its ancestors give it. WCAG AA
-     for normal text: 4.5:1. */
-  const color = await stack.evaluate((el) => getComputedStyle(el).color);
-  const background = effectiveBackground(await backgroundChain(stack));
-  const ratio = contrastRatio(paintOver(color, background), background);
+  /* WCAG AA for normal text: 4.5:1. */
+  const { color, ratio } = await textContrast(stack);
   expect(ratio, `contrast of the stack (${color}) with what is behind it`).toBeGreaterThanOrEqual(4.5);
 });
 

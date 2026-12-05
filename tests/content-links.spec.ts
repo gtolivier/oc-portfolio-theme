@@ -9,7 +9,14 @@ import {
   serveSite,
   type BuiltSite,
 } from './helpers/built-site';
-import { backgroundChain, colorComponents, contrastRatio, effectiveBackground, paintOver } from './helpers/colors';
+import {
+  backgroundChain,
+  colorComponents,
+  contrastRatio,
+  effectiveBackground,
+  paintOver,
+  textContrast,
+} from './helpers/colors';
 import { tabUntilFocused } from './helpers/keyboard';
 
 type LineUnderText = { width: string; color: string };
@@ -336,13 +343,9 @@ test('a link written in a paragraph and a link written in a list item, on a work
             `${name}: an underline ${state} in the accent colour (${JSON.stringify(accent)}) (lines found: ${JSON.stringify(underlines)})`,
           )
           .toBe(true);
-        const color = await link.evaluate((el) => getComputedStyle(el).color);
-        const background = effectiveBackground(await backgroundChain(link));
+        const { color, ratio } = await textContrast(link);
         expect
-          .soft(
-            contrastRatio(paintOver(color, background), background),
-            `${name}: contrast of its text (${color}) ${state} with what is behind it`,
-          )
+          .soft(ratio, `${name}: contrast of its text (${color}) ${state} with what is behind it`)
           .toBeGreaterThanOrEqual(4.5);
       };
 
