@@ -1,4 +1,9 @@
 {{- /* Whether a front matter or site date is a text not written YYYY-MM-DD, or a number, such as a bare year written without quotes. A TOML date written without quotes, which Hugo reads as a time, passes. Each caller words its own error. */}}
 {{- $type := printf "%T" . }}
 {{- $numberTypes := slice "int" "int64" "float64" }}
-{{- return (or (in $numberTypes $type) (and (eq $type "string") (not (findRE `^\d{4}-\d{2}-\d{2}$` .)))) }}
+{{- $bad := or (in $numberTypes $type) (and (eq $type "string") (not (findRE `^\d{4}-\d{2}-\d{2}$` .))) }}
+{{- /* A text of the right shape may still name no day of the calendar (30 February): parsing it then fails. */}}
+{{- if and (not $bad) (eq $type "string") }}
+  {{- with try (time.AsTime .) }}{{ if .Err }}{{ $bad = true }}{{ end }}{{ end }}
+{{- end }}
+{{- return $bad }}
