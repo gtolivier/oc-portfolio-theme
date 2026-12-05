@@ -62,6 +62,14 @@
   {{- else if eq $problem "not-text" }}{{ errorf "work: the %s of link %d of the page %s must be a text (language: %s)" $key $position $.Path $.Language.Lang }}{{ end }}
   {{- end }}
   {{- end }}
+  {{- /* Spaces at the edges of a label or a url are not part of it. */}}
+  {{- $trimmedLinks := slice }}
+  {{- range $allLinks }}
+  {{- $label := .label }}{{ if eq (printf "%T" $label) "string" }}{{ $label = strings.TrimSpace $label }}{{ end }}
+  {{- $url := .url }}{{ if eq (printf "%T" $url) "string" }}{{ $url = strings.TrimSpace $url }}{{ end }}
+  {{- $trimmedLinks = $trimmedLinks | append (dict "label" $label "name" .name "url" $url) }}
+  {{- end }}
+  {{- $allLinks = $trimmedLinks }}
   <div class="work-page">
     {{- /* Nothing to show beside the body: no facts column. */}}
     {{- if or $logos $filledFacts $allLinks .Params.stack }}
