@@ -9,4 +9,7 @@ weight = 20
   years = '2018 – 2019'
   mode = 'Régie'
   duration = '5 mois'
+
+[params.cv]
+  exclude = true
 +++

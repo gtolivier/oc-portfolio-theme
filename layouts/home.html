@@ -150,7 +150,7 @@
     {{- range $paragraphs }}
     <p>{{ . }}</p>
     {{- end }}
-    {{- $education := partial "text-list-or-empty.html" (dict "params" $background "key" "education" "error" (printf "background: the education must be a list (language: %s)" $lang) "entryError" "background: the education entries must be texts") }}
+    {{- $education := partial "background-education.html" $background }}
     {{- with $education }}
     <ul class="background-education">
       {{- range . }}
@@ -158,18 +158,13 @@
       {{- end }}
     </ul>
     {{- end }}
-    {{- $skillsNotTablesError := printf "background: the skill groups must be written as a list of tables, [[params.background.skills]], with double brackets (language: %s)" $lang }}
-    {{- $skills := partial "param-list-or-empty.html" (dict "params" $background "key" "skills" "error" $skillsNotTablesError) }}
-    {{- range $index, $group := $skills }}
-    {{- if not (reflect.IsMap $group) }}{{ errorf $skillsNotTablesError }}{{ $skills = slice }}
-    {{- else if and $group.items (not (reflect.IsSlice $group.items)) }}{{ errorf "background: the items of skill group %d must be a list" (add $index 1) }}{{ $skills = slice }}{{ end }}
-    {{- end }}
+    {{- $skills := partial "background-skills.html" $background }}
     {{- with $skills }}
     <div class="background-skill-groups">
       {{- range . }}
       <div class="background-skills">
         <h3>{{ .title }}</h3>
-        {{- /* The check above leaves only lists and empty values as items. */}}
+        {{- /* background-skills.html leaves only lists and empty values as items. */}}
         {{- with .items }}
         <ul>
           {{- range . }}

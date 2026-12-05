@@ -1,0 +1,20 @@
+{{- /* The link to a stylesheet of assets/css/, its path given as context: bundled
+  with its imports, the font files left where static/ puts them; in
+  development unminified, with a source map, otherwise minified and
+  fingerprinted, with its integrity. */ -}}
+{{- with resources.Get . }}
+  {{- $opts := dict
+    "minify" (cond hugo.IsDevelopment false true)
+    "externals" (slice "../fonts/*")
+    "sourceMap" (cond hugo.IsDevelopment "linked" "none")
+  }}
+  {{- with . | css.Build $opts }}
+    {{- if hugo.IsDevelopment }}
+      <link rel="stylesheet" href="{{ .RelPermalink }}">
+    {{- else }}
+      {{- with . | fingerprint }}
+        <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous">
+      {{- end }}
+    {{- end }}
+  {{- end }}
+{{- end }}

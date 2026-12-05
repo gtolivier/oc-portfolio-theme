@@ -8,6 +8,9 @@ description = 'Carillon de vingt-trois cloches, tambour à picots et marteaux r�
   mode = 'Régie'
   duration = '11 mois'
 
+[params.cv]
+  exclude = true
+
 [build]
 render = 'never'
 +++

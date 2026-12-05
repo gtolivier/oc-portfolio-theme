@@ -1655,6 +1655,242 @@ export const SITE_WITH_QUOTES_AND_FOOTNOTES_ON_THE_INK = testSite('quotes-and-fo
    a blockquote. */
 export const SITE_WITH_LISTS_IN_QUOTES_ON_THE_INK = testSite('lists-in-quotes-on-the-ink');
 
+/* The example site's French CV cites a single mission by its page: this site replaces that CV with
+   the one of tests/fixtures/cv-with-forfait/content, which cites the same mission,
+   'work/horloge-astronomique', then declares a forfait block, an entry without page whose title,
+   years and intro the CV page writes itself. The French engagement 'work/restauration-pendule',
+   which that CV no longer cites, is replaced with a copy that declares [params.cv] exclude = true. */
+export const SITE_WITH_A_FORFAIT_BLOCK_ON_THE_CV = testSite('cv-with-forfait');
+
+/* To tell the order of a forfait block's clients from the work section's order, this site adds two
+   French engagements to the work section, "Cartel en vernis Martin" (work/cartel-vernis, weight 1)
+   and "Pendule de voyage à répétition" (work/pendule-de-voyage, weight 2), which the section lists
+   in that order, and replaces the French CV with the one of
+   tests/fixtures/forfait-clients-against-the-section-order/content, whose forfait block cites them
+   the other way round: 'work/pendule-de-voyage', then 'work/cartel-vernis'. The French engagement
+   'work/restauration-pendule', which that CV does not cite, is replaced with a copy that declares
+   [params.cv] exclude = true. */
+export const SITE_WITH_FORFAIT_CLIENTS_AGAINST_THE_SECTION_ORDER = testSite(
+  'forfait-clients-against-the-section-order',
+);
+
+/* To tell the order of the CV's experiences from a grouping by kind and from the work section's
+   order, this site adds two French engagements to the work section, "Carillon du beffroi"
+   (work/carillon-beffroi, weight 1) and "Remontoir de l’horloge de la gare" (work/remontoir-gare,
+   weight 2), which the section lists in that order, and replaces the CV with the one of
+   tests/fixtures/cv-experiences-against-the-section-order/content, which declares the mission
+   'work/remontoir-gare', then a forfait block, "Restaurations au forfait pour des particuliers",
+   then the mission 'work/carillon-beffroi'. The French engagements 'work/horloge-astronomique' and
+   'work/restauration-pendule', which that CV does not cite, are replaced with copies that declare
+   [params.cv] exclude = true. */
+export const SITE_WITH_CV_EXPERIENCES_AGAINST_THE_SECTION_ORDER = testSite('cv-experiences-against-the-section-order');
+
+/* The example site's CV pages only have their complete version: this site gives the CV section, in
+   both languages, the theme's `condensed` output format too (see tests/fixtures/condensed-cv/hugo.toml),
+   so that the example site's French and English CV pages, unchanged, also get a condensed version,
+   at /fr/cv/condensed.html and /en/cv/condensed.html. */
+export const SITE_WITH_A_CONDENSED_CV = testSite('condensed-cv');
+
+/* The example site's CV pages declare no [params.condensed]: this site replaces the French CV with the
+   one of tests/fixtures/condensed-cv-with-two-highlights/content, which asks for the theme's
+   `condensed` output format itself (outputs = ['html', 'condensed']), so that it also gets a condensed
+   version at /fr/cv/condensed.html, declares [params.condensed] highlights = 2 and cites the mission
+   'work/horloge-astronomique', whose page declares four params.cv.highlights. The French engagement
+   'work/restauration-pendule', which that CV does not cite, is replaced with a copy that declares
+   [params.cv] exclude = true; the two sites below do the same. */
+export const SITE_WITH_A_CONDENSED_CV_OF_TWO_HIGHLIGHTS = testSite('condensed-cv-with-two-highlights');
+
+/* The same as SITE_WITH_A_CONDENSED_CV_OF_TWO_HIGHLIGHTS, with the French CV of
+   tests/fixtures/condensed-cv-with-three-highlights/content, which declares [params.condensed]
+   highlights = 3. */
+export const SITE_WITH_A_CONDENSED_CV_OF_THREE_HIGHLIGHTS = testSite('condensed-cv-with-three-highlights');
+
+/* The same as SITE_WITH_A_CONDENSED_CV_OF_TWO_HIGHLIGHTS, with the French CV of
+   tests/fixtures/condensed-cv-with-ten-highlights/content, which declares [params.condensed]
+   highlights = 10, more than the four params.cv.highlights of the mission it cites. */
+export const SITE_WITH_A_CONDENSED_CV_OF_TEN_HIGHLIGHTS = testSite('condensed-cv-with-ten-highlights');
+
+/* The example site's French CV only cites mission pages that exist: this site replaces it with the
+   one of tests/fixtures/cv-citing-a-missing-mission/content, which cites the mission
+   'work/horloge-astronomique', then 'work/mission-fictive-introuvable', a page that does not exist.
+   The French engagement 'work/restauration-pendule', which that CV does not cite, is replaced with a
+   copy that declares [params.cv] exclude = true. */
+export const SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_NOT_FOUND = testSite('cv-citing-a-missing-mission');
+
+/* The same for the English CV: this site replaces it with the one of
+   tests/fixtures/english-cv-citing-a-missing-mission/content, which cites the mission
+   'work/horloge-astronomique', then 'work/imaginary-missing-mission', a page that does not exist.
+   The English engagement 'work/restauration-pendule', which that CV does not cite, is replaced with
+   a copy that declares [params.cv] exclude = true. */
+export const SITE_WITH_AN_ENGLISH_CV_CITING_A_MISSION_NOT_FOUND = testSite('english-cv-citing-a-missing-mission');
+
+/* The example site's French CV only cites forfait client pages that exist: this site replaces it
+   with the one of tests/fixtures/cv-citing-a-missing-forfait-client/content, whose forfait block
+   cites the engagement 'work/restauration-pendule', then 'work/client-fictif-introuvable', a page
+   that does not exist. */
+export const SITE_WITH_A_FRENCH_CV_CITING_A_FORFAIT_CLIENT_NOT_FOUND = testSite('cv-citing-a-missing-forfait-client');
+
+/* The same for the English CV: this site replaces it with the one of
+   tests/fixtures/english-cv-citing-a-missing-forfait-client/content, whose forfait block cites the
+   engagement 'work/restauration-pendule', then 'work/imaginary-missing-client', a page that does not
+   exist. */
+export const SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_NOT_FOUND = testSite(
+  'english-cv-citing-a-missing-forfait-client',
+);
+
+/* The example site's French CV cites each page once: this site replaces it with the one of
+   tests/fixtures/cv-citing-a-mission-twice/content, which cites the mission
+   'work/horloge-astronomique', then the example site's forfait block, whose clients are
+   'work/restauration-pendule' and 'work/regulateur-noyer', then 'work/horloge-astronomique'
+   again, as a mission. Every page it cites exists. */
+export const SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_TWICE = testSite('cv-citing-a-mission-twice');
+
+/* The example site's English CV cites each page once: this site replaces it with the one of
+   tests/fixtures/english-cv-citing-a-mission-as-a-client/content, which cites the mission
+   'work/horloge-astronomique', then the example site's forfait block, whose clients are
+   'work/restauration-pendule' and 'work/regulateur-noyer', then 'work/restauration-pendule'
+   again, this time as a mission. Every page it cites exists. */
+export const SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_AS_A_MISSION = testSite(
+  'english-cv-citing-a-mission-as-a-client',
+);
+
+/* The same as SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_TWICE, under two spellings: this site
+   replaces the French CV with the one of tests/fixtures/cv-citing-a-mission-under-two-spellings/content,
+   which cites the mission 'work/horloge-astronomique', then the example site's forfait block, then
+   '/work/horloge-astronomique', with a leading slash, as a mission. Every page it cites exists. */
+export const SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_UNDER_TWO_SPELLINGS = testSite(
+  'cv-citing-a-mission-under-two-spellings',
+);
+
+/* The same for the English CV: this site replaces it with the one of
+   tests/fixtures/english-cv-citing-a-client-under-two-spellings/content, which cites the mission
+   'work/horloge-astronomique', then a forfait block whose clients are '/work/restauration-pendule',
+   with a leading slash, and 'work/regulateur-noyer', then 'work/restauration-pendule', without it,
+   as a mission. Every page it cites exists. */
+export const SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_UNDER_TWO_SPELLINGS = testSite(
+  'english-cv-citing-a-client-under-two-spellings',
+);
+
+/* The same as SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_TWICE, with a trailing slash: this site
+   replaces the French CV with the one of
+   tests/fixtures/cv-citing-a-mission-with-a-trailing-slash/content, which cites the mission
+   'work/horloge-astronomique', then the example site's forfait block, then
+   'work/horloge-astronomique/', with a trailing slash, as a mission. Every page it cites exists. */
+export const SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_WITH_A_TRAILING_SLASH = testSite(
+  'cv-citing-a-mission-with-a-trailing-slash',
+);
+
+/* The same for the English CV, with the content file's extension: this site replaces it with the
+   one of tests/fixtures/english-cv-citing-a-client-with-its-file-extension/content, which cites
+   the mission 'work/horloge-astronomique', then a forfait block whose clients are
+   'work/restauration-pendule.md', with its content file's extension, and 'work/regulateur-noyer',
+   then 'work/restauration-pendule', without it, as a mission. Every page it cites exists. */
+export const SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_WITH_ITS_FILE_EXTENSION = testSite(
+  'english-cv-citing-a-client-with-its-file-extension',
+);
+
+/* The same as SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_TWICE, in another letter case: this site
+   replaces the French CV with the one of
+   tests/fixtures/cv-citing-a-mission-in-another-letter-case/content, which cites the mission
+   'Work/Horloge-Astronomique', with capitals, then the example site's forfait block, then
+   'work/horloge-astronomique', in lower case, as a mission. Every page it cites exists. */
+export const SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_IN_ANOTHER_LETTER_CASE = testSite(
+  'cv-citing-a-mission-in-another-letter-case',
+);
+
+/* The same, with the name of the page bundle's content file, language included: this site
+   replaces the French CV with the one of
+   tests/fixtures/cv-citing-a-mission-by-its-bundle-file-name/content, which cites the mission
+   'work/horloge-astronomique', then the example site's forfait block, then
+   'work/horloge-astronomique/index.fr.md' as a mission. Every page it cites exists. */
+export const SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_BY_ITS_BUNDLE_FILE_NAME = testSite(
+  'cv-citing-a-mission-by-its-bundle-file-name',
+);
+
+/* The same for the English CV, with the name of a single page's content file, language
+   included: this site replaces it with the one of
+   tests/fixtures/english-cv-citing-a-client-by-its-file-name-with-language/content, which cites
+   the mission 'work/horloge-astronomique', then a forfait block whose clients are
+   'work/restauration-pendule' and 'work/regulateur-noyer.en.md', then 'work/regulateur-noyer' as
+   a mission. Every page it cites exists. */
+export const SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_BY_ITS_FILE_NAME_WITH_LANGUAGE = testSite(
+  'english-cv-citing-a-client-by-its-file-name-with-language',
+);
+
+/* No page of the example site declares [params.cv] exclude: this site replaces the French
+   'work/montre-grande-complication' with a copy of
+   tests/fixtures/cv-citing-an-excluded-mission/content that declares [params.cv] exclude = true,
+   and the French CV with one that cites the mission 'work/horloge-astronomique', then the example
+   site's forfait block, whose clients are 'work/restauration-pendule' and 'work/regulateur-noyer',
+   then 'work/montre-grande-complication' as a mission. Every page it cites exists, once. */
+export const SITE_WITH_A_FRENCH_CV_CITING_AN_EXCLUDED_MISSION = testSite('cv-citing-an-excluded-mission');
+
+/* The same for a forfait client of the English CV: this site replaces the English
+   'work/regulateur-noyer' with a copy of tests/fixtures/english-cv-citing-an-excluded-client/content
+   that declares [params.cv] exclude = true, and keeps the example site's English CV, whose forfait
+   block cites it as a client. Every page that CV cites exists, once. */
+export const SITE_WITH_AN_ENGLISH_CV_CITING_AN_EXCLUDED_FORFAIT_CLIENT = testSite(
+  'english-cv-citing-an-excluded-client',
+);
+
+/* Each forfait client page of the example site gives its line for the CV: this site replaces the
+   French 'work/regulateur-noyer' with a copy of
+   tests/fixtures/cv-citing-a-forfait-client-without-line/content that has no [params.cv] table at
+   all, and keeps the example site's French CV, whose forfait block cites 'work/restauration-pendule',
+   which gives its line, then 'work/regulateur-noyer'. That CV also cites the mission
+   'work/horloge-astronomique', which gives highlights and no line. Every page it cites exists, once,
+   and none is excluded. */
+export const SITE_WITH_A_FRENCH_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_LINE = testSite(
+  'cv-citing-a-forfait-client-without-line',
+);
+
+/* The same for the English CV: this site replaces the English 'work/restauration-pendule' with a copy
+   of tests/fixtures/english-cv-citing-a-forfait-client-without-line/content whose [params.cv] table
+   gives highlights, as a mission page would, but no line, and keeps the example site's English CV,
+   whose forfait block cites 'work/restauration-pendule' first, then 'work/regulateur-noyer', which
+   gives its line. Every page it cites exists, once, and none is excluded. */
+export const SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_LINE = testSite(
+  'english-cv-citing-a-forfait-client-without-line',
+);
+
+/* The example site's French CV cites each of its French engagement pages: this site keeps that CV,
+   which cites 'work/horloge-astronomique' as a mission and 'work/restauration-pendule', then the
+   project 'work/regulateur-noyer', as forfait clients, and leaves out the project
+   'work/montre-grande-complication', and adds the French pages of
+   tests/fixtures/cv-leaving-out-an-engagement/content: the engagement 'work/horloge-de-mairie', which
+   the CV does not cite and which declares no [params.cv] exclude, and the engagement
+   'work/pendule-de-salon', which the CV does not cite either but which declares [params.cv]
+   exclude = true. Every page the CV cites exists, once, gives what its place on the CV asks for, and
+   none is excluded. */
+export const SITE_WITH_A_FRENCH_ENGAGEMENT_LEFT_OFF_THE_CV = testSite('cv-leaving-out-an-engagement');
+
+/* The same for the English CV: this site keeps the example site's English CV, which cites the same
+   pages, and adds the English pages of tests/fixtures/english-cv-leaving-out-an-engagement/content:
+   the engagement 'work/horloge-de-phare', which the CV does not cite and which declares no
+   [params.cv] exclude, and the engagement 'work/pendule-de-salon', which declares [params.cv]
+   exclude = true. */
+export const SITE_WITH_AN_ENGLISH_ENGAGEMENT_LEFT_OFF_THE_CV = testSite('english-cv-leaving-out-an-engagement');
+
+/* Like SITE_WITH_A_FRENCH_ENGAGEMENT_LEFT_OFF_THE_CV, this site keeps the example site's French CV,
+   whose every cited page, in work/, exists, once, and gives what its place on the CV asks for; but it
+   names ateliers/ in its workSection site param (see
+   tests/fixtures/cv-leaving-out-an-engagement-of-another-section/hugo.toml), replaces both home pages
+   with ones that feature no projects, and adds that section, whose one page, in French only, is the
+   engagement 'ateliers/horloge-de-beffroi', which the CV does not cite and which declares no
+   [params.cv] exclude. The example site's work/ section is still built, its engagements all cited or
+   excluded. */
+export const SITE_WITH_A_FRENCH_ENGAGEMENT_OF_ANOTHER_SECTION_LEFT_OFF_THE_CV = testSite(
+  'cv-leaving-out-an-engagement-of-another-section',
+);
+
+/* The same for the English CV: this site keeps the example site's English CV, names ateliers/ in its
+   workSection site param, replaces both home pages with ones that feature no projects, and adds that
+   section, whose one page, in English only, is the engagement 'ateliers/horloge-de-port', which the CV
+   does not cite and which declares no [params.cv] exclude. */
+export const SITE_WITH_AN_ENGLISH_ENGAGEMENT_OF_ANOTHER_SECTION_LEFT_OFF_THE_CV = testSite(
+  'english-cv-leaving-out-an-engagement-of-another-section',
+);
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */

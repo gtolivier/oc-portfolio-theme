@@ -1,0 +1,21 @@
+{{ define "experiences" }}
+    {{ range .Params.experiences }}
+      {{ if not .page }}
+      <article class="experience forfait">
+        {{ partial "cv/forfait-heading.html" . }}
+        {{ range .clients }}{{ with partial "cv/client.html" . }}
+        <div class="client">
+          <h3>{{ .Title }}</h3>
+          {{ with .Params.cv }}{{ with .line }}<p class="line">{{ . }}</p>{{ end }}{{ end }}
+          {{ with .Params.stack }}<ul class="stack">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
+        </div>
+        {{ end }}{{ end }}
+      </article>
+      {{ else }}{{ with partial "cv/mission.html" .page }}
+      <article class="experience">
+        {{ partial "cv/mission-heading.html" . }}
+        {{ with .Params.cv }}{{ with .highlights }}<ul class="highlights">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}{{ end }}
+      </article>
+      {{ end }}{{ end }}
+    {{ end }}
+{{ end }}

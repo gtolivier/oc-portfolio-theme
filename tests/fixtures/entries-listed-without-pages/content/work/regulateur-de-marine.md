@@ -8,6 +8,9 @@ description = 'Chronomètre de bord monté sur cardan, détente à ressort et fu
   mode = 'Forfait'
   duration = '5 mois'
 
+[params.cv]
+  exclude = true
+
 [build]
 render = 'link'
 +++
