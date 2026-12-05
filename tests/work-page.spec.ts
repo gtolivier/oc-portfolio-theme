@@ -679,6 +679,57 @@ test('a project page shows the stack of its front matter, in its language, after
   }
 });
 
+test('a project page whose front matter lists links shows each of them among its facts, under the label of its group, leading to its URL in the same tab', async ({
+  page,
+}) => {
+  /* The French page of the example site's horloge-astronomique declares one link in its params.links:
+     label 'En ligne', name 'Musée des Arts du Temps', url 'https://example.com/musee'. Among its
+     facts: after its first fact, in reading order, and before its body's first section heading,
+     "Le besoin". Under its label: the last text before the link, in reading order, is the label of
+     its group, as a fact's label heads its value. */
+  const url = '/fr/realisations/horloge-astronomique/';
+  await page.goto(url);
+  const main = page.getByRole('main');
+  const link = main.getByRole('link', { name: 'Musée des Arts du Temps', exact: true });
+  await expect(link, `"Musée des Arts du Temps" link on ${url}`).toHaveCount(1);
+  await expect(link, `"Musée des Arts du Temps" link on ${url}`).toBeVisible();
+  await expect(link, `target of the "Musée des Arts du Temps" link on ${url}`).toHaveAttribute(
+    'href',
+    'https://example.com/musee',
+  );
+  expect(
+    await link.getAttribute('target'),
+    `"Musée des Arts du Temps" link opens in the same tab on ${url}`,
+  ).toBeNull();
+
+  const previousText = await link.evaluate((anchor) => {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let previous: Node | null = null;
+    for (
+      let node = walker.nextNode();
+      node && (node.compareDocumentPosition(anchor) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+      node = walker.nextNode()
+    ) {
+      if (node.textContent!.trim() !== '') previous = node;
+    }
+    return previous?.textContent!.trim() ?? null;
+  });
+  expect(previousText, `label before the "Musée des Arts du Temps" link on ${url}`).toBe('En ligne');
+  await expect(main.getByText('En ligne', { exact: true }), `"En ligne" label on ${url}`).toBeVisible();
+
+  const firstFact = await main.getByRole('term').first().elementHandle();
+  const bodyHeading = await main.getByRole('heading', { level: 2, name: 'Le besoin', exact: true }).elementHandle();
+  const { afterFirstFact, beforeBody } = await link.evaluate(
+    (anchor, [fact, heading]) => ({
+      afterFirstFact: (fact!.compareDocumentPosition(anchor) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
+      beforeBody: (heading!.compareDocumentPosition(anchor) & Node.DOCUMENT_POSITION_PRECEDING) !== 0,
+    }),
+    [firstFact, bodyHeading] as const,
+  );
+  expect(afterFirstFact, `"Musée des Arts du Temps" link after the first fact on ${url}`).toBe(true);
+  expect(beforeBody, `"Musée des Arts du Temps" link before the body on ${url}`).toBe(true);
+});
+
 test('a project page shows its body, in its language: its section headings, paragraphs, list and captures, each capture loaded with its alternative text', async ({
   page,
 }) => {
