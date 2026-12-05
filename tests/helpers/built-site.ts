@@ -1581,6 +1581,17 @@ export const SITE_WITH_A_PROJECT_WITH_LINKS_ONLY = testSite('project-with-links-
    mouvement". Neither home page features it. */
 export const SITE_WITH_A_PROJECT_WITH_A_LONG_LINK_NAME = testSite('long-link-name');
 
+/* Each link of the example site's projects writes its label and its url without spaces at their
+   edges: this site adds to its work section the project of
+   tests/fixtures/links-with-edge-spaces/content, "Pendule du vestibule" (work/pendule-vestibule.md),
+   in French only, which fills in a role and three links, all labelled 'En ligne' but written
+   differently: 'En ligne', 'En ligne ' (a trailing space) and ' En ligne' (a leading space). The
+   first, 'Musée de la vallée', leads to 'https://example.com/musee-vallee'; the second, 'Galerie
+   du vestibule', to ' https://example.com/galerie-vestibule ', a url between two spaces; the
+   third, 'Archives de la place', to 'https://example.com/archives-place ', with a trailing space.
+   Neither home page features it. */
+export const SITE_WITH_PROJECT_LINKS_WITH_SPACES_AT_THEIR_EDGES = testSite('links-with-edge-spaces');
+
 /* Each link of the example site's projects fills in its label, its name and its url: this site
    adds to its work section the bilingual projects of tests/fixtures/links-with-missing-keys/content,
    some of whose links leave one of those keys out or blank, one key per faulty link, the other

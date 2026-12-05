@@ -13,6 +13,7 @@ import {
   SITE_WITH_PROJECT_LINKS_NOT_AS_TEXTS,
   SITE_WITH_PROJECT_LINKS_NOT_AS_A_LIST,
   SITE_WITH_PROJECT_LINKS_AS_AN_EMPTY_TEXT_AND_FALSE,
+  SITE_WITH_PROJECT_LINKS_WITH_SPACES_AT_THEIR_EDGES,
   SITE_WITH_A_SUBSECTION_OF_AN_UNWRITTEN_WORK_LIST,
   SITE_WITH_PROJECTS_IN_A_SUBSECTION,
   SITE_WITH_PROJECTS_IN_THE_CONFIGURED_SECTION,
@@ -816,6 +817,52 @@ test('a project page groups the links of its front matter that share a label und
         ).toBeGreaterThanOrEqual(previous!.y + previous!.height - 1);
       }
     }
+  }
+});
+
+test('a project page reads the label and the url of each link without the spaces at their edges: links whose labels differ only by those spaces share one group, and each link leads to its URL without them', async ({
+  page,
+  context,
+}) => {
+  /* SITE_WITH_PROJECT_LINKS_WITH_SPACES_AT_THEIR_EDGES: pendule-vestibule declares three links
+     labelled 'En ligne', 'En ligne ' and ' En ligne', the last two of which write their url with
+     spaces at its edges. A group's links are those that follow its label, in reading order,
+     before the next label of the list of facts, as in the test of link groups above. */
+  const site = SITE_WITH_PROJECT_LINKS_WITH_SPACES_AT_THEIR_EDGES;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const url = `${site.origin}/fr/realisations/pendule-vestibule/`;
+    const response = await page.goto(url);
+    expect(response?.status(), url).toBe(200);
+    const main = page.getByRole('main');
+    const shownGroups = await main.getByRole('term').evaluateAll((terms) =>
+      terms.map((term, index) => {
+        const next = terms[index + 1] ?? null;
+        const list = term.closest('dl') ?? term.parentElement!;
+        const links = [...list.querySelectorAll('a')].filter(
+          (anchor) =>
+            (term.compareDocumentPosition(anchor) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0 &&
+            (next === null || (next.compareDocumentPosition(anchor) & Node.DOCUMENT_POSITION_PRECEDING) !== 0),
+        );
+        return {
+          label: term.textContent!.trim(),
+          links: links.map((anchor) => ({ name: anchor.textContent!.trim(), href: anchor.getAttribute('href') })),
+        };
+      }),
+    );
+    const matching = shownGroups.filter((group) => group.label === 'En ligne');
+    expect(
+      matching.length,
+      `"En ligne" label shown once on ${url} (labels shown: ${shownGroups.map((group) => group.label).join(', ')})`,
+    ).toBe(1);
+    expect(matching[0].links, `links under "En ligne" on ${url}`).toEqual([
+      { name: 'Musée de la vallée', href: 'https://example.com/musee-vallee' },
+      { name: 'Galerie du vestibule', href: 'https://example.com/galerie-vestibule' },
+      { name: 'Archives de la place', href: 'https://example.com/archives-place' },
+    ]);
+  } finally {
+    removeDirectory(siteDirectory);
   }
 });
 
