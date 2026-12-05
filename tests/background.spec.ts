@@ -1647,6 +1647,88 @@ test.describe('home page of another site, with a background told in paragraphs a
     const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     expect.soft(pageWidth, 'width of the page content').toBeLessThanOrEqual(PHONE.width);
   });
+
+  test('on a wide window, in the section "Parcours" of a home page whose background declares paragraphs along with key figures, education entries and skill groups, the paragraphs sit in the left column with the key figures and the education entries, left of every skill group, and the left column’s parts follow each other with the same space between any two of them, however tall the skill groups', async ({
+    page,
+    context,
+  }) => {
+    await serveSite(context, SITE_WITH_BACKGROUND_PARAGRAPHS_AND_OTHER_PARTS, siteDirectory);
+    await page.setViewportSize(WIDE_WINDOW);
+    await page.goto(`${SITE_WITH_BACKGROUND_PARAGRAPHS_AND_OTHER_PARTS.origin}/fr/`);
+    await page.evaluate(() => document.fonts.ready);
+    const section = backgroundSection(page);
+    await expect(section).toBeVisible();
+    /* tests/fixtures/background-paragraphs-with-other-parts/content/_index.md declares two key
+       figures, three paragraphs, two education entries and six skill groups of eight items each:
+       the left column's parts, top to bottom, are the key figures, the paragraphs in order, then
+       the education entries. */
+    const paragraphStarts = [
+      'Horlogère formée dans un atelier fictif',
+      'Chaque restauration est documentée',
+      'Je travaille aujourd’hui pour des musées',
+    ];
+    const skillGroups = [
+      { title: 'Mouvements', firstItem: 'Pendules comtoises' },
+      { title: 'Automates', firstItem: 'Cames' },
+      { title: 'Cadrans', firstItem: 'Émail à chaud' },
+      { title: 'Boîtiers', firstItem: 'Caisses de comtoises' },
+      { title: 'Atelier', firstItem: 'Tour d’horloger' },
+      { title: 'Transmission', firstItem: 'Stages d’initiation' },
+    ];
+    await expect(section.getByRole('paragraph'), 'paragraphs of the section').toHaveCount(paragraphStarts.length);
+    /* The key figures: every value and label shown. */
+    const figures = await unionBox(section.getByRole('term'), section.getByRole('definition'));
+    const paragraphs: Box[] = [];
+    for (const start of paragraphStarts) {
+      paragraphs.push(await unionBox(section.getByRole('paragraph').filter({ hasText: start })));
+    }
+    const education = await unionBox(
+      section.getByRole('list').filter({
+        has: page.getByRole('listitem').filter({ hasText: 'Diplôme des métiers d’art en horlogerie' }),
+      }),
+    );
+    /* Each skill group: its heading and its list. */
+    const groups: Box[] = [];
+    for (const { title, firstItem } of skillGroups) {
+      groups.push(
+        await unionBox(
+          section.getByRole('heading', { level: 3, name: title, exact: true }),
+          section.getByRole('list').filter({ has: page.getByRole('listitem').filter({ hasText: firstItem }) }),
+        ),
+      );
+    }
+    const leftColumn: [string, Box][] = [
+      ['the key figures', figures],
+      ...paragraphStarts.map((start, index): [string, Box] => [`the paragraph starting "${start}"`, paragraphs[index]]),
+      ['the education entries', education],
+    ];
+    /* The left column: each of its parts ends before the left edge of every skill group. */
+    const groupsLeft = Math.min(...groups.map((box) => box.left));
+    for (const [name, box] of leftColumn) {
+      expect
+        .soft(box.right, `right edge of ${name} against the left edge of the skill groups (${groupsLeft} px)`)
+        .toBeLessThanOrEqual(groupsLeft + 1);
+    }
+    /* The skill groups make the right column taller than the left one would be on its own: they
+       end below the left column's first parts. */
+    const groupsBottom = Math.max(...groups.map((box) => box.bottom));
+    expect(groupsBottom, `bottom of the skill groups against the bottom of ${leftColumn[3][0]}`).toBeGreaterThan(
+      leftColumn[3][1].bottom,
+    );
+    /* Regular spacing: the space between two consecutive parts of the left column is the space
+       between the key figures and the first paragraph, within a rounding pixel, so that no part is
+       pushed down by the skill groups' height. */
+    const space = (index: number) => leftColumn[index][1].top - leftColumn[index - 1][1].bottom;
+    const firstSpace = space(1);
+    for (let index = 2; index < leftColumn.length; index++) {
+      expect
+        .soft(
+          Math.abs(space(index) - firstSpace),
+          `space between ${leftColumn[index - 1][0]} and ${leftColumn[index][0]} (${space(index)} px) against the space between the key figures and the first paragraph (${firstSpace} px)`,
+        )
+        .toBeLessThanOrEqual(1);
+    }
+  });
 });
 
 /* The titles of the skill groups tests/fixtures/blank-know-how/content/_index.md declares, in

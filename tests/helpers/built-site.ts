@@ -790,9 +790,10 @@ export const SITE_WITH_BACKGROUND_PARAGRAPHS = testSite('background-paragraphs')
    this site replaces that home page with the one of
    tests/fixtures/background-paragraphs-with-other-parts/content, without a hero, clients nor
    projects, whose [params.background] declares a fictional clockmaker's two key figures, three
-   paragraphs, two education entries and two skill groups, "Mouvements" then "Automates", and no
-   intro lines. Its second paragraph holds a web address, a single word, without a hyphen nor a
-   space, wider than a phone. */
+   paragraphs, two education entries and six skill groups of eight items each, "Mouvements" first,
+   and no intro lines. Its second paragraph holds a web address, a single word, without a hyphen
+   nor a space, wider than a phone. Its skill groups make a right column far taller than the
+   left one on a wide window. */
 export const SITE_WITH_BACKGROUND_PARAGRAPHS_AND_OTHER_PARTS = testSite('background-paragraphs-with-other-parts');
 
 /* The example site's French home page declares every part of its background: this site replaces
