@@ -37,6 +37,7 @@ import {
   SITE_WITH_A_FRENCH_ENGAGEMENT_OF_ANOTHER_SECTION_LEFT_OFF_THE_CV,
   SITE_WITH_AN_ENGLISH_ENGAGEMENT_OF_ANOTHER_SECTION_LEFT_OFF_THE_CV,
   SITE_WITH_A_BIRTH_DATE_NOT_WRITTEN_YEAR_MONTH_DAY,
+  SITE_WITH_A_CAREER_START_DATE_NOT_WRITTEN_YEAR_MONTH_DAY,
   type BuildAttempt,
   type BuiltSite,
   buildSite,
@@ -1721,5 +1722,25 @@ test.describe('CV content errors: build failure', () => {
     expect(messages, `error messages that name birthDate, ${value} and YYYY-MM-DD, in:\n${build.errors}`).not.toEqual(
       [],
     );
+  });
+
+  test('a careerStartDate param that is not a date written YYYY-MM-DD makes the site build fail with an error message that names careerStartDate, the value given and the expected format', () => {
+    /* SITE_WITH_A_CAREER_START_DATE_NOT_WRITTEN_YEAR_MONTH_DAY writes params.careerStartDate
+       day/month/year, as the text '01/09/2004' (see
+       tests/fixtures/career-started-on-a-slashed-day/hugo.toml), and keeps the example site's birth
+       date, written YYYY-MM-DD. Rather than a CV showing wrong years of experience, a failure in Go's
+       date-parsing jargon, or one that names another param, the person building the site must get a
+       failure whose message names, on one same line, the param, the value they wrote and the format
+       expected, YYYY-MM-DD, so that they can fix the value from that line alone. */
+    const value = '01/09/2004';
+    const build = tryToBuildSite(SITE_WITH_A_CAREER_START_DATE_NOT_WRITTEN_YEAR_MONTH_DAY);
+    expect(build.succeeded, 'the site build should fail').toBe(false);
+    const messages = build.errors
+      .split('\n')
+      .filter((line) => /\bcareerStartDate\b/.test(line) && line.includes(value) && line.includes('YYYY-MM-DD'));
+    expect(
+      messages,
+      `error messages that name careerStartDate, ${value} and YYYY-MM-DD, in:\n${build.errors}`,
+    ).not.toEqual([]);
   });
 });

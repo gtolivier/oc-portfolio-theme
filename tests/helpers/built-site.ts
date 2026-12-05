@@ -2001,6 +2001,13 @@ export const SITE_WITH_A_KEY_FIGURE_SINCE_A_DATE_BUILT_THE_DAY_BEFORE_ITS_ANNIVE
    assertion looks for. */
 export const SITE_WITH_A_BIRTH_DATE_NOT_WRITTEN_YEAR_MONTH_DAY = testSite('born-on-a-slashed-day');
 
+/* The example site declares its author's career start written YYYY-MM-DD, 2004-09-01 (see
+   exampleSite/hugo.toml): this site writes it day/month/year instead, as a text, '01/09/2004' (see
+   tests/fixtures/career-started-on-a-slashed-day/hugo.toml); its birth date and CV pages are still
+   the example site's. Its folder name avoids the param's name, that value and the format, which
+   the error-message assertion looks for. */
+export const SITE_WITH_A_CAREER_START_DATE_NOT_WRITTEN_YEAR_MONTH_DAY = testSite('career-started-on-a-slashed-day');
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */
