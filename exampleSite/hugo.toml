@@ -29,6 +29,9 @@ disableKinds = ['taxonomy', 'term']
   initials = ['E', 'X']
   # Sample author shown in the footer.
   author = 'Jean Exemple'
+  # The site's own e-mail address, shown as a mailto link in the CV's
+  # contact list, after the free contact lines.
+  email = 'jean@example.org'
   # The address the contact form posts to: a path on the site's own domain,
   # written from the domain's root, as the form posts to it as given (a
   # baseURL with a subpath does not prefix it).

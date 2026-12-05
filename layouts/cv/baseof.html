@@ -11,7 +11,7 @@
   <main>
     <h1>{{ site.Params.author }}</h1>
     {{ with site.Home.Params.hero }}<p class="title">{{ .title }}</p>{{ end }}
-    {{ with .Params.contact }}<ul class="contact">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
+    {{ if or .Params.contact site.Params.email }}<ul class="contact">{{ range .Params.contact }}<li>{{ . }}</li>{{ end }}{{ with site.Params.email }}<li><a href="mailto:{{ . }}">{{ . }}</a></li>{{ end }}</ul>{{ end }}
     {{ with .Params.profile }}<p class="profile">{{ . }}</p>{{ end }}
     {{ partial "cv/report-duplicate-citation.html" . }}
     {{ partial "cv/report-left-out-engagement.html" . }}
