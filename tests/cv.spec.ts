@@ -57,6 +57,7 @@ import {
   SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_TABLE,
   SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_TIME_OF_DAY,
   SITE_WITH_A_KEY_FIGURE_SINCE_A_LIST,
+  SITE_WITH_KEY_FIGURES_SINCE_AN_EMPTY_LIST_OR_TABLE,
   SITE_WITH_A_BIRTH_DATE_ON_A_DAY_THAT_DOES_NOT_EXIST,
   SITE_WITH_A_KEY_FIGURE_SINCE_A_DAY_THAT_DOES_NOT_EXIST,
   SITE_WITH_A_CAREER_START_DATE_NOT_WRITTEN_YEAR_MONTH_DAY,
@@ -2344,6 +2345,45 @@ test.describe('CV content errors: build failure', () => {
         `with ${name} given as ${shape}, no template execution error should follow the error message`,
       ).not.toMatch(TEMPLATE_EXECUTION_ERROR);
     }
+  });
+
+  test('a key figure’s since given as an empty list or an empty table, with a value or without one, makes the site build fail with the error message of a date not written YYYY-MM-DD, without a template execution error after it', () => {
+    /* SITE_WITH_KEY_FIGURES_SINCE_AN_EMPTY_LIST_OR_TABLE gives, on its French home page, the since
+       of its second and fourth key figures as an empty list, [], and of its third and fifth as an
+       empty table, {}, the second and third with a value, the fourth and fifth without one (see
+       tests/fixtures/years-counted-from-empty-brackets-or-braces/content/_index.md): a template
+       reads an empty list or table as empty, though the person building the site did write a
+       since. As for since given as a one-item list, they must get, for each of those key figures,
+       a failure whose message names, on one same line, since, the key figure's position, counted
+       from 1, and the format expected, YYYY-MM-DD, and no Go template execution error that would
+       follow it and bury it in technical jargon. An empty list and an empty table, with a value and
+       without one, so that handling only one of them does not pass. */
+    const build = tryToBuildSite(SITE_WITH_KEY_FIGURES_SINCE_AN_EMPTY_LIST_OR_TABLE);
+    expect(build.succeeded, 'with since given as an empty list or table, the site build should fail').toBe(false);
+    const cases = [
+      { position: 2, shape: 'an empty list, with a value' },
+      { position: 3, shape: 'an empty table, with a value' },
+      { position: 4, shape: 'an empty list, without a value' },
+      { position: 5, shape: 'an empty table, without a value' },
+    ];
+    for (const { position, shape } of cases) {
+      const messages = build.errors
+        .split('\n')
+        .filter(
+          (line) =>
+            /\bsince\b/.test(line) &&
+            new RegExp(`\\bkey\\s+figure\\s+${position}\\b`).test(line) &&
+            line.includes('YYYY-MM-DD'),
+        );
+      expect(
+        messages,
+        `with since given as ${shape}, error messages that name since, key figure ${position} and YYYY-MM-DD, in:\n${build.errors}`,
+      ).not.toEqual([]);
+    }
+    expect(
+      build.errors,
+      'with since given as an empty list or table, no template execution error should follow the error messages',
+    ).not.toMatch(TEMPLATE_EXECUTION_ERROR);
   });
 
   test('a birthDate param given as a time of day without a date makes the site build fail with the error message of a date not written YYYY-MM-DD, without a template execution error after it', () => {

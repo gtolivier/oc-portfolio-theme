@@ -2276,6 +2276,17 @@ export const SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_TIME_OF_DAY = testSite('born-at-a
    and the format, which the error-message assertion looks for. */
 export const SITE_WITH_A_KEY_FIGURE_SINCE_A_LIST = testSite('years-counted-from-a-one-item-list');
 
+/* This site replaces the example site's French home page with
+   tests/fixtures/years-counted-from-empty-brackets-or-braces/content/_index.md, without a hero,
+   clients nor projects, whose background declares a fictional wood turner's five key figures: the
+   first with a value alone; the second and the third give as their since an empty list, [], and an
+   empty table, {}, each with a value; the fourth and the fifth give the same, an empty list and an
+   empty table, without a value. Its English home page is still the example site's. Its folder name
+   avoids the word since and the format, which the error-message assertion looks for. */
+export const SITE_WITH_KEY_FIGURES_SINCE_AN_EMPTY_LIST_OR_TABLE = testSite(
+  'years-counted-from-empty-brackets-or-braces',
+);
+
 /* The example site declares its author's birth date written YYYY-MM-DD, 1980-03-15 (see
    exampleSite/hugo.toml): this site writes it YYYY-MM-DD too, but on a day the calendar does not
    have, 30 February, as a text, '1980-02-30' (see tests/fixtures/born-on-a-day-that-never-was/hugo.toml):
