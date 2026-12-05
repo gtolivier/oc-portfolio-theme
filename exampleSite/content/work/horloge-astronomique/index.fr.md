@@ -22,6 +22,21 @@ description = 'Horloge murale qui affiche les phases de la lune, l’équation d
     'Gravé le disque de verre qui marque le lever du soleil à la latitude de l’atelier.',
     'Formé l’équipe du musée au remontage et au réglage hebdomadaires de l’horloge.',
   ]
+
+[[params.links]]
+  label = 'Code source'
+  name = 'Régulateur de parquet'
+  url = 'https://example.com/regulateur'
+
+[[params.links]]
+  label = 'En ligne'
+  name = 'Musée des Arts du Temps'
+  url = 'https://example.com/musee'
+
+[[params.links]]
+  label = 'Code source'
+  name = 'Cadran lunaire'
+  url = 'https://example.com/cadran-lunaire'
 +++
 
 ## Le besoin

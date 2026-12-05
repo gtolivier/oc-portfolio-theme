@@ -2079,6 +2079,7 @@ main {
   margin: 4px 0 0;
   line-height: 1.5;
   color: rgb(var(--color-ink-channels) / 0.9);
+  overflow-wrap: anywhere;
 }
 
 .work-facts dd + dt {
@@ -2141,11 +2142,12 @@ main {
   color: rgb(var(--color-ink-channels) / 0.88);
 }
 
-/* A link written in the content: underlined in the colour of its text,
-   about as far below it as the theme's accent underlines (above), and no
-   further than its line's descenders, so that the underline stays clear
-   of the line below. */
+/* A link written in the content, or listed among a work entry's facts:
+   underlined in the colour of its text, about as far below it as the
+   theme's accent underlines (above), and no further than its line's
+   descenders, so that the underline stays clear of the line below. */
 .work-body :is(p, li) a,
+.work-facts dd a,
 main > p a,
 main > :is(ul, ol) li a,
 main > blockquote :is(p, li) a,
@@ -2164,6 +2166,7 @@ main > .footnotes li a,
    wherever the outline sits further away. */
 @media (hover: hover) {
   .work-body :is(p, li) a:hover,
+  .work-facts dd a:hover,
   main > p a:hover,
   main > :is(ul, ol) li a:hover,
   main > blockquote :is(p, li) a:hover,
@@ -2175,6 +2178,7 @@ main > .footnotes li a,
 }
 
 .work-body :is(p, li) a:focus-visible,
+.work-facts dd a:focus-visible,
 main > p a:focus-visible,
 main > :is(ul, ol) li a:focus-visible,
 main > blockquote :is(p, li) a:focus-visible,

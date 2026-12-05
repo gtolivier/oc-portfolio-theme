@@ -1,12 +1,19 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type ElementHandle, type Locator } from '@playwright/test';
 import {
   SITE_WITH_A_PROJECT_AGENCY_LEFT_BLANK_IN_YAML,
+  SITE_WITH_A_PROJECT_WITH_A_LONG_LINK_NAME,
+  SITE_WITH_A_PROJECT_WITH_LINKS_ONLY,
   SITE_WITH_A_PROJECT_WITHOUT_FACTS,
   SITE_WITH_HOME_PAGES_WITHOUT_CONTACT_INTRO,
   SITE_WITH_LOGOS_MISSING_FROM_THE_PAGE_BUNDLE,
   SITE_WITH_LOGOS_THAT_ARE_NOT_IMAGES,
   SITE_WITH_PROJECT_FACTS_NOT_AS_TEXTS,
   SITE_WITH_PROJECT_FACTS_READ_AS_EMPTY,
+  SITE_WITH_PROJECT_LINKS_MISSING_KEYS,
+  SITE_WITH_PROJECT_LINKS_NOT_AS_TEXTS,
+  SITE_WITH_PROJECT_LINKS_NOT_AS_A_LIST,
+  SITE_WITH_PROJECT_LINKS_AS_AN_EMPTY_TEXT_AND_FALSE,
+  SITE_WITH_PROJECT_LINKS_WITH_SPACES_AT_THEIR_EDGES,
   SITE_WITH_A_SUBSECTION_OF_AN_UNWRITTEN_WORK_LIST,
   SITE_WITH_PROJECTS_IN_A_SUBSECTION,
   SITE_WITH_PROJECTS_IN_THE_CONFIGURED_SECTION,
@@ -483,6 +490,17 @@ test.describe('project pages whose logo params name no image of their page bundl
   });
 });
 
+/* The lines of a failed build's errors that cite the page by its path, the subject of the message
+   (a param, a link's position, the word links) and the page's language, looked for as a word that
+   no other word follows. */
+function errorLinesAbout(errors: string, page: string, subject: RegExp, language: string): string[] {
+  return errors
+    .split('\n')
+    .filter(
+      (line) => line.includes(page) && subject.test(line) && new RegExp(languageCodePattern(language), 'u').test(line),
+    );
+}
+
 test.describe('project pages whose facts are not texts: build failure', () => {
   runBuildTestsInOneProjectOnly();
 
@@ -498,14 +516,8 @@ test.describe('project pages whose facts are not texts: build failure', () => {
        that no fixed message passes. */
     const build = tryToBuildSite(SITE_WITH_PROJECT_FACTS_NOT_AS_TEXTS);
     expect(build.succeeded, 'the site build should fail').toBe(false);
-    const lines = build.errors.split('\n');
     const messagesAbout = (page: string, param: string, language: string) =>
-      lines.filter(
-        (line) =>
-          line.includes(page) &&
-          new RegExp(`\\b${param}\\b`).test(line) &&
-          new RegExp(languageCodePattern(language), 'u').test(line),
-      );
+      errorLinesAbout(build.errors, page, new RegExp(`\\b${param}\\b`), language);
     for (const { page, param, language, otherLanguage } of [
       { page: 'work/sonnerie-quarts', param: 'client', language: 'fr', otherLanguage: 'en' },
       { page: 'work/sonnerie-quarts', param: 'years', language: 'fr', otherLanguage: 'en' },
@@ -537,14 +549,8 @@ test.describe('project pages whose facts are not texts: build failure', () => {
        that a fix for a single value does not pass. */
     const build = tryToBuildSite(SITE_WITH_PROJECT_FACTS_READ_AS_EMPTY);
     expect(build.succeeded, 'the site build should fail').toBe(false);
-    const lines = build.errors.split('\n');
     const messagesAbout = (page: string, param: string, language: string) =>
-      lines.filter(
-        (line) =>
-          line.includes(page) &&
-          new RegExp(`\\b${param}\\b`).test(line) &&
-          new RegExp(languageCodePattern(language), 'u').test(line),
-      );
+      errorLinesAbout(build.errors, page, new RegExp(`\\b${param}\\b`), language);
     for (const { param, language, otherLanguage } of [
       { param: 'role', language: 'fr', otherLanguage: 'en' },
       { param: 'duration', language: 'fr', otherLanguage: 'en' },
@@ -677,6 +683,514 @@ test('a project page shows the stack of its front matter, in its language, after
       expect(comesAfterFacts, `stack after the list of facts on ${url}`).toBe(true);
     }
   }
+});
+
+/* Where an element stands, in reading order, against two others: whether it comes after the
+   first and before the second. */
+async function readingOrderAgainst(
+  element: Locator,
+  earlier: ElementHandle,
+  later: ElementHandle,
+): Promise<{ after: boolean; before: boolean }> {
+  return element.evaluate(
+    (node, [first, second]) => ({
+      after: (first.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
+      before: (second.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_PRECEDING) !== 0,
+    }),
+    [earlier, later] as const,
+  );
+}
+
+test('a project page whose front matter lists links shows each of them among its facts, under the label of its group, leading to its URL in the same tab', async ({
+  page,
+}) => {
+  /* The French page of the example site's horloge-astronomique declares, among its params.links, one
+     link labelled 'En ligne': name 'Musée des Arts du Temps', url 'https://example.com/musee'. Among its
+     facts: after its first fact, in reading order, and before its body's first section heading,
+     "Le besoin". Under its label: the last text before the link, in reading order, is the label of
+     its group, as a fact's label heads its value. */
+  const url = '/fr/realisations/horloge-astronomique/';
+  await page.goto(url);
+  const main = page.getByRole('main');
+  const link = main.getByRole('link', { name: 'Musée des Arts du Temps', exact: true });
+  await expect(link, `"Musée des Arts du Temps" link on ${url}`).toHaveCount(1);
+  await expect(link, `"Musée des Arts du Temps" link on ${url}`).toBeVisible();
+  await expect(link, `target of the "Musée des Arts du Temps" link on ${url}`).toHaveAttribute(
+    'href',
+    'https://example.com/musee',
+  );
+  expect(
+    await link.getAttribute('target'),
+    `"Musée des Arts du Temps" link opens in the same tab on ${url}`,
+  ).toBeNull();
+
+  const previousText = await link.evaluate((anchor) => {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let previous: Node | null = null;
+    for (
+      let node = walker.nextNode();
+      node && (node.compareDocumentPosition(anchor) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+      node = walker.nextNode()
+    ) {
+      if (node.textContent!.trim() !== '') previous = node;
+    }
+    return previous?.textContent!.trim() ?? null;
+  });
+  expect(previousText, `label before the "Musée des Arts du Temps" link on ${url}`).toBe('En ligne');
+  await expect(main.getByText('En ligne', { exact: true }), `"En ligne" label on ${url}`).toBeVisible();
+
+  const firstFact = await main.getByRole('term').first().elementHandle();
+  const bodyHeading = await main.getByRole('heading', { level: 2, name: 'Le besoin', exact: true }).elementHandle();
+  const { after: afterFirstFact, before: beforeBody } = await readingOrderAgainst(link, firstFact, bodyHeading);
+  expect(afterFirstFact, `"Musée des Arts du Temps" link after the first fact on ${url}`).toBe(true);
+  expect(beforeBody, `"Musée des Arts du Temps" link before the body on ${url}`).toBe(true);
+});
+
+test('a project page groups the links of its front matter that share a label under that label, shown once, one link per line, in the order of the front matter, in its language', async ({
+  page,
+}) => {
+  /* The example site's horloge-astronomique declares three links in its params.links, in each
+     language: a 'Code source' link (English: 'Source code'), an 'En ligne' link (English: 'Live'),
+     then a second 'Code source' link. A group's links are those that follow its label, in reading
+     order, before the next label of the list of facts. */
+  const pages = [
+    {
+      url: '/fr/realisations/horloge-astronomique/',
+      groups: [
+        {
+          label: 'Code source',
+          links: [
+            { name: 'Régulateur de parquet', href: 'https://example.com/regulateur' },
+            { name: 'Cadran lunaire', href: 'https://example.com/cadran-lunaire' },
+          ],
+        },
+        { label: 'En ligne', links: [{ name: 'Musée des Arts du Temps', href: 'https://example.com/musee' }] },
+      ],
+    },
+    {
+      url: '/en/work/astronomical-clock/',
+      groups: [
+        {
+          label: 'Source code',
+          links: [
+            { name: 'Floor regulator', href: 'https://example.com/regulateur' },
+            { name: 'Lunar dial', href: 'https://example.com/cadran-lunaire' },
+          ],
+        },
+        { label: 'Live', links: [{ name: 'Museum of the Arts of Time', href: 'https://example.com/musee' }] },
+      ],
+    },
+  ];
+  for (const { url, groups } of pages) {
+    await page.goto(url);
+    const main = page.getByRole('main');
+    const shownGroups = await main.getByRole('term').evaluateAll((terms) =>
+      terms.map((term, index) => {
+        const next = terms[index + 1] ?? null;
+        const list = term.closest('dl') ?? term.parentElement!;
+        const links = [...list.querySelectorAll('a')].filter(
+          (anchor) =>
+            (term.compareDocumentPosition(anchor) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0 &&
+            (next === null || (next.compareDocumentPosition(anchor) & Node.DOCUMENT_POSITION_PRECEDING) !== 0),
+        );
+        return {
+          label: term.textContent!.trim(),
+          links: links.map((anchor) => ({ name: anchor.textContent!.trim(), href: anchor.getAttribute('href') })),
+        };
+      }),
+    );
+    for (const { label, links } of groups) {
+      const matching = shownGroups.filter((group) => group.label === label);
+      expect(
+        matching.length,
+        `"${label}" label shown once on ${url} (labels shown: ${shownGroups.map((group) => group.label).join(', ')})`,
+      ).toBe(1);
+      expect(matching[0].links, `links under "${label}" on ${url}`).toEqual(links);
+
+      /* One per line: each link of the group starts below the previous one. */
+      for (let index = 1; index < links.length; index++) {
+        const previous = await main.getByRole('link', { name: links[index - 1].name, exact: true }).boundingBox();
+        const current = await main.getByRole('link', { name: links[index].name, exact: true }).boundingBox();
+        expect(
+          current!.y,
+          `"${links[index].name}" on a line below "${links[index - 1].name}" on ${url}`,
+        ).toBeGreaterThanOrEqual(previous!.y + previous!.height - 1);
+      }
+    }
+  }
+});
+
+test('a project page reads the label and the url of each link without the spaces at their edges: links whose labels differ only by those spaces share one group, and each link leads to its URL without them', async ({
+  page,
+  context,
+}) => {
+  /* SITE_WITH_PROJECT_LINKS_WITH_SPACES_AT_THEIR_EDGES: pendule-vestibule declares three links
+     labelled 'En ligne', 'En ligne ' and ' En ligne', the last two of which write their url with
+     spaces at its edges. A group's links are those that follow its label, in reading order,
+     before the next label of the list of facts, as in the test of link groups above. */
+  const site = SITE_WITH_PROJECT_LINKS_WITH_SPACES_AT_THEIR_EDGES;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const url = `${site.origin}/fr/realisations/pendule-vestibule/`;
+    const response = await page.goto(url);
+    expect(response?.status(), url).toBe(200);
+    const main = page.getByRole('main');
+    const shownGroups = await main.getByRole('term').evaluateAll((terms) =>
+      terms.map((term, index) => {
+        const next = terms[index + 1] ?? null;
+        const list = term.closest('dl') ?? term.parentElement!;
+        const links = [...list.querySelectorAll('a')].filter(
+          (anchor) =>
+            (term.compareDocumentPosition(anchor) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0 &&
+            (next === null || (next.compareDocumentPosition(anchor) & Node.DOCUMENT_POSITION_PRECEDING) !== 0),
+        );
+        return {
+          label: term.textContent!.trim(),
+          links: links.map((anchor) => ({ name: anchor.textContent!.trim(), href: anchor.getAttribute('href') })),
+        };
+      }),
+    );
+    const matching = shownGroups.filter((group) => group.label === 'En ligne');
+    expect(
+      matching.length,
+      `"En ligne" label shown once on ${url} (labels shown: ${shownGroups.map((group) => group.label).join(', ')})`,
+    ).toBe(1);
+    expect(matching[0].links, `links under "En ligne" on ${url}`).toEqual([
+      { name: 'Musée de la vallée', href: 'https://example.com/musee-vallee' },
+      { name: 'Galerie du vestibule', href: 'https://example.com/galerie-vestibule' },
+      { name: 'Archives de la place', href: 'https://example.com/archives-place' },
+    ]);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('a project page shows its link groups right after its list of facts and before its stack, in reading order', async ({
+  page,
+}) => {
+  /* The example site's horloge-astronomique declares, in each language, facts (role, period,
+     duration, contract, format), two link groups ('Code source' and 'En ligne'; English: 'Source
+     code' and 'Live') and a stack. Every group, its label and each of its links, follows the value
+     of the last fact shown, in reading order, and precedes the stack line. */
+  const pages = [
+    {
+      url: '/fr/realisations/horloge-astronomique/',
+      factLabels: ['Client', 'Agence', 'Rôle', 'Période', 'Durée', 'Contrat', 'Format'],
+      groups: [
+        { label: 'Code source', links: ['Régulateur de parquet', 'Cadran lunaire'] },
+        { label: 'En ligne', links: ['Musée des Arts du Temps'] },
+      ],
+      stack: PROJECTS[0].frenchStack,
+    },
+    {
+      url: '/en/work/astronomical-clock/',
+      factLabels: ['Client', 'Agency', 'Role', 'Period', 'Duration', 'Contract', 'Format'],
+      groups: [
+        { label: 'Source code', links: ['Floor regulator', 'Lunar dial'] },
+        { label: 'Live', links: ['Museum of the Arts of Time'] },
+      ],
+      stack: PROJECTS[0].englishStack,
+    },
+  ];
+  for (const { url, factLabels, groups, stack } of pages) {
+    await page.goto(url);
+    const main = page.getByRole('main');
+    const terms = main.getByRole('term');
+    const shownLabels = (await terms.allTextContents()).map((text) => text.trim());
+    const lastFactIndex = shownLabels.findLastIndex((label) => factLabels.includes(label));
+    expect(lastFactIndex, `a fact shown on ${url} (labels shown: ${shownLabels.join(', ')})`).toBeGreaterThanOrEqual(0);
+    const lastFactLabel = shownLabels[lastFactIndex];
+    const lastFactValue = terms.nth(lastFactIndex).locator('xpath=following-sibling::*[1]');
+    await expect(lastFactValue, `value of "${lastFactLabel}" on ${url}`).toHaveRole('definition');
+    const stackText = main.getByText(stack.join(' · '), { exact: true });
+    await expect(stackText, `stack on ${url}`).toHaveCount(1);
+    const lastFact = await lastFactValue.elementHandle();
+    const stackLine = await stackText.elementHandle();
+
+    for (const { label, links } of groups) {
+      const term = terms.filter({ hasText: new RegExp(`^\\s*${label}\\s*$`) });
+      await expect(term, `"${label}" label on ${url}`).toHaveCount(1);
+      const items = [
+        { name: `"${label}" label`, locator: term },
+        ...links.map((name) => ({
+          name: `"${name}" link`,
+          locator: main.getByRole('link', { name, exact: true }),
+        })),
+      ];
+      for (const { name, locator } of items) {
+        await expect(locator, `${name} on ${url}`).toHaveCount(1);
+        const { after: afterLastFact, before: beforeStack } = await readingOrderAgainst(locator, lastFact, stackLine);
+        expect(afterLastFact, `${name} after the last fact, "${lastFactLabel}", on ${url}`).toBe(true);
+        expect(beforeStack, `${name} before the stack on ${url}`).toBe(true);
+      }
+    }
+  }
+});
+
+test('a project page whose front matter lists no links shows no link group: its facts column holds its facts and nothing else, no link and no other label', async ({
+  page,
+}) => {
+  /* Only horloge-astronomique declares params.links on the example site; montre-grande-complication,
+     regulateur-noyer and restauration-pendule declare none, in either language, and show no logo.
+     Their facts column: the labels of the list of facts, and whatever comes from its first label
+     to the stack line, in reading order. Their order among them is the subject of other tests. */
+  const pages = [
+    {
+      url: '/fr/realisations/montre-grande-complication/',
+      factLabels: ['Rôle', 'Période'],
+      stack: ['Or rose', 'Acier trempé', 'Rubis', 'Émail grand feu'],
+    },
+    {
+      url: '/en/work/montre-grande-complication/',
+      factLabels: ['Role', 'Period'],
+      stack: ['Rose gold', 'Hardened steel', 'Ruby', 'Grand feu enamel'],
+    },
+    {
+      url: '/fr/realisations/regulateur-noyer/',
+      factLabels: ['Client', 'Rôle', 'Période'],
+      stack: PROJECTS[1].frenchStack,
+    },
+    {
+      url: '/en/work/regulateur-noyer/',
+      factLabels: ['Client', 'Role', 'Period'],
+      stack: PROJECTS[1].englishStack,
+    },
+    {
+      url: '/fr/realisations/restauration-pendule/',
+      factLabels: ['Rôle', 'Période', 'Durée', 'Contrat'],
+      stack: ['Bronze doré', 'Laiton', 'Soie'],
+    },
+    {
+      url: '/en/work/restauration-pendule/',
+      factLabels: ['Role', 'Period', 'Duration', 'Contract'],
+      stack: ['Gilt bronze', 'Brass', 'Silk'],
+    },
+  ];
+  for (const { url, factLabels, stack } of pages) {
+    await page.goto(url);
+    const main = page.getByRole('main');
+    const terms = main.getByRole('term');
+    await expect(terms.first(), `list of facts on ${url}`).toBeVisible();
+    const shownLabels = (await terms.allTextContents()).map((text) => text.trim());
+    expect([...shownLabels].sort(), `labels shown on ${url}`).toEqual([...factLabels].sort());
+
+    const stackText = main.getByText(stack.join(' · '), { exact: true });
+    await expect(stackText, `stack on ${url}`).toHaveCount(1);
+    const firstLabel = await terms.first().elementHandle();
+    const stackLine = await stackText.elementHandle();
+    const linksInFactsColumn = await main
+      .getByRole('link')
+      .evaluateAll(
+        (links, [label, stackElement]) =>
+          links
+            .filter(
+              (link) =>
+                (label!.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0 &&
+                (stackElement!.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_PRECEDING) !== 0,
+            )
+            .map((link) => link.textContent!.trim()),
+        [firstLabel, stackLine] as const,
+      );
+    expect(linksInFactsColumn, `links between the first fact and the stack on ${url}`).toEqual([]);
+  }
+});
+
+/* The three keys each link of a page's params.links fills in. */
+const LINK_KEYS = ['label', 'name', 'url'];
+
+/* The word links, looked for outside hyphenated names, so that a file path Hugo prints in its own
+   errors, through a folder whose name ends in -links, does not pass for it. */
+const LINKS_OUTSIDE_HYPHENATED_NAMES = /(?<![\w-])links(?![\w-])/;
+
+test.describe('project pages whose links miss a key: build failure', () => {
+  runBuildTestsInOneProjectOnly();
+
+  test('a project page with a link that misses its label, name or url, or leaves it blank, makes the site build fail, with an error message that cites that key, the link’s position, the page and its language', () => {
+    /* tests/fixtures/links-with-missing-keys/content/work/ holds two bilingual projects, some of
+       whose links leave out one of their three keys, or fill it with an empty text or spaces only
+       (see SITE_WITH_PROJECT_LINKS_MISSING_KEYS). Rather than a page showing a link without a
+       name, an address or a group, the person building the site must get, for each such link, a
+       failure whose message, on one line, cites the key, the link's position in the page's list
+       (1 for the first), as a word, the page by its path and the page's language, looked for as a
+       word that no other word follows, whatever the rest of the wording, and does not cite, as
+       words, the two keys the link fills in. A message about a link is a line that cites the page,
+       the language and the link's position: a link that fills in all three keys gets none. Two
+       pages, both languages, all three keys, three positions, keys missing and blank, so that no
+       fixed message passes. */
+    const build = tryToBuildSite(SITE_WITH_PROJECT_LINKS_MISSING_KEYS);
+    expect(build.succeeded, 'the site build should fail').toBe(false);
+    const messagesAbout = (page: string, position: number, language: string) =>
+      errorLinesAbout(build.errors, page, new RegExp(`\\b${position}\\b`), language);
+    for (const { page, position, language, key } of [
+      { page: 'work/pendule-cartel', position: 2, language: 'fr', key: 'name' },
+      { page: 'work/pendule-cartel', position: 3, language: 'fr', key: 'url' },
+      { page: 'work/pendule-cartel', position: 1, language: 'en', key: 'label' },
+      { page: 'work/horloge-comtoise', position: 1, language: 'fr', key: 'url' },
+      { page: 'work/horloge-comtoise', position: 2, language: 'en', key: 'name' },
+      { page: 'work/horloge-comtoise', position: 3, language: 'en', key: 'label' },
+    ]) {
+      const messages = messagesAbout(page, position, language);
+      expect(
+        messages,
+        `one error message citing link ${position} of ${page} and ${language}, in:\n${build.errors}`,
+      ).toHaveLength(1);
+      expect(
+        messages[0],
+        `the error message about link ${position} of ${page} (${language}) should cite ${key}`,
+      ).toMatch(new RegExp(`\\b${key}\\b`));
+      for (const filledKey of LINK_KEYS.filter((other) => other !== key)) {
+        expect(
+          messages[0],
+          `the error message about link ${position} of ${page} (${language}) should not cite ${filledKey}, which that link fills in`,
+        ).not.toMatch(new RegExp(`\\b${filledKey}\\b`));
+      }
+    }
+    for (const { page, position, language } of [
+      { page: 'work/pendule-cartel', position: 1, language: 'fr' },
+      { page: 'work/pendule-cartel', position: 2, language: 'en' },
+      { page: 'work/pendule-cartel', position: 3, language: 'en' },
+      { page: 'work/horloge-comtoise', position: 2, language: 'fr' },
+      { page: 'work/horloge-comtoise', position: 1, language: 'en' },
+    ]) {
+      expect(
+        messagesAbout(page, position, language),
+        `no error message citing link ${position} of ${page} and ${language}, whose keys are all filled in, in:\n${build.errors}`,
+      ).toEqual([]);
+    }
+  });
+});
+
+test.describe('project pages whose links are not texts: build failure', () => {
+  runBuildTestsInOneProjectOnly();
+
+  test('a project page with a link whose label, name or url is not a text (a number, false, a list, a table) makes the site build fail, with an error message that cites that key, the link’s position, the page and its language', () => {
+    /* tests/fixtures/links-not-as-texts/content/work/ holds two bilingual projects, some of whose
+       links fill in one of their three keys with a number, false, a list or a table rather than a
+       text (see SITE_WITH_PROJECT_LINKS_NOT_AS_TEXTS). Rather than a page showing "42",
+       "[Plans Croquis]" or "map[texte:…]", or a link without an address, the person building the
+       site must get, for each such link, the same kind of failure as for a link that misses a
+       key: a message that, on one line, cites the key, the link's position in the page's list
+       (1 for the first), as a word, the page by its path and the page's language, looked for as a
+       word that no other word follows, whatever the rest of the wording, and does not cite, as
+       words, the two keys the link fills in as texts. A message about a link is a line that cites
+       the page, the language and the link's position: a link whose three keys are texts gets
+       none. Two pages, both languages, all three keys, three positions and the four kinds of
+       values, so that no fixed message passes. */
+    const build = tryToBuildSite(SITE_WITH_PROJECT_LINKS_NOT_AS_TEXTS);
+    expect(build.succeeded, 'the site build should fail').toBe(false);
+    const messagesAbout = (page: string, position: number, language: string) =>
+      errorLinesAbout(build.errors, page, new RegExp(`\\b${position}\\b`), language);
+    for (const { page, position, language, key } of [
+      { page: 'work/pendule-religieuse', position: 2, language: 'fr', key: 'name' },
+      { page: 'work/pendule-religieuse', position: 3, language: 'fr', key: 'url' },
+      { page: 'work/pendule-religieuse', position: 1, language: 'en', key: 'label' },
+      { page: 'work/horloge-lanterne', position: 1, language: 'fr', key: 'url' },
+      { page: 'work/horloge-lanterne', position: 2, language: 'fr', key: 'name' },
+      { page: 'work/horloge-lanterne', position: 2, language: 'en', key: 'label' },
+      { page: 'work/horloge-lanterne', position: 3, language: 'en', key: 'url' },
+    ]) {
+      const messages = messagesAbout(page, position, language);
+      expect(
+        messages,
+        `one error message citing link ${position} of ${page} and ${language}, in:\n${build.errors}`,
+      ).toHaveLength(1);
+      expect(
+        messages[0],
+        `the error message about link ${position} of ${page} (${language}) should cite ${key}`,
+      ).toMatch(new RegExp(`\\b${key}\\b`));
+      for (const textKey of LINK_KEYS.filter((other) => other !== key)) {
+        expect(
+          messages[0],
+          `the error message about link ${position} of ${page} (${language}) should not cite ${textKey}, which that link fills in as a text`,
+        ).not.toMatch(new RegExp(`\\b${textKey}\\b`));
+      }
+    }
+    for (const { page, position, language } of [
+      { page: 'work/pendule-religieuse', position: 1, language: 'fr' },
+      { page: 'work/pendule-religieuse', position: 2, language: 'en' },
+      { page: 'work/pendule-religieuse', position: 3, language: 'en' },
+      { page: 'work/horloge-lanterne', position: 3, language: 'fr' },
+      { page: 'work/horloge-lanterne', position: 1, language: 'en' },
+    ]) {
+      expect(
+        messagesAbout(page, position, language),
+        `no error message citing link ${position} of ${page} and ${language}, whose keys are all texts, in:\n${build.errors}`,
+      ).toEqual([]);
+    }
+  });
+});
+
+test.describe('project pages whose links are not a list of links: build failure', () => {
+  runBuildTestsInOneProjectOnly();
+
+  test('a project page whose links param is not a list of links (a text, a single table, a list of texts) makes the site build fail, with an error message that cites links, the page and its language, without a template execution error after it', () => {
+    /* tests/fixtures/misshapen-link-lists/content/work/ holds two bilingual projects, three of
+       whose four versions write their links as a single text, as a list of texts or, with single
+       brackets ([params.links]), as a single table, rather than a list of tables (see
+       SITE_WITH_PROJECT_LINKS_NOT_AS_A_LIST). Rather than a page showing broken links, or a Go
+       template execution error that buries the cause in technical jargon, the person building
+       the site must get, for each such version, a failure whose message, on one line, cites the
+       word links, the page by its path and the page's language, looked for as a word that no
+       other word follows, whatever the rest of the wording. The word links is looked for outside
+       hyphenated names, so that a file path Hugo prints in its own errors, through a folder whose
+       name ends in -links, does not pass for it. The version whose links are a list of well
+       filled-in tables gets none. Two pages, both languages and the three kinds of mistakes, so
+       that no fixed message passes. */
+    const build = tryToBuildSite(SITE_WITH_PROJECT_LINKS_NOT_AS_A_LIST);
+    expect(build.succeeded, 'the site build should fail').toBe(false);
+    const messagesAbout = (page: string, language: string) =>
+      errorLinesAbout(build.errors, page, LINKS_OUTSIDE_HYPHENATED_NAMES, language);
+    for (const { page, language } of [
+      { page: 'work/pendule-oeil-de-boeuf', language: 'fr' },
+      { page: 'work/pendule-oeil-de-boeuf', language: 'en' },
+      { page: 'work/horloge-beffroi', language: 'en' },
+    ]) {
+      expect(
+        messagesAbout(page, language),
+        `one error message citing links, ${page} and ${language}, in:\n${build.errors}`,
+      ).toHaveLength(1);
+    }
+    expect(
+      messagesAbout('work/horloge-beffroi', 'fr'),
+      `no error message citing links, work/horloge-beffroi and fr, whose links are a list of links, in:\n${build.errors}`,
+    ).toEqual([]);
+    expect(build.errors, 'no template execution error should follow the error messages').not.toMatch(
+      TEMPLATE_EXECUTION_ERROR,
+    );
+  });
+
+  test('a project page whose links param is an empty text or false makes the site build fail too, like a stack, with an error message that cites links, the page and its language, while an empty list of links is not reported', () => {
+    /* tests/fixtures/link-lists-left-blank-or-false/content/work/ holds two bilingual projects,
+       three of whose four versions write their links as an empty text, '', or as the boolean
+       false, rather than a list of tables (see SITE_WITH_PROJECT_LINKS_AS_AN_EMPTY_TEXT_AND_FALSE).
+       Go templates read both as an empty value, so the page would silently show no links. Like a
+       stack written that way, and like links written as a text, each such version must instead
+       make the build fail with a message that, on one line, cites the word links, the page by its
+       path and the page's language, looked for as a word that no other word follows, whatever the
+       rest of the wording. The word links is looked for outside hyphenated names, as in the test
+       above. The French version of horloge-gare writes links = [], an empty list, which means no
+       links: it gets none. Two pages, both languages and both values, so that no fixed message
+       passes. */
+    const build = tryToBuildSite(SITE_WITH_PROJECT_LINKS_AS_AN_EMPTY_TEXT_AND_FALSE);
+    expect(build.succeeded, 'the site build should fail').toBe(false);
+    const messagesAbout = (page: string, language: string) =>
+      errorLinesAbout(build.errors, page, LINKS_OUTSIDE_HYPHENATED_NAMES, language);
+    for (const { page, language } of [
+      { page: 'work/pendule-cartel', language: 'fr' },
+      { page: 'work/pendule-cartel', language: 'en' },
+      { page: 'work/horloge-gare', language: 'en' },
+    ]) {
+      expect(
+        messagesAbout(page, language),
+        `one error message citing links, ${page} and ${language}, in:\n${build.errors}`,
+      ).toHaveLength(1);
+    }
+    expect(
+      messagesAbout('work/horloge-gare', 'fr'),
+      `no error message citing links, work/horloge-gare and fr, whose links are an empty list, in:\n${build.errors}`,
+    ).toEqual([]);
+  });
 });
 
 test('a project page shows its body, in its language: its section headings, paragraphs, list and captures, each capture loaded with its alternative text', async ({
@@ -848,6 +1362,111 @@ test('on a desktop (1280 px), a project page without a logo, a fact or a stack s
       Math.abs(body.x - title.x),
       `at 1280 px, body level with the title’s left edge on ${url}`,
     ).toBeLessThanOrEqual(2);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('on a desktop (1280 px), a project page whose only facts are its links, without a logo, a fact or a stack, keeps its facts column: its links and their label sit to the left of its body, which no longer starts at the left edge of the content', async ({
+  page,
+  context,
+}) => {
+  /* SITE_WITH_A_PROJECT_WITH_LINKS_ONLY: carillon-mairie fills in no logo, no fact and no stack,
+     only one link, 'Plans du carillon', under the label 'Plans'; its body opens on the level-2
+     heading "Le mécanisme". Its link is something to show beside the body: the facts column stays. */
+  const site = SITE_WITH_A_PROJECT_WITH_LINKS_ONLY;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const url = `${site.origin}/fr/realisations/carillon-mairie/`;
+    const response = await page.goto(url);
+    expect(response?.status(), url).toBe(200);
+    const main = page.getByRole('main');
+    const link = main.getByRole('link', { name: 'Plans du carillon', exact: true });
+    await expect(link, `"Plans du carillon" link on ${url}`).toHaveCount(1);
+    await expect(link, `"Plans du carillon" link on ${url}`).toBeVisible();
+    await expect(link, `target of the "Plans du carillon" link on ${url}`).toHaveAttribute(
+      'href',
+      'https://example.com/plans-carillon',
+    );
+    const label = main.getByText('Plans', { exact: true });
+    await expect(label, `"Plans" label on ${url}`).toBeVisible();
+
+    const title = (await main.getByRole('heading', { level: 1 }).boundingBox())!;
+    const body = (await main.getByRole('heading', { level: 2, name: 'Le mécanisme', exact: true }).boundingBox())!;
+    const linkBox = (await link.boundingBox())!;
+    const labelBox = (await label.boundingBox())!;
+    expect
+      .soft(linkBox.x + linkBox.width, `at 1280 px, "Plans du carillon" link to the left of the body on ${url}`)
+      .toBeLessThanOrEqual(body.x + 1);
+    expect
+      .soft(labelBox.x + labelBox.width, `at 1280 px, "Plans" label to the left of the body on ${url}`)
+      .toBeLessThanOrEqual(body.x + 1);
+    expect.soft(body.x - title.x, `at 1280 px, body no longer at the title’s left edge on ${url}`).toBeGreaterThan(2);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('on a phone (390 px), a project page whose link name is a single word wider than the screen fits within the screen width, without horizontal scrolling, the link inside the screen and above the body; on a desktop (1280 px), the link stays in the facts column, to the left of the body', async ({
+  page,
+  context,
+  isMobile,
+}) => {
+  /* SITE_WITH_A_PROJECT_WITH_A_LONG_LINK_NAME: pendule-lien-long fills in a role and years, and one
+     link, labelled 'Notice', whose name is a single word, without a hyphen nor a space, much wider
+     than a phone screen; its body opens on the level-2 heading "Le mouvement". */
+  const site = SITE_WITH_A_PROJECT_WITH_A_LONG_LINK_NAME;
+  const linkName = 'Noticederemontageetdentretiendelapenduleàsonneriedesquartsdelatelier';
+  const PHONE = { width: 390, height: 844 };
+  const DESKTOP = { width: 1280, height: 900 };
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const url = `${site.origin}/fr/realisations/pendule-lien-long/`;
+
+    /* The boxes of the link and of the body's first heading, once the page and its fonts are
+       loaded at the current screen size. */
+    async function linkAndBody() {
+      const response = await page.goto(url);
+      expect(response?.status(), url).toBe(200);
+      await page.evaluate(() => document.fonts.ready);
+      const main = page.getByRole('main');
+      const link = main.getByRole('link', { name: linkName, exact: true });
+      await expect(link, `"${linkName}" link on ${url}`).toHaveCount(1);
+      await expect(link, `"${linkName}" link on ${url}`).toBeVisible();
+      await expect(link, `target of the "${linkName}" link on ${url}`).toHaveAttribute(
+        'href',
+        'https://example.com/notice-pendule',
+      );
+      const linkBox = (await link.boundingBox())!;
+      const body = (await main.getByRole('heading', { level: 2, name: 'Le mouvement', exact: true }).boundingBox())!;
+      return { link: linkBox, body };
+    }
+
+    /* On mobile projects, the device's own screen counts as a phone too. */
+    const phones = isMobile ? [page.viewportSize()!, PHONE] : [PHONE];
+    for (const viewport of phones) {
+      const { width } = viewport;
+      await page.setViewportSize(viewport);
+      const { link, body } = await linkAndBody();
+      const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+      expect.soft(pageWidth, `at ${width} px, width of the page content on ${url}`).toBeLessThanOrEqual(width);
+      expect.soft(link.x, `at ${width} px, left edge of the link on ${url}`).toBeGreaterThanOrEqual(-1);
+      expect
+        .soft(link.x + link.width, `at ${width} px, right edge of the link on ${url}`)
+        .toBeLessThanOrEqual(width + 1);
+      expect
+        .soft(link.y + link.height, `at ${width} px, link above the body on ${url}`)
+        .toBeLessThanOrEqual(body.y + 1);
+    }
+
+    await page.setViewportSize(DESKTOP);
+    const { link, body } = await linkAndBody();
+    expect
+      .soft(link.x + link.width, `at 1280 px, link in the facts column, to the left of the body on ${url}`)
+      .toBeLessThanOrEqual(body.x + 1);
   } finally {
     removeDirectory(siteDirectory);
   }
