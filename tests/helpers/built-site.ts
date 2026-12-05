@@ -2118,6 +2118,21 @@ export const SITE_WITH_A_KEY_FIGURE_SINCE_FALSE = testSite('years-counted-from-a
 export const SITE_WITH_A_KEY_FIGURE_SINCE_AN_EMPTY_TEXT = testSite('years-counted-from-a-blank-text');
 
 /* The example site declares its author's birth date written YYYY-MM-DD, 1980-03-15 (see
+   exampleSite/hugo.toml): this site gives the number 0 instead, written without quotes, which TOML
+   reads as an integer and a template as empty (see tests/fixtures/born-on-nought/hugo.toml); its
+   career start and CV pages are still the example site's. Its folder name avoids the param's name,
+   that value and the format, which the error-message assertion looks for. */
+export const SITE_WITH_A_BIRTH_DATE_GIVEN_AS_ZERO = testSite('born-on-nought');
+
+/* The example site declares its author's career start written YYYY-MM-DD, 2004-09-01 (see
+   exampleSite/hugo.toml): this site gives the boolean false instead, written without quotes, which
+   TOML reads as a boolean and a template as empty (see
+   tests/fixtures/career-started-on-a-no/hugo.toml); its birth date and CV pages are still the
+   example site's. Its folder name avoids the param's name, that value and the format, which the
+   error-message assertion looks for. */
+export const SITE_WITH_A_CAREER_START_DATE_GIVEN_AS_FALSE = testSite('career-started-on-a-no');
+
+/* The example site declares its author's birth date written YYYY-MM-DD, 1980-03-15 (see
    exampleSite/hugo.toml): this site gives a table instead, { year = 1980 }, which TOML reads as a
    table of keys and values (see tests/fixtures/born-on-a-table-of-fields/hugo.toml); its CV pages
    are still the example site's. Its folder name avoids the param's name and the format, which the

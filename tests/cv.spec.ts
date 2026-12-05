@@ -56,6 +56,8 @@ import {
   SITE_WITH_A_BIRTH_DATE_ON_A_DAY_THAT_DOES_NOT_EXIST,
   SITE_WITH_A_KEY_FIGURE_SINCE_A_DAY_THAT_DOES_NOT_EXIST,
   SITE_WITH_A_CAREER_START_DATE_NOT_WRITTEN_YEAR_MONTH_DAY,
+  SITE_WITH_A_BIRTH_DATE_GIVEN_AS_ZERO,
+  SITE_WITH_A_CAREER_START_DATE_GIVEN_AS_FALSE,
   TEMPLATE_EXECUTION_ERROR,
   type BuildAttempt,
   type BuiltSite,
@@ -2231,5 +2233,49 @@ test.describe('CV content errors: build failure', () => {
       build.errors,
       'with birthDate given as a time of day, no template execution error should follow the error message',
     ).not.toMatch(TEMPLATE_EXECUTION_ERROR);
+  });
+
+  test('a birthDate param given as 0, or a careerStartDate param given as false, makes the site build fail with the error message of a date not written YYYY-MM-DD, naming the param and the value given, without a template execution error after it', () => {
+    /* SITE_WITH_A_BIRTH_DATE_GIVEN_AS_ZERO gives params.birthDate as 0, without quotes (see
+       tests/fixtures/born-on-nought/hugo.toml), and SITE_WITH_A_CAREER_START_DATE_GIVEN_AS_FALSE
+       gives params.careerStartDate as false, without quotes (see
+       tests/fixtures/career-started-on-a-no/hugo.toml): TOML reads them as a number and a boolean,
+       which a template reads as empty, though the person building the site did write the param.
+       Rather than a CV that silently leaves out the age or the years of experience, they must get,
+       as for a birthDate given as 1980 or true, a failure whose message names, on one same line,
+       the param, the value as they wrote it, and the format expected, YYYY-MM-DD, and no Go
+       template execution error that would follow it and bury it in technical jargon. Both params,
+       so that handling only one of them does not pass. */
+    const cases = [
+      {
+        name: 'birthDate',
+        value: '0',
+        valuePattern: /(?<!\d)0(?!\d)/,
+        site: SITE_WITH_A_BIRTH_DATE_GIVEN_AS_ZERO,
+      },
+      {
+        name: 'careerStartDate',
+        value: 'false',
+        valuePattern: /\bfalse\b/,
+        site: SITE_WITH_A_CAREER_START_DATE_GIVEN_AS_FALSE,
+      },
+    ];
+    for (const { name, value, valuePattern, site } of cases) {
+      const build = tryToBuildSite(site);
+      expect(build.succeeded, `with ${name} given as ${value}, the site build should fail`).toBe(false);
+      const messages = build.errors
+        .split('\n')
+        .filter(
+          (line) => new RegExp(`\\b${name}\\b`).test(line) && valuePattern.test(line) && line.includes('YYYY-MM-DD'),
+        );
+      expect(
+        messages,
+        `with ${name} given as ${value}, error messages that name ${name}, ${value} and YYYY-MM-DD, in:\n${build.errors}`,
+      ).not.toEqual([]);
+      expect(
+        build.errors,
+        `with ${name} given as ${value}, no template execution error should follow the error message`,
+      ).not.toMatch(TEMPLATE_EXECUTION_ERROR);
+    }
   });
 });

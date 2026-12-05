@@ -1,0 +1,7 @@
+# Configuration added to exampleSite/hugo.toml by the tests of a site whose
+# career start date is the boolean false rather than a date: this file replaces
+# the site's params.careerStartDate with false, written without quotes, which
+# TOML reads as a boolean, and a template as empty.
+[params]
+  # A boolean, given by mistake in place of a year-month-day date.
+  careerStartDate = false
