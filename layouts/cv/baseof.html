@@ -17,7 +17,7 @@
     {{ if or .Params.contact site.Params.phone site.Params.email site.Params.birthDate }}<ul class="contact">
       {{- with site.Params.birthDate }}<li>{{ i18n "age" (dict "Count" (partial "whole-years-since.html" (dict "date" . "name" "birthDate"))) }}</li>{{ end }}
       {{- range .Params.contact }}<li>{{ . }}</li>{{ end }}
-      {{- with site.Params.phone }}<li><a href="tel:{{ replace . " " "" }}">{{ . }}</a></li>{{ end }}
+      {{- with site.Params.phone }}<li><a href="tel:{{ . | replaceRE `[\s\x{00A0}\x{202F}]` "" }}">{{ . }}</a></li>{{ end }}
       {{- with site.Params.email }}<li><a href="mailto:{{ . }}">{{ . }}</a></li>{{ end -}}
     </ul>{{ end }}
     {{ with .Params.profile }}<p class="profile">{{ . }}</p>{{ end }}
