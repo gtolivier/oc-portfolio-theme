@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type ElementHandle, type Locator } from '@playwright/test';
 import {
   SITE_WITH_A_PROJECT_AGENCY_LEFT_BLANK_IN_YAML,
   SITE_WITH_A_PROJECT_WITH_A_LONG_LINK_NAME,
@@ -489,6 +489,17 @@ test.describe('project pages whose logo params name no image of their page bundl
   });
 });
 
+/* The lines of a failed build's errors that cite the page by its path, the subject of the message
+   (a param, a link's position, the word links) and the page's language, looked for as a word that
+   no other word follows. */
+function errorLinesAbout(errors: string, page: string, subject: RegExp, language: string): string[] {
+  return errors
+    .split('\n')
+    .filter(
+      (line) => line.includes(page) && subject.test(line) && new RegExp(languageCodePattern(language), 'u').test(line),
+    );
+}
+
 test.describe('project pages whose facts are not texts: build failure', () => {
   runBuildTestsInOneProjectOnly();
 
@@ -504,14 +515,8 @@ test.describe('project pages whose facts are not texts: build failure', () => {
        that no fixed message passes. */
     const build = tryToBuildSite(SITE_WITH_PROJECT_FACTS_NOT_AS_TEXTS);
     expect(build.succeeded, 'the site build should fail').toBe(false);
-    const lines = build.errors.split('\n');
     const messagesAbout = (page: string, param: string, language: string) =>
-      lines.filter(
-        (line) =>
-          line.includes(page) &&
-          new RegExp(`\\b${param}\\b`).test(line) &&
-          new RegExp(languageCodePattern(language), 'u').test(line),
-      );
+      errorLinesAbout(build.errors, page, new RegExp(`\\b${param}\\b`), language);
     for (const { page, param, language, otherLanguage } of [
       { page: 'work/sonnerie-quarts', param: 'client', language: 'fr', otherLanguage: 'en' },
       { page: 'work/sonnerie-quarts', param: 'years', language: 'fr', otherLanguage: 'en' },
@@ -543,14 +548,8 @@ test.describe('project pages whose facts are not texts: build failure', () => {
        that a fix for a single value does not pass. */
     const build = tryToBuildSite(SITE_WITH_PROJECT_FACTS_READ_AS_EMPTY);
     expect(build.succeeded, 'the site build should fail').toBe(false);
-    const lines = build.errors.split('\n');
     const messagesAbout = (page: string, param: string, language: string) =>
-      lines.filter(
-        (line) =>
-          line.includes(page) &&
-          new RegExp(`\\b${param}\\b`).test(line) &&
-          new RegExp(languageCodePattern(language), 'u').test(line),
-      );
+      errorLinesAbout(build.errors, page, new RegExp(`\\b${param}\\b`), language);
     for (const { param, language, otherLanguage } of [
       { param: 'role', language: 'fr', otherLanguage: 'en' },
       { param: 'duration', language: 'fr', otherLanguage: 'en' },
@@ -685,6 +684,22 @@ test('a project page shows the stack of its front matter, in its language, after
   }
 });
 
+/* Where an element stands, in reading order, against two others: whether it comes after the
+   first and before the second. */
+async function readingOrderAgainst(
+  element: Locator,
+  earlier: ElementHandle,
+  later: ElementHandle,
+): Promise<{ after: boolean; before: boolean }> {
+  return element.evaluate(
+    (node, [first, second]) => ({
+      after: (first.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
+      before: (second.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_PRECEDING) !== 0,
+    }),
+    [earlier, later] as const,
+  );
+}
+
 test('a project page whose front matter lists links shows each of them among its facts, under the label of its group, leading to its URL in the same tab', async ({
   page,
 }) => {
@@ -725,13 +740,7 @@ test('a project page whose front matter lists links shows each of them among its
 
   const firstFact = await main.getByRole('term').first().elementHandle();
   const bodyHeading = await main.getByRole('heading', { level: 2, name: 'Le besoin', exact: true }).elementHandle();
-  const { afterFirstFact, beforeBody } = await link.evaluate(
-    (anchor, [fact, heading]) => ({
-      afterFirstFact: (fact!.compareDocumentPosition(anchor) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
-      beforeBody: (heading!.compareDocumentPosition(anchor) & Node.DOCUMENT_POSITION_PRECEDING) !== 0,
-    }),
-    [firstFact, bodyHeading] as const,
-  );
+  const { after: afterFirstFact, before: beforeBody } = await readingOrderAgainst(link, firstFact, bodyHeading);
   expect(afterFirstFact, `"Musée des Arts du Temps" link after the first fact on ${url}`).toBe(true);
   expect(beforeBody, `"Musée des Arts du Temps" link before the body on ${url}`).toBe(true);
 });
@@ -864,13 +873,7 @@ test('a project page shows its link groups right after its list of facts and bef
       ];
       for (const { name, locator } of items) {
         await expect(locator, `${name} on ${url}`).toHaveCount(1);
-        const { afterLastFact, beforeStack } = await locator.evaluate(
-          (element, [fact, stackElement]) => ({
-            afterLastFact: (fact!.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
-            beforeStack: (stackElement!.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_PRECEDING) !== 0,
-          }),
-          [lastFact, stackLine] as const,
-        );
+        const { after: afterLastFact, before: beforeStack } = await readingOrderAgainst(locator, lastFact, stackLine);
         expect(afterLastFact, `${name} after the last fact, "${lastFactLabel}", on ${url}`).toBe(true);
         expect(beforeStack, `${name} before the stack on ${url}`).toBe(true);
       }
@@ -946,6 +949,13 @@ test('a project page whose front matter lists no links shows no link group: its 
   }
 });
 
+/* The three keys each link of a page's params.links fills in. */
+const LINK_KEYS = ['label', 'name', 'url'];
+
+/* The word links, looked for outside hyphenated names, so that a file path Hugo prints in its own
+   errors, through a folder whose name ends in -links, does not pass for it. */
+const LINKS_OUTSIDE_HYPHENATED_NAMES = /(?<![\w-])links(?![\w-])/;
+
 test.describe('project pages whose links miss a key: build failure', () => {
   runBuildTestsInOneProjectOnly();
 
@@ -963,15 +973,8 @@ test.describe('project pages whose links miss a key: build failure', () => {
        fixed message passes. */
     const build = tryToBuildSite(SITE_WITH_PROJECT_LINKS_MISSING_KEYS);
     expect(build.succeeded, 'the site build should fail').toBe(false);
-    const lines = build.errors.split('\n');
     const messagesAbout = (page: string, position: number, language: string) =>
-      lines.filter(
-        (line) =>
-          line.includes(page) &&
-          new RegExp(`\\b${position}\\b`).test(line) &&
-          new RegExp(languageCodePattern(language), 'u').test(line),
-      );
-    const keys = ['label', 'name', 'url'];
+      errorLinesAbout(build.errors, page, new RegExp(`\\b${position}\\b`), language);
     for (const { page, position, language, key } of [
       { page: 'work/pendule-cartel', position: 2, language: 'fr', key: 'name' },
       { page: 'work/pendule-cartel', position: 3, language: 'fr', key: 'url' },
@@ -989,7 +992,7 @@ test.describe('project pages whose links miss a key: build failure', () => {
         messages[0],
         `the error message about link ${position} of ${page} (${language}) should cite ${key}`,
       ).toMatch(new RegExp(`\\b${key}\\b`));
-      for (const filledKey of keys.filter((other) => other !== key)) {
+      for (const filledKey of LINK_KEYS.filter((other) => other !== key)) {
         expect(
           messages[0],
           `the error message about link ${position} of ${page} (${language}) should not cite ${filledKey}, which that link fills in`,
@@ -1029,15 +1032,8 @@ test.describe('project pages whose links are not texts: build failure', () => {
        values, so that no fixed message passes. */
     const build = tryToBuildSite(SITE_WITH_PROJECT_LINKS_NOT_AS_TEXTS);
     expect(build.succeeded, 'the site build should fail').toBe(false);
-    const lines = build.errors.split('\n');
     const messagesAbout = (page: string, position: number, language: string) =>
-      lines.filter(
-        (line) =>
-          line.includes(page) &&
-          new RegExp(`\\b${position}\\b`).test(line) &&
-          new RegExp(languageCodePattern(language), 'u').test(line),
-      );
-    const keys = ['label', 'name', 'url'];
+      errorLinesAbout(build.errors, page, new RegExp(`\\b${position}\\b`), language);
     for (const { page, position, language, key } of [
       { page: 'work/pendule-religieuse', position: 2, language: 'fr', key: 'name' },
       { page: 'work/pendule-religieuse', position: 3, language: 'fr', key: 'url' },
@@ -1056,7 +1052,7 @@ test.describe('project pages whose links are not texts: build failure', () => {
         messages[0],
         `the error message about link ${position} of ${page} (${language}) should cite ${key}`,
       ).toMatch(new RegExp(`\\b${key}\\b`));
-      for (const textKey of keys.filter((other) => other !== key)) {
+      for (const textKey of LINK_KEYS.filter((other) => other !== key)) {
         expect(
           messages[0],
           `the error message about link ${position} of ${page} (${language}) should not cite ${textKey}, which that link fills in as a text`,
@@ -1082,7 +1078,7 @@ test.describe('project pages whose links are not a list of links: build failure'
   runBuildTestsInOneProjectOnly();
 
   test('a project page whose links param is not a list of links (a text, a single table, a list of texts) makes the site build fail, with an error message that cites links, the page and its language, without a template execution error after it', () => {
-    /* tests/fixtures/misshapen-references/content/work/ holds two bilingual projects, three of
+    /* tests/fixtures/misshapen-link-lists/content/work/ holds two bilingual projects, three of
        whose four versions write their links as a single text, as a list of texts or, with single
        brackets ([params.links]), as a single table, rather than a list of tables (see
        SITE_WITH_PROJECT_LINKS_NOT_AS_A_LIST). Rather than a page showing broken links, or a Go
@@ -1096,14 +1092,8 @@ test.describe('project pages whose links are not a list of links: build failure'
        that no fixed message passes. */
     const build = tryToBuildSite(SITE_WITH_PROJECT_LINKS_NOT_AS_A_LIST);
     expect(build.succeeded, 'the site build should fail').toBe(false);
-    const lines = build.errors.split('\n');
     const messagesAbout = (page: string, language: string) =>
-      lines.filter(
-        (line) =>
-          line.includes(page) &&
-          /(?<![\w-])links(?![\w-])/.test(line) &&
-          new RegExp(languageCodePattern(language), 'u').test(line),
-      );
+      errorLinesAbout(build.errors, page, LINKS_OUTSIDE_HYPHENATED_NAMES, language);
     for (const { page, language } of [
       { page: 'work/pendule-oeil-de-boeuf', language: 'fr' },
       { page: 'work/pendule-oeil-de-boeuf', language: 'en' },
@@ -1124,7 +1114,7 @@ test.describe('project pages whose links are not a list of links: build failure'
   });
 
   test('a project page whose links param is an empty text or false makes the site build fail too, like a stack, with an error message that cites links, the page and its language, while an empty list of links is not reported', () => {
-    /* tests/fixtures/references-left-blank-or-false/content/work/ holds two bilingual projects,
+    /* tests/fixtures/link-lists-left-blank-or-false/content/work/ holds two bilingual projects,
        three of whose four versions write their links as an empty text, '', or as the boolean
        false, rather than a list of tables (see SITE_WITH_PROJECT_LINKS_AS_AN_EMPTY_TEXT_AND_FALSE).
        Go templates read both as an empty value, so the page would silently show no links. Like a
@@ -1137,14 +1127,8 @@ test.describe('project pages whose links are not a list of links: build failure'
        passes. */
     const build = tryToBuildSite(SITE_WITH_PROJECT_LINKS_AS_AN_EMPTY_TEXT_AND_FALSE);
     expect(build.succeeded, 'the site build should fail').toBe(false);
-    const lines = build.errors.split('\n');
     const messagesAbout = (page: string, language: string) =>
-      lines.filter(
-        (line) =>
-          line.includes(page) &&
-          /(?<![\w-])links(?![\w-])/.test(line) &&
-          new RegExp(languageCodePattern(language), 'u').test(line),
-      );
+      errorLinesAbout(build.errors, page, LINKS_OUTSIDE_HYPHENATED_NAMES, language);
     for (const { page, language } of [
       { page: 'work/pendule-cartel', language: 'fr' },
       { page: 'work/pendule-cartel', language: 'en' },

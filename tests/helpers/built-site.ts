@@ -1607,7 +1607,7 @@ export const SITE_WITH_PROJECT_LINKS_NOT_AS_TEXTS = testSite('links-not-as-texts
 
 /* Each of the example site's projects declares its links as a list of tables ([[params.links]]):
    this site adds to its work section the bilingual projects of
-   tests/fixtures/misshapen-references/content, three of whose four versions declare links that
+   tests/fixtures/misshapen-link-lists/content, three of whose four versions declare links that
    are not a list of tables. "Pendule œil-de-bœuf de la mairie" (work/pendule-oeil-de-boeuf.md)
    writes, under [params], links = 'https://example.com/galerie-mairie', a single text; its English
    version (.en.md) writes links = a list of two addresses, a list of texts. "Horloge du beffroi"
@@ -1615,17 +1615,17 @@ export const SITE_WITH_PROJECT_LINKS_NOT_AS_TEXTS = testSite('links-not-as-texts
    version writes [params.links] once, with single brackets, a single table with a label, a name
    and a url. Neither home page features them. Its folder name avoids the word links and the
    language codes, which the error-message assertions look for. */
-export const SITE_WITH_PROJECT_LINKS_NOT_AS_A_LIST = testSite('misshapen-references');
+export const SITE_WITH_PROJECT_LINKS_NOT_AS_A_LIST = testSite('misshapen-link-lists');
 
 /* Like SITE_WITH_PROJECT_LINKS_NOT_AS_A_LIST, but the faulty versions write their links as a value
    Go templates read as empty: this site adds to its work section the bilingual projects of
-   tests/fixtures/references-left-blank-or-false/content, three of whose four versions declare
+   tests/fixtures/link-lists-left-blank-or-false/content, three of whose four versions declare
    links that are not a list of tables. "Pendule cartel du salon" (work/pendule-cartel.md) writes,
    under [params], links = '', an empty text; its English version (.en.md) writes links = false.
    "Horloge de la gare" (work/horloge-gare.md) writes links = [], an empty list, which means no
    links; its English version writes links = ''. Neither home page features them. Its folder name
    avoids the word links and the language codes, which the error-message assertions look for. */
-export const SITE_WITH_PROJECT_LINKS_AS_AN_EMPTY_TEXT_AND_FALSE = testSite('references-left-blank-or-false');
+export const SITE_WITH_PROJECT_LINKS_AS_AN_EMPTY_TEXT_AND_FALSE = testSite('link-lists-left-blank-or-false');
 
 /* The example site's home pages both declare a contact intro ([params.contact] table, intro key):
    this site replaces them with those of tests/fixtures/home-pages-without-contact-intro/content,
