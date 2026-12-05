@@ -454,7 +454,7 @@ test('the French CV page of a site whose phone number is written with the trunk 
   }
 });
 
-test('the French CV page of a site that declares no e-mail address, phone number, birth date nor career start, and no soft skills, builds and shows no empty contact item, no age, no years of experience and no soft skills heading', async ({
+test('the French CV page of a site that declares no e-mail address, phone number, website, birth date nor career start, and no soft skills, builds and shows no empty contact item, no link to a website, no age, no years of experience and no soft skills heading', async ({
   page,
   context,
 }) => {
@@ -475,10 +475,16 @@ test('the French CV page of a site that declares no e-mail address, phone number
     const main = page.getByRole('main');
     const contactList = contactListHolding(main, contactLines);
     await expect(contactList).toHaveCount(1);
-    /* Its items are the free contact lines alone: no age, no empty item for the phone or the e-mail. */
+    /* Its items are the free contact lines alone: no age, no empty item for the phone, the e-mail or the
+       website. */
     await expect(contactList.getByRole('listitem')).toHaveText(contactLines);
     /* No link that writes or calls to nowhere. */
     await expect(main.locator('a[href^="mailto:"], a[href^="tel:"]')).toHaveCount(0);
+    /* No link in the contact list, to a website or anywhere else. */
+    await expect(contactList.getByRole('link')).toHaveCount(0);
+    /* Not the example site's website (https://atelier.jean-exemple.example) either, anywhere on the CV. */
+    await expect(main.locator('a[href*="atelier.jean-exemple.example"]')).toHaveCount(0);
+    await expect(main.getByText('atelier.jean-exemple.example')).toHaveCount(0);
     /* No years of experience nor age: the hero title is followed right away by the first contact line. */
     await expect(main).toHaveText(
       new RegExp(`^\\s*Jean Exemple\\s*Horloger indépendant\\s*${literally(contactLines[0])}`),
