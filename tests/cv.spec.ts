@@ -832,6 +832,49 @@ test('the English CV page, /en/cv/, shows the English texts: its own profile and
   }
 });
 
+test('the English CV page, /en/cv/, shows the soft skills its own front matter declares, in order, under a heading of their own, after the skill groups, and none of the French CV’s soft skills nor its heading', async ({
+  page,
+}) => {
+  /* The soft skills come from the front matter of exampleSite/content/cv/_index.en.md, which is to
+     declare them in its params.softSkills list, in this order; the French ones from
+     exampleSite/content/cv/_index.fr.md, params.softSkills. The skill groups come from
+     exampleSite/content/_index.en.md, [[params.background.skills]], in the order declared there. */
+  const softSkills = ['Steadiness', 'Painstaking care', 'Attentive listening', 'Eagerness to pass on the craft'];
+  const frenchSoftSkills = ['Patience', 'Minutie', 'Sens de l’écoute', 'Goût de la transmission'];
+  const skillGroups = [
+    { title: 'Mechanics', items: ['Movement restoration', 'Gear cutting'] },
+    { title: 'Finishing', items: ['Bevelling', 'Circular graining', 'Gold leaf gilding'] },
+  ];
+  const englishProfile =
+    'Independent watch and clock repairer, trained in the Jura. For twenty years, I have restored and serviced clocks, regulators and pocket watches, at the workshop as well as in their owners’ homes.';
+  const softSkillsHeading = 'Soft skills';
+  const frenchSoftSkillsHeading = 'Savoir-être';
+  const response = await page.goto('/en/cv/');
+  expect(response?.status()).toBe(200);
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { name: softSkillsHeading, exact: true })).toBeVisible();
+  /* Together: one part of the CV holds the heading and every soft skill, apart from the skill
+     groups' titles and items, the name and the profile. */
+  const softSkillsPart = partsHolding(
+    main,
+    [softSkillsHeading, ...softSkills],
+    [...skillGroups.flatMap((group) => [group.title, ...group.items]), englishProfile, 'Jean Exemple'],
+  );
+  await expect(softSkillsPart.first()).toBeVisible();
+  for (const softSkill of softSkills) {
+    await expect(softSkillsPart.first().getByText(softSkill, { exact: true }), softSkill).toBeVisible();
+  }
+  /* In order: the skill groups, then the heading, then the soft skills in the order declared. */
+  const lastSkillGroup = skillGroups[skillGroups.length - 1];
+  await expect(main).toHaveText(
+    inOrder([lastSkillGroup.title, ...lastSkillGroup.items, softSkillsHeading, ...softSkills]),
+  );
+  /* None of the French CV's soft skills, nor its heading. */
+  for (const text of [frenchSoftSkillsHeading, ...frenchSoftSkills]) {
+    await expect(main.getByText(text, { exact: true }), text).toHaveCount(0);
+  }
+});
+
 test('the French and English CV pages each have a condensed version, at /fr/cv/condensed.html and /en/cv/condensed.html, with the same name, hero title, profile, contact lines, education and skills as the complete CV of its language, and each mission’s title, role, years and stack', async ({
   page,
   context,
