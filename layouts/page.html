@@ -49,15 +49,12 @@
   {{- /* errorf does not stop the template: a links param that is not a list of tables leaves the list empty, so that no template execution error buries the message. */}}
   {{- $allLinks := slice }}
   {{- with .Params.links }}
-  {{- if not (reflect.IsSlice .) }}{{ errorf "work: the links param of the page %s must be a list of links, each a [[params.links]] table (language: %s)" $.Path $.Language.Lang }}
-  {{- else }}
-  {{- $allLinks = . }}
-  {{- range . }}{{ if not (reflect.IsMap .) }}{{ $allLinks = slice }}{{ end }}{{ end }}
-  {{- if and . (not $allLinks) }}{{ errorf "work: the links param of the page %s must be a list of links, each a [[params.links]] table (language: %s)" $.Path $.Language.Lang }}{{ end }}
-  {{- end }}
+  {{- $isListOfLinks := reflect.IsSlice . }}
+  {{- if $isListOfLinks }}{{ range . }}{{ if not (reflect.IsMap .) }}{{ $isListOfLinks = false }}{{ end }}{{ end }}{{ end }}
+  {{- if $isListOfLinks }}{{ $allLinks = . }}
+  {{- else }}{{ errorf "work: the links param of the page %s must be a list of links, each a [[params.links]] table (language: %s)" $.Path $.Language.Lang }}{{ end }}
   {{- end }}
   {{- range $position, $link := $allLinks }}
-  {{- if not (reflect.IsMap $link) }}{{ continue }}{{ end }}
   {{- range $key := slice "label" "name" "url" }}
   {{- $value := index $link $key }}
   {{- $problem := partial "text-problem.html" $value }}
