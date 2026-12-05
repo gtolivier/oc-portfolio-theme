@@ -48,6 +48,7 @@
   {{- end }}
   {{- /* errorf does not stop the template: a links param that is not a list of tables leaves the list empty, so that no template execution error buries the message. */}}
   {{- $allLinks := slice }}
+  {{- if partial "is-blank-param.html" (dict "params" .Params "key" "links") }}{{ errorf "work: the links param of the page %s must be a list of links, each a [[params.links]] table (language: %s)" $.Path $.Language.Lang }}{{ end }}
   {{- with .Params.links }}
   {{- $isListOfLinks := reflect.IsSlice . }}
   {{- if $isListOfLinks }}{{ range . }}{{ if not (reflect.IsMap .) }}{{ $isListOfLinks = false }}{{ end }}{{ end }}{{ end }}
