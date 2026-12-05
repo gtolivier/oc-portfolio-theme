@@ -50,7 +50,8 @@
   {{- range $position, $link := $allLinks }}
   {{- range $key := slice "label" "name" "url" }}
   {{- $value := index $link $key }}
-  {{- if or (not $value) (eq (strings.TrimSpace (printf "%v" $value)) "") }}{{ errorf "work: link %d of the page %s must fill in its %s (language: %s)" (add $position 1) $.Path $key $.Language.Lang }}{{ end }}
+  {{- if and (ne $value nil) (eq (partial "text-problem.html" $value) "not-text") }}{{ errorf "work: the %s of link %d of the page %s must be a text (language: %s)" $key (add $position 1) $.Path $.Language.Lang }}
+  {{- else if or (not $value) (eq (strings.TrimSpace (printf "%v" $value)) "") }}{{ errorf "work: link %d of the page %s must fill in its %s (language: %s)" (add $position 1) $.Path $key $.Language.Lang }}{{ end }}
   {{- end }}
   {{- end }}
   <div class="work-page">
