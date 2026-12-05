@@ -11,6 +11,7 @@ import {
   SITE_WITH_PROJECT_FACTS_READ_AS_EMPTY,
   SITE_WITH_PROJECT_LINKS_MISSING_KEYS,
   SITE_WITH_PROJECT_LINKS_NOT_AS_TEXTS,
+  SITE_WITH_PROJECT_LINKS_NOT_AS_A_LIST,
   SITE_WITH_A_SUBSECTION_OF_AN_UNWRITTEN_WORK_LIST,
   SITE_WITH_PROJECTS_IN_A_SUBSECTION,
   SITE_WITH_PROJECTS_IN_THE_CONFIGURED_SECTION,
@@ -1073,6 +1074,52 @@ test.describe('project pages whose links are not texts: build failure', () => {
         `no error message citing link ${position} of ${page} and ${language}, whose keys are all texts, in:\n${build.errors}`,
       ).toEqual([]);
     }
+  });
+});
+
+test.describe('project pages whose links are not a list of links: build failure', () => {
+  runBuildTestsInOneProjectOnly();
+
+  test('a project page whose links param is not a list of links (a text, a single table, a list of texts) makes the site build fail, with an error message that cites links, the page and its language, without a template execution error after it', () => {
+    /* tests/fixtures/misshapen-references/content/work/ holds two bilingual projects, three of
+       whose four versions write their links as a single text, as a list of texts or, with single
+       brackets ([params.links]), as a single table, rather than a list of tables (see
+       SITE_WITH_PROJECT_LINKS_NOT_AS_A_LIST). Rather than a page showing broken links, or a Go
+       template execution error that buries the cause in technical jargon, the person building
+       the site must get, for each such version, a failure whose message, on one line, cites the
+       word links, the page by its path and the page's language, looked for as a word that no
+       other word follows, whatever the rest of the wording. The word links is looked for outside
+       hyphenated names, so that a file path Hugo prints in its own errors, through a folder whose
+       name ends in -links, does not pass for it. The version whose links are a list of well
+       filled-in tables gets none. Two pages, both languages and the three kinds of mistakes, so
+       that no fixed message passes. */
+    const build = tryToBuildSite(SITE_WITH_PROJECT_LINKS_NOT_AS_A_LIST);
+    expect(build.succeeded, 'the site build should fail').toBe(false);
+    const lines = build.errors.split('\n');
+    const messagesAbout = (page: string, language: string) =>
+      lines.filter(
+        (line) =>
+          line.includes(page) &&
+          /(?<![\w-])links(?![\w-])/.test(line) &&
+          new RegExp(languageCodePattern(language), 'u').test(line),
+      );
+    for (const { page, language } of [
+      { page: 'work/pendule-oeil-de-boeuf', language: 'fr' },
+      { page: 'work/pendule-oeil-de-boeuf', language: 'en' },
+      { page: 'work/horloge-beffroi', language: 'en' },
+    ]) {
+      expect(
+        messagesAbout(page, language),
+        `one error message citing links, ${page} and ${language}, in:\n${build.errors}`,
+      ).toHaveLength(1);
+    }
+    expect(
+      messagesAbout('work/horloge-beffroi', 'fr'),
+      `no error message citing links, work/horloge-beffroi and fr, whose links are a list of links, in:\n${build.errors}`,
+    ).toEqual([]);
+    expect(build.errors, 'no template execution error should follow the error messages').not.toMatch(
+      TEMPLATE_EXECUTION_ERROR,
+    );
   });
 });
 
