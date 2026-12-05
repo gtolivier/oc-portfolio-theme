@@ -1219,6 +1219,46 @@ test('built on the anniversary of the author’s career start, the French and En
   }
 });
 
+test('the English CV page and the French and English condensed CVs show the site’s website in their contact list, without its scheme, as a link that opens it, right after the e-mail address, as the French CV page does', async ({
+  page,
+  context,
+}) => {
+  /* The website comes from params.website in exampleSite/hugo.toml, a fictional address; the e-mail
+     address from params.email there; the free contact lines from params.contact in
+     exampleSite/content/cv/_index.<lang>.md, which do not hold the website. SITE_WITH_A_CONDENSED_CV
+     gives each CV page a condensed version too. */
+  const website = 'https://atelier.jean-exemple.example';
+  const shownWebsite = 'atelier.jean-exemple.example';
+  const email = 'jean@example.org';
+  const versions = [
+    { address: '/en/cv/', contactLines: ['Exempleville-sur-Doubs (Jura, France)'] },
+    { address: '/fr/cv/condensed.html', contactLines: ['Exempleville-sur-Doubs (Jura)'] },
+    { address: '/en/cv/condensed.html', contactLines: ['Exempleville-sur-Doubs (Jura, France)'] },
+  ];
+  const site = SITE_WITH_A_CONDENSED_CV;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    for (const version of versions) {
+      const response = await page.goto(`${site.origin}${version.address}`);
+      expect(response?.status(), version.address).toBe(200);
+      const contactList = contactListHolding(page.locator('body'), version.contactLines);
+      await expect(contactList, version.address).toHaveCount(1);
+      /* A link that opens the website, the address without its scheme as its text, shown once. */
+      const websiteLink = contactList.getByRole('link', { name: shownWebsite, exact: true });
+      await expect(websiteLink, version.address).toBeVisible();
+      await expect(websiteLink, version.address).toHaveAttribute('href', website);
+      await expect(contactList.getByText(shownWebsite, { exact: true }), version.address).toHaveCount(1);
+      /* Right after the e-mail address. */
+      await expect(contactList, version.address).toHaveText(
+        new RegExp(`${literally(email)}\\s*${literally(shownWebsite)}`),
+      );
+    }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
 test('the condensed CV of a CV page that declares no condensed highlights shows none of the highlights of the mission it cites, though it shows that mission', async ({
   page,
   context,
