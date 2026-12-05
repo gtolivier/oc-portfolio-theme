@@ -20,6 +20,7 @@ import {
   SITE_WITH_EDUCATION_AS_A_LIST_OF_TABLES,
   SITE_WITH_A_BACKGROUND_INTRO_AS_A_TEXT,
   SITE_WITH_A_BACKGROUND_INTRO_AS_A_LIST_OF_TABLES,
+  SITE_WITH_BACKGROUND_PARAGRAPHS_AS_A_TEXT,
   SITE_WITH_BACKGROUND_PARTS_AS_EMPTY_VALUES,
   SITE_WITH_SKILL_GROUP_ITEMS_AS_EMPTY_VALUES,
   SITE_WITH_AN_ENGLISH_HOME_WITH_BACKGROUND_PARTS_NOT_AS_LISTS,
@@ -2186,6 +2187,30 @@ test.describe('background content errors: build failure', () => {
       /\bbackground:.*\bintro\b.*\btexts?\b/,
     );
     expect(build.errors, 'no template execution error should follow the error message').not.toMatch(
+      TEMPLATE_EXECUTION_ERROR,
+    );
+  });
+
+  test('a home page whose paragraphs are written as a text rather than a list makes the site build fail, with an error message that says the paragraphs must be a list and names the home page’s language, for a French home page and an English one, without a template execution error after it', () => {
+    /* tests/fixtures/story-as-text/content writes the paragraphs of its French and its English
+       home pages each as a single text rather than a list: ranging over a text in a Go template may
+       raise an execution error, or none, and the section would show anything but the paragraphs.
+       Rather than that, the person building the site must get, for each home page, an error
+       message that says, on its own line, that the paragraphs must be a list and names that home
+       page's language by its code, as the intro's and the education's messages do, whatever the
+       rest of the wording, and no Go template execution error that would follow it and bury it in
+       technical jargon. A French home page and an English one, so that a language written in the
+       template does not pass. */
+    const build = tryToBuildSite(SITE_WITH_BACKGROUND_PARAGRAPHS_AS_A_TEXT);
+    expect(build.succeeded, 'the site build should fail').toBe(false);
+    const messages = backgroundMessages(build.errors).filter((line) => /\bparagraphs\b.*\blist\b/.test(line));
+    for (const language of ['fr', 'en']) {
+      expect(
+        messages.filter((line) => new RegExp(languageCodePattern(language), 'u').test(line)),
+        `an error message saying the paragraphs must be a list that names the home page's language, ${language}, in:\n${build.errors}`,
+      ).toHaveLength(1);
+    }
+    expect(build.errors, 'no template execution error should follow the error messages').not.toMatch(
       TEMPLATE_EXECUTION_ERROR,
     );
   });

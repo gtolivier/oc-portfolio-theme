@@ -914,6 +914,14 @@ export const SITE_WITH_A_BACKGROUND_INTRO_AS_A_TEXT = testSite('preamble-as-text
    error-message assertion looks for. */
 export const SITE_WITH_A_BACKGROUND_INTRO_AS_A_LIST_OF_TABLES = testSite('preamble-tables');
 
+/* The example site's home pages write their background as parts other than paragraphs: this site
+   replaces both its French and its English home pages with those of
+   tests/fixtures/story-as-text/content, without a hero, clients nor projects, whose background
+   declares a fictional gilder's paragraphs as a single text, in each page's language, rather than
+   a list. Its folder name avoids the words background, paragraphs and list and the language
+   codes, which the error-message assertions look for. */
+export const SITE_WITH_BACKGROUND_PARAGRAPHS_AS_A_TEXT = testSite('story-as-text');
+
 /* The example site's French home page declares every part of its background as a list: this site
    replaces that home page with the one of tests/fixtures/blank-background-values/content, without
    a hero, clients nor projects, whose [params.background], a fictional basket weaver's, writes
