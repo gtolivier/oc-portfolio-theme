@@ -28,6 +28,7 @@ import {
   SITE_WITH_SKILL_GROUP_ITEMS_AS_EMPTY_VALUES,
   SITE_WITH_AN_ENGLISH_HOME_WITH_BACKGROUND_PARTS_NOT_AS_LISTS,
   SITE_WITH_A_KEY_FIGURE_SINCE_A_DATE_BUILT_ON_ITS_ANNIVERSARY,
+  SITE_WITH_A_KEY_FIGURE_SINCE_A_DATE_BUILT_THE_DAY_BEFORE_ITS_ANNIVERSARY,
   TEMPLATE_EXECUTION_ERROR,
   type BuiltSite,
   buildSite,
@@ -1999,6 +2000,27 @@ test.describe('home page of another site, with a key figure counted since a date
       const section = backgroundSection(page);
       await expect(section).toBeVisible();
       await expectKeyFigures(section, [{ value: '18', label: 'Ans au tour' }]);
+    } finally {
+      removeDirectory(siteDirectory);
+    }
+  });
+
+  test('without JavaScript, on a French home page built the day before the anniversary of a key figure’s since date, the section "Parcours" shows that key figure as the full years elapsed since that date, next to its label', async ({
+    page,
+    context,
+  }) => {
+    /* The same home page as SITE_WITH_A_KEY_FIGURE_SINCE_A_DATE_BUILT_ON_ITS_ANNIVERSARY's, whose
+       single key figure has since = '2009-01-01', no value, and the label "Ans au tour", built on
+       2026-12-31, the day before its 18th anniversary, so that a count that rounds the nearly 18
+       years elapsed, rather than keeping only the full years, cannot pass. */
+    const site = SITE_WITH_A_KEY_FIGURE_SINCE_A_DATE_BUILT_THE_DAY_BEFORE_ITS_ANNIVERSARY;
+    const siteDirectory = buildSite(site);
+    try {
+      await serveSite(context, site, siteDirectory);
+      await page.goto(`${site.origin}/fr/`);
+      const section = backgroundSection(page);
+      await expect(section).toBeVisible();
+      await expectKeyFigures(section, [{ value: '17', label: 'Ans au tour' }]);
     } finally {
       removeDirectory(siteDirectory);
     }

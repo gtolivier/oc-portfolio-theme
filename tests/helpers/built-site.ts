@@ -1986,6 +1986,14 @@ export const SITE_WITH_A_KEY_FIGURE_SINCE_A_DATE_BUILT_ON_ITS_ANNIVERSARY = test
   clock: '2027-01-01T12:00:00+01:00',
 });
 
+/* SITE_WITH_A_KEY_FIGURE_SINCE_A_DATE_BUILT_ON_ITS_ANNIVERSARY, built the day before the 18th
+   anniversary of its key figure's since date (2009-01-01), at noon, far enough from midnight that no
+   time zone moves it to another day: only 17 full years have elapsed since that date. */
+export const SITE_WITH_A_KEY_FIGURE_SINCE_A_DATE_BUILT_THE_DAY_BEFORE_ITS_ANNIVERSARY = testSite(
+  'key-figure-since-a-date',
+  { clock: '2026-12-31T12:00:00+01:00' },
+);
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */
