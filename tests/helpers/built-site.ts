@@ -852,12 +852,18 @@ export const SITE_WITH_A_BACKGROUND_WITHOUT_SKILLS = testSite('background-withou
    theme displays. */
 export const SITE_WITH_AN_EMPTY_BACKGROUND = testSite('empty-background');
 
+/* The example site's French home page declares every part of its background: this site replaces
+   that home page with the one of tests/fixtures/education-only-background/content, without a
+   hero, clients nor projects, whose [params.background] declares only a fictional upholsterer's
+   two education entries; no key figures, intro lines, paragraphs nor skill groups. The CV alone
+   shows education entries: the home page has nothing of its background to display. */
+export const SITE_WITH_AN_EDUCATION_ONLY_BACKGROUND = testSite('education-only-background');
+
 /* The example site's French home page declares a background made of short words: this site
    replaces that home page with the one of tests/fixtures/long-background-words/content, without
-   a hero, clients nor projects, whose [params.background] declares only a single education entry,
-   holding a school's name, and a single skill group, "Adresses", whose single item is a web
-   address; the name and the address are each a single word, without a hyphen nor a space, wider
-   than a phone. */
+   a hero, clients nor projects, whose [params.background] declares only a single skill group,
+   "Adresses", whose single item is a web address, a single word, without a hyphen nor a space,
+   wider than a phone, and a single education entry, which only the CV shows. */
 export const SITE_WITH_LONG_BACKGROUND_WORDS = testSite('long-background-words');
 
 /* The example site's French home page declares a background made of short words: this site
