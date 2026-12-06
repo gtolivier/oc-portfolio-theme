@@ -1,6 +1,7 @@
 import { test, expect, type Locator } from '@playwright/test';
 import {
   SITE_WITH_A_FORFAIT_BLOCK_ON_THE_CV,
+  SITE_WITH_A_MISSION_INTRO_ON_THE_CV,
   SITE_WITH_FORFAIT_CLIENTS_AGAINST_THE_SECTION_ORDER,
   SITE_WITH_CV_EXPERIENCES_AGAINST_THE_SECTION_ORDER,
   SITE_WITH_ANOTHER_HERO,
@@ -787,6 +788,44 @@ test('the French CV page, /fr/cv/, shows the highlights of a mission it cites by
   }
   /* In order: each highlight comes after the one declared before it. */
   await expect(missionPart.first()).toHaveText(inOrder(highlights));
+});
+
+test('a French CV page that gives a mission it cites by its page an intro shows that intro within that mission, after the mission’s stack and before its highlights', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/cv-with-a-mission-intro/content/cv/_index.md (see
+     SITE_WITH_A_MISSION_INTRO_ON_THE_CV) gives its entry page = 'work/horloge-astronomique' an intro,
+     written in the CV page itself; the mission's title, params.stack and params.cv.highlights come
+     from exampleSite/content/work/horloge-astronomique/index.fr.md. */
+  const intro =
+    'Mission de deux ans au musée, au sein de l’équipe de Balancier & Associés : une horloge murale unique, conçue, taillée et réglée à l’atelier, puis installée dans la grande salle.';
+  const missionTitle = 'Horloge astronomique de l’atelier';
+  const stack = ['Laiton', 'Acier', 'Verre'];
+  const highlights = [
+    'Conçu le train d’engrenages qui corrige chaque jour l’équation du temps.',
+    'Taillé à la main la came en acier trempé et le rouage de lunaison.',
+    'Gravé le disque de verre qui marque le lever du soleil à la latitude de l’atelier.',
+    'Formé l’équipe du musée au remontage et au réglage hebdomadaires de l’horloge.',
+  ];
+  const forfaitTitle = 'Restaurations au forfait pour des particuliers';
+  const site = SITE_WITH_A_MISSION_INTRO_ON_THE_CV;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/`);
+    expect(response?.status()).toBe(200);
+    const main = page.getByRole('main');
+    /* Within that mission: one part of the CV holds the mission's title and its intro, apart from the
+       forfait block, the name and the profile. */
+    const missionPart = partsHolding(main, [missionTitle, intro], [forfaitTitle, FRENCH_PROFILE, 'Jean Exemple']);
+    await expect(missionPart.first()).toBeVisible();
+    await expect(missionPart.first().getByText(intro, { exact: true })).toBeVisible();
+    /* After the mission's stack and before its highlights. */
+    await expect(missionPart.first()).toHaveText(inOrder([missionTitle, ...stack, intro, ...highlights]));
+  } finally {
+    removeDirectory(siteDirectory);
+  }
 });
 
 test('the French CV page, /fr/cv/, shows a forfait block with the title, years and intro it declares for it, together, apart from the mission it cites by its page', async ({

@@ -1792,6 +1792,12 @@ export const SITE_WITH_LISTS_IN_QUOTES_ON_THE_INK = testSite('lists-in-quotes-on
    which that CV no longer cites, is replaced with a copy that declares [params.cv] exclude = true. */
 export const SITE_WITH_A_FORFAIT_BLOCK_ON_THE_CV = testSite('cv-with-forfait');
 
+/* The example site's French CV cites its mission, 'work/horloge-astronomique', by its page alone:
+   this site replaces that CV with the one of tests/fixtures/cv-with-a-mission-intro/content, the
+   example site's with an intro next to that page reference, a paragraph of context the CV page
+   writes itself for that mission. */
+export const SITE_WITH_A_MISSION_INTRO_ON_THE_CV = testSite('cv-with-a-mission-intro');
+
 /* To tell the order of a forfait block's clients from the work section's order, this site adds two
    French engagements to the work section, "Cartel en vernis Martin" (work/cartel-vernis, weight 1)
    and "Pendule de voyage à répétition" (work/pendule-de-voyage, weight 2), which the section lists
