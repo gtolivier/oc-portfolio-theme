@@ -17,9 +17,10 @@ if (!siteArgument) {
 const site = path.resolve(siteArgument);
 const origin = 'http://cv.invalid';
 const outputDirectory = path.join(site, 'cv');
+const MAX_COMPLETE_CV_PAGES = 2;
 const cvs: { page: string; file: string; maxPages?: number }[] = [
-  { page: '/fr/cv/', file: 'cv-fr.pdf', maxPages: 2 },
-  { page: '/en/cv/', file: 'cv-en.pdf', maxPages: 2 },
+  { page: '/fr/cv/', file: 'cv-fr.pdf', maxPages: MAX_COMPLETE_CV_PAGES },
+  { page: '/en/cv/', file: 'cv-en.pdf', maxPages: MAX_COMPLETE_CV_PAGES },
   { page: '/fr/cv/condensed.html', file: 'cv-fr-condensed.pdf' },
   { page: '/en/cv/condensed.html', file: 'cv-en-condensed.pdf' },
 ];
@@ -34,7 +35,7 @@ try {
       if (!builtFileAt(page)) continue;
       const pdf = await printCv(browser, page);
       writeFileSync(path.join(outputDirectory, file), pdf);
-      const pageCount = pdf.toString('latin1').match(/\/Type\s*\/Page(?![a-zA-Z])/g)?.length ?? 0;
+      const pageCount = countPdfPages(pdf);
       if (maxPages !== undefined && pageCount > maxPages) {
         console.error(`${file} is printed on ${pageCount} pages, more than the ${maxPages} allowed`);
         process.exitCode = 1;
@@ -78,6 +79,12 @@ async function printCv(browser: Browser, cvPage: string): Promise<Buffer> {
   const pdf = await page.pdf({ preferCSSPageSize: true });
   await context.close();
   return pdf;
+}
+
+// The number of pages of a PDF, read from its page objects (`/Type /Page`, not the
+// `/Type /Pages` tree nodes) rather than through a PDF library: the script adds no dependency.
+function countPdfPages(pdf: Buffer): number {
+  return pdf.toString('latin1').match(/\/Type\s*\/Page(?![a-zA-Z])/g)?.length ?? 0;
 }
 
 // The file of the built site that a request for <pathname> gets, as a web
