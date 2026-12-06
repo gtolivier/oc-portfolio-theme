@@ -46,7 +46,7 @@ main > * {
 
 h1 {
   font-family: var(--font-mono);
-  font-size: 1.9em;
+  font-size: 1.5em;
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.02em;
@@ -84,7 +84,7 @@ h1 {
 .contact {
   display: flex;
   flex-wrap: wrap;
-  column-gap: 1.4em;
+  column-gap: 0.5em;
   margin-top: 0.6em;
   padding: 0;
   list-style: none;
@@ -109,6 +109,14 @@ h1 {
 
 .contact .coordinate {
   order: 2;
+}
+
+/* Within each line, a decorative dot follows every item but the line's last,
+   as between the items of a stack, so that a line wrapped on a narrow screen
+   never starts with a dot. */
+.contact > li:not(.coordinate):has(+ li:not(.coordinate))::after,
+.contact > .coordinate:has(+ .coordinate)::after {
+  content: '\a0·' / '';
 }
 
 /* The phone, e-mail and website links read like the other contact lines:
@@ -215,7 +223,7 @@ h1 {
 
 /* A forfait block's clients, set off from its intro by a rule in the accent. */
 .client {
-  margin-top: 0.8em;
+  margin-top: 0.6em;
   padding-left: 0.9em;
   border-left: 2px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
 }
@@ -336,6 +344,12 @@ h1 {
   margin-top: var(--cv-part-gap);
 }
 
+/* The skill groups, one under the other, keep closer together than the
+   parts the rules separate. */
+.skills + .skills {
+  margin-top: 0.8em;
+}
+
 .skills > h3 {
   margin: 0 0 0.5em;
   font-family: var(--font-mono);
@@ -346,6 +360,7 @@ h1 {
 }
 
 .skills > ul {
+  gap: 0.1em;
   margin: 0;
   font-size: 0.9em;
 }
@@ -402,10 +417,21 @@ h1 {
     font-size: 10.5pt;
   }
 
-  /* The condensed CV shows each skill group on one line: its title in a
-     column of its own, then its items side by side, a decorative dot after
-     each but the last, so that a line wrapped never starts with a dot,
-     instead of the ">" marker. */
+  /* The condensed CV, held to one page, sets its lines and the gaps around
+     its rules closer. */
+  .condensed {
+    --cv-part-gap: 0.9em;
+    line-height: 1.4;
+  }
+
+  .condensed .clients > .client {
+    margin-top: 0.15em;
+  }
+
+  /* The condensed CV shows each skill group on one line: its title, then its
+     items side by side right after it, a decorative dot after each but the
+     last, so that a line wrapped never starts with a dot, instead of the ">"
+     marker. */
   .condensed .skills {
     display: flex;
     align-items: baseline;
@@ -425,7 +451,7 @@ h1 {
   }
 
   .condensed .skills > h3 {
-    flex: 0 0 13em;
+    flex: none;
     margin: 0;
   }
 
