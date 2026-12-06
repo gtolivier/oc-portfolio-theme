@@ -1850,6 +1850,16 @@ export const SITE_WITH_A_LONG_CV = testSite('long-cv');
    clients, 'work/restauration-pendule' and 'work/regulateur-noyer'. */
 export const SITE_WITH_A_MISSION_WITHOUT_HIGHLIGHTS_ON_THE_CV = testSite('cv-with-a-mission-without-highlights');
 
+/* The example site's education entries take a line each: this site replaces the French home page,
+   whose education the CV shows, with the one of tests/fixtures/cv-with-long-education/content, whose
+   ten education entries take four to seven printed lines each, so that the education runs across
+   the end of the first printed page of the CV: in the complete CV, the fourth entry comes to the
+   bottom of that page; in the condensed one, the fifth, the longest. It replaces the French CV with
+   one that asks for the condensed version too, at /fr/cv/condensed.html, with two highlights per
+   mission, and otherwise cites what the example site's French CV does. The English pages are the
+   example site's. */
+export const SITE_WITH_A_LONG_EDUCATION_ON_THE_CV = testSite('cv-with-long-education');
+
 /* The example site's CV pages declare no [params.condensed]: this site replaces the French CV with the
    one of tests/fixtures/condensed-cv-with-two-highlights/content, which asks for the theme's
    `condensed` output format itself (outputs = ['html', 'condensed']), so that it also gets a condensed

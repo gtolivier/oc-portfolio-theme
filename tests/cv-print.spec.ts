@@ -2,6 +2,7 @@ import { test, expect, type Locator, type Page } from '@playwright/test';
 import {
   SITE_WITH_A_CONDENSED_CV,
   SITE_WITH_A_LONG_CV,
+  SITE_WITH_A_LONG_EDUCATION_ON_THE_CV,
   SITE_WITH_A_MISSION_WITHOUT_HIGHLIGHTS_ON_THE_CV,
   buildSite,
   removeDirectory,
@@ -124,6 +125,41 @@ test.describe('printed CV', () => {
              holds it all. */
           if (!pageTexts.some((pageText) => pageText.includes(comparable(block)))) {
             splitAcrossPages.push(`${address}: "${block}"`);
+          }
+        }
+      }
+      expect(splitAcrossPages).toEqual([]);
+    } finally {
+      removeDirectory(siteDirectory);
+    }
+  });
+
+  test('the printed CV never splits an education entry across two pages, complete or condensed', async ({
+    page,
+    context,
+  }) => {
+    /* tests/fixtures/cv-with-long-education (see SITE_WITH_A_LONG_EDUCATION_ON_THE_CV) gives the
+       French CV, complete and condensed, ten education entries of four to seven printed lines each,
+       which run across the end of the first printed page: in the complete CV, the fourth entry
+       comes to the bottom of that page; in the condensed one, the fifth. */
+    const addresses = ['/fr/cv/', '/fr/cv/condensed.html'];
+    const site = SITE_WITH_A_LONG_EDUCATION_ON_THE_CV;
+    const siteDirectory = buildSite(site);
+    try {
+      await serveSite(context, site, siteDirectory);
+      const splitAcrossPages: string[] = [];
+      for (const address of addresses) {
+        const response = await page.goto(`${site.origin}${address}`);
+        expect(response?.status(), address).toBe(200);
+        const entries = await educationEntries(page.getByRole('main'));
+        expect(entries.length, `${address}: education entries`).toBe(10);
+        const printedPages = await printAsTheCvPdfs(page);
+        expect(printedPages.length, `${address}: printed pages`).toBeGreaterThan(1);
+        const pageTexts = printedPages.map(({ text }) => comparable(text));
+        for (const entry of entries) {
+          /* Whole on one page: some page holds the entry's text from its start to its end. */
+          if (!pageTexts.some((pageText) => pageText.includes(comparable(entry)))) {
+            splitAcrossPages.push(`${address}: "${entry}"`);
           }
         }
       }
@@ -336,6 +372,17 @@ async function headingsWithTheirFirstBlock(main: Locator): Promise<{ heading: st
     });
   }
   return experiences;
+}
+
+/* The education entries of the CV, each as the text it shows: the items of the list that follows
+   the experiences (articles) in the CV's main region, unlike the contact list before them and the
+   skill lists, which each sit in a group under its title. */
+async function educationEntries(main: Locator): Promise<string[]> {
+  const entries: string[] = [];
+  for (const entry of await main.locator('xpath=./ul[preceding-sibling::article]/li').all()) {
+    entries.push(shownText(await entry.textContent()));
+  }
+  return entries;
 }
 
 function shownText(text: string | null): string {
