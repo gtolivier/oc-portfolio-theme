@@ -2469,6 +2469,16 @@ export const SITE_WITH_CONDENSED_CVS_DECLARING_LANGUAGES = testSite('condensed-c
    /fr/cv/condensed.html and /en/cv/condensed.html. */
 export const SITE_WITH_CVS_DECLARING_NO_LANGUAGES = testSite('cv-with-empty-languages');
 
+/* The example site's French CV declares no languages, and its French home page declares education
+   entries: this site does the reverse. It replaces the French home page with the one of
+   tests/fixtures/cv-with-languages-without-education/content, without a hero, clients nor projects,
+   whose [params.background] declares only skill groups, a fictional potter's, "Tournage" and
+   "Émaillage", and no education entries; and the French CV with the example site's plus three
+   languages in its params.languages, 'Français — langue maternelle', 'Allemand — notions' and
+   'Anglais — courant', as SITE_WITH_A_CV_DECLARING_LANGUAGES does. The French CV thus shows languages
+   and no education. The English pages are still the example site's. */
+export const SITE_WITH_A_CV_DECLARING_LANGUAGES_WITHOUT_EDUCATION = testSite('cv-with-languages-without-education');
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */

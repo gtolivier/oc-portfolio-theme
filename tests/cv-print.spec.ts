@@ -2,6 +2,7 @@ import { test, expect, type Locator, type Page } from '@playwright/test';
 import {
   SITE_WITH_A_CONDENSED_CV,
   SITE_WITH_A_CV_DECLARING_LANGUAGES,
+  SITE_WITH_A_CV_DECLARING_LANGUAGES_WITHOUT_EDUCATION,
   SITE_WITH_A_LONG_CV,
   SITE_WITH_A_LONG_EDUCATION_ON_THE_CV,
   SITE_WITH_A_MISSION_WITHOUT_HIGHLIGHTS_ON_THE_CV,
@@ -457,6 +458,61 @@ test('on a wide screen and printed, a CV showing education and languages sets th
   }
 });
 
+/* Outside 'printed CV' too: it measures the layout in the browser, on screen and with print media
+   emulated, without page.pdf. */
+test('on a wide screen and printed, a CV showing its education without languages gives the education the whole width of the text, and a CV showing its languages without education gives the languages the whole width of the text, from its left edge', async ({
+  page,
+  context,
+}) => {
+  /* The French CV of the example site, exampleSite/content/cv/_index.fr.md, declares no languages; its
+     education entries come from the example site's French home page, exampleSite/content/_index.fr.md,
+     under the heading “Formation”. tests/fixtures/cv-with-languages-without-education (see
+     SITE_WITH_A_CV_DECLARING_LANGUAGES_WITHOUT_EDUCATION) gives the French CV three languages, under
+     the heading “Langues”, and its home page no education entries. Both CVs show experiences, which
+     take the whole width of the text. */
+  const education = {
+    heading: 'Formation',
+    entries: [
+      'CFC d’horloger rhabilleur — École d’horlogerie de Porrentruy, 2001',
+      'Brevet de restaurateur de pendules — Lycée Victor-Bérard, Morez, 2003',
+    ],
+  };
+  const languages = {
+    heading: 'Langues',
+    entries: ['Français — langue maternelle', 'Allemand — notions', 'Anglais — courant'],
+  };
+  const site = SITE_WITH_A_CV_DECLARING_LANGUAGES_WITHOUT_EDUCATION;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const cvs = [
+      { name: 'education without languages', address: '/fr/cv/', shown: education, leftOut: languages },
+      { name: 'languages without education', address: `${site.origin}/fr/cv/`, shown: languages, leftOut: education },
+    ];
+    const misplaced: string[] = [];
+    for (const { name: cv, address, shown, leftOut } of cvs) {
+      for (const { name: layoutName, media, width } of WIDE_SCREEN_AND_PRINTED_LAYOUTS) {
+        const layout = `${cv}, ${layoutName}`;
+        await page.setViewportSize({ width, height: 1000 });
+        await page.emulateMedia({ media });
+        const response = await page.goto(address);
+        expect(response?.status(), layout).toBe(200);
+        const main = page.getByRole('main');
+        await expect(
+          main.getByRole('heading', { level: 2, name: leftOut.heading, exact: true }),
+          `${layout}: heading "${leftOut.heading}"`,
+        ).toHaveCount(0);
+        const part = await entriesPartBoxes(main, shown, layout);
+        const text = await shownBox(main.getByRole('article').first());
+        misplaced.push(...partNotAcrossTheText(layout, part, text));
+      }
+    }
+    expect(misplaced).toEqual([]);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
 /* Each experience of the CV (an article) as the text of its heading (level 2) and the text of its
    last block: its last client entry, for a forfait block (an article with client headings, level 3),
    from the client's heading to its stack; its last highlight, for a mission, the last item of its
@@ -645,6 +701,23 @@ function languagesNotBelowEducation(
   }
   if (Math.abs(languages.column.left - education.column.left) > 1) {
     misplaced.push(`${layout}: the languages do not start at the left edge of the education`);
+  }
+  return misplaced;
+}
+
+/* What is wrong, in the given layout, if the part must take the whole width of the text, as an
+   experience does: the part's column starting at the experience's left edge, and at least 90% as
+   wide. */
+function partNotAcrossTheText(layout: string, part: EntriesPartBoxes, experience: ShownBox): string[] {
+  const misplaced: string[] = [];
+  if (Math.abs(part.column.left - experience.left) > 1) {
+    misplaced.push(`${layout}: "${part.column.text}" does not start at the left edge of the text`);
+  }
+  const share = (part.column.right - part.column.left) / (experience.right - experience.left);
+  if (share < 0.9) {
+    misplaced.push(
+      `${layout}: "${part.column.text}" takes ${Math.round(share * 100)}% of the text's width, not all of it`,
+    );
   }
   return misplaced;
 }
