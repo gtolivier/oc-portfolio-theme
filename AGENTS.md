@@ -123,9 +123,13 @@ The roadmap (one conversation per feature) lives in the private repository
     the user.
 - **Playwright e2e tests**: a test describes a behavior the visitor can see
   (text, link, navigation, rendering at a screen size), not an
-  implementation detail. Only exception: a content error (badly filled
-  front matter) that must make the site build fail is tested through the
-  failure of `hugo build` and its message, since no page results from it.
+  implementation detail. Two exceptions, since no page results from them:
+  - a content error (badly filled front matter) that must make the site
+    build fail is tested through the failure of `hugo build` and its
+    message;
+  - the `npm run cv` command is tested through what its user gets: the
+    PDFs it writes (their pages and text), its exit status and its error
+    messages.
 - **Test granularity**: keep the suite short and stable.
   - One test per behavior a visitor would see break: content, links,
     navigation, languages, accessibility, no horizontal overflow, the
