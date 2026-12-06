@@ -60,7 +60,7 @@ async function makeCvs(): Promise<void> {
     }
     for (const { page, file, maxPages } of cvs) {
       if (!builtFileAt(page)) {
-        // A language the site builds has its condensed CV too: its absence is an error.
+        // A language the site builds has its CVs too: their absence is an error.
         if (buildsLanguageOf(page)) reportUnbuiltCv(file, page);
         continue;
       }
@@ -136,10 +136,10 @@ async function countPdfPages(pdf: Buffer): Promise<number> {
 }
 
 // Whether the site builds the language of a CV page (/<language>/cv/…): it does when that
-// language's complete CV page is built.
+// language's home page is built.
 function buildsLanguageOf(cvPage: string): boolean {
   const language = cvPage.split('/')[1];
-  return builtFileAt(`/${language}/cv/`) !== undefined;
+  return builtFileAt(`/${language}/`) !== undefined;
 }
 
 // The file of the built site that a request for <pathname> gets, as a web
