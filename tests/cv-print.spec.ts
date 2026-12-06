@@ -200,7 +200,59 @@ test.describe('printed CV', () => {
       removeDirectory(siteDirectory);
     }
   });
+
+  test('the printed CV starts an experience longer than the room left on its first page on that page', async ({
+    page,
+    context,
+  }) => {
+    /* tests/fixtures/long-cv (see SITE_WITH_A_LONG_CV) gives the complete French CV a second mission,
+       'work/carillon-cathedrale', whose heading block and first highlight fit on the first page below
+       the first mission, but whose eight highlights do not: it is the experience the first page
+       ends in. */
+    const site = SITE_WITH_A_LONG_CV;
+    const siteDirectory = buildSite(site);
+    try {
+      await serveSite(context, site, siteDirectory);
+      const response = await page.goto(`${site.origin}/fr/cv/`);
+      expect(response?.status()).toBe(200);
+      const experiences = await headingsWithTheirLastBlock(page.getByRole('main'));
+      expect(experiences.length, 'experiences').toBeGreaterThan(1);
+      const printedPages = await readPrintedPdf(await page.pdf({ preferCSSPageSize: true }));
+      expect(printedPages.length, 'printed pages').toBeGreaterThan(1);
+      const firstPageText = comparable(printedPages[0].text);
+      /* The first experience the first page does not hold to its end: the one too long for the room
+         left on it, whether it starts there or is pushed whole to the next page. */
+      const unfinished = experiences.find(({ lastBlock }) => !firstPageText.includes(comparable(lastBlock)));
+      expect(unfinished, 'an experience the first page does not hold to its end').toBeDefined();
+      expect(
+        firstPageText.includes(comparable(unfinished!.heading)),
+        `"${unfinished!.heading}" starts on the first page`,
+      ).toBe(true);
+    } finally {
+      removeDirectory(siteDirectory);
+    }
+  });
 });
+
+/* Each experience of the CV (an article) as the text of its heading (level 2) and the text of its
+   last block: its last client entry, for a forfait block (an article with client headings, level 3),
+   from the client's heading to its stack; its last highlight, for a mission, the last item of its
+   last list. */
+async function headingsWithTheirLastBlock(main: Locator): Promise<{ heading: string; lastBlock: string }[]> {
+  const experiences: { heading: string; lastBlock: string }[] = [];
+  for (const article of await main.getByRole('article').all()) {
+    const clientHeadings = article.getByRole('heading', { level: 3 });
+    const lastBlock =
+      (await clientHeadings.count()) > 0
+        ? clientHeadings.last().locator('xpath=..')
+        : article.getByRole('list').last().getByRole('listitem').last();
+    experiences.push({
+      heading: shownText(await article.getByRole('heading', { level: 2 }).textContent()),
+      lastBlock: shownText(await lastBlock.textContent()),
+    });
+  }
+  return experiences;
+}
 
 /* Each skill group of the CV, soft skills included, as the text of its title (a level 3 heading
    outside the experiences, whose client headings are level 3 too) and the text of its first item. */
