@@ -1114,6 +1114,91 @@ test('a French CV page that declares its own skill groups shows them, in the ord
   }
 });
 
+test('the French condensed CV and the English complete and condensed CVs whose CV page declares its own skill groups show that page’s groups, each language its own, in the order declared, each with its title and its items together, in order, instead of the home page’s background skill groups', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/cv-with-hard-skills (see SITE_WITH_A_CV_DECLARING_ITS_OWN_SKILL_GROUPS) gives the CV
+     section the `condensed` output format and replaces the French and English CV pages with the example
+     site's plus [[params.hardSkills]] groups of their own, different in each language. The home pages are
+     still the example site's, exampleSite/content/_index.{fr,en}.md, whose [[params.background.skills]]
+     declare the groups "Mécanique" and "Finitions", "Mechanics" and "Finishing". The groups have different
+     numbers of items, so that items moved from one group to the other cannot pass. */
+  const french = {
+    profile: FRENCH_PROFILE,
+    skillGroups: [
+      { title: 'Spécialités', items: ['Pendules comtoises', 'Montres à gousset', 'Horloges d’édifice'] },
+      { title: 'Outillage', items: ['Tour d’horloger', 'Fraiseuse à pignons'] },
+    ],
+    homePageGroups: [
+      { title: 'Mécanique', items: ['Restauration de mouvements', 'Taillage d’engrenages'] },
+      { title: 'Finitions', items: ['Anglage', 'Perlage', 'Dorure à la feuille'] },
+    ],
+  };
+  const english = {
+    profile:
+      'Independent watch and clock repairer, trained in the Jura. For twenty years, I have restored and serviced clocks, regulators and pocket watches, at the workshop as well as in their owners’ homes.',
+    skillGroups: [
+      { title: 'Repairs', items: ['Tower clocks', 'Marine chronometers'] },
+      { title: 'Workshop', items: ['Staking tool', 'Jewelling press', 'Ultrasonic cleaner'] },
+    ],
+    homePageGroups: [
+      { title: 'Mechanics', items: ['Movement restoration', 'Gear cutting'] },
+      { title: 'Finishing', items: ['Bevelling', 'Circular graining', 'Gold leaf gilding'] },
+    ],
+  };
+  const versions = [
+    { address: '/fr/cv/condensed.html', ...french, otherLanguageGroups: english.skillGroups },
+    { address: '/en/cv/', ...english, otherLanguageGroups: french.skillGroups },
+    { address: '/en/cv/condensed.html', ...english, otherLanguageGroups: french.skillGroups },
+  ];
+  const site = SITE_WITH_A_CV_DECLARING_ITS_OWN_SKILL_GROUPS;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    for (const version of versions) {
+      const response = await page.goto(`${site.origin}${version.address}`);
+      expect(response?.status(), version.address).toBe(200);
+      const main = page.getByRole('main');
+      for (const group of version.skillGroups) {
+        const otherGroups = version.skillGroups.filter((other) => other !== group);
+        /* Together: one part of the CV holds the group's title and all its items, apart from the other
+           groups' titles and items, the name and the profile. */
+        const groupPart = partsHolding(
+          main,
+          [group.title, ...group.items],
+          [...otherGroups.flatMap((other) => [other.title, ...other.items]), version.profile, 'Jean Exemple'],
+        );
+        await expect(groupPart.first(), `${version.address}: ${group.title}`).toBeVisible();
+        await expect(
+          groupPart.first().getByText(group.title, { exact: true }),
+          `${version.address}: ${group.title}`,
+        ).toBeVisible();
+        for (const item of group.items) {
+          await expect(
+            groupPart.first().getByText(item, { exact: true }),
+            `${version.address}: ${group.title}: ${item}`,
+          ).toBeVisible();
+        }
+      }
+      /* In order: the groups in the order the CV page declares them, each title followed by its own
+         items, in the order declared. */
+      const sequence = version.skillGroups.flatMap((group) => [group.title, ...group.items]);
+      await expect(main, version.address).toHaveText(inOrder(sequence));
+      /* Instead of the home page's groups, and not the other language's: none of their titles nor items,
+         shown or hidden. */
+      for (const text of [...version.homePageGroups, ...version.otherLanguageGroups].flatMap((group) => [
+        group.title,
+        ...group.items,
+      ])) {
+        await expect(main.getByText(text, { exact: true }), `${version.address}: no ${text}`).toHaveCount(0);
+      }
+    }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
 test('the French CV page, /fr/cv/, shows the soft skills its front matter declares, in order, under a heading of their own, after the skill groups', async ({
   page,
 }) => {

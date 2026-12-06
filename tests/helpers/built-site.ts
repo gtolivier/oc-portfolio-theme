@@ -1831,10 +1831,14 @@ export const SITE_WITH_A_CONDENSED_CV = testSite('condensed-cv');
    soft skills, at /fr/cv/ nor at /fr/cv/condensed.html. */
 export const SITE_WITH_A_CV_WITHOUT_SKILLS = testSite('cv-without-skills');
 
-/* The example site's French CV takes its skill groups from its home page's background ("Mécanique",
-   "Finitions"): this site replaces that CV with the one of tests/fixtures/cv-with-hard-skills/content,
-   the example site's with skill groups of its own, in its [[params.hardSkills]]: "Spécialités" of
-   three items, then "Outillage" of two. The French home page is still the example site's. */
+/* The example site's CVs take their skill groups from their home page's background ("Mécanique",
+   "Finitions"; "Mechanics", "Finishing"): this site replaces the French and English CVs with those of
+   tests/fixtures/cv-with-hard-skills/content, the example site's with skill groups of their own, in
+   their [[params.hardSkills]]: in French, "Spécialités" of three items, then "Outillage" of two; in
+   English, "Repairs" of two items, then "Workshop" of three. The home pages are still the example
+   site's. Like SITE_WITH_A_CONDENSED_CV, it gives the CV section the `condensed` output format too
+   (see tests/fixtures/cv-with-hard-skills/hugo.toml), at /fr/cv/condensed.html and
+   /en/cv/condensed.html. */
 export const SITE_WITH_A_CV_DECLARING_ITS_OWN_SKILL_GROUPS = testSite('cv-with-hard-skills');
 
 /* The example site's CV fits on one printed page: this site gives the French CV several, to print
