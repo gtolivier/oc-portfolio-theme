@@ -62,6 +62,18 @@ The roadmap (one conversation per feature) lives in the private repository
   metrics to IBM from CI runs, so every workflow that installs the npm
   dependencies sets `IBM_TELEMETRY_DISABLED: 'true'`, as
   `.github/workflows/playwright.yml` does.
+- `npm run cv -- <site> [hugo options]`: makes the CV's PDFs. It builds
+  the Hugo site at `<site>` in Hugo's development environment, passing it
+  the Hugo options that follow (`--config`, `--configDir`…, which Hugo
+  reads from the site's folder), and prints its CV pages with Playwright's
+  Chromium, served without a local port, into the site's `cv/` folder:
+  `cv-fr.pdf`, `cv-en.pdf`, `cv-fr-condensed.pdf`, `cv-en-condensed.pdf`,
+  for the languages the site builds. It writes every PDF, then fails if a
+  complete CV prints on more than two A4 pages, a condensed one on more
+  than one, or if a language the site builds has no condensed CV page.
+  The example site's CV pages have no condensed version on their own:
+  `npm run cv -- exampleSite --config hugo.toml,../tests/fixtures/condensed-cv/hugo.toml`.
+  Its `cv/` folder is ignored by git.
 
 ## Rules
 
