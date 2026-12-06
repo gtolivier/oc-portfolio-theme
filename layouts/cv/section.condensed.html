@@ -1,3 +1,4 @@
+{{ define "main-class" }} class="condensed"{{ end }}
 {{ define "experiences" }}
     {{ $condensedHighlights := 0 }}
     {{ with .Params.condensed }}{{ with .highlights }}{{ $condensedHighlights = . }}{{ end }}{{ end }}

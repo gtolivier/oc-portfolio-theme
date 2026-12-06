@@ -307,6 +307,26 @@ h1 {
     font-size: 10.5pt;
   }
 
+  /* The condensed CV shows each skill group on one line: its items side by
+     side, to the right of its title. */
+  .condensed .skills {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    align-items: baseline;
+    column-gap: 1em;
+  }
+
+  .condensed .skills > h3 {
+    margin-bottom: 0;
+  }
+
+  .condensed .skills > ul {
+    flex-direction: row;
+    flex-wrap: wrap;
+    column-gap: 1em;
+  }
+
   /* A page break that splits the profile or a forfait block's intro leaves at
      least three of its lines on each page. */
   .profile,

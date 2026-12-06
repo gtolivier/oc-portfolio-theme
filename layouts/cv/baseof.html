@@ -12,7 +12,7 @@
   {{ partial "stylesheet.html" "css/cv.css" }}
 </head>
 <body>
-  <main>
+  <main{{ block "main-class" . }}{{ end }}>
     <h1>{{ site.Params.author }}</h1>
     {{ if or $title $hasCareerStartDate }}<div class="headline">
       {{ with $title }}<p class="title">{{ . }}</p>{{ end }}
