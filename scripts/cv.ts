@@ -50,11 +50,24 @@ try {
 }
 
 // Builds the site into the build directory, for the origin the browser
-// requests it from; exits with Hugo's errors if the build fails.
+// requests it from; exits with Hugo's errors if the build fails. The build
+// runs in Hugo's development environment, not the production one of a plain
+// build, so that a site keeping its CV off its production build still has the
+// CV pages to print; a --environment option of the site overrides it.
 function buildSite(): void {
   const build = spawnSync(
     'hugo',
-    ['--source', site, '--destination', buildDirectory, '--baseURL', `${origin}/`, ...hugoOptions],
+    [
+      '--source',
+      site,
+      '--destination',
+      buildDirectory,
+      '--baseURL',
+      `${origin}/`,
+      '--environment',
+      'development',
+      ...hugoOptions,
+    ],
     { encoding: 'utf8' },
   );
   if (build.status !== 0) {
