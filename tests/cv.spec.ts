@@ -2084,7 +2084,7 @@ test('the condensed CV shows as many first highlights of the mission as its CV p
   }
 });
 
-test('the condensed CV shows a forfait block with its title, years and intro, then each of its clients as an item of a list, with its title and its CV short line, in the order the CV page declares them, without their CV lines or stacks', async ({
+test('the condensed CV shows a forfait block with its title, years and intro, then each of its clients as an item of a list, with its title and its CV short line, in the order the CV page declares them, without their CV lines', async ({
   page,
   context,
 }) => {
@@ -2142,21 +2142,78 @@ test('the condensed CV shows a forfait block with its title, years and intro, th
     /* The intro, then the clients in the CV page's order. */
     await expect(forfaitPart.first()).toHaveText(inOrder([forfait.intro, ...clients.map((client) => client.title)]));
     /* One list item per client, in the CV page's order, each holding that client's title and short
-       line. */
-    const clientItems = forfaitPart.first().getByRole('listitem');
+       line: the items of the list that holds the clients. */
+    const clientList = forfaitPart.first().getByRole('list').filter({ hasText: clients[0].title });
+    const clientItems = clientList.getByRole('listitem');
     await expect(clientItems).toHaveText(clients.map((client) => new RegExp(literally(client.title))));
     for (const [index, client] of clients.entries()) {
       const item = clientItems.nth(index);
       await expect(item.getByText(client.title, { exact: true }), client.title).toBeVisible();
       await expect(item.getByText(client.short, { exact: true }), client.short).toBeVisible();
     }
-    /* Their titles and short lines only: none of their CV lines anywhere, visible or not, and none of
-       their stacks' items within the forfait block. */
+    /* Their titles and short lines, not their CV lines: none of those anywhere, visible or not. */
     for (const client of clients) {
       await expect(body.getByText(client.line), client.line).toHaveCount(0);
-      for (const item of client.stack) {
-        await expect(forfaitPart.first().getByText(item, { exact: true }), `${client.title}: ${item}`).toHaveCount(0);
-      }
+    }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('the condensed CV shows within a forfait block one stack list made of its clients’ stack items, each item once, after the block’s years and before its intro', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/condensed-cv (see SITE_WITH_A_CONDENSED_CV) gives the CV section the `condensed`
+     output format; the French CV page itself is still the example site's,
+     exampleSite/content/cv/_index.fr.md, whose params.experiences declare, after the cited mission
+     'work/horloge-astronomique', a forfait block whose title, years and intro are written in the CV page
+     itself and whose clients are 'work/restauration-pendule' and 'work/regulateur-noyer'; each client's
+     title and params.stack come from its page, exampleSite/content/work/<client>.fr.md. Both stacks
+     hold 'Laiton': the block's stack list holds it once. The order of the items is left open here. */
+  const forfait = {
+    title: 'Restaurations au forfait pour des particuliers',
+    years: '2019 – 2025',
+    intro:
+      'Pendules de cheminée, régulateurs et montres de poche de famille, restaurés pour leurs propriétaires à un prix fixé d’avance, du démontage complet au réglage final.',
+  };
+  const clients = [
+    { title: 'Restauration d’une pendule de cheminée', stack: ['Bronze doré', 'Laiton', 'Soie'] },
+    { title: 'Régulateur de parquet en noyer', stack: ['Noyer', 'Invar', 'Laiton'] },
+  ];
+  const mergedStack = [...new Set(clients.flatMap((client) => client.stack))];
+  const citedMissionTitle = 'Horloge astronomique de l’atelier';
+  const site = SITE_WITH_A_CONDENSED_CV;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/condensed.html`);
+    expect(response?.status()).toBe(200);
+    const body = page.locator('body');
+    /* The forfait block: one part holds its title, years, intro and both clients' titles, apart from
+       the cited mission, the name and the profile. */
+    const forfaitPart = partsHolding(
+      body,
+      [forfait.title, forfait.years, forfait.intro, ...clients.map((client) => client.title)],
+      [citedMissionTitle, FRENCH_PROFILE, 'Jean Exemple'],
+    ).first();
+    await expect(forfaitPart).toBeVisible();
+    /* One stack list: within the block, one list apart from the list of its clients. */
+    let stackList = forfaitPart.getByRole('list');
+    for (const client of clients) {
+      stackList = stackList.filter({ hasNotText: client.title });
+    }
+    await expect(stackList).toHaveCount(1);
+    /* Made of the clients' stack items, each once, in any order. */
+    const stackItems = stackList.getByRole('listitem');
+    await expect(stackItems).toHaveCount(mergedStack.length);
+    const shownItems = (await stackItems.allTextContents()).map((text) => text.trim());
+    expect(shownItems.toSorted()).toEqual(mergedStack.toSorted());
+    for (const item of mergedStack) {
+      /* Once within the block, visible, after its years and before its intro. */
+      await expect(forfaitPart.getByText(item, { exact: true }), item).toHaveCount(1);
+      await expect(forfaitPart.getByText(item, { exact: true }), item).toBeVisible();
+      await expect(forfaitPart, item).toHaveText(inOrder([forfait.years, item, forfait.intro]));
     }
   } finally {
     removeDirectory(siteDirectory);
