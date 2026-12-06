@@ -8,6 +8,8 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } f
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { chromium, type Browser } from '@playwright/test';
+// The legacy build of pdf.js is the one meant for Node.
+import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 const [siteArgument, ...hugoOptions] = process.argv.slice(2);
 if (!siteArgument) {
@@ -27,7 +29,23 @@ const cvs: { page: string; file: string; maxPages: number }[] = [
 ];
 const buildDirectory = mkdtempSync(path.join(tmpdir(), 'cv-'));
 
+// A failure that stops the command, thrown rather than exiting at once so that
+// the browser and the build directory are still cleaned up.
+class CvCommandFailure extends Error {}
+
 try {
+  await makeCvs();
+} catch (error) {
+  if (!(error instanceof CvCommandFailure)) throw error;
+  console.error(error.message);
+  process.exitCode = 1;
+} finally {
+  rmSync(buildDirectory, { recursive: true, force: true });
+}
+
+// Builds the site and prints its CVs, reporting each CV that cannot be
+// printed or exceeds its page limit.
+async function makeCvs(): Promise<void> {
   buildSite();
   const browser = await chromium.launch();
   try {
@@ -43,7 +61,7 @@ try {
       }
       const pdf = await printCv(browser, page);
       writeFileSync(path.join(outputDirectory, file), pdf);
-      const pageCount = countPdfPages(pdf);
+      const pageCount = await countPdfPages(pdf);
       if (pageCount > maxPages) {
         console.error(`${file} is printed on ${pageCount} pages, more than the ${maxPages} allowed`);
         process.exitCode = 1;
@@ -52,12 +70,10 @@ try {
   } finally {
     await browser.close();
   }
-} finally {
-  rmSync(buildDirectory, { recursive: true, force: true });
 }
 
 // Builds the site into the build directory, for the origin the browser
-// requests it from; exits with Hugo's errors if the build fails. The build
+// requests it from; fails with Hugo's errors if the build fails. The build
 // runs in Hugo's development environment, not the production one of a plain
 // build, so that a site keeping its CV off its production build still has the
 // CV pages to print; a --environment option of the site overrides it.
@@ -77,13 +93,10 @@ function buildSite(): void {
     ],
     { encoding: 'utf8' },
   );
-  if (build.status !== 0) {
-    console.error(build.stderr || build.error);
-    process.exit(1);
-  }
+  if (build.status !== 0) throw new CvCommandFailure(build.stderr || String(build.error));
 }
 
-// Prints a CV page of the built site; exits if the page does not load.
+// Prints a CV page of the built site; fails if the page does not load.
 async function printCv(browser: Browser, cvPage: string): Promise<Buffer> {
   const context = await browser.newContext();
   await context.route(`${origin}/**`, async (route) => {
@@ -94,18 +107,21 @@ async function printCv(browser: Browser, cvPage: string): Promise<Buffer> {
   const page = await context.newPage();
   const response = await page.goto(`${origin}${cvPage}`);
   if (response?.status() !== 200) {
-    console.error(`The CV page ${cvPage} answered ${response?.status()}`);
-    process.exit(1);
+    throw new CvCommandFailure(`The CV page ${cvPage} answered ${response?.status()}`);
   }
   const pdf = await page.pdf({ preferCSSPageSize: true });
   await context.close();
   return pdf;
 }
 
-// The number of pages of a PDF, read from its page objects (`/Type /Page`, not the
-// `/Type /Pages` tree nodes) rather than through a PDF library: the script adds no dependency.
-function countPdfPages(pdf: Buffer): number {
-  return pdf.toString('latin1').match(/\/Type\s*\/Page(?![a-zA-Z])/g)?.length ?? 0;
+async function countPdfPages(pdf: Buffer): Promise<number> {
+  // pdf.js may take over the buffer it reads: it gets a copy.
+  const loading = getDocument({ data: new Uint8Array(pdf) });
+  try {
+    return (await loading.promise).numPages;
+  } finally {
+    await loading.destroy();
+  }
 }
 
 // Whether the site builds the language of a CV page (/<language>/cv/…): it does when that
