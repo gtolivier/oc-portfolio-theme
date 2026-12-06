@@ -1859,16 +1859,6 @@ export const SITE_WITH_A_CONDENSED_CV_OF_FORFAIT_CLIENTS_SHARING_STACK_ITEMS = t
    soft skills, at /fr/cv/ nor at /fr/cv/condensed.html. */
 export const SITE_WITH_A_CV_WITHOUT_SKILLS = testSite('cv-without-skills');
 
-/* The example site's CVs take their skill groups from their home page's background ("Mécanique",
-   "Finitions"; "Mechanics", "Finishing"): this site replaces the French and English CVs with those of
-   tests/fixtures/cv-with-hard-skills/content, the example site's with skill groups of their own, in
-   their [[params.hardSkills]]: in French, "Spécialités" of three items, then "Outillage" of two; in
-   English, "Repairs" of two items, then "Workshop" of three. The home pages are still the example
-   site's. Like SITE_WITH_A_CONDENSED_CV, it gives the CV section the `condensed` output format too
-   (see tests/fixtures/cv-with-hard-skills/hugo.toml), at /fr/cv/condensed.html and
-   /en/cv/condensed.html. */
-export const SITE_WITH_A_CV_DECLARING_ITS_OWN_SKILL_GROUPS = testSite('cv-with-hard-skills');
-
 /* The example site's CV fits on one printed page: this site gives the French CV several, to print
    the edges where one page ends and the next begins. It replaces the French CV with the one of
    tests/fixtures/long-cv/content, longer in every part: a longer profile, two contact
@@ -2436,29 +2426,6 @@ export const SITE_WITH_A_BIRTH_DATE_ON_A_DAY_THAT_DOES_NOT_EXIST = testSite('bor
 export const SITE_WITH_A_KEY_FIGURE_SINCE_A_DAY_THAT_DOES_NOT_EXIST = testSite(
   'years-counted-from-a-day-that-never-was',
 );
-
-/* The same as SITE_WITH_A_CV_DECLARING_ITS_OWN_SKILL_GROUPS for the French CV, with one item more in
-   its second skill group: this site replaces the French CV with the one of
-   tests/fixtures/cv-with-four-hard-skills-in-a-group/content, whose [[params.hardSkills]] are
-   "Spécialités", of three items, then "Outillage", of four; it cites the same pages. Its English CV
-   is still the example site's, and the CV section keeps its HTML output alone. */
-export const SITE_WITH_A_CV_SKILL_GROUP_OF_FOUR_ITEMS = testSite('cv-with-four-hard-skills-in-a-group');
-
-/* The same as SITE_WITH_A_CV_SKILL_GROUP_OF_FOUR_ITEMS, with the items of its second skill group,
-   "Outillage", written as one text, 'Tour d’horloger / Fraiseuse à pignons', rather than a list:
-   this site replaces the French CV with the one of
-   tests/fixtures/cv-with-hard-skills-written-as-text/content; it cites the same pages. Its English
-   CV is still the example site's, and the CV section keeps its HTML output alone. Its folder name
-   avoids the word the error-message assertion looks for. */
-export const SITE_WITH_A_CV_SKILL_GROUP_OF_ITEMS_AS_TEXT = testSite('cv-with-hard-skills-written-as-text');
-
-/* The same as SITE_WITH_A_CV_DECLARING_ITS_OWN_SKILL_GROUPS for the French CV, with a group between
-   its two that has a title and no `items` key: this site replaces the French CV with the one of
-   tests/fixtures/cv-with-a-hard-skill-group-without-items/content, whose [[params.hardSkills]] are
-   "Spécialités", of three items, then "Expertise pour les assurances", a title alone, then
-   "Outillage", of two items; it cites the same pages. Its English CV is still the example site's,
-   and the CV section keeps its HTML output alone. */
-export const SITE_WITH_A_CV_SKILL_GROUP_WITHOUT_ITEMS = testSite('cv-with-a-hard-skill-group-without-items');
 
 /* The example site's French CV declares no languages: this site replaces it with the one of
    tests/fixtures/cv-with-languages/content, the example site's with three languages in its

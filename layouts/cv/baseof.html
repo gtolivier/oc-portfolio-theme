@@ -37,7 +37,6 @@
     {{ end }}
     {{ with $education }}{{ partial "inline/cv-entries.html" (dict "heading" (i18n "education") "entries" .) }}{{ end }}
     {{ with .Params.languages }}{{ partial "inline/cv-entries.html" (dict "heading" (i18n "languages") "entries" . "class" "languages") }}{{ end }}
-    {{ with .Params.hardSkills }}{{ partial "inline/report-crowded-skill-group.html" . }}{{ $skillGroups = . }}{{ end }}
     {{ if or $skillGroups .Params.softSkills }}<h2 class="visually-hidden">{{ i18n "skills" }}</h2>{{ end }}
     {{ range $skillGroups }}
     <div class="skills">
@@ -58,14 +57,6 @@
 {{- /* Whether a site date param is given: neither omitted, left empty nor null. Not with: a date written 0 or false, which TOML reads as a number or a boolean, is still given, for whole-years-since.html to reject. */}}
 {{- define "_partials/inline/is-given-date.html" }}
   {{- return and (ne . "") (ne . nil) }}
-{{- end }}
-
-{{- /* Raises the build error for a skill group the CV page declares with more items than its layout allows, the CV page's own skill groups given as context. */}}
-{{- define "_partials/inline/report-crowded-skill-group.html" }}
-  {{- $maxItemsPerSkillGroup := 3 }}
-  {{- range $position, $group := . }}
-    {{- if gt (len (default slice $group.items)) $maxItemsPerSkillGroup }}{{ errorf "cv: skill group %d of the CV page has more than three items (language: %s)" (add $position 1) site.Language.Lang }}{{ end }}
-  {{- end }}
 {{- end }}
 
 {{- /* A part of the CV made of short entries, the education or the languages: its heading, then its entries as a list. Context: a dict with the heading's text, the list of entries and, optionally, a class both the heading and the list take, for the styles to place them. */}}

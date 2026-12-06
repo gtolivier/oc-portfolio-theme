@@ -24,7 +24,6 @@ import {
   SITE_BUILT_ON_THE_FIRST_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START,
   SITE_WITH_A_CONDENSED_CV,
   SITE_WITH_A_CV_WITHOUT_SKILLS,
-  SITE_WITH_A_CV_DECLARING_ITS_OWN_SKILL_GROUPS,
   SITE_WITH_A_CONDENSED_CV_BUILT_ON_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START,
   SITE_WITH_A_CONDENSED_CV_OF_TWO_HIGHLIGHTS,
   SITE_WITH_A_CONDENSED_CV_OF_THREE_HIGHLIGHTS,
@@ -72,9 +71,6 @@ import {
   SITE_WITH_A_CAREER_START_DATE_NOT_WRITTEN_YEAR_MONTH_DAY,
   SITE_WITH_A_BIRTH_DATE_GIVEN_AS_ZERO,
   SITE_WITH_A_CAREER_START_DATE_GIVEN_AS_FALSE,
-  SITE_WITH_A_CV_SKILL_GROUP_OF_FOUR_ITEMS,
-  SITE_WITH_A_CV_SKILL_GROUP_OF_ITEMS_AS_TEXT,
-  SITE_WITH_A_CV_SKILL_GROUP_WITHOUT_ITEMS,
   SITE_WITH_A_CV_DECLARING_LANGUAGES,
   SITE_WITH_CONDENSED_CVS_DECLARING_LANGUAGES,
   SITE_WITH_CVS_DECLARING_NO_LANGUAGES,
@@ -1205,199 +1201,6 @@ test('the French CV page, /fr/cv/, shows the skill groups of the French home pag
      items, in the order declared. */
   const sequence = skillGroups.flatMap((group) => [group.title, ...group.items]);
   await expect(main).toHaveText(inOrder(sequence));
-});
-
-test('a French CV page that declares its own skill groups shows them, in the order it declares them, each with its title and its items together, in order, instead of the French home page’s background skill groups', async ({
-  page,
-  context,
-}) => {
-  /* tests/fixtures/cv-with-hard-skills (see SITE_WITH_A_CV_DECLARING_ITS_OWN_SKILL_GROUPS) replaces the
-     French CV page with the example site's plus [[params.hardSkills]] groups, each with a title and an
-     items list. The groups have different numbers of items, so that items moved from one group to the
-     other cannot pass. The French home page is still the example site's, exampleSite/content/_index.fr.md,
-     whose [[params.background.skills]] declares the groups "Mécanique" and "Finitions". */
-  const site = SITE_WITH_A_CV_DECLARING_ITS_OWN_SKILL_GROUPS;
-  const skillGroups = [
-    { title: 'Spécialités', items: ['Pendules comtoises', 'Montres à gousset', 'Horloges d’édifice'] },
-    { title: 'Outillage', items: ['Tour d’horloger', 'Fraiseuse à pignons'] },
-  ];
-  const homePageGroups = [
-    { title: 'Mécanique', items: ['Restauration de mouvements', 'Taillage d’engrenages'] },
-    { title: 'Finitions', items: ['Anglage', 'Perlage', 'Dorure à la feuille'] },
-  ];
-  const siteDirectory = buildSite(site);
-  try {
-    await serveSite(context, site, siteDirectory);
-    const response = await page.goto(`${site.origin}/fr/cv/`);
-    expect(response?.status()).toBe(200);
-    const main = page.getByRole('main');
-    for (const group of skillGroups) {
-      const otherGroups = skillGroups.filter((other) => other !== group);
-      /* Together: one part of the CV holds the group's title and all its items, apart from the other
-         groups' titles and items, the name and the profile. */
-      const groupPart = partsHolding(
-        main,
-        [group.title, ...group.items],
-        [...otherGroups.flatMap((other) => [other.title, ...other.items]), FRENCH_PROFILE, 'Jean Exemple'],
-      );
-      await expect(groupPart.first(), group.title).toBeVisible();
-      await expect(groupPart.first().getByText(group.title, { exact: true }), group.title).toBeVisible();
-      for (const item of group.items) {
-        await expect(groupPart.first().getByText(item, { exact: true }), `${group.title}: ${item}`).toBeVisible();
-      }
-    }
-    /* In order: the groups in the order the CV page declares them, each title followed by its own
-       items, in the order declared. */
-    const sequence = skillGroups.flatMap((group) => [group.title, ...group.items]);
-    await expect(main).toHaveText(inOrder(sequence));
-    /* Instead of the home page's groups: none of their titles nor items, shown or hidden. */
-    for (const text of homePageGroups.flatMap((group) => [group.title, ...group.items])) {
-      await expect(main.getByText(text, { exact: true }), `no ${text}`).toHaveCount(0);
-    }
-  } finally {
-    removeDirectory(siteDirectory);
-  }
-});
-
-test('a French CV page whose own skill group has a title but no items key builds, and shows that group’s title alone, as the home page does for such a group, along with the other groups and their items, in the order declared', async ({
-  page,
-  context,
-}) => {
-  /* SITE_WITH_A_CV_SKILL_GROUP_WITHOUT_ITEMS gives its French CV page three [[params.hardSkills]]
-     groups, the second with a title and no items key (see
-     tests/fixtures/cv-with-a-hard-skill-group-without-items/content/cv/_index.md). The home page shows
-     such a group with its title alone; the person building the site must get the same on the CV, not
-     a build error nor a template execution error. */
-  const site = SITE_WITH_A_CV_SKILL_GROUP_WITHOUT_ITEMS;
-  const skillGroups = [
-    { title: 'Spécialités', items: ['Pendules comtoises', 'Montres à gousset', 'Horloges d’édifice'] },
-    { title: 'Expertise pour les assurances', items: [] },
-    { title: 'Outillage', items: ['Tour d’horloger', 'Fraiseuse à pignons'] },
-  ];
-  const build = tryToBuildSite(site);
-  expect(build.succeeded, `the site build should succeed, Hugo said:\n${build.errors}`).toBe(true);
-  const siteDirectory = buildSite(site);
-  try {
-    await serveSite(context, site, siteDirectory);
-    const response = await page.goto(`${site.origin}/fr/cv/`);
-    expect(response?.status()).toBe(200);
-    const main = page.getByRole('main');
-    for (const group of skillGroups) {
-      const otherGroups = skillGroups.filter((other) => other !== group);
-      /* Together: one part of the CV holds the group's title and all its items, apart from the other
-         groups' titles and items, the name and the profile. */
-      const groupPart = partsHolding(
-        main,
-        [group.title, ...group.items],
-        [...otherGroups.flatMap((other) => [other.title, ...other.items]), FRENCH_PROFILE, 'Jean Exemple'],
-      );
-      await expect(groupPart.first(), group.title).toBeVisible();
-      await expect(
-        groupPart.first().getByRole('heading', { level: 3, name: group.title, exact: true }),
-        group.title,
-      ).toBeVisible();
-      for (const item of group.items) {
-        await expect(groupPart.first().getByText(item, { exact: true }), `${group.title}: ${item}`).toBeVisible();
-      }
-      /* The group without items: its title alone, no items and no empty list an assistive technology
-         would announce. */
-      if (group.items.length === 0) {
-        await expect(groupPart.first().getByRole('listitem'), `items of ${group.title}`).toHaveCount(0);
-        await expect(groupPart.first().getByRole('list'), `lists of ${group.title}`).toHaveCount(0);
-      }
-    }
-    /* In order: the groups in the order the CV page declares them, each title followed by its own
-       items, in the order declared. */
-    const sequence = skillGroups.flatMap((group) => [group.title, ...group.items]);
-    await expect(main).toHaveText(inOrder(sequence));
-  } finally {
-    removeDirectory(siteDirectory);
-  }
-});
-
-test('the French condensed CV and the English complete and condensed CVs whose CV page declares its own skill groups show that page’s groups, each language its own, in the order declared, each with its title and its items together, in order, instead of the home page’s background skill groups', async ({
-  page,
-  context,
-}) => {
-  /* tests/fixtures/cv-with-hard-skills (see SITE_WITH_A_CV_DECLARING_ITS_OWN_SKILL_GROUPS) gives the CV
-     section the `condensed` output format and replaces the French and English CV pages with the example
-     site's plus [[params.hardSkills]] groups of their own, different in each language. The home pages are
-     still the example site's, exampleSite/content/_index.{fr,en}.md, whose [[params.background.skills]]
-     declare the groups "Mécanique" and "Finitions", "Mechanics" and "Finishing". The groups have different
-     numbers of items, so that items moved from one group to the other cannot pass. */
-  const french = {
-    profile: FRENCH_PROFILE,
-    skillGroups: [
-      { title: 'Spécialités', items: ['Pendules comtoises', 'Montres à gousset', 'Horloges d’édifice'] },
-      { title: 'Outillage', items: ['Tour d’horloger', 'Fraiseuse à pignons'] },
-    ],
-    homePageGroups: [
-      { title: 'Mécanique', items: ['Restauration de mouvements', 'Taillage d’engrenages'] },
-      { title: 'Finitions', items: ['Anglage', 'Perlage', 'Dorure à la feuille'] },
-    ],
-  };
-  const english = {
-    profile:
-      'Independent watch and clock repairer, trained in the Jura. For twenty years, I have restored and serviced clocks, regulators and pocket watches, at the workshop as well as in their owners’ homes.',
-    skillGroups: [
-      { title: 'Repairs', items: ['Tower clocks', 'Marine chronometers'] },
-      { title: 'Workshop', items: ['Staking tool', 'Jewelling press', 'Ultrasonic cleaner'] },
-    ],
-    homePageGroups: [
-      { title: 'Mechanics', items: ['Movement restoration', 'Gear cutting'] },
-      { title: 'Finishing', items: ['Bevelling', 'Circular graining', 'Gold leaf gilding'] },
-    ],
-  };
-  const versions = [
-    { address: '/fr/cv/condensed.html', ...french, otherLanguageGroups: english.skillGroups },
-    { address: '/en/cv/', ...english, otherLanguageGroups: french.skillGroups },
-    { address: '/en/cv/condensed.html', ...english, otherLanguageGroups: french.skillGroups },
-  ];
-  const site = SITE_WITH_A_CV_DECLARING_ITS_OWN_SKILL_GROUPS;
-  const siteDirectory = buildSite(site);
-  try {
-    await serveSite(context, site, siteDirectory);
-    for (const version of versions) {
-      const response = await page.goto(`${site.origin}${version.address}`);
-      expect(response?.status(), version.address).toBe(200);
-      const main = page.getByRole('main');
-      for (const group of version.skillGroups) {
-        const otherGroups = version.skillGroups.filter((other) => other !== group);
-        /* Together: one part of the CV holds the group's title and all its items, apart from the other
-           groups' titles and items, the name and the profile. */
-        const groupPart = partsHolding(
-          main,
-          [group.title, ...group.items],
-          [...otherGroups.flatMap((other) => [other.title, ...other.items]), version.profile, 'Jean Exemple'],
-        );
-        await expect(groupPart.first(), `${version.address}: ${group.title}`).toBeVisible();
-        await expect(
-          groupPart.first().getByText(group.title, { exact: true }),
-          `${version.address}: ${group.title}`,
-        ).toBeVisible();
-        for (const item of group.items) {
-          await expect(
-            groupPart.first().getByText(item, { exact: true }),
-            `${version.address}: ${group.title}: ${item}`,
-          ).toBeVisible();
-        }
-      }
-      /* In order: the groups in the order the CV page declares them, each title followed by its own
-         items, in the order declared. */
-      const sequence = version.skillGroups.flatMap((group) => [group.title, ...group.items]);
-      await expect(main, version.address).toHaveText(inOrder(sequence));
-      /* Instead of the home page's groups, and not the other language's: none of their titles nor items,
-         shown or hidden. */
-      for (const text of [...version.homePageGroups, ...version.otherLanguageGroups].flatMap((group) => [
-        group.title,
-        ...group.items,
-      ])) {
-        await expect(main.getByText(text, { exact: true }), `${version.address}: no ${text}`).toHaveCount(0);
-      }
-    }
-  } finally {
-    removeDirectory(siteDirectory);
-  }
 });
 
 test('the French CV page, /fr/cv/, shows the soft skills its front matter declares, in order, under a heading of their own, after the skill groups', async ({
@@ -3005,60 +2808,6 @@ test.describe('CV content errors: build failure', () => {
     for (const buildErrorCase of cases) {
       expectBuildToFailNamingPageAndLanguage(buildErrorCase, 'the language');
     }
-  });
-
-  test('a CV page whose own skill group holds more than three items makes the site build fail with an error message that names that group’s position and the CV page’s language', () => {
-    /* SITE_WITH_A_CV_SKILL_GROUP_OF_FOUR_ITEMS gives its French CV page two [[params.hardSkills]]
-       groups, the first of three items, the second of four (see
-       tests/fixtures/cv-with-four-hard-skills-in-a-group/content/cv/_index.md). A group of three is
-       fine — SITE_WITH_A_CV_DECLARING_ITS_OWN_SKILL_GROUPS has one and builds — but rather than a CV
-       silently showing a group longer than the layout allows, the person building the site must get
-       a failure whose message, a CV error starting with "cv:", names, on one same line, the group's
-       position, 2, counted from 1, and the CV page's language, by its code (fr), so that they can
-       find the group to shorten from that line alone. */
-    const build = tryToBuildSite(SITE_WITH_A_CV_SKILL_GROUP_OF_FOUR_ITEMS);
-    expect(build.succeeded, 'with a skill group of four items, the site build should fail').toBe(false);
-    const messages = build.errors
-      .split('\n')
-      .filter(
-        (line) =>
-          line.includes('cv:') && /(?<!\d)2(?!\d)/.test(line) && new RegExp(languageCodePattern('fr'), 'u').test(line),
-      );
-    expect(
-      messages,
-      `with a skill group of four items, error messages that name the group's position, 2, and the CV page's language, fr, in:\n${build.errors}`,
-    ).not.toEqual([]);
-  });
-
-  test('a CV page whose own skill group has its items written as a text rather than a list makes the site build fail with an error message that says they must be a list and names that group’s position and the CV page’s language', () => {
-    /* SITE_WITH_A_CV_SKILL_GROUP_OF_ITEMS_AS_TEXT gives its French CV page two [[params.hardSkills]]
-       groups, the first of three items, the second whose items are one text,
-       'Tour d’horloger / Fraiseuse à pignons', rather than a list (see
-       tests/fixtures/cv-with-hard-skills-written-as-text/content/cv/_index.md). Rather than a message
-       that counts the text's characters as items and says the group has more than three, the person
-       building the site must get a failure whose message, a CV error starting with "cv:", says, on
-       one same line, that the items must be a list, and names the group's position, 2, counted from
-       1, and the CV page's language, by its code (fr), so that they can fix the group from that line
-       alone. */
-    const build = tryToBuildSite(SITE_WITH_A_CV_SKILL_GROUP_OF_ITEMS_AS_TEXT);
-    expect(build.succeeded, 'with a skill group whose items are a text, the site build should fail').toBe(false);
-    const messages = build.errors
-      .split('\n')
-      .filter(
-        (line) =>
-          line.includes('cv:') &&
-          /\blist\b/u.test(line) &&
-          /(?<!\d)2(?!\d)/.test(line) &&
-          new RegExp(languageCodePattern('fr'), 'u').test(line),
-      );
-    expect(
-      messages,
-      `with a skill group whose items are a text, error messages that say they must be a list and name the group's position, 2, and the CV page's language, fr, in:\n${build.errors}`,
-    ).not.toEqual([]);
-    expect(
-      build.errors,
-      'with a skill group whose items are a text, no error message should say the group has more than three items',
-    ).not.toMatch(/more than three/u);
   });
 
   test('a birthDate param that is not a date written YYYY-MM-DD makes the site build fail with an error message that names birthDate, the value given and the expected format', () => {
