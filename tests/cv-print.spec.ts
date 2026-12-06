@@ -1,6 +1,7 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import {
   SITE_WITH_A_CONDENSED_CV,
+  SITE_WITH_A_CV_DECLARING_LANGUAGES,
   SITE_WITH_A_LONG_CV,
   SITE_WITH_A_LONG_EDUCATION_ON_THE_CV,
   SITE_WITH_A_MISSION_WITHOUT_HIGHLIGHTS_ON_THE_CV,
@@ -394,6 +395,71 @@ test('on a wide screen and printed, the complete CV shows its skill groups, soft
   expect(misplaced).toEqual([]);
 });
 
+/* Outside 'printed CV' too: it measures the layout in the browser, on screen and with print media
+   emulated, without page.pdf. */
+test('on a wide screen and printed, a CV showing education and languages sets the languages in a column to the right of the education, side by side, their headings level, the education column about twice as wide; on a phone, the languages come below the education, at the same left edge', async ({
+  page,
+  context,
+  isMobile,
+}) => {
+  /* tests/fixtures/cv-with-languages (see SITE_WITH_A_CV_DECLARING_LANGUAGES) replaces the French CV page
+     with the example site's plus three languages; its education entries come from the example site's
+     French home page, exampleSite/content/_index.fr.md, [params.background] block, education key, under
+     the heading “Formation”, and the languages come under the heading “Langues”. */
+  const education = {
+    heading: 'Formation',
+    entries: [
+      'CFC d’horloger rhabilleur — École d’horlogerie de Porrentruy, 2001',
+      'Brevet de restaurateur de pendules — Lycée Victor-Bérard, Morez, 2003',
+    ],
+  };
+  const languages = {
+    heading: 'Langues',
+    entries: ['Français — langue maternelle', 'Allemand — notions', 'Anglais — courant'],
+  };
+  const sideBySideLayouts = [
+    /* On screen, wide enough for the A4 sheet. */
+    { name: 'wide screen', media: 'screen' as const, width: 1280 },
+    /* Printed as on paper: the print styles, on a page as wide as the text of the printed A4 page
+       (210 mm, less the 17 mm margins on each side that cv.css asks for, at 96 px per inch). */
+    { name: 'printed', media: 'print' as const, width: Math.floor(((210 - 2 * 17) / 25.4) * 96) },
+  ];
+  /* On mobile projects, the device's own screen counts as a phone too. */
+  const phoneWidths = isMobile ? [page.viewportSize()!.width, 390] : [390];
+  const site = SITE_WITH_A_CV_DECLARING_LANGUAGES;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const misplaced: string[] = [];
+    const layouts = [
+      ...sideBySideLayouts.map((layout) => ({ ...layout, sideBySide: true })),
+      ...phoneWidths.map((width) => ({
+        name: `phone (${width} px)`,
+        media: 'screen' as const,
+        width,
+        sideBySide: false,
+      })),
+    ];
+    for (const { name, media, width, sideBySide } of layouts) {
+      await page.setViewportSize({ width, height: 1000 });
+      await page.emulateMedia({ media });
+      const response = await page.goto(`${site.origin}/fr/cv/`);
+      expect(response?.status(), name).toBe(200);
+      const main = page.getByRole('main');
+      const educationPart = await entriesPartBoxes(main, education, name);
+      const languagesPart = await entriesPartBoxes(main, languages, name);
+      misplaced.push(
+        ...(sideBySide
+          ? languagesNotBesideEducation(name, educationPart, languagesPart)
+          : languagesNotBelowEducation(name, educationPart, languagesPart)),
+      );
+    }
+    expect(misplaced).toEqual([]);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
 /* Each experience of the CV (an article) as the text of its heading (level 2) and the text of its
    last block: its last client entry, for a forfait block (an article with client headings, level 3),
    from the client's heading to its stack; its last highlight, for a mission, the last item of its
@@ -507,6 +573,82 @@ function groupsNotInOneColumn(layout: string, groups: SkillGroupBoxes[]): string
       misplaced.push(`${where} does not start at the left edge of "${groups[0].title.text}"`);
     }
   });
+  return misplaced;
+}
+
+/* A part of the CV made of short entries, the education or the languages: its heading's box, and the
+   column it takes, the smallest box holding its heading and its list. */
+interface EntriesPartBoxes {
+  heading: ShownBox;
+  column: ShownBox;
+}
+
+/* The part of the CV whose level-2 heading and list of entries are given: the heading found by its
+   text, the list as the one list that holds every entry. */
+async function entriesPartBoxes(
+  main: Locator,
+  { heading, entries }: { heading: string; entries: string[] },
+  layout: string,
+): Promise<EntriesPartBoxes> {
+  const headingElement = main.getByRole('heading', { level: 2, name: heading, exact: true });
+  await expect(headingElement, `${layout}: heading "${heading}"`).toHaveCount(1);
+  const list = entries.reduce((lists, entry) => lists.filter({ hasText: entry }), main.getByRole('list'));
+  await expect(list, `${layout}: the list under "${heading}"`).toHaveCount(1);
+  const headingBox = await shownBox(headingElement);
+  const listBox = await shownBox(list);
+  return {
+    heading: headingBox,
+    column: {
+      text: heading,
+      left: Math.min(headingBox.left, listBox.left),
+      top: Math.min(headingBox.top, listBox.top),
+      right: Math.max(headingBox.right, listBox.right),
+      bottom: Math.max(headingBox.bottom, listBox.bottom),
+    },
+  };
+}
+
+/* What is wrong, in the given layout, if the languages must stand in a column to the right of the
+   education, side by side with it: the languages column starting at or after the education column's
+   right edge, the two headings' bottom edges (where their text sits) level, and the education column
+   between 1.5 and 2.5 times as wide as the languages column. */
+function languagesNotBesideEducation(
+  layout: string,
+  education: EntriesPartBoxes,
+  languages: EntriesPartBoxes,
+): string[] {
+  const misplaced: string[] = [];
+  if (languages.column.left < education.column.right - 1) {
+    misplaced.push(`${layout}: the languages column is not to the right of the education column`);
+  }
+  if (Math.abs(languages.heading.bottom - education.heading.bottom) > 2) {
+    misplaced.push(`${layout}: the languages heading is not level with the education heading`);
+  }
+  const educationWidth = education.column.right - education.column.left;
+  const languagesWidth = languages.column.right - languages.column.left;
+  const ratio = educationWidth / languagesWidth;
+  if (ratio < 1.5 || ratio > 2.5) {
+    misplaced.push(
+      `${layout}: the education column is ${ratio.toFixed(2)} times as wide as the languages column, not about twice`,
+    );
+  }
+  return misplaced;
+}
+
+/* What is wrong, in the given layout, if the languages must come below the education: the languages
+   heading below the whole education column, at its left edge. */
+function languagesNotBelowEducation(
+  layout: string,
+  education: EntriesPartBoxes,
+  languages: EntriesPartBoxes,
+): string[] {
+  const misplaced: string[] = [];
+  if (languages.heading.top < education.column.bottom - 1) {
+    misplaced.push(`${layout}: the languages heading is not below the education entries`);
+  }
+  if (Math.abs(languages.column.left - education.column.left) > 1) {
+    misplaced.push(`${layout}: the languages do not start at the left edge of the education`);
+  }
   return misplaced;
 }
 
