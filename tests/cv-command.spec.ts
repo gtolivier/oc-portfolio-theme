@@ -188,6 +188,42 @@ test.describe('cv command', { lock: 'exampleSite/cv' }, () => {
       removeDirectory(exampleSiteCvDirectory);
     }
   });
+
+  test('npm run cv fails when a condensed CV exceeds one page', async () => {
+    test.setTimeout(MAX_COMMAND_DURATION_IN_MS + 30_000);
+    removeDirectory(exampleSiteCvDirectory);
+    try {
+      /* The same site and options as the tests above, plus
+         tests/fixtures/condensed-cv-over-one-page/content-mount.toml, which mounts a French CV whose
+         condensed version keeps every highlight of its missions: it prints on more than one page,
+         while its complete version stays within the two pages allowed. */
+      const result = runCvCommand([
+        'exampleSite',
+        '--config',
+        'hugo.toml,../tests/fixtures/condensed-cv/hugo.toml,../tests/fixtures/condensed-cv-over-one-page/content-mount.toml',
+      ]);
+      expect(result.error, 'the command runs').toBeUndefined();
+      for (const file of ['cv-fr.pdf', 'cv-fr-condensed.pdf']) {
+        expect(existsSync(path.join(exampleSiteCvDirectory, file)), `exampleSite/cv/${file} exists`).toBe(true);
+      }
+      /* The fixture's premises: only the condensed CV is too long. */
+      const completePageCount = (await readPrintedPdf(readFileSync(path.join(exampleSiteCvDirectory, 'cv-fr.pdf'))))
+        .length;
+      expect(completePageCount, 'cv-fr.pdf: printed pages, within two with this fixture').toBeLessThanOrEqual(2);
+      const condensedPageCount = (
+        await readPrintedPdf(readFileSync(path.join(exampleSiteCvDirectory, 'cv-fr-condensed.pdf')))
+      ).length;
+      expect(condensedPageCount, 'cv-fr-condensed.pdf: printed pages, more than one with this fixture').toBeGreaterThan(
+        1,
+      );
+      expect(
+        result.status,
+        `exit code, with cv-fr-condensed.pdf printed on ${condensedPageCount} pages; standard error:\n${result.stderr}`,
+      ).not.toBe(0);
+    } finally {
+      removeDirectory(exampleSiteCvDirectory);
+    }
+  });
 });
 
 /* A text in a form the CV's front matter and the PDF's text can be compared in: ligatures undone,
