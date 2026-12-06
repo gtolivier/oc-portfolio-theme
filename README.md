@@ -112,7 +112,9 @@ the key figures counted from a date (`since`, below) are whole years,
 counted when the site is built: they move on only when it is built again.
 The phone number, the e-mail address and the website are shown on the CV
 only, after its contact lines; none of them is checked. Each of these keys
-may be left out: the CV then shows nothing in its place.
+may be left out: the CV then shows nothing in its place. An empty text
+(`''`), and in YAML a key without a value or set to `null`, count as left
+out, for the two dates too: they do not make the build fail.
 
 ```toml
 [params]
@@ -136,8 +138,9 @@ field, a reference to a page that does not exist), they make the build fail
 with a message that says what is wrong and where. Others are not checked:
 the CV's `profile`, `contact` and `softSkills`, a fixed-price block's
 `title`, `years` and `intro`, `[[params.parts]]` and the highlights. A wrong
-type there may fail with a raw template error or show as it is, and a
-missing value leaves an empty element.
+type there may fail with a raw template error or show as it is. A missing
+`profile`, `contact` or `softSkills` shows nothing in its place; elsewhere,
+a missing value may leave an empty element.
 
 ### Home page (`content/_index.<lang>.md`)
 
