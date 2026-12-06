@@ -19,7 +19,7 @@ const origin = 'http://cv.invalid';
 const outputDirectory = path.join(site, 'cv');
 const MAX_COMPLETE_CV_PAGES = 2;
 const MAX_CONDENSED_CV_PAGES = 1;
-const cvs: { page: string; file: string; maxPages?: number }[] = [
+const cvs: { page: string; file: string; maxPages: number }[] = [
   { page: '/fr/cv/', file: 'cv-fr.pdf', maxPages: MAX_COMPLETE_CV_PAGES },
   { page: '/en/cv/', file: 'cv-en.pdf', maxPages: MAX_COMPLETE_CV_PAGES },
   { page: '/fr/cv/condensed.html', file: 'cv-fr-condensed.pdf', maxPages: MAX_CONDENSED_CV_PAGES },
@@ -37,7 +37,7 @@ try {
       const pdf = await printCv(browser, page);
       writeFileSync(path.join(outputDirectory, file), pdf);
       const pageCount = countPdfPages(pdf);
-      if (maxPages !== undefined && pageCount > maxPages) {
+      if (pageCount > maxPages) {
         console.error(`${file} is printed on ${pageCount} pages, more than the ${maxPages} allowed`);
         process.exitCode = 1;
       }
