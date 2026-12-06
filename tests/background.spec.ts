@@ -1085,7 +1085,7 @@ test('on a phone, the section "Parcours" is one column: the key figures and the 
 /* A wide window, the same size as the one the work section's layout is checked at. */
 const WIDE_WINDOW = { width: 1280, height: 800 };
 
-test('on a wide window, the section "Parcours" has two columns: the key figures and the intro on the left of every skill group, both columns starting at the same height, the skill groups two per row, and the page does not scroll horizontally', async ({
+test('on a wide window, the section "Parcours" has two columns: the key figures and the intro on the left of every skill group, both columns starting at the same height, the skill groups in one column, each under the previous one and left-aligned with it, and the page does not scroll horizontally', async ({
   page,
 }) => {
   await page.setViewportSize(WIDE_WINDOW);
@@ -1115,19 +1115,22 @@ test('on a wide window, the section "Parcours" has two columns: the key figures 
       `top of the left column (${leftColumnTop} px) against the top of the first skill group (${firstGroup.top} px)`,
     )
     .toBeLessThanOrEqual(1);
-  /* Two per row: the second group shares the first one's top and sits to its right. */
-  const secondGroup = groups[1];
-  const secondName = `skill group "${SKILL_GROUPS[1].title}"`;
-  const firstName = `skill group "${SKILL_GROUPS[0].title}"`;
-  expect
-    .soft(
-      Math.abs(secondGroup.top - firstGroup.top),
-      `${secondName}: top ${secondGroup.top} px against the top of ${firstName} (${firstGroup.top} px)`,
-    )
-    .toBeLessThanOrEqual(1);
-  expect
-    .soft(secondGroup.left, `${secondName}: left edge against the right edge of ${firstName} (${firstGroup.right} px)`)
-    .toBeGreaterThanOrEqual(firstGroup.right - 1);
+  /* One column of skill groups: each group starts below the bottom of the previous one, and every
+     group shares the first group's left edge. */
+  groups.forEach((box, index) => {
+    if (index === 0) return;
+    const name = `skill group "${SKILL_GROUPS[index].title}"`;
+    const above = groups[index - 1];
+    expect
+      .soft(box.top, `${name}: top against the bottom of the group above (${above.bottom} px)`)
+      .toBeGreaterThanOrEqual(above.bottom - 1);
+    expect
+      .soft(
+        Math.abs(box.left - firstGroup.left),
+        `${name}: left edge ${box.left} px against the first group's left edge ${firstGroup.left} px`,
+      )
+      .toBeLessThanOrEqual(1);
+  });
   const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect.soft(pageWidth, 'width of the page content').toBeLessThanOrEqual(WIDE_WINDOW.width);
 });
