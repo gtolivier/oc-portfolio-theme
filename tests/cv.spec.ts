@@ -13,6 +13,7 @@ import {
   SITE_WITH_A_PHONE_NUMBER_SPACED_WITH_OTHER_UNICODE_SPACES,
   SITE_WITH_A_PHONE_NUMBER_WRITTEN_WITH_ITS_TRUNK_PREFIX,
   SITE_WITHOUT_PERSONAL_DETAILS,
+  SITE_WITH_A_SKILLS_ONLY_BACKGROUND,
   SITE_WITH_BIRTH_AND_CAREER_START_DATES_LEFT_NULL_IN_YAML,
   SITE_BUILT_ON_THE_AUTHORS_BIRTHDAY,
   SITE_BUILT_THE_DAY_BEFORE_THE_AUTHORS_BIRTHDAY,
@@ -989,6 +990,35 @@ test('the French CV page, /fr/cv/, shows a heading “Formation” right before 
   await expect(main.getByRole('heading', { name: educationHeading, exact: true })).toBeVisible();
   /* Right before: the heading introduces the entries, with nothing in between. */
   await expect(main).toHaveText(new RegExp([educationHeading, ...educationEntries].map(literally).join('\\s*')));
+});
+
+test('the French CV page of a site whose home page background declares no education entries shows no education heading, though it shows that background’s skill groups', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/skills-only-background (see SITE_WITH_A_SKILLS_ONLY_BACKGROUND) replaces the French
+     home page with one whose [params.background] declares only skill groups, no education key. The
+     French CV page is the example site's, exampleSite/content/cv/_index.fr.md. */
+  const site = SITE_WITH_A_SKILLS_ONLY_BACKGROUND;
+  const skillGroupTitles = ['Tournage', 'Émaillage'];
+  const educationHeading = 'Formation';
+  /* The build succeeds: buildSite throws otherwise. */
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/`);
+    expect(response?.status()).toBe(200);
+    const main = page.getByRole('main');
+    /* The home page's background does reach the CV: its skill groups show. */
+    for (const title of skillGroupTitles) {
+      await expect(main.getByRole('heading', { name: title, exact: true }), title).toBeVisible();
+    }
+    /* No education heading with nothing under it, shown or hidden. */
+    await expect(main.getByRole('heading', { name: educationHeading, exact: true })).toHaveCount(0);
+    await expect(main.getByText(educationHeading, { exact: true })).toHaveCount(0);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
 });
 
 test('the French CV page, /fr/cv/, shows the skill groups of the French home page’s background, in the order the home page declares them, each with its title and its items together, in order', async ({
