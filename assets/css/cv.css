@@ -323,6 +323,13 @@ h1 {
   main > .languages {
     grid-column: 2;
   }
+
+  /* A part alone of the two takes the whole width of the text. */
+  main:not(:has(.languages)) > .entries-heading,
+  main:not(:has(.languages)) > .entries,
+  main:not(:has(.entries-heading:not(.languages))) > .languages {
+    grid-column: 1 / -1;
+  }
 }
 
 /* Read by assistive technologies, not shown. It stays in the flow, a clipped
