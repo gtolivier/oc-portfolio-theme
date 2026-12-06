@@ -1338,6 +1338,50 @@ test('the French and English CV pages each have a condensed version, at /fr/cv/c
   }
 });
 
+test('the English CV page shows a heading “Education” right before the education entries of the English home page’s background, and the French and English condensed CVs show the heading of their language right before their education entries', async ({
+  page,
+  context,
+}) => {
+  /* The entries come from the front matter of exampleSite/content/_index.<lang>.md, [params.background]
+     block, education key, in the order declared there. tests/fixtures/condensed-cv (see
+     SITE_WITH_A_CONDENSED_CV) gives the CV section the `condensed` output format; the complete English
+     CV is built there too, from exampleSite/content/cv/_index.en.md. */
+  const frenchEducationEntries = [
+    'CFC d’horloger rhabilleur — École d’horlogerie de Porrentruy, 2001',
+    'Brevet de restaurateur de pendules — Lycée Victor-Bérard, Morez, 2003',
+  ];
+  const englishEducationEntries = [
+    'Federal certificate in watch repair — Porrentruy School of Watchmaking, 2001',
+    'Clock restoration diploma — Lycée Victor-Bérard, Morez, 2003',
+  ];
+  const versions = [
+    { address: '/en/cv/', heading: 'Education', educationEntries: englishEducationEntries },
+    { address: '/fr/cv/condensed.html', heading: 'Formation', educationEntries: frenchEducationEntries },
+    { address: '/en/cv/condensed.html', heading: 'Education', educationEntries: englishEducationEntries },
+  ];
+  const site = SITE_WITH_A_CONDENSED_CV;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    for (const version of versions) {
+      const response = await page.goto(`${site.origin}${version.address}`);
+      expect(response?.status(), version.address).toBe(200);
+      const main = page.getByRole('main');
+      /* A real heading, which shows in the CV's outline. */
+      await expect(
+        main.getByRole('heading', { name: version.heading, exact: true }),
+        `${version.address}: heading`,
+      ).toBeVisible();
+      /* Right before: the heading introduces the entries, with nothing in between. */
+      await expect(main, `${version.address}: heading right before the entries`).toHaveText(
+        new RegExp([version.heading, ...version.educationEntries].map(literally).join('\\s*')),
+      );
+    }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
 test('built on the anniversary of the author’s career start, the French and English condensed CVs show the same years of experience, age, phone and e-mail links and soft skills as the complete CV of their language', async ({
   page,
   context,
