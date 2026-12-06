@@ -162,7 +162,59 @@ test.describe('printed CV', () => {
       removeDirectory(siteDirectory);
     }
   });
+
+  test('the printed CV keeps each skill group title on the page of its first skill, soft skills included, complete or condensed', async ({
+    page,
+    context,
+  }) => {
+    /* tests/fixtures/long-cv (see SITE_WITH_A_LONG_CV) gives the French CV, complete and condensed,
+       several printed pages, five skill groups from its home page and seven soft skills, and in the
+       complete CV a first skill group, 'Mécanique', whose title comes so low on its page that its
+       first skill, two lines long, does not fit below it. */
+    const addresses = ['/fr/cv/', '/fr/cv/condensed.html'];
+    const site = SITE_WITH_A_LONG_CV;
+    const siteDirectory = buildSite(site);
+    try {
+      await serveSite(context, site, siteDirectory);
+      const titlesLeftBehind: string[] = [];
+      for (const address of addresses) {
+        const response = await page.goto(`${site.origin}${address}`);
+        expect(response?.status(), address).toBe(200);
+        const groups = await skillGroupsWithTheirFirstSkill(page.getByRole('main'));
+        expect(groups.length, `${address}: skill groups`).toBeGreaterThan(1);
+        const printedPages = await readPrintedPdf(await page.pdf({ preferCSSPageSize: true }));
+        expect(printedPages.length, `${address}: printed pages`).toBeGreaterThan(1);
+        const pageTexts = printedPages.map(({ text }) => comparable(text));
+        for (const { title, firstSkill } of groups) {
+          /* Some page holds the title followed by its first skill: a page break between them leaves
+             the title alone at the bottom of a page, and the title then ends one page while the skill
+             starts the next. A short title may show elsewhere in the CV too: followed by its first
+             skill, it shows only where the group starts. */
+          if (!pageTexts.some((pageText) => pageText.includes(comparable(`${title} ${firstSkill}`)))) {
+            titlesLeftBehind.push(`${address}: "${title}", apart from "${firstSkill}"`);
+          }
+        }
+      }
+      expect(titlesLeftBehind).toEqual([]);
+    } finally {
+      removeDirectory(siteDirectory);
+    }
+  });
 });
+
+/* Each skill group of the CV, soft skills included, as the text of its title (a level 3 heading
+   outside the experiences, whose client headings are level 3 too) and the text of its first item. */
+async function skillGroupsWithTheirFirstSkill(main: Locator): Promise<{ title: string; firstSkill: string }[]> {
+  const groups: { title: string; firstSkill: string }[] = [];
+  for (const heading of await main.getByRole('heading', { level: 3 }).all()) {
+    if ((await heading.locator('xpath=ancestor::article').count()) > 0) continue;
+    groups.push({
+      title: shownText(await heading.textContent()),
+      firstSkill: shownText(await heading.locator('xpath=..').getByRole('listitem').first().textContent()),
+    });
+  }
+  return groups;
+}
 
 /* Each experience of the CV (an article) as the text of its heading (level 2) and the text of the
    block that follows its heading block: its first client entry, for a forfait block (an article with
