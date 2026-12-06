@@ -390,7 +390,13 @@ h1 {
     margin-top: 0.45em;
   }
 
-  .condensed .education + .skills {
+  /* The first group (after the hidden skills heading) keeps the part gap
+     after an experience, and a smaller one after the education entries. */
+  .condensed .visually-hidden + .skills {
+    margin-top: var(--cv-part-gap);
+  }
+
+  .condensed .education + .visually-hidden + .skills {
     margin-top: 1em;
   }
 
