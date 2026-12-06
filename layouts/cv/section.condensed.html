@@ -8,10 +8,10 @@
         {{ partial "cv/forfait-heading.html" . }}
         <ul class="clients">
         {{ range .clients }}{{ $reference := . }}{{ with partial "cv/client.html" . }}
-          {{ if not .Params.cv.short }}{{ errorf "cv: a forfait block of the condensed CV page cites a client page that gives no [params.cv] short line (language: %s): %q" site.Language.Lang $reference }}{{ end }}
+          {{ $short := index .Params "cv" "short" }}{{ if not $short }}{{ errorf "cv: a forfait block of the condensed CV page cites a client page that gives no [params.cv] short line (language: %s): %q" site.Language.Lang $reference }}{{ end }}
           <li class="client">
             <h3>{{ .Title }}</h3>
-            {{ with .Params.cv.short }}<p>{{ . }}</p>{{ end }}
+            {{ with $short }}<p>{{ . }}</p>{{ end }}
           </li>
         {{ end }}{{ end }}
         </ul>
