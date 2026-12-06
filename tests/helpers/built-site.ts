@@ -2444,6 +2444,14 @@ export const SITE_WITH_A_KEY_FIGURE_SINCE_A_DAY_THAT_DOES_NOT_EXIST = testSite(
    is still the example site's, and the CV section keeps its HTML output alone. */
 export const SITE_WITH_A_CV_SKILL_GROUP_OF_FOUR_ITEMS = testSite('cv-with-four-hard-skills-in-a-group');
 
+/* The same as SITE_WITH_A_CV_DECLARING_ITS_OWN_SKILL_GROUPS for the French CV, with a group between
+   its two that has a title and no `items` key: this site replaces the French CV with the one of
+   tests/fixtures/cv-with-a-hard-skill-group-without-items/content, whose [[params.hardSkills]] are
+   "Spécialités", of three items, then "Expertise pour les assurances", a title alone, then
+   "Outillage", of two items; it cites the same pages. Its English CV is still the example site's,
+   and the CV section keeps its HTML output alone. */
+export const SITE_WITH_A_CV_SKILL_GROUP_WITHOUT_ITEMS = testSite('cv-with-a-hard-skill-group-without-items');
+
 /* The example site's French CV declares no languages: this site replaces it with the one of
    tests/fixtures/cv-with-languages/content, the example site's with three languages in its
    params.languages, 'Français — langue maternelle', 'Allemand — notions' and 'Anglais — courant', in

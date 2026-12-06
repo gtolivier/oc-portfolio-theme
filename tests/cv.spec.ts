@@ -73,6 +73,7 @@ import {
   SITE_WITH_A_BIRTH_DATE_GIVEN_AS_ZERO,
   SITE_WITH_A_CAREER_START_DATE_GIVEN_AS_FALSE,
   SITE_WITH_A_CV_SKILL_GROUP_OF_FOUR_ITEMS,
+  SITE_WITH_A_CV_SKILL_GROUP_WITHOUT_ITEMS,
   SITE_WITH_A_CV_DECLARING_LANGUAGES,
   SITE_WITH_CONDENSED_CVS_DECLARING_LANGUAGES,
   SITE_WITH_CVS_DECLARING_NO_LANGUAGES,
@@ -1252,6 +1253,62 @@ test('a French CV page that declares its own skill groups shows them, in the ord
     for (const text of homePageGroups.flatMap((group) => [group.title, ...group.items])) {
       await expect(main.getByText(text, { exact: true }), `no ${text}`).toHaveCount(0);
     }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('a French CV page whose own skill group has a title but no items key builds, and shows that group’s title alone, as the home page does for such a group, along with the other groups and their items, in the order declared', async ({
+  page,
+  context,
+}) => {
+  /* SITE_WITH_A_CV_SKILL_GROUP_WITHOUT_ITEMS gives its French CV page three [[params.hardSkills]]
+     groups, the second with a title and no items key (see
+     tests/fixtures/cv-with-a-hard-skill-group-without-items/content/cv/_index.md). The home page shows
+     such a group with its title alone; the person building the site must get the same on the CV, not
+     a build error nor a template execution error. */
+  const site = SITE_WITH_A_CV_SKILL_GROUP_WITHOUT_ITEMS;
+  const skillGroups = [
+    { title: 'Spécialités', items: ['Pendules comtoises', 'Montres à gousset', 'Horloges d’édifice'] },
+    { title: 'Expertise pour les assurances', items: [] },
+    { title: 'Outillage', items: ['Tour d’horloger', 'Fraiseuse à pignons'] },
+  ];
+  const build = tryToBuildSite(site);
+  expect(build.succeeded, `the site build should succeed, Hugo said:\n${build.errors}`).toBe(true);
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/`);
+    expect(response?.status()).toBe(200);
+    const main = page.getByRole('main');
+    for (const group of skillGroups) {
+      const otherGroups = skillGroups.filter((other) => other !== group);
+      /* Together: one part of the CV holds the group's title and all its items, apart from the other
+         groups' titles and items, the name and the profile. */
+      const groupPart = partsHolding(
+        main,
+        [group.title, ...group.items],
+        [...otherGroups.flatMap((other) => [other.title, ...other.items]), FRENCH_PROFILE, 'Jean Exemple'],
+      );
+      await expect(groupPart.first(), group.title).toBeVisible();
+      await expect(
+        groupPart.first().getByRole('heading', { level: 3, name: group.title, exact: true }),
+        group.title,
+      ).toBeVisible();
+      for (const item of group.items) {
+        await expect(groupPart.first().getByText(item, { exact: true }), `${group.title}: ${item}`).toBeVisible();
+      }
+      /* The group without items: its title alone, no items and no empty list an assistive technology
+         would announce. */
+      if (group.items.length === 0) {
+        await expect(groupPart.first().getByRole('listitem'), `items of ${group.title}`).toHaveCount(0);
+        await expect(groupPart.first().getByRole('list'), `lists of ${group.title}`).toHaveCount(0);
+      }
+    }
+    /* In order: the groups in the order the CV page declares them, each title followed by its own
+       items, in the order declared. */
+    const sequence = skillGroups.flatMap((group) => [group.title, ...group.items]);
+    await expect(main).toHaveText(inOrder(sequence));
   } finally {
     removeDirectory(siteDirectory);
   }
