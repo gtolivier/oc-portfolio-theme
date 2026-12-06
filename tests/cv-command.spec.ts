@@ -354,6 +354,39 @@ test.describe('cv command', { lock: 'exampleSite/cv' }, () => {
     }
   });
 
+  test('npm run cv fails, naming the CV it cannot print, when a language the site builds has no CV page', async () => {
+    test.setTimeout(TEST_TIMEOUT_IN_MS);
+    /* With tests/fixtures/cv-in-french-only/hugo.toml, which gives the CV pages their condensed
+       version and keeps the English CV section from being rendered in every environment. */
+    const hugoOptions = ['--config', 'hugo.toml,../tests/fixtures/cv-in-french-only/hugo.toml'];
+    /* The fixture's premise: the site builds English (its home page) and the French CV pages,
+       complete and condensed, but no English CV page, complete or condensed. */
+    checkPlainBuild('cv-in-french-only-', hugoOptions, (plainBuild) => {
+      expect(existsSync(path.join(plainBuild, 'en', 'index.html')), 'the English home page').toBe(true);
+      for (const file of ['index.html', 'condensed.html']) {
+        expect(existsSync(path.join(plainBuild, 'fr', 'cv', file)), `the French CV page ${file}`).toBe(true);
+        expect(existsSync(path.join(plainBuild, 'en', 'cv', file)), `the English CV page ${file}`).toBe(false);
+      }
+    });
+    removeDirectory(exampleSiteCvDirectory);
+    try {
+      const result = runCvCommand(['exampleSite', ...hugoOptions]);
+      expect(result.error, 'the command runs').toBeUndefined();
+      expect(result.status, `exit code; standard error:\n${result.stderr}`).not.toBe(0);
+      /* Some line of the error output names the English CV it could not print, by its page
+         (/en/cv/) or by its file (cv-en.pdf), whatever the wording around. */
+      const linesNamingTheEnglishCv = result.stderr
+        .split('\n')
+        .filter((line) => line.includes('/en/cv/') || line.includes('cv-en.pdf'));
+      expect(
+        linesNamingTheEnglishCv,
+        `error lines naming /en/cv/ or cv-en.pdf; standard error:\n${result.stderr}`,
+      ).not.toEqual([]);
+    } finally {
+      removeDirectory(exampleSiteCvDirectory);
+    }
+  });
+
   test('npm run cv prints the CV of a site that keeps it off its production build', async () => {
     test.setTimeout(TEST_TIMEOUT_IN_MS);
     /* With --configDir pointing at tests/fixtures/cv-off-the-published-site/config too, whose

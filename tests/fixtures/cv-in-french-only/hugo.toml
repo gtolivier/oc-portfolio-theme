@@ -1,0 +1,21 @@
+# Configuration added to exampleSite/hugo.toml by the test that runs
+# `npm run cv` on a site that builds English but no English CV page. The
+# first cascade gives the CV section, in every language, the theme's
+# `condensed` output format next to its usual HTML page, as
+# tests/fixtures/condensed-cv does: it is repeated here because a second
+# --config file's cascades would replace those of that fixture. The second
+# one keeps the English CV section, in every environment, from being
+# rendered or listed: the example site builds its French CV pages, complete
+# and condensed, and none in English, while it still builds English.
+[[cascade]]
+  outputs = ['html', 'condensed']
+  [cascade.target]
+    path = '{/cv,/cv/**}'
+[[cascade]]
+  [cascade.build]
+    render = 'never'
+    list = 'never'
+  [cascade.target]
+    path = '{/cv,/cv/**}'
+    [cascade.target.sites.matrix]
+      languages = ['en']
