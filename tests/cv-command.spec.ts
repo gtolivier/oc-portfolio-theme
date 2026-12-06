@@ -1,0 +1,79 @@
+import { spawnSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { test, expect } from '@playwright/test';
+import { removeDirectory, runBuildTestsInOneProjectOnly } from './helpers/built-site';
+import { readPrintedPdf } from './helpers/printed-pdf';
+
+/* The command that makes the CV's PDFs: `npm run cv -- <site> [hugo options]` builds the Hugo site
+   at <site>, passing it the Hugo options that follow, and prints its CV page into the site's cv/
+   folder. These tests run it on the example site, whose cv/ folder git ignores, with the
+   configuration that gives its CV a condensed version. */
+
+const themeRoot = path.resolve(__dirname, '..');
+
+/* Where the command writes the example site's PDFs. Each test removes it before and after running
+   the command, so that it reads only what the command just wrote and leaves nothing behind. */
+const exampleSiteCvDirectory = path.join(themeRoot, 'exampleSite', 'cv');
+
+/* The command builds the site and prints it: a few seconds, more on a busy machine. Past this
+   delay, it is killed and the test fails. */
+const MAX_COMMAND_DURATION_IN_MS = 90_000;
+
+/* Runs `npm run cv -- <commandArguments>` from the theme's root and returns its result, whatever
+   its exit code. */
+function runCvCommand(commandArguments: string[]) {
+  return spawnSync('npm', ['run', 'cv', '--', ...commandArguments], {
+    cwd: themeRoot,
+    encoding: 'utf8',
+    timeout: MAX_COMMAND_DURATION_IN_MS,
+  });
+}
+
+/* Every test that writes into exampleSite/cv/ takes this lock, so that no two of them run at the
+   same time, even in different files or workers, despite fullyParallel. */
+test.describe('cv command', { lock: 'exampleSite/cv' }, () => {
+  /* The command runs Hugo and its own browser, the same in every project: one project is enough,
+     like the build tests. */
+  runBuildTestsInOneProjectOnly();
+
+  test('npm run cv writes the site’s French CV to cv/cv-fr.pdf in the site', async () => {
+    test.setTimeout(MAX_COMMAND_DURATION_IN_MS + 30_000);
+    removeDirectory(exampleSiteCvDirectory);
+    try {
+      /* The command prints a complete and a condensed CV per language, and the example site's CV
+         pages have no condensed version on their own: the configuration of
+         tests/fixtures/condensed-cv (see SITE_WITH_A_CONDENSED_CV) gives them one, passed on to the
+         site's build, after the site, like any Hugo option; Hugo reads --config paths from the
+         site's folder. */
+      const result = runCvCommand(['exampleSite', '--config', 'hugo.toml,../tests/fixtures/condensed-cv/hugo.toml']);
+      expect(result.error, 'the command runs').toBeUndefined();
+      expect(result.status, `exit code; standard error:\n${result.stderr}`).toBe(0);
+      const pdf = path.join(exampleSiteCvDirectory, 'cv-fr.pdf');
+      expect(existsSync(pdf), 'exampleSite/cv/cv-fr.pdf exists').toBe(true);
+      const printedPages = await readPrintedPdf(readFileSync(pdf));
+      expect(printedPages.length, 'printed pages').toBeGreaterThan(0);
+      /* The profile of the example site's French CV (exampleSite/content/cv/_index.fr.md), and not
+         that of its English CV (_index.en.md): the PDF is the French CV. */
+      const printedText = comparable(printedPages.map(({ text }) => text).join('\n'));
+      expect(printedText, 'the French profile').toContain(
+        comparable('Horloger rhabilleur indépendant, formé dans le Jura.'),
+      );
+      expect(printedText, 'the English profile').not.toContain(
+        comparable('Independent watch and clock repairer, trained in the Jura.'),
+      );
+    } finally {
+      removeDirectory(exampleSiteCvDirectory);
+    }
+  });
+});
+
+/* A text in a form the CV's front matter and the PDF's text can be compared in: ligatures undone,
+   in lower case, letters and digits only, without the spaces, line breaks and punctuation, which
+   the page and pdf.js place differently. */
+function comparable(text: string): string {
+  return text
+    .normalize('NFKC')
+    .toLocaleLowerCase('fr')
+    .replace(/[^\p{L}\p{N}]+/gu, '');
+}
