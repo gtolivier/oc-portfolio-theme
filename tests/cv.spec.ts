@@ -73,6 +73,7 @@ import {
   SITE_WITH_A_BIRTH_DATE_GIVEN_AS_ZERO,
   SITE_WITH_A_CAREER_START_DATE_GIVEN_AS_FALSE,
   SITE_WITH_A_CV_SKILL_GROUP_OF_FOUR_ITEMS,
+  SITE_WITH_A_CV_DECLARING_LANGUAGES,
   TEMPLATE_EXECUTION_ERROR,
   type BuildAttempt,
   type BuiltSite,
@@ -1773,6 +1774,63 @@ test('the French and English CV pages, complete and condensed, give their skill 
     }
   } finally {
     removeDirectory(directoryWithoutSkills);
+  }
+});
+
+test('a French CV page that declares languages shows them, in the order declared, as a list under a level-2 heading “Langues”, after the education entries and before the hidden skills heading “Compétences”', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/cv-with-languages (see SITE_WITH_A_CV_DECLARING_LANGUAGES) replaces the French CV page
+     with the example site's plus a params.languages list, in an order no sorting gives. The education
+     entries come from the example site's French home page, exampleSite/content/_index.fr.md,
+     [params.background] block, education key, under the heading “Formation”; the skill groups from its
+     [[params.background.skills]], under the hidden heading “Compétences”. */
+  const languages = ['Français — langue maternelle', 'Allemand — notions', 'Anglais — courant'];
+  const languagesHeading = 'Langues';
+  const educationHeading = 'Formation';
+  const educationEntries = [
+    'CFC d’horloger rhabilleur — École d’horlogerie de Porrentruy, 2001',
+    'Brevet de restaurateur de pendules — Lycée Victor-Bérard, Morez, 2003',
+  ];
+  const skillsHeading = 'Compétences';
+  const site = SITE_WITH_A_CV_DECLARING_LANGUAGES;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/`);
+    expect(response?.status()).toBe(200);
+    const main = page.getByRole('main');
+    /* A real level-2 heading, which shows in the CV's outline. */
+    await expect(main.getByRole('heading', { level: 2, name: languagesHeading, exact: true })).toBeVisible();
+    /* As a list: one list holds the languages, one item each, in the order declared, and nothing else. */
+    const languagesList = languages.reduce(
+      (lists, language) => lists.filter({ hasText: language }),
+      main.getByRole('list'),
+    );
+    await expect(languagesList).toHaveCount(1);
+    await expect(languagesList.getByRole('listitem')).toHaveText(languages);
+    /* Under the heading: the heading introduces the languages, with nothing in between. */
+    await expect(main).toHaveText(new RegExp([languagesHeading, ...languages].map(literally).join('\\s*')));
+    /* After the education entries and before the skills: in the text, the education heading and entries,
+       then the languages heading and languages, then the hidden skills heading. */
+    await expect(main).toHaveText(
+      inOrder([educationHeading, ...educationEntries, languagesHeading, ...languages, skillsHeading]),
+    );
+    /* In the outline: the education heading, then the languages heading, then the skills heading, all three
+       of level 2, one after the other. */
+    const levelTwoHeadings = await main
+      .getByRole('heading', { level: 2 })
+      .evaluateAll((headings) => headings.map((heading) => (heading.textContent ?? '').replace(/\s+/g, ' ').trim()));
+    const educationIndex = levelTwoHeadings.indexOf(educationHeading);
+    expect(educationIndex, 'education heading').toBeGreaterThanOrEqual(0);
+    expect(levelTwoHeadings.slice(educationIndex, educationIndex + 3), 'level-2 headings').toEqual([
+      educationHeading,
+      languagesHeading,
+      skillsHeading,
+    ]);
+  } finally {
+    removeDirectory(siteDirectory);
   }
 });
 

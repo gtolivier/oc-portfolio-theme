@@ -2444,6 +2444,13 @@ export const SITE_WITH_A_KEY_FIGURE_SINCE_A_DAY_THAT_DOES_NOT_EXIST = testSite(
    is still the example site's, and the CV section keeps its HTML output alone. */
 export const SITE_WITH_A_CV_SKILL_GROUP_OF_FOUR_ITEMS = testSite('cv-with-four-hard-skills-in-a-group');
 
+/* The example site's French CV declares no languages: this site replaces it with the one of
+   tests/fixtures/cv-with-languages/content, the example site's with three languages in its
+   params.languages, 'Français — langue maternelle', 'Allemand — notions' and 'Anglais — courant', in
+   that order, which no sorting gives. The home pages and the English CV are still the example site's,
+   and the CV section keeps its HTML output alone. */
+export const SITE_WITH_A_CV_DECLARING_LANGUAGES = testSite('cv-with-languages');
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */
