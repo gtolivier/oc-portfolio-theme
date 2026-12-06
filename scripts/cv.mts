@@ -21,11 +21,11 @@ const origin = 'http://cv.invalid';
 const outputDirectory = path.join(site, 'cv');
 const MAX_COMPLETE_CV_PAGES = 2;
 const MAX_CONDENSED_CV_PAGES = 1;
-const cvs: { page: string; file: string; maxPages: number }[] = [
-  { page: '/fr/cv/', file: 'cv-fr.pdf', maxPages: MAX_COMPLETE_CV_PAGES },
-  { page: '/en/cv/', file: 'cv-en.pdf', maxPages: MAX_COMPLETE_CV_PAGES },
-  { page: '/fr/cv/condensed.html', file: 'cv-fr-condensed.pdf', maxPages: MAX_CONDENSED_CV_PAGES },
-  { page: '/en/cv/condensed.html', file: 'cv-en-condensed.pdf', maxPages: MAX_CONDENSED_CV_PAGES },
+const cvs: { page: string; file: string; condensed: boolean }[] = [
+  { page: '/fr/cv/', file: 'cv-fr.pdf', condensed: false },
+  { page: '/en/cv/', file: 'cv-en.pdf', condensed: false },
+  { page: '/fr/cv/condensed.html', file: 'cv-fr-condensed.pdf', condensed: true },
+  { page: '/en/cv/condensed.html', file: 'cv-en-condensed.pdf', condensed: true },
 ];
 const buildDirectory = mkdtempSync(path.join(tmpdir(), 'cv-'));
 
@@ -53,12 +53,12 @@ async function makeCvs(): Promise<void> {
     // The PDFs of an earlier run that this one does not print no longer reflect the site.
     for (const { file } of cvs) rmSync(path.join(outputDirectory, file), { force: true });
     // A site that builds no CV page at all has nothing to print: say which pages were looked for.
-    const completeCvs = cvs.filter(({ maxPages }) => maxPages === MAX_COMPLETE_CV_PAGES);
+    const completeCvs = cvs.filter(({ condensed }) => !condensed);
     if (!completeCvs.some(({ page }) => builtFileAt(page))) {
       for (const { page, file } of completeCvs) reportUnbuiltCv(file, page);
       return;
     }
-    for (const { page, file, maxPages } of cvs) {
+    for (const { page, file, condensed } of cvs) {
       if (!builtFileAt(page)) {
         // A language the site builds has its CVs too: their absence is an error.
         if (buildsLanguageOf(page)) reportUnbuiltCv(file, page);
@@ -67,6 +67,7 @@ async function makeCvs(): Promise<void> {
       const pdf = await printCv(browser, page);
       writeFileSync(path.join(outputDirectory, file), pdf);
       const pageCount = await countPdfPages(pdf);
+      const maxPages = condensed ? MAX_CONDENSED_CV_PAGES : MAX_COMPLETE_CV_PAGES;
       if (pageCount > maxPages) {
         console.error(`${file} is printed on ${pageCount} pages, more than the ${maxPages} allowed`);
         process.exitCode = 1;
