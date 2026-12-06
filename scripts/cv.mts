@@ -50,6 +50,8 @@ async function makeCvs(): Promise<void> {
   const browser = await chromium.launch();
   try {
     mkdirSync(outputDirectory, { recursive: true });
+    // The PDFs of an earlier run that this one does not print no longer reflect the site.
+    for (const { file } of cvs) rmSync(path.join(outputDirectory, file), { force: true });
     for (const { page, file, maxPages } of cvs) {
       if (!builtFileAt(page)) {
         // A language the site builds has its condensed CV too: its absence is an error.
