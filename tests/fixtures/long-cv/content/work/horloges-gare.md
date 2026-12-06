@@ -19,5 +19,10 @@ description = 'Horloge mère et quarante horloges réceptrices de la gare, remis
     'Mis en place une tournée d’entretien mensuelle, de nuit, entre le dernier train du soir et le premier du matin.',
     'Réduit les arrêts des horloges des quais de plusieurs par mois à aucun sur la dernière année du contrat.',
     'Formé les agents de la gare à la remise à l’heure lors des changements d’heure, sans démonter les mouvements.',
+    'Remis en état les lignes de cuivre qui relient l’horloge mère aux réceptrices, avec les électriciens de la compagnie, quai par quai.',
+    'Retrouvé dans les archives de la compagnie les plans d’origine des horloges des quais, pour refaire à l’identique leurs aiguilles tordues.',
+    'Restauré la grande horloge de la façade, son cadran de verre dépoli et son éclairage, visibles de toute la place de la gare.',
+    'Tenu un registre des pannes et des réglages de chaque horloge, que la compagnie a repris pour ses autres gares de la ligne.',
+    'Accueilli des élèves d’une école d’horlogerie pour une semaine de stage sur les quais, à la découverte de l’horlogerie électrique.',
   ]
 +++

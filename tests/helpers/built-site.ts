@@ -1818,8 +1818,10 @@ export const SITE_WITH_A_CONDENSED_CV = testSite('condensed-cv');
 /* The example site's CV fits on one printed page: this site gives the French CV several, to print
    the edges where one page ends and the next begins. It replaces the French CV with the one of
    tests/fixtures/long-cv/content, longer in every part: a longer profile, two contact
-   lines, seven soft skills, six missions of six to eight highlights each — the second highlight of
-   'work/carillon-cathedrale' long enough to take five printed lines — five of them engagements
+   lines, seven soft skills, six missions of four to eleven highlights each — the second highlight of
+   'work/carillon-cathedrale' long enough to take five printed lines, the eleven of
+   'work/horloges-gare' enough to bring the heading of the next mission, 'work/pendules-hotel-de-ville',
+   down to the bottom of a page of the complete CV, too low for its first highlight — five of them engagements
    the fixture adds to the work section, 'work/automate-musee', 'work/carillon-cathedrale',
    'work/horloges-gare', 'work/pendules-hotel-de-ville' and 'work/atelier-ecole', the sixth the
    example site's 'work/horloge-astronomique' — and a forfait block of four clients, the example
