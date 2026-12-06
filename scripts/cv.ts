@@ -31,6 +31,7 @@ try {
   try {
     mkdirSync(outputDirectory, { recursive: true });
     for (const { page, file } of cvs) {
+      if (!builtFileAt(page)) continue;
       writeFileSync(path.join(outputDirectory, file), await printCv(browser, page));
     }
   } finally {
