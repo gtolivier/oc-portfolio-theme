@@ -115,9 +115,26 @@ function partsHolding(scope: Locator, holding: string[], apartFrom: string[] = [
   return parts;
 }
 
+/* The lists within scope that hold every one of the given texts. */
+function listsHolding(scope: Locator, texts: string[]): Locator {
+  return texts.reduce((lists, text) => lists.filter({ hasText: text }), scope.getByRole('list'));
+}
+
+/* The lists within scope that hold none of the given texts. */
+function listsApartFrom(scope: Locator, texts: string[]): Locator {
+  return texts.reduce((lists, text) => lists.filter({ hasNotText: text }), scope.getByRole('list'));
+}
+
 /* The contact list: the lists within scope that hold every one of the free contact lines. */
 function contactListHolding(scope: Locator, contactLines: string[]): Locator {
-  return contactLines.reduce((lists, line) => lists.filter({ hasText: line }), scope.getByRole('list'));
+  return listsHolding(scope, contactLines);
+}
+
+/* The text of each level-2 heading within main, in order, as it shows. */
+async function levelTwoHeadingNames(main: Locator): Promise<string[]> {
+  return main
+    .getByRole('heading', { level: 2 })
+    .evaluateAll((headings) => headings.map((heading) => (heading.textContent ?? '').replace(/\s+/g, ' ').trim()));
 }
 
 test('the French CV page, /fr/cv/, shows the profile its front matter declares', async ({ page }) => {
@@ -1806,10 +1823,7 @@ test('a French CV page that declares languages shows them, in the order declared
     /* A real level-2 heading, which shows in the CV's outline. */
     await expect(main.getByRole('heading', { level: 2, name: languagesHeading, exact: true })).toBeVisible();
     /* As a list: one list holds the languages, one item each, in the order declared, and nothing else. */
-    const languagesList = languages.reduce(
-      (lists, language) => lists.filter({ hasText: language }),
-      main.getByRole('list'),
-    );
+    const languagesList = listsHolding(main, languages);
     await expect(languagesList).toHaveCount(1);
     await expect(languagesList.getByRole('listitem')).toHaveText(languages);
     /* Under the heading: the heading introduces the languages, with nothing in between. */
@@ -1821,9 +1835,7 @@ test('a French CV page that declares languages shows them, in the order declared
     );
     /* In the outline: the education heading, then the languages heading, then the skills heading, all three
        of level 2, one after the other. */
-    const levelTwoHeadings = await main
-      .getByRole('heading', { level: 2 })
-      .evaluateAll((headings) => headings.map((heading) => (heading.textContent ?? '').replace(/\s+/g, ' ').trim()));
+    const levelTwoHeadings = await levelTwoHeadingNames(main);
     const educationIndex = levelTwoHeadings.indexOf(educationHeading);
     expect(educationIndex, 'education heading').toBeGreaterThanOrEqual(0);
     expect(levelTwoHeadings.slice(educationIndex, educationIndex + 3), 'level-2 headings').toEqual([
@@ -1885,10 +1897,7 @@ test('the English CV, complete and condensed, and the French condensed CV show t
         version.address,
       ).toBeVisible();
       /* As a list: one list holds the languages, one item each, in the order declared, and nothing else. */
-      const languagesList = version.languages.reduce(
-        (lists, language) => lists.filter({ hasText: language }),
-        main.getByRole('list'),
-      );
+      const languagesList = listsHolding(main, version.languages);
       await expect(languagesList, version.address).toHaveCount(1);
       await expect(languagesList.getByRole('listitem'), version.address).toHaveText(version.languages);
       /* Under the heading: the heading introduces the languages, with nothing in between. */
@@ -1908,9 +1917,7 @@ test('the English CV, complete and condensed, and the French condensed CV show t
       );
       /* In the outline: the education heading, then the languages heading, then the skills heading, all three
          of level 2, one after the other. */
-      const levelTwoHeadings = await main
-        .getByRole('heading', { level: 2 })
-        .evaluateAll((headings) => headings.map((heading) => (heading.textContent ?? '').replace(/\s+/g, ' ').trim()));
+      const levelTwoHeadings = await levelTwoHeadingNames(main);
       const educationIndex = levelTwoHeadings.indexOf(version.educationHeading);
       expect(educationIndex, `${version.address}: education heading`).toBeGreaterThanOrEqual(0);
       expect(
@@ -2401,10 +2408,10 @@ test('the condensed CV shows within a forfait block one stack list made of its c
     ).first();
     await expect(forfaitPart).toBeVisible();
     /* One stack list: within the block, one list apart from the list of its clients. */
-    let stackList = forfaitPart.getByRole('list');
-    for (const client of clients) {
-      stackList = stackList.filter({ hasNotText: client.title });
-    }
+    const stackList = listsApartFrom(
+      forfaitPart,
+      clients.map((client) => client.title),
+    );
     await expect(stackList).toHaveCount(1);
     /* Made of the clients' stack items, each once, in any order. */
     const stackItems = stackList.getByRole('listitem');
@@ -2487,10 +2494,10 @@ test('the condensed CV lists a forfait block’s stack items from the most used 
       ).first();
       await expect(forfaitPart, forfait.title).toBeVisible();
       /* Its stack list: within the block, the list apart from the list of its clients. */
-      let stackList = forfaitPart.getByRole('list');
-      for (const client of clients) {
-        stackList = stackList.filter({ hasNotText: client.title });
-      }
+      const stackList = listsApartFrom(
+        forfaitPart,
+        clients.map((client) => client.title),
+      );
       await expect(stackList, forfait.title).toHaveCount(1);
       /* Its items, from the most used by the clients to the least. */
       await expect(stackList.getByRole('listitem'), forfait.title).toHaveText(mergedStack);

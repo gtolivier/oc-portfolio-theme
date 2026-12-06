@@ -18,6 +18,18 @@ import {
   type PrintedTextPiece,
 } from './helpers/printed-pdf';
 
+/* The width of the text of the printed A4 page: 210 mm, less the 17 mm margins on each side that
+   cv.css asks for, at 96 px per inch. */
+const PRINTED_TEXT_WIDTH = Math.floor(((210 - 2 * 17) / 25.4) * 96);
+
+/* The layouts where the complete CV sets its parts as on the A4 sheet. */
+const WIDE_SCREEN_AND_PRINTED_LAYOUTS = [
+  /* On screen, wide enough for the A4 sheet. */
+  { name: 'wide screen', media: 'screen' as const, width: 1280 },
+  /* Printed as on paper: the print styles, on a page as wide as the text of the printed A4 page. */
+  { name: 'printed', media: 'print' as const, width: PRINTED_TEXT_WIDTH },
+];
+
 /* The CV printed the way its PDFs are made: by Chromium, through page.pdf, with preferCSSPageSize,
    so that the size the page asks for (CSS @page size) wins over Playwright's default paper format,
    Letter. Playwright's margins are left at their default. Like the command, it waits for the web
@@ -340,9 +352,8 @@ test('printed, the condensed CV shows each skill group, soft skills included, on
     { address: '/fr/cv/condensed.html', condensed: true },
     { address: '/en/cv/condensed.html', condensed: true },
   ];
-  /* Printed as on paper: the print styles, on a page as wide as the text of the printed A4 page
-     (210 mm, less the 17 mm margins on each side that cv.css asks for, at 96 px per inch). */
-  await page.setViewportSize({ width: Math.floor(((210 - 2 * 17) / 25.4) * 96), height: 1000 });
+  /* Printed as on paper: the print styles, on a page as wide as the text of the printed A4 page. */
+  await page.setViewportSize({ width: PRINTED_TEXT_WIDTH, height: 1000 });
   await page.emulateMedia({ media: 'print' });
   const site = SITE_WITH_A_CONDENSED_CV;
   const siteDirectory = buildSite(site);
@@ -374,15 +385,8 @@ test('on a wide screen and printed, the complete CV shows its skill groups, soft
 }) => {
   /* The French CV, exampleSite/content/cv/_index.fr.md, shows the two skill groups of its home page,
      exampleSite/content/_index.fr.md, then its soft skills. */
-  const layouts = [
-    /* On screen, wide enough for the A4 sheet. */
-    { name: 'wide screen', media: 'screen' as const, width: 1280 },
-    /* Printed as on paper: the print styles, on a page as wide as the text of the printed A4 page
-       (210 mm, less the 17 mm margins on each side that cv.css asks for, at 96 px per inch). */
-    { name: 'printed', media: 'print' as const, width: Math.floor(((210 - 2 * 17) / 25.4) * 96) },
-  ];
   const misplaced: string[] = [];
-  for (const { name, media, width } of layouts) {
+  for (const { name, media, width } of WIDE_SCREEN_AND_PRINTED_LAYOUTS) {
     await page.setViewportSize({ width, height: 1000 });
     await page.emulateMedia({ media });
     const response = await page.goto('/fr/cv/');
@@ -417,13 +421,6 @@ test('on a wide screen and printed, a CV showing education and languages sets th
     heading: 'Langues',
     entries: ['Français — langue maternelle', 'Allemand — notions', 'Anglais — courant'],
   };
-  const sideBySideLayouts = [
-    /* On screen, wide enough for the A4 sheet. */
-    { name: 'wide screen', media: 'screen' as const, width: 1280 },
-    /* Printed as on paper: the print styles, on a page as wide as the text of the printed A4 page
-       (210 mm, less the 17 mm margins on each side that cv.css asks for, at 96 px per inch). */
-    { name: 'printed', media: 'print' as const, width: Math.floor(((210 - 2 * 17) / 25.4) * 96) },
-  ];
   /* On mobile projects, the device's own screen counts as a phone too. */
   const phoneWidths = isMobile ? [page.viewportSize()!.width, 390] : [390];
   const site = SITE_WITH_A_CV_DECLARING_LANGUAGES;
@@ -432,7 +429,7 @@ test('on a wide screen and printed, a CV showing education and languages sets th
     await serveSite(context, site, siteDirectory);
     const misplaced: string[] = [];
     const layouts = [
-      ...sideBySideLayouts.map((layout) => ({ ...layout, sideBySide: true })),
+      ...WIDE_SCREEN_AND_PRINTED_LAYOUTS.map((layout) => ({ ...layout, sideBySide: true })),
       ...phoneWidths.map((width) => ({
         name: `phone (${width} px)`,
         media: 'screen' as const,
