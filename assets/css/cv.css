@@ -292,6 +292,29 @@ h1 {
   font-size: 0.85em;
 }
 
+/* From 600 px, the languages stand on the right of the education, which is
+   about twice as wide. */
+@media (min-width: 600px) {
+  main {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-auto-flow: row dense;
+    column-gap: 1.5em;
+  }
+
+  main > * {
+    grid-column: 1 / -1;
+  }
+
+  main > .entries-heading,
+  main > .entries {
+    grid-column: 1;
+  }
+
+  main > .languages {
+    grid-column: 2;
+  }
+}
+
 /* Read by assistive technologies, not shown. It stays in the flow, a clipped
    1px box whose negative margins take back its room: taken out of it, a grid
    child would sit at the start of the grid, and a screen reader that scrolls to
