@@ -2498,8 +2498,11 @@ export function findMissingTranslations(): string[] {
   }
 }
 
-/* Tests that only run hugo build, without a browser: running them in every
-   Playwright project would repeat the same build five times. */
+/* Tests whose result does not depend on the Playwright project: those that
+   only run hugo build, or a command with its own browser, without the
+   project's browser, and those that print through page.pdf, which Chromium
+   alone offers, the same in each Chromium project. Running them in every
+   project would repeat the same work, or fail where page.pdf is missing. */
 const BUILD_TESTS_PROJECT = 'chromium';
 
 /* Called inside a test.describe of such tests, runs them in BUILD_TESTS_PROJECT
@@ -2507,7 +2510,7 @@ const BUILD_TESTS_PROJECT = 'chromium';
 export function runBuildTestsInOneProjectOnly(): void {
   test.skip(
     () => test.info().project.name !== BUILD_TESTS_PROJECT,
-    `build without a browser, identical in every project: run in ${BUILD_TESTS_PROJECT} only`,
+    `identical in every project that can run it: run in ${BUILD_TESTS_PROJECT} only`,
   );
 }
 

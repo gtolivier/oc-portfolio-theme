@@ -1,4 +1,4 @@
-import { test, expect, type Locator } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 import {
   SITE_WITH_A_CONDENSED_CV,
   SITE_WITH_A_LONG_CV,
@@ -7,11 +7,20 @@ import {
   runBuildTestsInOneProjectOnly,
   serveSite,
 } from './helpers/built-site';
-import { A4_PORTRAIT, readPrintedPdf, type PrintedTextPiece } from './helpers/printed-pdf';
+import {
+  A4_PORTRAIT,
+  comparable,
+  readPrintedPdf,
+  type PrintedPage,
+  type PrintedTextPiece,
+} from './helpers/printed-pdf';
 
 /* The CV printed the way its PDFs are made: by Chromium, through page.pdf, with preferCSSPageSize,
    so that the size the page asks for (CSS @page size) wins over Playwright's default paper format,
    Letter. Playwright's margins are left at their default. */
+async function printAsTheCvPdfs(page: Page): Promise<PrintedPage[]> {
+  return readPrintedPdf(await page.pdf({ preferCSSPageSize: true }));
+}
 
 test.describe('printed CV', () => {
   /* page.pdf exists in Chromium only, and prints the same in each Chromium project: one project is
@@ -32,7 +41,7 @@ test.describe('printed CV', () => {
       for (const address of addresses) {
         const response = await page.goto(`${site.origin}${address}`);
         expect(response?.status(), address).toBe(200);
-        const printedPages = await readPrintedPdf(await page.pdf({ preferCSSPageSize: true }));
+        const printedPages = await printAsTheCvPdfs(page);
         expect(printedPages.length, `${address}: printed pages`).toBeGreaterThan(0);
         printedPages.forEach(({ width, height }, index) => {
           /* Within half a point of A4: 595.28 × 841.89 points. */
@@ -59,7 +68,7 @@ test.describe('printed CV', () => {
       await serveSite(context, site, siteDirectory);
       const response = await page.goto(`${site.origin}/fr/cv/`);
       expect(response?.status()).toBe(200);
-      const printedPages = await readPrintedPdf(await page.pdf({ preferCSSPageSize: true }));
+      const printedPages = await printAsTheCvPdfs(page);
       expect(printedPages.length, 'printed pages').toBeGreaterThan(1);
       /* For each page and each edge, the piece of text closest to it, when closer than the floor. */
       const textTooCloseToAnEdge: string[] = [];
@@ -105,7 +114,7 @@ test.describe('printed CV', () => {
         expect(response?.status(), address).toBe(200);
         const blocks = await blocksKeptWhole(page.getByRole('main'));
         expect(blocks.length, `${address}: client entries and highlights`).toBeGreaterThan(0);
-        const printedPages = await readPrintedPdf(await page.pdf({ preferCSSPageSize: true }));
+        const printedPages = await printAsTheCvPdfs(page);
         expect(printedPages.length, `${address}: printed pages`).toBeGreaterThan(1);
         const pageTexts = printedPages.map(({ text }) => comparable(text));
         for (const block of blocks) {
@@ -142,7 +151,7 @@ test.describe('printed CV', () => {
         expect(response?.status(), address).toBe(200);
         const experiences = await headingsWithTheirFirstBlock(page.getByRole('main'));
         expect(experiences.length, `${address}: experiences`).toBeGreaterThan(0);
-        const printedPages = await readPrintedPdf(await page.pdf({ preferCSSPageSize: true }));
+        const printedPages = await printAsTheCvPdfs(page);
         expect(printedPages.length, `${address}: printed pages`).toBeGreaterThan(1);
         const pageTexts = printedPages.map(({ text }) => comparable(text));
         for (const { heading, firstBlock } of experiences) {
@@ -182,7 +191,7 @@ test.describe('printed CV', () => {
         expect(response?.status(), address).toBe(200);
         const groups = await skillGroupsWithTheirFirstSkill(page.getByRole('main'));
         expect(groups.length, `${address}: skill groups`).toBeGreaterThan(1);
-        const printedPages = await readPrintedPdf(await page.pdf({ preferCSSPageSize: true }));
+        const printedPages = await printAsTheCvPdfs(page);
         expect(printedPages.length, `${address}: printed pages`).toBeGreaterThan(1);
         const pageTexts = printedPages.map(({ text }) => comparable(text));
         for (const { title, firstSkill } of groups) {
@@ -217,7 +226,7 @@ test.describe('printed CV', () => {
       expect(response?.status()).toBe(200);
       const experiences = await headingsWithTheirLastBlock(page.getByRole('main'));
       expect(experiences.length, 'experiences').toBeGreaterThan(1);
-      const printedPages = await readPrintedPdf(await page.pdf({ preferCSSPageSize: true }));
+      const printedPages = await printAsTheCvPdfs(page);
       expect(printedPages.length, 'printed pages').toBeGreaterThan(1);
       const firstPageText = comparable(printedPages[0].text);
       /* The first experience the first page does not hold to its end: the one too long for the room
@@ -307,19 +316,8 @@ async function blocksKeptWhole(main: Locator): Promise<string[]> {
           (await clientHeadings.all()).map((heading) => heading.locator('xpath=..'))
         : await article.getByRole('listitem').all();
     for (const part of parts) {
-      blocks.push(((await part.textContent()) ?? '').replace(/\s+/g, ' ').trim());
+      blocks.push(shownText(await part.textContent()));
     }
   }
   return blocks;
-}
-
-/* A text in a form the page's text and the PDF's can be compared in: ligatures undone, in lower
-   case, since the styles may write some texts in capitals, letters and digits only, without the
-   spaces and line breaks, which the page and pdf.js place differently, nor the bullets and
-   separators the styles add. */
-function comparable(text: string): string {
-  return text
-    .normalize('NFKC')
-    .toLocaleLowerCase('fr')
-    .replace(/[^\p{L}\p{N}]+/gu, '');
 }

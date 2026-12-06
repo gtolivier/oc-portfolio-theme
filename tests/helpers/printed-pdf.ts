@@ -27,6 +27,17 @@ export interface PrintedTextPiece {
 /* A4, portrait, in PostScript points: 210 × 297 mm. */
 export const A4_PORTRAIT = { width: (210 / 25.4) * 72, height: (297 / 25.4) * 72 };
 
+/* A text in a form a printed page's text and the text it comes from (the page, the CV's front
+   matter) can be compared in: ligatures undone, in lower case, since the styles may write some
+   texts in capitals, letters and digits only, without the spaces and line breaks, which the page
+   and pdf.js place differently, nor the punctuation, bullets and separators the styles add. */
+export function comparable(text: string): string {
+  return text
+    .normalize('NFKC')
+    .toLocaleLowerCase('fr')
+    .replace(/[^\p{L}\p{N}]+/gu, '');
+}
+
 /* The pages of the PDF whose bytes are given, in order. */
 export async function readPrintedPdf(bytes: Uint8Array): Promise<PrintedPage[]> {
   /* pdf.js is an ES module with top-level await: imported dynamically, since Playwright loads the
