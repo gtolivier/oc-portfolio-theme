@@ -73,6 +73,7 @@ import {
   SITE_WITH_A_BIRTH_DATE_GIVEN_AS_ZERO,
   SITE_WITH_A_CAREER_START_DATE_GIVEN_AS_FALSE,
   SITE_WITH_A_CV_SKILL_GROUP_OF_FOUR_ITEMS,
+  SITE_WITH_A_CV_SKILL_GROUP_OF_ITEMS_AS_TEXT,
   SITE_WITH_A_CV_SKILL_GROUP_WITHOUT_ITEMS,
   SITE_WITH_A_CV_DECLARING_LANGUAGES,
   SITE_WITH_CONDENSED_CVS_DECLARING_LANGUAGES,
@@ -3027,6 +3028,37 @@ test.describe('CV content errors: build failure', () => {
       messages,
       `with a skill group of four items, error messages that name the group's position, 2, and the CV page's language, fr, in:\n${build.errors}`,
     ).not.toEqual([]);
+  });
+
+  test('a CV page whose own skill group has its items written as a text rather than a list makes the site build fail with an error message that says they must be a list and names that group’s position and the CV page’s language', () => {
+    /* SITE_WITH_A_CV_SKILL_GROUP_OF_ITEMS_AS_TEXT gives its French CV page two [[params.hardSkills]]
+       groups, the first of three items, the second whose items are one text,
+       'Tour d’horloger / Fraiseuse à pignons', rather than a list (see
+       tests/fixtures/cv-with-hard-skills-written-as-text/content/cv/_index.md). Rather than a message
+       that counts the text's characters as items and says the group has more than three, the person
+       building the site must get a failure whose message, a CV error starting with "cv:", says, on
+       one same line, that the items must be a list, and names the group's position, 2, counted from
+       1, and the CV page's language, by its code (fr), so that they can fix the group from that line
+       alone. */
+    const build = tryToBuildSite(SITE_WITH_A_CV_SKILL_GROUP_OF_ITEMS_AS_TEXT);
+    expect(build.succeeded, 'with a skill group whose items are a text, the site build should fail').toBe(false);
+    const messages = build.errors
+      .split('\n')
+      .filter(
+        (line) =>
+          line.includes('cv:') &&
+          /\blist\b/u.test(line) &&
+          /(?<!\d)2(?!\d)/.test(line) &&
+          new RegExp(languageCodePattern('fr'), 'u').test(line),
+      );
+    expect(
+      messages,
+      `with a skill group whose items are a text, error messages that say they must be a list and name the group's position, 2, and the CV page's language, fr, in:\n${build.errors}`,
+    ).not.toEqual([]);
+    expect(
+      build.errors,
+      'with a skill group whose items are a text, no error message should say the group has more than three items',
+    ).not.toMatch(/more than three/u);
   });
 
   test('a birthDate param that is not a date written YYYY-MM-DD makes the site build fail with an error message that names birthDate, the value given and the expected format', () => {

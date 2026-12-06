@@ -2444,6 +2444,14 @@ export const SITE_WITH_A_KEY_FIGURE_SINCE_A_DAY_THAT_DOES_NOT_EXIST = testSite(
    is still the example site's, and the CV section keeps its HTML output alone. */
 export const SITE_WITH_A_CV_SKILL_GROUP_OF_FOUR_ITEMS = testSite('cv-with-four-hard-skills-in-a-group');
 
+/* The same as SITE_WITH_A_CV_SKILL_GROUP_OF_FOUR_ITEMS, with the items of its second skill group,
+   "Outillage", written as one text, 'Tour d’horloger / Fraiseuse à pignons', rather than a list:
+   this site replaces the French CV with the one of
+   tests/fixtures/cv-with-hard-skills-written-as-text/content; it cites the same pages. Its English
+   CV is still the example site's, and the CV section keeps its HTML output alone. Its folder name
+   avoids the word the error-message assertion looks for. */
+export const SITE_WITH_A_CV_SKILL_GROUP_OF_ITEMS_AS_TEXT = testSite('cv-with-hard-skills-written-as-text');
+
 /* The same as SITE_WITH_A_CV_DECLARING_ITS_OWN_SKILL_GROUPS for the French CV, with a group between
    its two that has a title and no `items` key: this site replaces the French CV with the one of
    tests/fixtures/cv-with-a-hard-skill-group-without-items/content, whose [[params.hardSkills]] are
