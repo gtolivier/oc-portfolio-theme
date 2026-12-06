@@ -1434,6 +1434,30 @@ test('the English CV page and the French and English condensed CVs show the site
   }
 });
 
+test('the French and English CV pages and their condensed versions are titled with the site’s author before the CV page’s title, the same on the complete and the condensed CV', async ({
+  page,
+  context,
+}) => {
+  /* The author comes from params.author in exampleSite/hugo.toml, the CV page's title from the title
+     of exampleSite/content/cv/_index.<lang>.md, 'CV' in both languages. SITE_WITH_A_CONDENSED_CV gives
+     each CV page a condensed version, which carries the same title, with nothing telling it apart. */
+  const author = 'Jean Exemple';
+  const cvTitle = 'CV';
+  const site = SITE_WITH_A_CONDENSED_CV;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    for (const address of ['/fr/cv/', '/fr/cv/condensed.html', '/en/cv/', '/en/cv/condensed.html']) {
+      const response = await page.goto(`${site.origin}${address}`);
+      expect(response?.status(), address).toBe(200);
+      /* "<site author> — <CV page title>": an em dash between spaces. */
+      await expect(page, address).toHaveTitle(`${author} — ${cvTitle}`);
+    }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
 test('the condensed CV of a CV page that declares no condensed highlights shows none of the highlights of the mission it cites, though it shows that mission', async ({
   page,
   context,
