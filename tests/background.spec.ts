@@ -937,7 +937,7 @@ const EDUCATION_ENTRIES = [
   'Brevet de restaurateur de pendules — Lycée Victor-Bérard, Morez, 2003',
 ];
 
-test('on the French home page, the section "Parcours" is shown, since the home page declares other background parts, but holds none of the education entries the home page declares, neither on screen nor hidden', async ({
+test('on the French home page, the section "Parcours" is shown, since the home page declares other background parts, but holds none of the education entries the home page declares in its text, shown or hidden', async ({
   page,
 }) => {
   await page.goto('/fr/');
@@ -1299,7 +1299,7 @@ test.describe('home page of another site, with a background of education entries
     await expect(page.getByText('Parcours', { exact: true })).toHaveCount(0);
     await expect(main.getByRole('region')).toHaveCount(0);
     await expect(main.getByRole('heading')).toHaveCount(0);
-    /* …and none of the education entries, neither on screen nor hidden. */
+    /* …and none of the education entries in its text, shown or hidden. */
     for (const entry of EDUCATION_ONLY_ENTRIES) {
       await expect(page.locator('body'), `the education entry "${entry}"`).not.toContainText(entry);
     }
