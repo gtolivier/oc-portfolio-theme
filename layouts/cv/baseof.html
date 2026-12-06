@@ -31,10 +31,10 @@
     {{ block "experiences" . }}{{ end }}
     {{ $skillGroups := slice }}
     {{ with site.Home.Params.background }}
-    {{ with partial "background-education.html" . }}<h2 class="education-heading">{{ i18n "education" }}</h2><ul class="education">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
+    {{ with partial "background-education.html" . }}{{ partial "inline/cv-entries.html" (dict "heading" (i18n "education") "entries" .) }}{{ end }}
     {{ $skillGroups = partial "background-skills.html" . }}
     {{ end }}
-    {{ with .Params.languages }}<h2 class="education-heading">{{ i18n "languages" }}</h2><ul class="education">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
+    {{ with .Params.languages }}{{ partial "inline/cv-entries.html" (dict "heading" (i18n "languages") "entries" .) }}{{ end }}
     {{ with .Params.hardSkills }}{{ $skillGroups = . }}{{ $maxItemsPerSkillGroup := 3 }}
     {{ range $position, $group := . }}{{ if gt (len $group.items) $maxItemsPerSkillGroup }}{{ errorf "cv: skill group %d of the CV page has more than three items (language: %s)" (add $position 1) site.Language.Lang }}{{ end }}{{ end }}
     {{ end }}
@@ -59,3 +59,6 @@
 {{- define "_partials/inline/is-given-date.html" }}
   {{- return and (ne . "") (ne . nil) }}
 {{- end }}
+
+{{- /* A part of the CV made of short entries, the education or the languages: its heading, then its entries as a list. Context: a dict with the heading's text and the list of entries. */}}
+{{- define "_partials/inline/cv-entries.html" }}<h2 class="entries-heading">{{ .heading }}</h2><ul class="entries">{{ range .entries }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
