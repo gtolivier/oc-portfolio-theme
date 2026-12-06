@@ -242,7 +242,7 @@ home page's hero title and the years of experience (`careerStartDate`), then
 a contact list: the age (`birthDate`), the page's contact lines, the phone
 number, the e-mail address and the website of the site configuration. It
 ends with the home page's education, under the heading “Formation” or
-“Education”, and skills, then the page's soft skills. Printed, the condensed
+“Education”, and skills, then the page's soft skills, the skills under a heading of their own (“Compétences” or “Skills”) that screen readers read but that is not shown. Printed, the condensed
 CV shows each skill group, soft skills included, on one line.
 
 | Key                             | Role                                                                                                                                                                                                                                                                                                                                                                    |
