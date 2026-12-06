@@ -31,12 +31,14 @@
     {{ block "experiences" . }}{{ end }}
     {{ with site.Home.Params.background }}
     {{ with partial "background-education.html" . }}<h2 class="education-heading">{{ i18n "education" }}</h2><ul class="education">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
-    {{ range partial "background-skills.html" . }}
+    {{ $groups := partial "background-skills.html" . }}
+    {{ if or $groups $.Params.softSkills }}<h2 class="visually-hidden">{{ i18n "skills" }}</h2>{{ end }}
+    {{ range $groups }}
     <div class="skills">
       <h3>{{ .title }}</h3>
       {{ with .items }}<ul>{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
     </div>
-    {{ end }}{{ end }}
+    {{ end }}{{ else }}{{ if .Params.softSkills }}<h2 class="visually-hidden">{{ i18n "skills" }}</h2>{{ end }}{{ end }}
     {{ with .Params.softSkills }}
     <div class="skills soft-skills">
       <h3>{{ i18n "softSkills" }}</h3>
