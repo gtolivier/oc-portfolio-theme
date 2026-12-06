@@ -1,0 +1,421 @@
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { test, expect } from '@playwright/test';
+import { removeDirectory, runBuildTestsInOneProjectOnly } from './helpers/built-site';
+import { comparable, readPrintedPdf, type PrintedPage } from './helpers/printed-pdf';
+
+/* The command that makes the CV's PDFs: `npm run cv -- <site> [hugo options]` builds the Hugo site
+   at <site>, passing it the Hugo options that follow, and prints its CV page into the site's cv/
+   folder. These tests run it on the example site, whose cv/ folder git ignores, with the
+   configuration that gives its CV a condensed version. */
+
+const themeRoot = path.resolve(__dirname, '..');
+
+/* Where the command writes the example site's PDFs. Each test removes it before and after running
+   the command, so that it reads only what the command just wrote and leaves nothing behind. */
+const exampleSiteCvDirectory = path.join(themeRoot, 'exampleSite', 'cv');
+
+/* The command prints a complete and a condensed CV per language, and the example site's CV pages
+   have no condensed version on their own: this --config value adds the configuration of
+   tests/fixtures/condensed-cv (see SITE_WITH_A_CONDENSED_CV), which gives them one, to the example
+   site's. The tests pass it on to the site's build, after the site, like any Hugo option; Hugo
+   reads --config paths from the site's folder. */
+const CONFIGURATION_WITH_A_CONDENSED_CV = 'hugo.toml,../tests/fixtures/condensed-cv/hugo.toml';
+
+/* The command builds the site and prints it: a few seconds, more on a busy machine. Past this
+   delay, it is killed and the test fails. */
+const MAX_COMMAND_DURATION_IN_MS = 90_000;
+
+/* A test runs the command once, plus a plain build or the reading of its PDFs: it gets the
+   command's delay and some room for the rest. */
+const TEST_TIMEOUT_IN_MS = MAX_COMMAND_DURATION_IN_MS + 30_000;
+
+/* Runs `npm run cv -- <commandArguments>` from the theme's root and returns its result, whatever
+   its exit code. */
+function runCvCommand(commandArguments: string[]) {
+  return spawnSync('npm', ['run', 'cv', '--', ...commandArguments], {
+    cwd: themeRoot,
+    encoding: 'utf8',
+    timeout: MAX_COMMAND_DURATION_IN_MS,
+  });
+}
+
+/* Builds the example site with Hugo alone, passing it the given Hugo options, into a temporary
+   directory, hands that directory to checkBuild, then removes it: for a test to check its
+   fixture's premise on the site it runs the command on. directoryPrefix names the directory. */
+function checkPlainBuild(
+  directoryPrefix: string,
+  hugoOptions: string[],
+  checkBuild: (buildDirectory: string) => void,
+): void {
+  const buildDirectory = mkdtempSync(path.join(tmpdir(), directoryPrefix));
+  try {
+    execFileSync('hugo', ['--quiet', '--source', 'exampleSite', '--destination', buildDirectory, ...hugoOptions], {
+      cwd: themeRoot,
+      stdio: 'pipe',
+    });
+    checkBuild(buildDirectory);
+  } finally {
+    removeDirectory(buildDirectory);
+  }
+}
+
+/* Where the command writes the example site's PDF of the given name. */
+function writtenPdf(file: string): string {
+  return path.join(exampleSiteCvDirectory, file);
+}
+
+/* The pages of the example site's PDF of the given name, as the command wrote it. */
+async function readWrittenPdf(file: string): Promise<PrintedPage[]> {
+  return readPrintedPdf(readFileSync(writtenPdf(file)));
+}
+
+/* The text of every printed page, in one comparable form (see comparable). */
+function comparableText(printedPages: PrintedPage[]): string {
+  return comparable(printedPages.map(({ text }) => text).join('\n'));
+}
+
+/* Every test that writes into exampleSite/cv/ takes this lock, so that no two of them run at the
+   same time, even in different files or workers, despite fullyParallel. */
+test.describe('cv command', { lock: 'exampleSite/cv' }, () => {
+  /* The command runs Hugo and its own browser, the same in every project: one project is enough,
+     like the build tests. */
+  runBuildTestsInOneProjectOnly();
+
+  test('npm run cv writes the site’s French CV to cv/cv-fr.pdf in the site', async () => {
+    test.setTimeout(TEST_TIMEOUT_IN_MS);
+    removeDirectory(exampleSiteCvDirectory);
+    try {
+      const result = runCvCommand(['exampleSite', '--config', CONFIGURATION_WITH_A_CONDENSED_CV]);
+      expect(result.error, 'the command runs').toBeUndefined();
+      expect(result.status, `exit code; standard error:\n${result.stderr}`).toBe(0);
+      expect(existsSync(writtenPdf('cv-fr.pdf')), 'exampleSite/cv/cv-fr.pdf exists').toBe(true);
+      const printedPages = await readWrittenPdf('cv-fr.pdf');
+      expect(printedPages.length, 'printed pages').toBeGreaterThan(0);
+      /* The profile of the example site's French CV (exampleSite/content/cv/_index.fr.md), and not
+         that of its English CV (_index.en.md): the PDF is the French CV. */
+      const printedText = comparableText(printedPages);
+      expect(printedText, 'the French profile').toContain(
+        comparable('Horloger rhabilleur indépendant, formé dans le Jura.'),
+      );
+      expect(printedText, 'the English profile').not.toContain(
+        comparable('Independent watch and clock repairer, trained in the Jura.'),
+      );
+    } finally {
+      removeDirectory(exampleSiteCvDirectory);
+    }
+  });
+
+  test('npm run cv also writes the site’s English CV and the French and English condensed CVs to cv/ in the site', async () => {
+    test.setTimeout(TEST_TIMEOUT_IN_MS);
+    /* The profiles of the example site's CV pages (exampleSite/content/cv/_index.{fr,en}.md) tell the
+       languages apart. Those pages declare no [params.condensed]: their condensed versions show none of
+       the highlights of the mission they cite (exampleSite/content/work/horloge-astronomique), which
+       their complete versions show; its first highlight tells the versions apart. */
+    const french = {
+      profile: 'Horloger rhabilleur indépendant, formé dans le Jura.',
+      highlight: 'Conçu le train d’engrenages qui corrige chaque jour l’équation du temps.',
+    };
+    const english = {
+      profile: 'Independent watch and clock repairer, trained in the Jura.',
+      highlight: 'Designed the gear train that corrects the equation of time every day.',
+    };
+    const expectedPdfs = [
+      { file: 'cv-en.pdf', language: english, otherLanguage: french, condensed: false },
+      { file: 'cv-fr-condensed.pdf', language: french, otherLanguage: english, condensed: true },
+      { file: 'cv-en-condensed.pdf', language: english, otherLanguage: french, condensed: true },
+    ];
+    removeDirectory(exampleSiteCvDirectory);
+    try {
+      const result = runCvCommand(['exampleSite', '--config', CONFIGURATION_WITH_A_CONDENSED_CV]);
+      expect(result.error, 'the command runs').toBeUndefined();
+      expect(result.status, `exit code; standard error:\n${result.stderr}`).toBe(0);
+      for (const { file, language, otherLanguage, condensed } of expectedPdfs) {
+        expect(existsSync(writtenPdf(file)), `exampleSite/cv/${file} exists`).toBe(true);
+        const printedPages = await readWrittenPdf(file);
+        expect(printedPages.length, `${file}: printed pages`).toBeGreaterThan(0);
+        const printedText = comparableText(printedPages);
+        expect(printedText, `${file}: the profile of its language`).toContain(comparable(language.profile));
+        expect(printedText, `${file}: the profile of the other language`).not.toContain(
+          comparable(otherLanguage.profile),
+        );
+        if (condensed) {
+          expect(printedText, `${file}: the mission’s highlight, left out of the condensed CV`).not.toContain(
+            comparable(language.highlight),
+          );
+        } else {
+          expect(printedText, `${file}: the mission’s highlight, shown on the complete CV`).toContain(
+            comparable(language.highlight),
+          );
+        }
+      }
+    } finally {
+      removeDirectory(exampleSiteCvDirectory);
+    }
+  });
+
+  test('npm run cv prints only the languages the site builds', async () => {
+    test.setTimeout(TEST_TIMEOUT_IN_MS);
+    /* The profile of the example site's French CV (exampleSite/content/cv/_index.fr.md). */
+    const frenchProfile = 'Horloger rhabilleur indépendant, formé dans le Jura.';
+    removeDirectory(exampleSiteCvDirectory);
+    try {
+      /* With the configuration of tests/fixtures/single-language too (see
+         SITE_WITH_A_SINGLE_LANGUAGE), which disables English: the site is built in French only. */
+      const result = runCvCommand([
+        'exampleSite',
+        '--config',
+        `${CONFIGURATION_WITH_A_CONDENSED_CV},../tests/fixtures/single-language/hugo.toml`,
+      ]);
+      expect(result.error, 'the command runs').toBeUndefined();
+      expect(result.status, `exit code; standard error:\n${result.stderr}`).toBe(0);
+      for (const file of ['cv-fr.pdf', 'cv-fr-condensed.pdf']) {
+        expect(existsSync(writtenPdf(file)), `exampleSite/cv/${file} exists`).toBe(true);
+        const printedPages = await readWrittenPdf(file);
+        expect(printedPages.length, `${file}: printed pages`).toBeGreaterThan(0);
+        const printedText = comparableText(printedPages);
+        expect(printedText, `${file}: the French profile`).toContain(comparable(frenchProfile));
+      }
+      for (const file of ['cv-en.pdf', 'cv-en-condensed.pdf']) {
+        expect(existsSync(writtenPdf(file)), `exampleSite/cv/${file} exists`).toBe(false);
+      }
+    } finally {
+      removeDirectory(exampleSiteCvDirectory);
+    }
+  });
+
+  test('npm run cv removes the CV PDFs an earlier run left that it does not print this time', async () => {
+    /* The command runs twice. */
+    test.setTimeout(2 * MAX_COMMAND_DURATION_IN_MS + 30_000);
+    const englishPdfs = ['cv-en.pdf', 'cv-en-condensed.pdf'];
+    removeDirectory(exampleSiteCvDirectory);
+    try {
+      /* An earlier run, on the example site built in both languages, writes the English PDFs. */
+      const earlierRun = runCvCommand(['exampleSite', '--config', CONFIGURATION_WITH_A_CONDENSED_CV]);
+      expect(earlierRun.error, 'the earlier run runs').toBeUndefined();
+      expect(earlierRun.status, `the earlier run's exit code; standard error:\n${earlierRun.stderr}`).toBe(0);
+      for (const file of englishPdfs) {
+        expect(existsSync(writtenPdf(file)), `exampleSite/cv/${file} exists after the earlier run`).toBe(true);
+      }
+      /* Then the site is built in French only (tests/fixtures/single-language, see
+         SITE_WITH_A_SINGLE_LANGUAGE): the command prints no English CV, and the English PDFs of the
+         earlier run no longer reflect the site. */
+      const result = runCvCommand([
+        'exampleSite',
+        '--config',
+        `${CONFIGURATION_WITH_A_CONDENSED_CV},../tests/fixtures/single-language/hugo.toml`,
+      ]);
+      expect(result.error, 'the command runs').toBeUndefined();
+      expect(result.status, `exit code; standard error:\n${result.stderr}`).toBe(0);
+      for (const file of ['cv-fr.pdf', 'cv-fr-condensed.pdf']) {
+        expect(existsSync(writtenPdf(file)), `exampleSite/cv/${file} exists`).toBe(true);
+      }
+      for (const file of englishPdfs) {
+        expect(existsSync(writtenPdf(file)), `exampleSite/cv/${file}, left by the earlier run, exists`).toBe(false);
+      }
+    } finally {
+      removeDirectory(exampleSiteCvDirectory);
+    }
+  });
+
+  test('npm run cv fails, naming the file and its page count, when a complete CV exceeds two pages', async () => {
+    test.setTimeout(TEST_TIMEOUT_IN_MS);
+    removeDirectory(exampleSiteCvDirectory);
+    try {
+      /* With tests/fixtures/long-cv/content-mount.toml too, which mounts the content of
+         tests/fixtures/long-cv (see SITE_WITH_A_LONG_CV) in front of the example site's: its
+         complete French CV prints on more than two pages. */
+      const result = runCvCommand([
+        'exampleSite',
+        '--config',
+        `${CONFIGURATION_WITH_A_CONDENSED_CV},../tests/fixtures/long-cv/content-mount.toml`,
+      ]);
+      expect(result.error, 'the command runs').toBeUndefined();
+      /* The command still writes every PDF, the one that is too long included, so that its author
+         can look at it. */
+      for (const file of ['cv-fr.pdf', 'cv-en.pdf', 'cv-fr-condensed.pdf', 'cv-en-condensed.pdf']) {
+        expect(existsSync(writtenPdf(file)), `exampleSite/cv/${file} exists`).toBe(true);
+      }
+      const pageCount = (await readWrittenPdf('cv-fr.pdf')).length;
+      expect(pageCount, 'cv-fr.pdf: printed pages, more than two with this fixture').toBeGreaterThan(2);
+      expect(
+        result.status,
+        `exit code, with cv-fr.pdf printed on ${pageCount} pages; standard error:\n${result.stderr}`,
+      ).not.toBe(0);
+      /* Some line of the error output names the file and gives its page count, as a number on its
+         own, whatever the wording around them. */
+      const pageCountAsAWord = new RegExp(`(?<!\\d)${pageCount}(?!\\d)`);
+      const linesNamingTheFileAndItsPageCount = result.stderr
+        .split('\n')
+        .filter((line) => line.includes('cv-fr.pdf') && pageCountAsAWord.test(line));
+      expect(
+        linesNamingTheFileAndItsPageCount,
+        `error lines naming cv-fr.pdf and its ${pageCount} pages; standard error:\n${result.stderr}`,
+      ).not.toEqual([]);
+    } finally {
+      removeDirectory(exampleSiteCvDirectory);
+    }
+  });
+
+  test('npm run cv fails when a condensed CV exceeds one page', async () => {
+    test.setTimeout(TEST_TIMEOUT_IN_MS);
+    removeDirectory(exampleSiteCvDirectory);
+    try {
+      /* With tests/fixtures/condensed-cv-over-one-page/content-mount.toml too, which mounts a
+         French CV whose condensed version keeps every highlight of its missions: it prints on more
+         than one page, while its complete version stays within the two pages allowed. */
+      const result = runCvCommand([
+        'exampleSite',
+        '--config',
+        `${CONFIGURATION_WITH_A_CONDENSED_CV},../tests/fixtures/condensed-cv-over-one-page/content-mount.toml`,
+      ]);
+      expect(result.error, 'the command runs').toBeUndefined();
+      for (const file of ['cv-fr.pdf', 'cv-fr-condensed.pdf']) {
+        expect(existsSync(writtenPdf(file)), `exampleSite/cv/${file} exists`).toBe(true);
+      }
+      /* The fixture's premises: only the condensed CV is too long. */
+      const completePageCount = (await readWrittenPdf('cv-fr.pdf')).length;
+      expect(completePageCount, 'cv-fr.pdf: printed pages, within two with this fixture').toBeLessThanOrEqual(2);
+      const condensedPageCount = (await readWrittenPdf('cv-fr-condensed.pdf')).length;
+      expect(condensedPageCount, 'cv-fr-condensed.pdf: printed pages, more than one with this fixture').toBeGreaterThan(
+        1,
+      );
+      expect(
+        result.status,
+        `exit code, with cv-fr-condensed.pdf printed on ${condensedPageCount} pages; standard error:\n${result.stderr}`,
+      ).not.toBe(0);
+    } finally {
+      removeDirectory(exampleSiteCvDirectory);
+    }
+  });
+
+  test('npm run cv fails, naming the condensed CV it cannot print, when the CV page has no condensed version', async () => {
+    test.setTimeout(TEST_TIMEOUT_IN_MS);
+    /* The fixture's premise: the example site alone, without tests/fixtures/condensed-cv, builds
+       its French CV page but no condensed version of it. */
+    checkPlainBuild('cv-without-condensed-version-', [], (plainBuild) => {
+      expect(existsSync(path.join(plainBuild, 'fr', 'cv', 'index.html')), 'the French CV page').toBe(true);
+      expect(
+        existsSync(path.join(plainBuild, 'fr', 'cv', 'condensed.html')),
+        'the condensed version of the French CV page',
+      ).toBe(false);
+    });
+    removeDirectory(exampleSiteCvDirectory);
+    try {
+      const result = runCvCommand(['exampleSite']);
+      expect(result.error, 'the command runs').toBeUndefined();
+      expect(result.status, `exit code; standard error:\n${result.stderr}`).not.toBe(0);
+      /* Some line of the error output names the French condensed CV it could not print, by its page
+         (/fr/cv/condensed.html) or by its file (cv-fr-condensed.pdf), whatever the wording around. */
+      const linesNamingTheMissingCondensedCv = result.stderr
+        .split('\n')
+        .filter((line) => line.includes('/fr/cv/condensed.html') || line.includes('cv-fr-condensed.pdf'));
+      expect(
+        linesNamingTheMissingCondensedCv,
+        `error lines naming the French condensed CV; standard error:\n${result.stderr}`,
+      ).not.toEqual([]);
+    } finally {
+      removeDirectory(exampleSiteCvDirectory);
+    }
+  });
+
+  test('npm run cv fails, naming the CV pages it looked for, when the site builds no CV page', async () => {
+    test.setTimeout(TEST_TIMEOUT_IN_MS);
+    /* With tests/fixtures/without-cv/hugo.toml, which keeps the CV section from being rendered in
+       every environment. */
+    const hugoOptions = ['--config', 'hugo.toml,../tests/fixtures/without-cv/hugo.toml'];
+    /* The fixture's premise: the site builds neither the French nor the English CV page. */
+    checkPlainBuild('cv-without-cv-page-', hugoOptions, (plainBuild) => {
+      for (const language of ['fr', 'en']) {
+        expect(existsSync(path.join(plainBuild, language, 'cv', 'index.html')), `the ${language} CV page`).toBe(false);
+      }
+    });
+    removeDirectory(exampleSiteCvDirectory);
+    try {
+      const result = runCvCommand(['exampleSite', ...hugoOptions]);
+      expect(result.error, 'the command runs').toBeUndefined();
+      expect(result.status, `exit code; standard error:\n${result.stderr}`).not.toBe(0);
+      /* The error output says why: it names the CV it found no page for in each language, by its
+         page (/fr/cv/, /en/cv/) or by its file (cv-fr.pdf, cv-en.pdf), whatever the wording. */
+      for (const { page, file } of [
+        { page: '/fr/cv/', file: 'cv-fr.pdf' },
+        { page: '/en/cv/', file: 'cv-en.pdf' },
+      ]) {
+        const linesNamingTheCv = result.stderr.split('\n').filter((line) => line.includes(page) || line.includes(file));
+        expect(
+          linesNamingTheCv,
+          `error lines naming ${page} or ${file}; standard error:\n${result.stderr}`,
+        ).not.toEqual([]);
+      }
+    } finally {
+      removeDirectory(exampleSiteCvDirectory);
+    }
+  });
+
+  test('npm run cv fails, naming the CV it cannot print, when a language the site builds has no CV page', async () => {
+    test.setTimeout(TEST_TIMEOUT_IN_MS);
+    /* With tests/fixtures/cv-in-french-only/hugo.toml, which gives the CV pages their condensed
+       version and keeps the English CV section from being rendered in every environment. */
+    const hugoOptions = ['--config', 'hugo.toml,../tests/fixtures/cv-in-french-only/hugo.toml'];
+    /* The fixture's premise: the site builds English (its home page) and the French CV pages,
+       complete and condensed, but no English CV page, complete or condensed. */
+    checkPlainBuild('cv-in-french-only-', hugoOptions, (plainBuild) => {
+      expect(existsSync(path.join(plainBuild, 'en', 'index.html')), 'the English home page').toBe(true);
+      for (const file of ['index.html', 'condensed.html']) {
+        expect(existsSync(path.join(plainBuild, 'fr', 'cv', file)), `the French CV page ${file}`).toBe(true);
+        expect(existsSync(path.join(plainBuild, 'en', 'cv', file)), `the English CV page ${file}`).toBe(false);
+      }
+    });
+    removeDirectory(exampleSiteCvDirectory);
+    try {
+      const result = runCvCommand(['exampleSite', ...hugoOptions]);
+      expect(result.error, 'the command runs').toBeUndefined();
+      expect(result.status, `exit code; standard error:\n${result.stderr}`).not.toBe(0);
+      /* Some line of the error output names the English CV it could not print, by its page
+         (/en/cv/) or by its file (cv-en.pdf), whatever the wording around. */
+      const linesNamingTheEnglishCv = result.stderr
+        .split('\n')
+        .filter((line) => line.includes('/en/cv/') || line.includes('cv-en.pdf'));
+      expect(
+        linesNamingTheEnglishCv,
+        `error lines naming /en/cv/ or cv-en.pdf; standard error:\n${result.stderr}`,
+      ).not.toEqual([]);
+    } finally {
+      removeDirectory(exampleSiteCvDirectory);
+    }
+  });
+
+  test('npm run cv prints the CV of a site that keeps it off its production build', async () => {
+    test.setTimeout(TEST_TIMEOUT_IN_MS);
+    /* With --configDir pointing at tests/fixtures/cv-off-the-published-site/config too, whose
+       production/ folder keeps the CV section from being rendered in Hugo's production environment,
+       the default one of a build. Hugo reads --configDir from the site's folder. */
+    const hugoOptions = [
+      '--config',
+      CONFIGURATION_WITH_A_CONDENSED_CV,
+      '--configDir',
+      '../tests/fixtures/cv-off-the-published-site/config',
+    ];
+    /* The fixture's premise: a plain build of the site with these options has no French CV page. */
+    checkPlainBuild('cv-off-the-published-site-', hugoOptions, (productionBuild) => {
+      expect(existsSync(path.join(productionBuild, 'fr', 'cv', 'index.html')), 'the production build’s CV page').toBe(
+        false,
+      );
+    });
+    removeDirectory(exampleSiteCvDirectory);
+    try {
+      const result = runCvCommand(['exampleSite', ...hugoOptions]);
+      expect(result.error, 'the command runs').toBeUndefined();
+      expect(result.status, `exit code; standard error:\n${result.stderr}`).toBe(0);
+      for (const file of ['cv-fr.pdf', 'cv-en.pdf', 'cv-fr-condensed.pdf', 'cv-en-condensed.pdf']) {
+        expect(existsSync(writtenPdf(file)), `exampleSite/cv/${file} exists`).toBe(true);
+        const printedPages = await readWrittenPdf(file);
+        expect(printedPages.length, `${file}: printed pages`).toBeGreaterThan(0);
+      }
+    } finally {
+      removeDirectory(exampleSiteCvDirectory);
+    }
+  });
+});

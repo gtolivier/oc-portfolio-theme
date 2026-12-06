@@ -14,3 +14,5 @@ resources/_gen/
 hugo_stats.json
 # Written by js.Build into the built site's assets/ once the script imports a module
 /exampleSite/assets/jsconfig.json
+# Written by `npm run cv -- exampleSite`, and by the tests that run it
+/exampleSite/cv/

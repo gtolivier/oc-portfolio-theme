@@ -5,6 +5,7 @@ import {
   SITE_WITH_CV_EXPERIENCES_AGAINST_THE_SECTION_ORDER,
   SITE_WITH_ANOTHER_HERO,
   SITE_WITH_OTHER_CONTACT_DETAILS,
+  SITE_WITH_ANOTHER_AUTHOR_AND_CV_TITLE,
   SITE_WITH_ANOTHER_WEBSITE,
   SITE_WITH_A_WEBSITE_WRITTEN_WITHOUT_ITS_SCHEME,
   SITE_WITH_A_PROTOCOL_RELATIVE_WEBSITE,
@@ -1429,6 +1430,50 @@ test('the English CV page and the French and English condensed CVs show the site
         new RegExp(`${literally(email)}\\s*${literally(shownWebsite)}`),
       );
     }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('the French and English CV pages and their condensed versions are titled with the site’s author before the CV page’s title, the same on the complete and the condensed CV', async ({
+  page,
+  context,
+}) => {
+  /* The author comes from params.author in exampleSite/hugo.toml, the CV page's title from the title
+     of exampleSite/content/cv/_index.<lang>.md, 'CV' in both languages. SITE_WITH_A_CONDENSED_CV gives
+     each CV page a condensed version, which carries the same title, with nothing telling it apart. */
+  const author = 'Jean Exemple';
+  const cvTitle = 'CV';
+  const site = SITE_WITH_A_CONDENSED_CV;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    for (const address of ['/fr/cv/', '/fr/cv/condensed.html', '/en/cv/', '/en/cv/condensed.html']) {
+      const response = await page.goto(`${site.origin}${address}`);
+      expect(response?.status(), address).toBe(200);
+      /* "<site author> — <CV page title>": an em dash between spaces. */
+      await expect(page, address).toHaveTitle(`${author} — ${cvTitle}`);
+    }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('the French CV page of another site, whose author and CV page title differ, is titled with that site’s author before that CV page’s title, not the example site’s', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/other-cv-title (see SITE_WITH_ANOTHER_AUTHOR_AND_CV_TITLE) sets params.author to
+     "Lucie Imaginaire" and replaces the French CV page with one titled "Parcours professionnel",
+     where the example site has "Jean Exemple" and "CV". */
+  const site = SITE_WITH_ANOTHER_AUTHOR_AND_CV_TITLE;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/`);
+    expect(response?.status()).toBe(200);
+    /* "<site author> — <CV page title>": an em dash between spaces. */
+    await expect(page).toHaveTitle('Lucie Imaginaire — Parcours professionnel');
   } finally {
     removeDirectory(siteDirectory);
   }

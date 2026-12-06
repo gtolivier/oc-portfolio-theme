@@ -1,0 +1,414 @@
+import { test, expect, type Locator, type Page } from '@playwright/test';
+import {
+  SITE_WITH_A_CONDENSED_CV,
+  SITE_WITH_A_LONG_CV,
+  SITE_WITH_A_LONG_EDUCATION_ON_THE_CV,
+  SITE_WITH_A_MISSION_WITHOUT_HIGHLIGHTS_ON_THE_CV,
+  buildSite,
+  removeDirectory,
+  runBuildTestsInOneProjectOnly,
+  serveSite,
+} from './helpers/built-site';
+import {
+  A4_PORTRAIT,
+  comparable,
+  readPrintedPdf,
+  type PrintedPage,
+  type PrintedTextPiece,
+} from './helpers/printed-pdf';
+
+/* The CV printed the way its PDFs are made: by Chromium, through page.pdf, with preferCSSPageSize,
+   so that the size the page asks for (CSS @page size) wins over Playwright's default paper format,
+   Letter. Playwright's margins are left at their default. Like the command, it waits for the web
+   fonts first: page.pdf does not, and a font still loading would print in a fallback face. */
+async function printAsTheCvPdfs(page: Page): Promise<PrintedPage[]> {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+  return readPrintedPdf(await page.pdf({ preferCSSPageSize: true }));
+}
+
+test.describe('printed CV', () => {
+  /* page.pdf exists in Chromium only, and prints the same in each Chromium project: one project is
+     enough, like the build tests. */
+  runBuildTestsInOneProjectOnly();
+
+  test('every page of the printed CV is A4, portrait, for the complete and the condensed CV, in French and in English', async ({
+    page,
+    context,
+  }) => {
+    /* tests/fixtures/condensed-cv (see SITE_WITH_A_CONDENSED_CV) gives the example site's CV pages,
+       exampleSite/content/cv/_index.{fr,en}.md, their condensed version too. */
+    const addresses = ['/fr/cv/', '/en/cv/', '/fr/cv/condensed.html', '/en/cv/condensed.html'];
+    const site = SITE_WITH_A_CONDENSED_CV;
+    const siteDirectory = buildSite(site);
+    try {
+      await serveSite(context, site, siteDirectory);
+      for (const address of addresses) {
+        const response = await page.goto(`${site.origin}${address}`);
+        expect(response?.status(), address).toBe(200);
+        const printedPages = await printAsTheCvPdfs(page);
+        expect(printedPages.length, `${address}: printed pages`).toBeGreaterThan(0);
+        printedPages.forEach(({ width, height }, index) => {
+          /* Within half a point of A4: 595.28 × 841.89 points. */
+          expect(width, `${address}, page ${index + 1}: width in points`).toBeCloseTo(A4_PORTRAIT.width, 0);
+          expect(height, `${address}, page ${index + 1}: height in points`).toBeCloseTo(A4_PORTRAIT.height, 0);
+        });
+      }
+    } finally {
+      removeDirectory(siteDirectory);
+    }
+  });
+
+  test('the printed CV keeps its text about 1 cm away from every edge of every page, where one page ends and the next begins too', async ({
+    page,
+    context,
+  }) => {
+    /* About 1 cm, in PostScript points: a coarse floor, not the design's margin. Playwright's own
+       margins are zero, so the margin must come from the CV's styles. */
+    const minimumMargin = 28;
+    /* tests/fixtures/long-cv (see SITE_WITH_A_LONG_CV) gives the French CV several printed pages. */
+    const site = SITE_WITH_A_LONG_CV;
+    const siteDirectory = buildSite(site);
+    try {
+      await serveSite(context, site, siteDirectory);
+      const response = await page.goto(`${site.origin}/fr/cv/`);
+      expect(response?.status()).toBe(200);
+      const printedPages = await printAsTheCvPdfs(page);
+      expect(printedPages.length, 'printed pages').toBeGreaterThan(1);
+      /* For each page and each edge, the piece of text closest to it, when closer than the floor. */
+      const textTooCloseToAnEdge: string[] = [];
+      printedPages.forEach(({ width, height, pieces }, index) => {
+        expect(pieces.length, `page ${index + 1}: pieces of text`).toBeGreaterThan(0);
+        const edges = {
+          left: (piece: PrintedTextPiece) => piece.left,
+          top: (piece: PrintedTextPiece) => piece.top,
+          right: (piece: PrintedTextPiece) => width - piece.right,
+          bottom: (piece: PrintedTextPiece) => height - piece.bottom,
+        };
+        for (const [edge, distanceTo] of Object.entries(edges)) {
+          const closest = pieces.reduce((nearest, piece) =>
+            distanceTo(piece) < distanceTo(nearest) ? piece : nearest,
+          );
+          if (distanceTo(closest) < minimumMargin) {
+            textTooCloseToAnEdge.push(
+              `page ${index + 1}, ${edge} edge: "${closest.text}" at ${distanceTo(closest).toFixed(1)} pt`,
+            );
+          }
+        }
+      });
+      expect(textTooCloseToAnEdge).toEqual([]);
+    } finally {
+      removeDirectory(siteDirectory);
+    }
+  });
+
+  test('the printed CV never splits a client entry or a highlight across two pages, complete or condensed', async ({
+    page,
+    context,
+  }) => {
+    /* tests/fixtures/long-cv (see SITE_WITH_A_LONG_CV) gives the French CV, complete and condensed,
+       several printed pages, missions of several highlights and a forfait block of clients. */
+    const addresses = ['/fr/cv/', '/fr/cv/condensed.html'];
+    const site = SITE_WITH_A_LONG_CV;
+    const siteDirectory = buildSite(site);
+    try {
+      await serveSite(context, site, siteDirectory);
+      const splitAcrossPages: string[] = [];
+      for (const address of addresses) {
+        const response = await page.goto(`${site.origin}${address}`);
+        expect(response?.status(), address).toBe(200);
+        const blocks = await blocksKeptWhole(page.getByRole('main'));
+        expect(blocks.length, `${address}: client entries and highlights`).toBeGreaterThan(0);
+        const printedPages = await printAsTheCvPdfs(page);
+        expect(printedPages.length, `${address}: printed pages`).toBeGreaterThan(1);
+        const pageTexts = printedPages.map(({ text }) => comparable(text));
+        for (const block of blocks) {
+          /* Whole on one page: some page holds the block's text from its start to its end. A block
+             split across two pages leaves its start on one and its end on the next, so that no page
+             holds it all. */
+          if (!pageTexts.some((pageText) => pageText.includes(comparable(block)))) {
+            splitAcrossPages.push(`${address}: "${block}"`);
+          }
+        }
+      }
+      expect(splitAcrossPages).toEqual([]);
+    } finally {
+      removeDirectory(siteDirectory);
+    }
+  });
+
+  test('the printed CV never splits an education entry across two pages, complete or condensed', async ({
+    page,
+    context,
+  }) => {
+    /* tests/fixtures/cv-with-long-education (see SITE_WITH_A_LONG_EDUCATION_ON_THE_CV) gives the
+       French CV, complete and condensed, ten education entries of four to seven printed lines each,
+       which run across the end of the first printed page: in the complete CV, the fourth entry
+       comes to the bottom of that page; in the condensed one, the fifth. */
+    const addresses = ['/fr/cv/', '/fr/cv/condensed.html'];
+    const site = SITE_WITH_A_LONG_EDUCATION_ON_THE_CV;
+    const siteDirectory = buildSite(site);
+    try {
+      await serveSite(context, site, siteDirectory);
+      const splitAcrossPages: string[] = [];
+      for (const address of addresses) {
+        const response = await page.goto(`${site.origin}${address}`);
+        expect(response?.status(), address).toBe(200);
+        const entries = await educationEntries(page.getByRole('main'));
+        expect(entries.length, `${address}: education entries`).toBe(10);
+        const printedPages = await printAsTheCvPdfs(page);
+        expect(printedPages.length, `${address}: printed pages`).toBeGreaterThan(1);
+        const pageTexts = printedPages.map(({ text }) => comparable(text));
+        for (const entry of entries) {
+          /* Whole on one page: some page holds the entry's text from its start to its end. */
+          if (!pageTexts.some((pageText) => pageText.includes(comparable(entry)))) {
+            splitAcrossPages.push(`${address}: "${entry}"`);
+          }
+        }
+      }
+      expect(splitAcrossPages).toEqual([]);
+    } finally {
+      removeDirectory(siteDirectory);
+    }
+  });
+
+  test('the printed CV keeps each experience heading on the page of its first highlight or client, complete or condensed', async ({
+    page,
+    context,
+  }) => {
+    /* tests/fixtures/long-cv (see SITE_WITH_A_LONG_CV) gives the French CV, complete and condensed,
+       several printed pages, missions of several highlights and a forfait block of clients, and in
+       the complete CV a mission, 'work/pendules-hotel-de-ville', whose heading comes so low on its
+       page that its first highlight does not fit below it. */
+    const addresses = ['/fr/cv/', '/fr/cv/condensed.html'];
+    const site = SITE_WITH_A_LONG_CV;
+    const siteDirectory = buildSite(site);
+    try {
+      await serveSite(context, site, siteDirectory);
+      const headingsLeftBehind: string[] = [];
+      for (const address of addresses) {
+        const response = await page.goto(`${site.origin}${address}`);
+        expect(response?.status(), address).toBe(200);
+        const experiences = await headingsWithTheirFirstBlock(page.getByRole('main'));
+        expect(experiences.length, `${address}: experiences`).toBeGreaterThan(0);
+        const printedPages = await printAsTheCvPdfs(page);
+        expect(printedPages.length, `${address}: printed pages`).toBeGreaterThan(1);
+        const pageTexts = printedPages.map(({ text }) => comparable(text));
+        for (const { heading, firstBlock } of experiences) {
+          /* Some page holds both the heading and the whole first highlight or client entry: a page
+             break between them leaves the heading alone at the bottom of a page. */
+          if (
+            !pageTexts.some(
+              (pageText) => pageText.includes(comparable(heading)) && pageText.includes(comparable(firstBlock)),
+            )
+          ) {
+            headingsLeftBehind.push(`${address}: "${heading}", apart from "${firstBlock}"`);
+          }
+        }
+      }
+      expect(headingsLeftBehind).toEqual([]);
+    } finally {
+      removeDirectory(siteDirectory);
+    }
+  });
+
+  test('the printed CV keeps each skill group title on the page of its first skill, soft skills included, complete or condensed', async ({
+    page,
+    context,
+  }) => {
+    /* tests/fixtures/long-cv (see SITE_WITH_A_LONG_CV) gives the French CV, complete and condensed,
+       several printed pages, five skill groups from its home page and seven soft skills, and in the
+       complete CV a first skill group, 'Mécanique', whose title comes so low on its page that its
+       first skill, two lines long, does not fit below it. */
+    const addresses = ['/fr/cv/', '/fr/cv/condensed.html'];
+    const site = SITE_WITH_A_LONG_CV;
+    const siteDirectory = buildSite(site);
+    try {
+      await serveSite(context, site, siteDirectory);
+      const titlesLeftBehind: string[] = [];
+      for (const address of addresses) {
+        const response = await page.goto(`${site.origin}${address}`);
+        expect(response?.status(), address).toBe(200);
+        const groups = await skillGroupsWithTheirFirstSkill(page.getByRole('main'));
+        expect(groups.length, `${address}: skill groups`).toBeGreaterThan(1);
+        const printedPages = await printAsTheCvPdfs(page);
+        expect(printedPages.length, `${address}: printed pages`).toBeGreaterThan(1);
+        const pageTexts = printedPages.map(({ text }) => comparable(text));
+        for (const { title, firstSkill } of groups) {
+          /* Some page holds the title followed by its first skill: a page break between them leaves
+             the title alone at the bottom of a page, and the title then ends one page while the skill
+             starts the next. A short title may show elsewhere in the CV too: followed by its first
+             skill, it shows only where the group starts. */
+          if (!pageTexts.some((pageText) => pageText.includes(comparable(`${title} ${firstSkill}`)))) {
+            titlesLeftBehind.push(`${address}: "${title}", apart from "${firstSkill}"`);
+          }
+        }
+      }
+      expect(titlesLeftBehind).toEqual([]);
+    } finally {
+      removeDirectory(siteDirectory);
+    }
+  });
+
+  test('the printed CV starts an experience longer than the room left on its first page on that page', async ({
+    page,
+    context,
+  }) => {
+    /* tests/fixtures/long-cv (see SITE_WITH_A_LONG_CV) gives the complete French CV a second mission,
+       'work/carillon-cathedrale', whose heading block and first highlight fit on the first page below
+       the first mission, but whose eight highlights do not: it is the experience the first page
+       ends in. */
+    const site = SITE_WITH_A_LONG_CV;
+    const siteDirectory = buildSite(site);
+    try {
+      await serveSite(context, site, siteDirectory);
+      const response = await page.goto(`${site.origin}/fr/cv/`);
+      expect(response?.status()).toBe(200);
+      const experiences = await headingsWithTheirLastBlock(page.getByRole('main'));
+      expect(experiences.length, 'experiences').toBeGreaterThan(1);
+      const printedPages = await printAsTheCvPdfs(page);
+      expect(printedPages.length, 'printed pages').toBeGreaterThan(1);
+      const firstPageText = comparable(printedPages[0].text);
+      /* The first experience the first page does not hold to its end: the one too long for the room
+         left on it, whether it starts there or is pushed whole to the next page. */
+      const unfinished = experiences.find(({ lastBlock }) => !firstPageText.includes(comparable(lastBlock)));
+      expect(unfinished, 'an experience the first page does not hold to its end').toBeDefined();
+      expect(
+        firstPageText.includes(comparable(unfinished!.heading)),
+        `"${unfinished!.heading}" starts on the first page`,
+      ).toBe(true);
+    } finally {
+      removeDirectory(siteDirectory);
+    }
+  });
+
+  test('the printed CV keeps an experience without highlights or clients on the page where the experience before it ends, rather than with the next one', async ({
+    page,
+    context,
+  }) => {
+    /* tests/fixtures/cv-with-a-mission-without-highlights (see
+       SITE_WITH_A_MISSION_WITHOUT_HIGHLIGHTS_ON_THE_CV) gives the French CV three missions: a first
+       one of twelve highlights, a second one without highlights, whose heading block is all the CV
+       shows of it and fits on the first page below the first mission, and a third one, whose heading
+       block and first highlight do not fit below the second: the third starts on the next page. The
+       second, which has no highlight to be kept with, is not pushed there with it. */
+    const site = SITE_WITH_A_MISSION_WITHOUT_HIGHLIGHTS_ON_THE_CV;
+    const siteDirectory = buildSite(site);
+    try {
+      await serveSite(context, site, siteDirectory);
+      const response = await page.goto(`${site.origin}/fr/cv/`);
+      expect(response?.status()).toBe(200);
+      const [previous, withoutHighlights, next] = await page.getByRole('main').getByRole('article').all();
+      const previousLastHighlight = shownText(
+        await previous.getByRole('list').last().getByRole('listitem').last().textContent(),
+      );
+      const headingWithoutHighlights = shownText(
+        await withoutHighlights.getByRole('heading', { level: 2 }).textContent(),
+      );
+      const nextHeading = shownText(await next.getByRole('heading', { level: 2 }).textContent());
+      const printedPages = await printAsTheCvPdfs(page);
+      const pageTexts = printedPages.map(({ text }) => comparable(text));
+      const pageHolding = (text: string) => pageTexts.findIndex((pageText) => pageText.includes(comparable(text)));
+      const pageWherePreviousEnds = pageHolding(previousLastHighlight);
+      expect(pageWherePreviousEnds, `the page that holds "${previousLastHighlight}"`).toBeGreaterThanOrEqual(0);
+      expect(pageHolding(nextHeading), `the page "${nextHeading}" starts on`).toBeGreaterThan(pageWherePreviousEnds);
+      expect(
+        pageHolding(headingWithoutHighlights),
+        `the page "${headingWithoutHighlights}" is on, against page ${pageWherePreviousEnds + 1}, where the experience before it ends`,
+      ).toBe(pageWherePreviousEnds);
+    } finally {
+      removeDirectory(siteDirectory);
+    }
+  });
+});
+
+/* Each experience of the CV (an article) as the text of its heading (level 2) and the text of its
+   last block: its last client entry, for a forfait block (an article with client headings, level 3),
+   from the client's heading to its stack; its last highlight, for a mission, the last item of its
+   last list. */
+async function headingsWithTheirLastBlock(main: Locator): Promise<{ heading: string; lastBlock: string }[]> {
+  const experiences: { heading: string; lastBlock: string }[] = [];
+  for (const article of await main.getByRole('article').all()) {
+    const clientHeadings = article.getByRole('heading', { level: 3 });
+    const lastBlock =
+      (await clientHeadings.count()) > 0
+        ? clientHeadings.last().locator('xpath=..')
+        : article.getByRole('list').last().getByRole('listitem').last();
+    experiences.push({
+      heading: shownText(await article.getByRole('heading', { level: 2 }).textContent()),
+      lastBlock: shownText(await lastBlock.textContent()),
+    });
+  }
+  return experiences;
+}
+
+/* Each skill group of the CV, soft skills included, as the text of its title (a level 3 heading
+   outside the experiences, whose client headings are level 3 too) and the text of its first item. */
+async function skillGroupsWithTheirFirstSkill(main: Locator): Promise<{ title: string; firstSkill: string }[]> {
+  const groups: { title: string; firstSkill: string }[] = [];
+  for (const heading of await main.getByRole('heading', { level: 3 }).all()) {
+    if ((await heading.locator('xpath=ancestor::article').count()) > 0) continue;
+    groups.push({
+      title: shownText(await heading.textContent()),
+      firstSkill: shownText(await heading.locator('xpath=..').getByRole('listitem').first().textContent()),
+    });
+  }
+  return groups;
+}
+
+/* Each experience of the CV (an article) as the text of its heading (level 2) and the text of the
+   block that follows its heading block: its first client entry, for a forfait block (an article with
+   client headings, level 3), from the client's heading to its stack; its first highlight, for a
+   mission, the first item of its last list (the stack of its heading block comes before its
+   highlights). */
+async function headingsWithTheirFirstBlock(main: Locator): Promise<{ heading: string; firstBlock: string }[]> {
+  const experiences: { heading: string; firstBlock: string }[] = [];
+  for (const article of await main.getByRole('article').all()) {
+    const clientHeadings = article.getByRole('heading', { level: 3 });
+    const firstBlock =
+      (await clientHeadings.count()) > 0
+        ? clientHeadings.first().locator('xpath=..')
+        : article.getByRole('list').last().getByRole('listitem').first();
+    experiences.push({
+      heading: shownText(await article.getByRole('heading', { level: 2 }).textContent()),
+      firstBlock: shownText(await firstBlock.textContent()),
+    });
+  }
+  return experiences;
+}
+
+/* The education entries of the CV, each as the text it shows: the items of the list that follows
+   the experiences (articles) in the CV's main region, unlike the contact list before them and the
+   skill lists, which each sit in a group under its title. */
+async function educationEntries(main: Locator): Promise<string[]> {
+  const entries: string[] = [];
+  for (const entry of await main.locator('xpath=./ul[preceding-sibling::article]/li').all()) {
+    entries.push(shownText(await entry.textContent()));
+  }
+  return entries;
+}
+
+function shownText(text: string | null): string {
+  return (text ?? '').replace(/\s+/g, ' ').trim();
+}
+
+/* The blocks of the CV a page break must not split, each as the text it shows, from start to end:
+   each client entry of a forfait block (an article with client headings, level 3), from its heading
+   to its stack, and each list item of a mission (an article without them): its highlights, and its
+   stack items, which take a single line anyway. */
+async function blocksKeptWhole(main: Locator): Promise<string[]> {
+  const blocks: string[] = [];
+  for (const article of await main.getByRole('article').all()) {
+    const clientHeadings = article.getByRole('heading', { level: 3 });
+    const parts =
+      (await clientHeadings.count()) > 0
+        ? /* The client entry: the part of the block that holds the client's heading and what follows it. */
+          (await clientHeadings.all()).map((heading) => heading.locator('xpath=..'))
+        : await article.getByRole('listitem').all();
+    for (const part of parts) {
+      blocks.push(shownText(await part.textContent()));
+    }
+  }
+  return blocks;
+}

@@ -1,0 +1,158 @@
+// Makes the CV's PDFs: `npm run cv -- <site> [hugo options]` builds the Hugo
+// site at <site>, passing it the Hugo options that follow, and prints its CV
+// pages — French and English, complete and condensed, for the languages the
+// site builds — into the site's cv/ folder. The built site is served to the
+// browser through route interception: no local port is used.
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { chromium, type Browser } from '@playwright/test';
+// The legacy build of pdf.js is the one meant for Node.
+import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+
+const [siteArgument, ...hugoOptions] = process.argv.slice(2);
+if (!siteArgument) {
+  console.error('Usage: npm run cv -- <site> [hugo options]');
+  process.exit(1);
+}
+const site = path.resolve(siteArgument);
+const origin = 'http://cv.invalid';
+const outputDirectory = path.join(site, 'cv');
+const MAX_COMPLETE_CV_PAGES = 2;
+const MAX_CONDENSED_CV_PAGES = 1;
+const cvs: { page: string; file: string; condensed: boolean }[] = [
+  { page: '/fr/cv/', file: 'cv-fr.pdf', condensed: false },
+  { page: '/en/cv/', file: 'cv-en.pdf', condensed: false },
+  { page: '/fr/cv/condensed.html', file: 'cv-fr-condensed.pdf', condensed: true },
+  { page: '/en/cv/condensed.html', file: 'cv-en-condensed.pdf', condensed: true },
+];
+const buildDirectory = mkdtempSync(path.join(tmpdir(), 'cv-'));
+
+// A failure that stops the command, thrown rather than exiting at once so that
+// the browser and the build directory are still cleaned up.
+class CvCommandFailure extends Error {}
+
+try {
+  await makeCvs();
+} catch (error) {
+  if (!(error instanceof CvCommandFailure)) throw error;
+  console.error(error.message);
+  process.exitCode = 1;
+} finally {
+  rmSync(buildDirectory, { recursive: true, force: true });
+}
+
+// Builds the site and prints its CVs, reporting each CV that cannot be
+// printed or exceeds its page limit.
+async function makeCvs(): Promise<void> {
+  buildSite();
+  const browser = await chromium.launch();
+  try {
+    mkdirSync(outputDirectory, { recursive: true });
+    // The PDFs of an earlier run that this one does not print no longer reflect the site.
+    for (const { file } of cvs) rmSync(path.join(outputDirectory, file), { force: true });
+    // A site that builds no CV page at all has nothing to print: say which pages were looked for.
+    const completeCvs = cvs.filter(({ condensed }) => !condensed);
+    if (!completeCvs.some(({ page }) => builtFileAt(page))) {
+      for (const { page, file } of completeCvs) reportUnbuiltCv(file, page);
+      return;
+    }
+    for (const { page, file, condensed } of cvs) {
+      if (!builtFileAt(page)) {
+        // A language the site builds has its CVs too: their absence is an error.
+        if (buildsLanguageOf(page)) reportUnbuiltCv(file, page);
+        continue;
+      }
+      const pdf = await printCv(browser, page);
+      writeFileSync(path.join(outputDirectory, file), pdf);
+      const pageCount = await countPdfPages(pdf);
+      const maxPages = condensed ? MAX_CONDENSED_CV_PAGES : MAX_COMPLETE_CV_PAGES;
+      if (pageCount > maxPages) {
+        console.error(`${file} is printed on ${pageCount} pages, more than the ${maxPages} allowed`);
+        process.exitCode = 1;
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+}
+
+// Fails the command, naming the CV file that cannot be printed for want of its page.
+function reportUnbuiltCv(file: string, cvPage: string): void {
+  console.error(`${file} cannot be printed: the page ${cvPage} is not built`);
+  process.exitCode = 1;
+}
+
+// Builds the site into the build directory, for the origin the browser
+// requests it from; fails with Hugo's errors if the build fails. The build
+// runs in Hugo's development environment, not the production one of a plain
+// build, so that a site keeping its CV off its production build still has the
+// CV pages to print; a --environment option of the site overrides it.
+function buildSite(): void {
+  const build = spawnSync(
+    'hugo',
+    [
+      '--source',
+      site,
+      '--destination',
+      buildDirectory,
+      '--baseURL',
+      `${origin}/`,
+      '--environment',
+      'development',
+      ...hugoOptions,
+    ],
+    { encoding: 'utf8' },
+  );
+  if (build.status !== 0) throw new CvCommandFailure(build.stderr || String(build.error));
+}
+
+// Prints a CV page of the built site; fails if the page does not load.
+async function printCv(browser: Browser, cvPage: string): Promise<Buffer> {
+  const context = await browser.newContext();
+  await context.route(`${origin}/**`, async (route) => {
+    const file = builtFileAt(new URL(route.request().url()).pathname);
+    if (file) await route.fulfill({ path: file });
+    else await route.fulfill({ status: 404, body: 'Not found' });
+  });
+  const page = await context.newPage();
+  const response = await page.goto(`${origin}${cvPage}`);
+  if (response?.status() !== 200) {
+    throw new CvCommandFailure(`The CV page ${cvPage} answered ${response?.status()}`);
+  }
+  // page.pdf does not wait for the web fonts: one still loading would print in a fallback face,
+  // with other line breaks and page count.
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+  const pdf = await page.pdf({ preferCSSPageSize: true });
+  await context.close();
+  return pdf;
+}
+
+async function countPdfPages(pdf: Buffer): Promise<number> {
+  // pdf.js may take over the buffer it reads: it gets a copy.
+  const loading = getDocument({ data: new Uint8Array(pdf) });
+  try {
+    return (await loading.promise).numPages;
+  } finally {
+    await loading.destroy();
+  }
+}
+
+// Whether the site builds the language of a CV page (/<language>/cv/…): it does when that
+// language's home page is built.
+function buildsLanguageOf(cvPage: string): boolean {
+  const language = cvPage.split('/')[1];
+  return builtFileAt(`/${language}/`) !== undefined;
+}
+
+// The file of the built site that a request for <pathname> gets, as a web
+// server would serve it: a folder's index.html, nothing outside the build.
+function builtFileAt(pathname: string): string | undefined {
+  let file = path.join(buildDirectory, decodeURIComponent(pathname));
+  if (existsSync(file) && statSync(file).isDirectory()) file = path.join(file, 'index.html');
+  if (!file.startsWith(buildDirectory + path.sep) || !existsSync(file)) return undefined;
+  return file;
+}

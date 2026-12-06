@@ -1821,6 +1821,45 @@ export const SITE_WITH_CV_EXPERIENCES_AGAINST_THE_SECTION_ORDER = testSite('cv-e
    at /fr/cv/condensed.html and /en/cv/condensed.html. */
 export const SITE_WITH_A_CONDENSED_CV = testSite('condensed-cv');
 
+/* The example site's CV fits on one printed page: this site gives the French CV several, to print
+   the edges where one page ends and the next begins. It replaces the French CV with the one of
+   tests/fixtures/long-cv/content, longer in every part: a longer profile, two contact
+   lines, seven soft skills, six missions of four to eleven highlights each — the second highlight of
+   'work/carillon-cathedrale' long enough to take five printed lines, the eleven of
+   'work/horloges-gare' enough to bring the heading of the next mission, 'work/pendules-hotel-de-ville',
+   down to the bottom of a page of the complete CV, too low for its first highlight, the five of
+   'work/atelier-ecole' few enough to bring the title of the first skill group, 'Mécanique', down to
+   the bottom of a later page, too low for its first skill, two lines long — five of them engagements
+   the fixture adds to the work section, 'work/automate-musee', 'work/carillon-cathedrale',
+   'work/horloges-gare', 'work/pendules-hotel-de-ville' and 'work/atelier-ecole', the sixth the
+   example site's 'work/horloge-astronomique' — and a forfait block of four clients, the example
+   site's 'work/restauration-pendule' and 'work/regulateur-noyer' and the fixture's
+   'work/cartel-vernis' and 'work/pendule-voyage'. It also replaces the French home page, whose
+   education and skill groups the CV shows, with one of four degrees and five skill groups. The CV
+   asks for the condensed version too, at /fr/cv/condensed.html, with two highlights per mission. The
+   English pages are the example site's. */
+export const SITE_WITH_A_LONG_CV = testSite('long-cv');
+
+/* The example site's CV cites no mission without highlights: this site replaces the French CV with
+   the one of tests/fixtures/cv-with-a-mission-without-highlights/content, which cites two missions
+   the fixture adds to the work section, 'work/regulateurs-observatoire', whose twelve highlights
+   fill most of the first printed page, and 'work/remontoir-clocher', whose page declares no
+   highlights, so that its heading block is all the CV shows of it, small enough to fit below them;
+   then the example site's mission 'work/horloge-astronomique', whose heading block and first
+   highlight do not fit below it on that page; then a forfait block of the example site's two
+   clients, 'work/restauration-pendule' and 'work/regulateur-noyer'. */
+export const SITE_WITH_A_MISSION_WITHOUT_HIGHLIGHTS_ON_THE_CV = testSite('cv-with-a-mission-without-highlights');
+
+/* The example site's education entries take a line each: this site replaces the French home page,
+   whose education the CV shows, with the one of tests/fixtures/cv-with-long-education/content, whose
+   ten education entries take four to seven printed lines each, so that the education runs across
+   the end of the first printed page of the CV: in the complete CV, the fourth entry comes to the
+   bottom of that page; in the condensed one, the fifth, the longest. It replaces the French CV with
+   one that asks for the condensed version too, at /fr/cv/condensed.html, with two highlights per
+   mission, and otherwise cites what the example site's French CV does. The English pages are the
+   example site's. */
+export const SITE_WITH_A_LONG_EDUCATION_ON_THE_CV = testSite('cv-with-long-education');
+
 /* The example site's CV pages declare no [params.condensed]: this site replaces the French CV with the
    one of tests/fixtures/condensed-cv-with-two-highlights/content, which asks for the theme's
    `condensed` output format itself (outputs = ['html', 'condensed']), so that it also gets a condensed
@@ -2025,6 +2064,12 @@ export const SITE_WITH_AN_ENGLISH_ENGAGEMENT_OF_ANOTHER_SECTION_LEFT_OFF_THE_CV 
    this site declares others in its params, 'camille@example.net' and '+33 1 99 00 56 78' (see
    tests/fixtures/other-cv-contact/hugo.toml); its CV pages are still the example site's. */
 export const SITE_WITH_OTHER_CONTACT_DETAILS = testSite('other-cv-contact');
+
+/* The example site's author is 'Jean Exemple' and its CV pages are titled 'CV': this site declares
+   another author in its params, 'Lucie Imaginaire' (see tests/fixtures/other-cv-title/hugo.toml), and
+   replaces the French CV with the one of tests/fixtures/other-cv-title/content, the example site's
+   under another title, 'Parcours professionnel'. */
+export const SITE_WITH_ANOTHER_AUTHOR_AND_CV_TITLE = testSite('other-cv-title');
 
 /* The example site's website is 'https://atelier.jean-exemple.example': this site declares another
    in its params, 'http://www.autre-exemple.example/', with another scheme and a final slash (see
@@ -2479,8 +2524,11 @@ export function findMissingTranslations(): string[] {
   }
 }
 
-/* Tests that only run hugo build, without a browser: running them in every
-   Playwright project would repeat the same build five times. */
+/* Tests whose result does not depend on the Playwright project: those that
+   only run hugo build, or a command with its own browser, without the
+   project's browser, and those that print through page.pdf, which Chromium
+   alone offers, the same in each Chromium project. Running them in every
+   project would repeat the same work, or fail where page.pdf is missing. */
 const BUILD_TESTS_PROJECT = 'chromium';
 
 /* Called inside a test.describe of such tests, runs them in BUILD_TESTS_PROJECT
@@ -2488,7 +2536,7 @@ const BUILD_TESTS_PROJECT = 'chromium';
 export function runBuildTestsInOneProjectOnly(): void {
   test.skip(
     () => test.info().project.name !== BUILD_TESTS_PROJECT,
-    `build without a browser, identical in every project: run in ${BUILD_TESTS_PROJECT} only`,
+    `identical in every project that can run it: run in ${BUILD_TESTS_PROJECT} only`,
   );
 }
 
