@@ -310,7 +310,7 @@ h1 {
 }
 
 .skills {
-  grid-column: auto;
+  grid-column: 1 / -1;
   margin-top: var(--cv-part-gap);
 }
 
