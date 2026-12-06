@@ -75,6 +75,7 @@ import {
   SITE_WITH_A_CV_SKILL_GROUP_OF_FOUR_ITEMS,
   SITE_WITH_A_CV_DECLARING_LANGUAGES,
   SITE_WITH_CONDENSED_CVS_DECLARING_LANGUAGES,
+  SITE_WITH_CVS_DECLARING_NO_LANGUAGES,
   TEMPLATE_EXECUTION_ERROR,
   type BuildAttempt,
   type BuiltSite,
@@ -1920,6 +1921,56 @@ test('the English CV, complete and condensed, and the French condensed CV show t
       for (const entry of version.otherLanguageEntries) {
         await expect(main.getByText(entry, { exact: true }), `${version.address}: no ${entry}`).toHaveCount(0);
       }
+    }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('a CV page that declares no languages, the key left out or an empty list, shows no languages heading and no empty list in its place, on the complete and the condensed CV', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/cv-with-empty-languages (see SITE_WITH_CVS_DECLARING_NO_LANGUAGES) gives the CV section the
+     `condensed` output format and replaces the French CV page with the example site's plus `languages = []`;
+     the English CV page is the example site's, exampleSite/content/cv/_index.en.md, which leaves the key out.
+     The education entries come from the example site's home pages, exampleSite/content/_index.{fr,en}.md,
+     [params.background] block, education key. */
+  const french = { languagesHeading: 'Langues', educationHeading: 'Formation' };
+  const english = { languagesHeading: 'Languages', educationHeading: 'Education' };
+  const versions = [
+    { address: '/fr/cv/', ...french },
+    { address: '/fr/cv/condensed.html', ...french },
+    { address: '/en/cv/', ...english },
+    { address: '/en/cv/condensed.html', ...english },
+  ];
+  const site = SITE_WITH_CVS_DECLARING_NO_LANGUAGES;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    for (const version of versions) {
+      const response = await page.goto(`${site.origin}${version.address}`);
+      expect(response?.status(), version.address).toBe(200);
+      const main = page.getByRole('main');
+      /* The background does reach the CV: its education heading is there. */
+      await expect(
+        main.getByRole('heading', { level: 2, name: version.educationHeading, exact: true }),
+        `${version.address}: education heading`,
+      ).toHaveCount(1);
+      /* No languages heading with nothing under it, read or shown. */
+      await expect(
+        main.getByRole('heading', { name: version.languagesHeading, exact: true }),
+        `${version.address}: no languages heading`,
+      ).toHaveCount(0);
+      await expect(
+        main.getByText(version.languagesHeading, { exact: true }),
+        `${version.address}: no languages text`,
+      ).toHaveCount(0);
+      /* No empty list in its place: every list on the CV holds at least one item. */
+      await expect(
+        main.getByRole('list').filter({ hasNot: page.getByRole('listitem') }),
+        `${version.address}: no empty list`,
+      ).toHaveCount(0);
     }
   } finally {
     removeDirectory(siteDirectory);

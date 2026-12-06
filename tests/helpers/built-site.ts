@@ -2461,6 +2461,14 @@ export const SITE_WITH_A_CV_DECLARING_LANGUAGES = testSite('cv-with-languages');
    /en/cv/condensed.html. */
 export const SITE_WITH_CONDENSED_CVS_DECLARING_LANGUAGES = testSite('condensed-cv-with-languages');
 
+/* A CV may declare no languages in two ways: this site replaces the French CV with the one of
+   tests/fixtures/cv-with-empty-languages/content, the example site's with an empty params.languages
+   list, `languages = []`, and keeps the example site's English CV, which leaves the key out. The home
+   pages are still the example site's. Like SITE_WITH_A_CONDENSED_CV, it gives the CV section the
+   `condensed` output format too (see tests/fixtures/cv-with-empty-languages/hugo.toml), at
+   /fr/cv/condensed.html and /en/cv/condensed.html. */
+export const SITE_WITH_CVS_DECLARING_NO_LANGUAGES = testSite('cv-with-empty-languages');
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */
