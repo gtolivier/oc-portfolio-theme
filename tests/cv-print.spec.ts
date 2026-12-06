@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Locator } from '@playwright/test';
 import {
   SITE_WITH_A_CONDENSED_CV,
   SITE_WITH_A_LONG_CV,
@@ -87,4 +87,70 @@ test.describe('printed CV', () => {
       removeDirectory(siteDirectory);
     }
   });
+
+  test('the printed CV never splits a client entry or a highlight across two pages, complete or condensed', async ({
+    page,
+    context,
+  }) => {
+    /* tests/fixtures/long-cv (see SITE_WITH_A_LONG_CV) gives the French CV, complete and condensed,
+       several printed pages, missions of several highlights and a forfait block of clients. */
+    const addresses = ['/fr/cv/', '/fr/cv/condensed.html'];
+    const site = SITE_WITH_A_LONG_CV;
+    const siteDirectory = buildSite(site);
+    try {
+      await serveSite(context, site, siteDirectory);
+      const splitAcrossPages: string[] = [];
+      for (const address of addresses) {
+        const response = await page.goto(`${site.origin}${address}`);
+        expect(response?.status(), address).toBe(200);
+        const blocks = await blocksKeptWhole(page.getByRole('main'));
+        expect(blocks.length, `${address}: client entries and highlights`).toBeGreaterThan(0);
+        const printedPages = await readPrintedPdf(await page.pdf({ preferCSSPageSize: true }));
+        expect(printedPages.length, `${address}: printed pages`).toBeGreaterThan(1);
+        const pageTexts = printedPages.map(({ text }) => comparable(text));
+        for (const block of blocks) {
+          /* Whole on one page: some page holds the block's text from its start to its end. A block
+             split across two pages leaves its start on one and its end on the next, so that no page
+             holds it all. */
+          if (!pageTexts.some((pageText) => pageText.includes(comparable(block)))) {
+            splitAcrossPages.push(`${address}: "${block}"`);
+          }
+        }
+      }
+      expect(splitAcrossPages).toEqual([]);
+    } finally {
+      removeDirectory(siteDirectory);
+    }
+  });
 });
+
+/* The blocks of the CV a page break must not split, each as the text it shows, from start to end:
+   each client entry of a forfait block (an article with client headings, level 3), from its heading
+   to its stack, and each list item of a mission (an article without them): its highlights, and its
+   stack items, which take a single line anyway. */
+async function blocksKeptWhole(main: Locator): Promise<string[]> {
+  const blocks: string[] = [];
+  for (const article of await main.getByRole('article').all()) {
+    const clientHeadings = article.getByRole('heading', { level: 3 });
+    const parts =
+      (await clientHeadings.count()) > 0
+        ? /* The client entry: the part of the block that holds the client's heading and what follows it. */
+          (await clientHeadings.all()).map((heading) => heading.locator('xpath=..'))
+        : await article.getByRole('listitem').all();
+    for (const part of parts) {
+      blocks.push(((await part.textContent()) ?? '').replace(/\s+/g, ' ').trim());
+    }
+  }
+  return blocks;
+}
+
+/* A text in a form the page's text and the PDF's can be compared in: ligatures undone, in lower
+   case, since the styles may write some texts in capitals, letters and digits only, without the
+   spaces and line breaks, which the page and pdf.js place differently, nor the bullets and
+   separators the styles add. */
+function comparable(text: string): string {
+  return text
+    .normalize('NFKC')
+    .toLocaleLowerCase('fr')
+    .replace(/[^\p{L}\p{N}]+/gu, '');
+}

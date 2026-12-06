@@ -15,7 +15,7 @@ description = 'Mécanisme de carillon à tambour piqué et horloge de clocher, r
 [params.cv]
   highlights = [
     'Relevé l’état du tambour piqué, des marteaux et des tringleries du carillon, à quarante mètres de haut, et chiffré les travaux avec les services de la ville.',
-    'Redressé et repiqué le tambour de chêne cerclé de fer selon les partitions d’origine retrouvées dans les archives de la fabrique.',
+    'Redressé et repiqué le tambour de chêne cerclé de fer selon les partitions d’origine retrouvées dans les archives de la fabrique, après avoir comparé chaque picot aux airs notés dans les registres du sonneur, recopié les partitions abîmées sur des calques numérotés et vérifié avec l’organiste de la cathédrale la mesure, la hauteur et l’ordre de chacun des douze airs du répertoire.',
     'Remplacé les cuirs des marteaux et réglé la frappe de chacune des vingt-trois cloches pour retrouver la justesse des airs anciens.',
     'Restauré l’horloge du clocher, son échappement à ancre et son remontoir, puis synchronisé ses sonneries avec le carillon.',
     'Coordonné l’intervention avec les charpentiers, les campanistes et l’architecte des bâtiments, sans interrompre les offices.',
