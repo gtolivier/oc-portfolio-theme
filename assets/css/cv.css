@@ -26,8 +26,9 @@ body {
   font-family: var(--font-sans);
 }
 
-/* A grid of one column, its parts one below the other. Each part is spaced by
-   its top margin alone, so that a part left out leaves no gap. */
+/* A grid of one column on a phone, its parts one below the other; from 600 px,
+   the languages get a second one (below). Each part is spaced by its top
+   margin alone, so that a part left out leaves no gap. */
 main {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -293,7 +294,8 @@ h1 {
 }
 
 /* From 600 px, the languages stand on the right of the education, which is
-   about twice as wide. */
+   about twice as wide. Every other part spans both columns; the dense flow
+   moves the languages up beside the education, rather than below it. */
 @media (min-width: 600px) {
   main {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
