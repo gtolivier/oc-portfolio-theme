@@ -17,9 +17,9 @@ if (!siteArgument) {
 const site = path.resolve(siteArgument);
 const origin = 'http://cv.invalid';
 const outputDirectory = path.join(site, 'cv');
-const cvs = [
-  { page: '/fr/cv/', file: 'cv-fr.pdf' },
-  { page: '/en/cv/', file: 'cv-en.pdf' },
+const cvs: { page: string; file: string; maxPages?: number }[] = [
+  { page: '/fr/cv/', file: 'cv-fr.pdf', maxPages: 2 },
+  { page: '/en/cv/', file: 'cv-en.pdf', maxPages: 2 },
   { page: '/fr/cv/condensed.html', file: 'cv-fr-condensed.pdf' },
   { page: '/en/cv/condensed.html', file: 'cv-en-condensed.pdf' },
 ];
@@ -30,9 +30,15 @@ try {
   const browser = await chromium.launch();
   try {
     mkdirSync(outputDirectory, { recursive: true });
-    for (const { page, file } of cvs) {
+    for (const { page, file, maxPages } of cvs) {
       if (!builtFileAt(page)) continue;
-      writeFileSync(path.join(outputDirectory, file), await printCv(browser, page));
+      const pdf = await printCv(browser, page);
+      writeFileSync(path.join(outputDirectory, file), pdf);
+      const pageCount = pdf.toString('latin1').match(/\/Type\s*\/Page(?![a-zA-Z])/g)?.length ?? 0;
+      if (maxPages !== undefined && pageCount > maxPages) {
+        console.error(`${file} is printed on ${pageCount} pages, more than the ${maxPages} allowed`);
+        process.exitCode = 1;
+      }
     }
   } finally {
     await browser.close();
