@@ -1085,7 +1085,7 @@ main {
   margin-top: var(--background-skills-gap);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--background-skills-gap) 48px;
+  gap: var(--background-skills-gap);
 }
 
 .background-skills > h3 {
@@ -1111,7 +1111,7 @@ main {
 }
 
 /* From 768 px, two columns: the figures, the intro and the paragraphs on the
-   left, the skill groups on the right, two per row. Below
+   left, the skill groups on the right, in one column. Below
    the heading's row, each part of the left column takes an auto row of its
    own; the groups span them all and the last row, a flexible one that takes
    any height they need beyond the left column: the left column's parts keep
@@ -1124,7 +1124,7 @@ main {
     /* Rows ready for the left column's parts: the paragraphs have no set number. */
     --background-left-rows: 30;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
     grid-template-rows: repeat(var(--background-left-rows), auto) 1fr;
     column-gap: 48px;
     align-items: start;
@@ -1142,7 +1142,6 @@ main {
     grid-column: 2;
     grid-row: 2 / -1;
     margin-top: 0;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   /* No skill groups: no right column to leave empty, the other parts take the full width. */
@@ -1153,6 +1152,8 @@ main {
   /* Skill groups alone: no left column to leave empty, they take the full width. */
   .background > h2 + .background-skill-groups {
     grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 48px;
   }
 }
 

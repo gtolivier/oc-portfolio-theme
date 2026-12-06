@@ -1085,7 +1085,7 @@ test('on a phone, the section "Parcours" is one column: the key figures and the 
 /* A wide window, the same size as the one the work section's layout is checked at. */
 const WIDE_WINDOW = { width: 1280, height: 800 };
 
-test('on a wide window, the section "Parcours" has two columns: the key figures and the intro on the left of every skill group, both columns starting at the same height, the skill groups two per row, and the page does not scroll horizontally', async ({
+test('on a wide window, the section "Parcours" has two columns: the key figures and the intro on the left of every skill group, both columns starting at the same height, the skill groups in one column, each under the previous one and left-aligned with it, and the page does not scroll horizontally', async ({
   page,
 }) => {
   await page.setViewportSize(WIDE_WINDOW);
@@ -1115,19 +1115,22 @@ test('on a wide window, the section "Parcours" has two columns: the key figures 
       `top of the left column (${leftColumnTop} px) against the top of the first skill group (${firstGroup.top} px)`,
     )
     .toBeLessThanOrEqual(1);
-  /* Two per row: the second group shares the first one's top and sits to its right. */
-  const secondGroup = groups[1];
-  const secondName = `skill group "${SKILL_GROUPS[1].title}"`;
-  const firstName = `skill group "${SKILL_GROUPS[0].title}"`;
-  expect
-    .soft(
-      Math.abs(secondGroup.top - firstGroup.top),
-      `${secondName}: top ${secondGroup.top} px against the top of ${firstName} (${firstGroup.top} px)`,
-    )
-    .toBeLessThanOrEqual(1);
-  expect
-    .soft(secondGroup.left, `${secondName}: left edge against the right edge of ${firstName} (${firstGroup.right} px)`)
-    .toBeGreaterThanOrEqual(firstGroup.right - 1);
+  /* One column of skill groups: each group starts below the bottom of the previous one, and every
+     group shares the first group's left edge. */
+  groups.forEach((box, index) => {
+    if (index === 0) return;
+    const name = `skill group "${SKILL_GROUPS[index].title}"`;
+    const above = groups[index - 1];
+    expect
+      .soft(box.top, `${name}: top against the bottom of the group above (${above.bottom} px)`)
+      .toBeGreaterThanOrEqual(above.bottom - 1);
+    expect
+      .soft(
+        Math.abs(box.left - firstGroup.left),
+        `${name}: left edge ${box.left} px against the first group's left edge ${firstGroup.left} px`,
+      )
+      .toBeLessThanOrEqual(1);
+  });
   const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect.soft(pageWidth, 'width of the page content').toBeLessThanOrEqual(WIDE_WINDOW.width);
 });
@@ -1384,6 +1387,14 @@ const SKILLS_ONLY_GROUPS = [
   { title: 'Émaillage', items: ['Émaux de cendre'] },
 ];
 
+/* The box of each skill group SKILLS_ONLY_GROUPS declares, in its order, in the viewport's
+   coordinates. */
+async function skillsOnlyGroupBoxes(section: Locator): Promise<Box[]> {
+  const groups: Box[] = [];
+  for (const { title, items } of SKILLS_ONLY_GROUPS) groups.push(await skillGroupBox(section, title, items[0]));
+  return groups;
+}
+
 test.describe('home page of another site, with a background of skill groups only', () => {
   let siteDirectory: string;
   test.beforeAll(() => {
@@ -1441,13 +1452,42 @@ test.describe('home page of another site, with a background of skill groups only
     const section = backgroundSection(page);
     await expect(section).toBeVisible();
     const heading = await unionBox(section.getByRole('heading', { level: 2 }));
-    const groups: Box[] = [];
-    for (const { title, items } of SKILLS_ONLY_GROUPS) groups.push(await skillGroupBox(section, title, items[0]));
+    const groups = await skillsOnlyGroupBoxes(section);
     const groupsLeft = Math.min(...groups.map((box) => box.left));
     expect(
       Math.abs(groupsLeft - heading.left),
       `left edge of the skill groups (${groupsLeft} px) against the left edge of the section heading (${heading.left} px)`,
     ).toBeLessThanOrEqual(1);
+  });
+
+  test('on a wide window, the section "Parcours" of a home page whose background declares only skill groups lays them out two per row across its full width: the second group shares the first one’s top, sits to its right and starts past the middle of the section', async ({
+    page,
+    context,
+  }) => {
+    await serveSite(context, SITE_WITH_A_SKILLS_ONLY_BACKGROUND, siteDirectory);
+    await page.setViewportSize(WIDE_WINDOW);
+    await page.goto(`${SITE_WITH_A_SKILLS_ONLY_BACKGROUND.origin}/fr/`);
+    await page.evaluate(() => document.fonts.ready);
+    const section = backgroundSection(page);
+    await expect(section).toBeVisible();
+    const sectionBox = await unionBox(section);
+    const middle = (sectionBox.left + sectionBox.right) / 2;
+    const [first, second] = await skillsOnlyGroupBoxes(section);
+    expect
+      .soft(
+        Math.abs(second.top - first.top),
+        `top of the second skill group (${second.top} px) against the top of the first one (${first.top} px)`,
+      )
+      .toBeLessThanOrEqual(1);
+    expect
+      .soft(
+        second.left,
+        `left edge of the second skill group against the right edge of the first one (${first.right} px)`,
+      )
+      .toBeGreaterThanOrEqual(first.right - 1);
+    expect
+      .soft(second.left, `left edge of the second skill group against the middle of the section (${middle} px)`)
+      .toBeGreaterThanOrEqual(middle);
   });
 });
 
