@@ -66,6 +66,57 @@ test.describe('cv command', { lock: 'exampleSite/cv' }, () => {
       removeDirectory(exampleSiteCvDirectory);
     }
   });
+
+  test('npm run cv also writes the site’s English CV and the French and English condensed CVs to cv/ in the site', async () => {
+    test.setTimeout(MAX_COMMAND_DURATION_IN_MS + 30_000);
+    /* The profiles of the example site's CV pages (exampleSite/content/cv/_index.{fr,en}.md) tell the
+       languages apart. Those pages declare no [params.condensed]: their condensed versions show none of
+       the highlights of the mission they cite (exampleSite/content/work/horloge-astronomique), which
+       their complete versions show; its first highlight tells the versions apart. */
+    const french = {
+      profile: 'Horloger rhabilleur indépendant, formé dans le Jura.',
+      highlight: 'Conçu le train d’engrenages qui corrige chaque jour l’équation du temps.',
+    };
+    const english = {
+      profile: 'Independent watch and clock repairer, trained in the Jura.',
+      highlight: 'Designed the gear train that corrects the equation of time every day.',
+    };
+    const expectedPdfs = [
+      { file: 'cv-en.pdf', language: english, otherLanguage: french, condensed: false },
+      { file: 'cv-fr-condensed.pdf', language: french, otherLanguage: english, condensed: true },
+      { file: 'cv-en-condensed.pdf', language: english, otherLanguage: french, condensed: true },
+    ];
+    removeDirectory(exampleSiteCvDirectory);
+    try {
+      /* The same site and options as the test above: tests/fixtures/condensed-cv gives the example
+         site's CV pages their condensed version. */
+      const result = runCvCommand(['exampleSite', '--config', 'hugo.toml,../tests/fixtures/condensed-cv/hugo.toml']);
+      expect(result.error, 'the command runs').toBeUndefined();
+      expect(result.status, `exit code; standard error:\n${result.stderr}`).toBe(0);
+      for (const { file, language, otherLanguage, condensed } of expectedPdfs) {
+        const pdf = path.join(exampleSiteCvDirectory, file);
+        expect(existsSync(pdf), `exampleSite/cv/${file} exists`).toBe(true);
+        const printedPages = await readPrintedPdf(readFileSync(pdf));
+        expect(printedPages.length, `${file}: printed pages`).toBeGreaterThan(0);
+        const printedText = comparable(printedPages.map(({ text }) => text).join('\n'));
+        expect(printedText, `${file}: the profile of its language`).toContain(comparable(language.profile));
+        expect(printedText, `${file}: the profile of the other language`).not.toContain(
+          comparable(otherLanguage.profile),
+        );
+        if (condensed) {
+          expect(printedText, `${file}: the mission’s highlight, left out of the condensed CV`).not.toContain(
+            comparable(language.highlight),
+          );
+        } else {
+          expect(printedText, `${file}: the mission’s highlight, shown on the complete CV`).toContain(
+            comparable(language.highlight),
+          );
+        }
+      }
+    } finally {
+      removeDirectory(exampleSiteCvDirectory);
+    }
+  });
 });
 
 /* A text in a form the CV's front matter and the PDF's text can be compared in: ligatures undone,
