@@ -33,7 +33,15 @@ try {
   try {
     mkdirSync(outputDirectory, { recursive: true });
     for (const { page, file, maxPages } of cvs) {
-      if (!builtFileAt(page)) continue;
+      if (!builtFileAt(page)) {
+        // A language the site builds has its condensed CV too: its absence is an error.
+        const language = page.split('/')[1];
+        if (builtFileAt(`/${language}/cv/`)) {
+          console.error(`${file} cannot be printed: the page ${page} is not built`);
+          process.exitCode = 1;
+        }
+        continue;
+      }
       const pdf = await printCv(browser, page);
       writeFileSync(path.join(outputDirectory, file), pdf);
       const pageCount = countPdfPages(pdf);
