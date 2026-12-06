@@ -1,0 +1,10 @@
+# Configuration added to exampleSite/hugo.toml by the test that runs
+# `npm run cv` on a site without a CV: the CV section, in every language and
+# every environment, is neither rendered nor listed, and the example site
+# builds no CV page.
+[[cascade]]
+  [cascade.build]
+    render = 'never'
+    list = 'never'
+  [cascade.target]
+    path = '{/cv,/cv/**}'

@@ -321,6 +321,39 @@ test.describe('cv command', { lock: 'exampleSite/cv' }, () => {
     }
   });
 
+  test('npm run cv fails, naming the CV pages it looked for, when the site builds no CV page', async () => {
+    test.setTimeout(TEST_TIMEOUT_IN_MS);
+    /* With tests/fixtures/without-cv/hugo.toml, which keeps the CV section from being rendered in
+       every environment. */
+    const hugoOptions = ['--config', 'hugo.toml,../tests/fixtures/without-cv/hugo.toml'];
+    /* The fixture's premise: the site builds neither the French nor the English CV page. */
+    checkPlainBuild('cv-without-cv-page-', hugoOptions, (plainBuild) => {
+      for (const language of ['fr', 'en']) {
+        expect(existsSync(path.join(plainBuild, language, 'cv', 'index.html')), `the ${language} CV page`).toBe(false);
+      }
+    });
+    removeDirectory(exampleSiteCvDirectory);
+    try {
+      const result = runCvCommand(['exampleSite', ...hugoOptions]);
+      expect(result.error, 'the command runs').toBeUndefined();
+      expect(result.status, `exit code; standard error:\n${result.stderr}`).not.toBe(0);
+      /* The error output says why: it names the CV it found no page for in each language, by its
+         page (/fr/cv/, /en/cv/) or by its file (cv-fr.pdf, cv-en.pdf), whatever the wording. */
+      for (const { page, file } of [
+        { page: '/fr/cv/', file: 'cv-fr.pdf' },
+        { page: '/en/cv/', file: 'cv-en.pdf' },
+      ]) {
+        const linesNamingTheCv = result.stderr.split('\n').filter((line) => line.includes(page) || line.includes(file));
+        expect(
+          linesNamingTheCv,
+          `error lines naming ${page} or ${file}; standard error:\n${result.stderr}`,
+        ).not.toEqual([]);
+      }
+    } finally {
+      removeDirectory(exampleSiteCvDirectory);
+    }
+  });
+
   test('npm run cv prints the CV of a site that keeps it off its production build', async () => {
     test.setTimeout(TEST_TIMEOUT_IN_MS);
     /* With --configDir pointing at tests/fixtures/cv-off-the-published-site/config too, whose
