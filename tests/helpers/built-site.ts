@@ -1840,6 +1840,16 @@ export const SITE_WITH_A_CONDENSED_CV = testSite('condensed-cv');
    English pages are the example site's. */
 export const SITE_WITH_A_LONG_CV = testSite('long-cv');
 
+/* The example site's CV cites no mission without highlights: this site replaces the French CV with
+   the one of tests/fixtures/cv-with-a-mission-without-highlights/content, which cites two missions
+   the fixture adds to the work section, 'work/regulateurs-observatoire', whose twelve highlights
+   fill most of the first printed page, and 'work/remontoir-clocher', whose page declares no
+   highlights, so that its heading block is all the CV shows of it, small enough to fit below them;
+   then the example site's mission 'work/horloge-astronomique', whose heading block and first
+   highlight do not fit below it on that page; then a forfait block of the example site's two
+   clients, 'work/restauration-pendule' and 'work/regulateur-noyer'. */
+export const SITE_WITH_A_MISSION_WITHOUT_HIGHLIGHTS_ON_THE_CV = testSite('cv-with-a-mission-without-highlights');
+
 /* The example site's CV pages declare no [params.condensed]: this site replaces the French CV with the
    one of tests/fixtures/condensed-cv-with-two-highlights/content, which asks for the theme's
    `condensed` output format itself (outputs = ['html', 'condensed']), so that it also gets a condensed

@@ -2,6 +2,7 @@ import { test, expect, type Locator, type Page } from '@playwright/test';
 import {
   SITE_WITH_A_CONDENSED_CV,
   SITE_WITH_A_LONG_CV,
+  SITE_WITH_A_MISSION_WITHOUT_HIGHLIGHTS_ON_THE_CV,
   buildSite,
   removeDirectory,
   runBuildTestsInOneProjectOnly,
@@ -237,6 +238,45 @@ test.describe('printed CV', () => {
         firstPageText.includes(comparable(unfinished!.heading)),
         `"${unfinished!.heading}" starts on the first page`,
       ).toBe(true);
+    } finally {
+      removeDirectory(siteDirectory);
+    }
+  });
+
+  test('the printed CV keeps an experience without highlights or clients on the page where the experience before it ends, rather than with the next one', async ({
+    page,
+    context,
+  }) => {
+    /* tests/fixtures/cv-with-a-mission-without-highlights (see
+       SITE_WITH_A_MISSION_WITHOUT_HIGHLIGHTS_ON_THE_CV) gives the French CV three missions: a first
+       one of twelve highlights, a second one without highlights, whose heading block is all the CV
+       shows of it and fits on the first page below the first mission, and a third one, whose heading
+       block and first highlight do not fit below the second: the third starts on the next page. The
+       second, which has no highlight to be kept with, is not pushed there with it. */
+    const site = SITE_WITH_A_MISSION_WITHOUT_HIGHLIGHTS_ON_THE_CV;
+    const siteDirectory = buildSite(site);
+    try {
+      await serveSite(context, site, siteDirectory);
+      const response = await page.goto(`${site.origin}/fr/cv/`);
+      expect(response?.status()).toBe(200);
+      const [previous, withoutHighlights, next] = await page.getByRole('main').getByRole('article').all();
+      const previousLastHighlight = shownText(
+        await previous.getByRole('list').last().getByRole('listitem').last().textContent(),
+      );
+      const headingWithoutHighlights = shownText(
+        await withoutHighlights.getByRole('heading', { level: 2 }).textContent(),
+      );
+      const nextHeading = shownText(await next.getByRole('heading', { level: 2 }).textContent());
+      const printedPages = await printAsTheCvPdfs(page);
+      const pageTexts = printedPages.map(({ text }) => comparable(text));
+      const pageHolding = (text: string) => pageTexts.findIndex((pageText) => pageText.includes(comparable(text)));
+      const pageWherePreviousEnds = pageHolding(previousLastHighlight);
+      expect(pageWherePreviousEnds, `the page that holds "${previousLastHighlight}"`).toBeGreaterThanOrEqual(0);
+      expect(pageHolding(nextHeading), `the page "${nextHeading}" starts on`).toBeGreaterThan(pageWherePreviousEnds);
+      expect(
+        pageHolding(headingWithoutHighlights),
+        `the page "${headingWithoutHighlights}" is on, against page ${pageWherePreviousEnds + 1}, where the experience before it ends`,
+      ).toBe(pageWherePreviousEnds);
     } finally {
       removeDirectory(siteDirectory);
     }
