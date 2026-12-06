@@ -97,8 +97,33 @@ In `hugo.toml`:
 | `[params] initials`                    | A list of letters drawn by the header and footer logo.                                                             |
 | `[params] contactAction`               | The address the contact form posts to. Required when the home page has a contact section.                          |
 | `[params] workSection`                 | The section that holds the work entries. Defaults to `work`.                                                       |
+| `[params] birthDate`                   | The author's birth date: the CV's contact list starts with the age.                                                |
+| `[params] careerStartDate`             | The start of the author's career: the CV's header shows the years of experience after the hero title.              |
+| `[params] phone`                       | A phone number, shown on the CV as written, as a `tel:` link without its spaces nor a `(0)` trunk prefix.          |
+| `[params] email`                       | An e-mail address, shown on the CV as a `mailto:` link.                                                            |
+| `[params] website`                     | A website, linked from the CV, shown without its scheme nor final slash; without a scheme, it opens over HTTPS.    |
 | `[languages.<lang>.params] footerNote` | A short line in the footer and above the title of a section page, per language.                                    |
 | `[[languages.<lang>.menus.main]]`      | The header menu, per language (`name`, `pageRef` or `url`, `weight`).                                              |
+
+`birthDate` and `careerStartDate` are dates written `YYYY-MM-DD`, as a TOML
+date (`birthDate = 1980-03-15`) or a text (`'1980-03-15'`); written
+otherwise, they make the build fail. The age, the years of experience and
+the key figures counted from a date (`since`, below) are whole years,
+counted when the site is built: they move on only when it is built again.
+The phone number, the e-mail address and the website are shown on the CV
+only, after its contact lines; none of them is checked. Each of these keys
+may be left out: the CV then shows nothing in its place. An empty text
+(`''`), and in YAML a key without a value or set to `null`, count as left
+out, for the two dates too: they do not make the build fail.
+
+```toml
+[params]
+birthDate = 1980-03-15
+careerStartDate = 2004-09-01
+phone = '+33 1 99 00 12 34'
+email = 'name@example.com'
+website = 'https://example.com'
+```
 
 The comments of `exampleSite/hugo.toml` describe the contract of the
 contact endpoint (fields, redirects, JSON answer) and the 404 redirects that
@@ -111,28 +136,29 @@ parameters of the home page, the work entries (facts, stack, links) and the
 CV's citations: badly filled (a text where a list is expected, a missing
 field, a reference to a page that does not exist), they make the build fail
 with a message that says what is wrong and where. Others are not checked:
-the CV's `profile` and `contact`, a fixed-price block's `title`, `years` and
-`intro`, `[[params.parts]]` and the highlights. A wrong type there may fail
-with a raw template error or show as it is, and a missing value leaves an
-empty element.
+the CV's `profile`, `contact` and `softSkills`, a fixed-price block's
+`title`, `years` and `intro`, `[[params.parts]]` and the highlights. A wrong
+type there may fail with a raw template error or show as it is. A missing
+`profile`, `contact` or `softSkills` shows nothing in its place; elsewhere,
+a missing value may leave an empty element.
 
 ### Home page (`content/_index.<lang>.md`)
 
-| Key                              | Role                                                                                                            |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `[params] clients`               | A list of names shown in the scrolling client band.                                                             |
-| `[params] work`                  | A list of work entries featured as cards, by page reference (`'work/my-entry'`).                                |
-| `[params.hero] title`            | The title shown after the author's name.                                                                        |
-| `[params.hero] tagline`          | A list of lines, one per line break.                                                                            |
-| `[params.hero] stack`            | A list of technologies.                                                                                         |
-| `[[params.hero.actions]]`        | The hero's buttons: `label`, and either `pageRef` (a page of the site) or `url`.                                |
-| `[params.background] stats`      | Key figures, as `[[params.background.stats]]` tables with `value` (starting with a whole number) and `label`.   |
-| `[params.background] intro`      | A list of lines, shown as one paragraph with line breaks.                                                       |
-| `[params.background] paragraphs` | A list of paragraphs.                                                                                           |
-| `[params.background] education`  | A list of degrees, also shown on the CV.                                                                        |
-| `[params.background] skills`     | Skill groups, as `[[params.background.skills]]` tables with `title` and `items` (a list); also shown on the CV. |
-| `[params.contact] intro`         | The text above the contact form. Without it, the site has no contact section.                                   |
-| `[params.contact] sent`          | Replaces the default message shown once the form is sent.                                                       |
+| Key                              | Role                                                                                                                                                                                                    |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `[params] clients`               | A list of names shown in the scrolling client band.                                                                                                                                                     |
+| `[params] work`                  | A list of work entries featured as cards, by page reference (`'work/my-entry'`).                                                                                                                        |
+| `[params.hero] title`            | The title shown after the author's name.                                                                                                                                                                |
+| `[params.hero] tagline`          | A list of lines, one per line break.                                                                                                                                                                    |
+| `[params.hero] stack`            | A list of technologies.                                                                                                                                                                                 |
+| `[[params.hero.actions]]`        | The hero's buttons: `label`, and either `pageRef` (a page of the site) or `url`.                                                                                                                        |
+| `[params.background] stats`      | Key figures, as `[[params.background.stats]]` tables with `label` and either `value` (starting with a whole number) or `since`, a date written `YYYY-MM-DD`, shown as the whole years elapsed since it. |
+| `[params.background] intro`      | A list of lines, shown as one paragraph with line breaks.                                                                                                                                               |
+| `[params.background] paragraphs` | A list of paragraphs.                                                                                                                                                                                   |
+| `[params.background] education`  | A list of degrees, also shown on the CV.                                                                                                                                                                |
+| `[params.background] skills`     | Skill groups, as `[[params.background.skills]]` tables with `title` and `items` (a list); also shown on the CV.                                                                                         |
+| `[params.contact] intro`         | The text above the contact form. Without it, the site has no contact section.                                                                                                                           |
+| `[params.contact] sent`          | Replaces the default message shown once the form is sent.                                                                                                                                               |
 
 Plain keys of `[params]` (`clients`, `work`) go before the `[params.hero]`
 table: in TOML, a key written after a table header belongs to that table.
@@ -210,15 +236,20 @@ description = 'What it is and who it is for.'
 ### CV page (`content/cv/_index.<lang>.md`)
 
 The CV is built in two variants from the same page: complete (`/cv/`) and
-condensed (`/cv/condensed.html`). Its header shows the site's author and the
-home page's hero title; it ends with the home page's education and skills.
+condensed (`/cv/condensed.html`). Its header shows the site's author, the
+home page's hero title and the years of experience (`careerStartDate`), then
+a contact list: the age (`birthDate`), the page's contact lines, the phone
+number, the e-mail address and the website of the site configuration. It
+ends with the home page's education and skills, then the page's soft
+skills.
 
 | Key                             | Role                                                                                                                                                                                                                                                                                                                                     |
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `title`                         | The document title.                                                                                                                                                                                                                                                                                                                      |
 | `outputs`                       | `['html', 'condensed']`: without it, Hugo does not build the condensed CV.                                                                                                                                                                                                                                                               |
 | `[params] profile`              | The profile paragraph.                                                                                                                                                                                                                                                                                                                   |
-| `[params] contact`              | A list of contact lines.                                                                                                                                                                                                                                                                                                                 |
+| `[params] contact`              | A list of free contact lines, such as a city or an availability, shown after the age and before the phone number, the e-mail address and the website.                                                                                                                                                                                    |
+| `[params] softSkills`           | A list of soft skills, shown after the skill groups under the heading “Soft skills”.                                                                                                                                                                                                                                                     |
 | `[[params.experiences]]`        | The experiences, in order. A mission: `page`, the reference of an engagement entry, shown with its role, years, stack and `[params.cv] highlights`. A fixed-price block: `title`, `years`, `intro` and `clients`, a list of entry references, each shown with its `[params.cv] line` and stack (by its title alone on the condensed CV). |
 | `[params.condensed] highlights` | How many highlights of each mission the condensed CV keeps. Left out, it keeps none.                                                                                                                                                                                                                                                     |
 
@@ -232,7 +263,8 @@ outputs = ['html', 'condensed']
 
 [params]
 profile = 'What I do, for whom.'
-contact = ['City', 'name@example.com']
+contact = ['City']
+softSkills = ['Listening', 'Rigour']
 
 [params.condensed]
 highlights = 2

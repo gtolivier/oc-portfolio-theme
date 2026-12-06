@@ -47,24 +47,69 @@ h1 {
   text-transform: uppercase;
 }
 
-.title {
+/* The hero title, then the years of experience on its line, after it, as
+   long as the width allows. */
+.headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1em;
   margin-top: 0.3em;
   font-family: var(--font-mono);
   font-size: 1.05em;
+}
+
+.headline > * {
+  margin: 0;
+}
+
+.title {
   font-weight: 600;
   color: var(--color-accent-dark);
 }
 
+.years-of-experience {
+  color: var(--cv-text-muted);
+}
+
+/* No row gap: each item's top margin spaces the lines, so that the empty item
+   that breaks the line (below), on a line of its own, adds no second gap. The
+   list's margin leaves room for the first line's. */
 .contact {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.2em 1.4em;
-  margin-top: 0.8em;
+  column-gap: 1.4em;
+  margin-top: 0.6em;
   padding: 0;
   list-style: none;
   font-family: var(--font-mono);
   font-size: 0.85em;
   color: var(--cv-text-muted);
+}
+
+/* Two lines, in the list's order: the situation (age, free contact lines),
+   then the coordinates (phone, e-mail, website). An empty item as wide as the
+   list breaks the line between them, only when both are there; each line may
+   still wrap on a narrow screen. */
+.contact:has(> li:not(.coordinate)):has(> .coordinate)::after {
+  content: '';
+  flex-basis: 100%;
+  order: 1;
+}
+
+.contact > li {
+  margin-top: 0.2em;
+}
+
+.contact .coordinate {
+  order: 2;
+}
+
+/* The phone, e-mail and website links read like the other contact lines:
+   only their underline tells them apart. */
+.contact a {
+  color: inherit;
+  text-underline-offset: 0.2em;
 }
 
 .profile {

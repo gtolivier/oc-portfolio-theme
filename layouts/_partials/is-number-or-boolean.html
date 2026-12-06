@@ -1,0 +1,5 @@
+{{- /* Whether a front matter or site value is a number or a boolean, such as a bare year or true written without quotes. */}}
+{{- $type := printf "%T" . }}
+{{- /* Hugo gives a number another Go type according to the front matter format (int, int64, uint64, float64...). */}}
+{{- $isNumber := findRE `^(u?int\d*|float\d+)$` $type | len | lt 0 }}
+{{- return or $isNumber (eq $type "bool") }}

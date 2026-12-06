@@ -35,6 +35,9 @@ items = ['Movement restoration', 'Gear cutting']
 title = 'Finishing'
 items = ['Bevelling', 'Circular graining', 'Gold leaf gilding']
 
+# A key figure shows its value; with since in place of value, written
+# YYYY-MM-DD (since = 2009-01-01), it shows the full years elapsed since
+# that date, counted when the site is built.
 [[params.background.stats]]
 value = '20+'
 label = 'Years in the trade'

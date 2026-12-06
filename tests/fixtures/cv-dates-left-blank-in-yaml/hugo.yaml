@@ -1,0 +1,8 @@
+# Configuration added to exampleSite/hugo.toml by the tests of a site whose
+# YAML configuration leaves its birth date and career start without a value:
+# TOML has no null, so this file is written in YAML.
+params:
+  # No value at all after the key, which YAML reads as null.
+  birthDate:
+  # An explicit null.
+  careerStartDate: null

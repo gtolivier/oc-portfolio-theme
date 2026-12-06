@@ -4,7 +4,23 @@ import {
   SITE_WITH_FORFAIT_CLIENTS_AGAINST_THE_SECTION_ORDER,
   SITE_WITH_CV_EXPERIENCES_AGAINST_THE_SECTION_ORDER,
   SITE_WITH_ANOTHER_HERO,
+  SITE_WITH_OTHER_CONTACT_DETAILS,
+  SITE_WITH_ANOTHER_WEBSITE,
+  SITE_WITH_A_WEBSITE_WRITTEN_WITHOUT_ITS_SCHEME,
+  SITE_WITH_A_PROTOCOL_RELATIVE_WEBSITE,
+  SITE_WITH_A_PHONE_NUMBER_WRITTEN_WITH_NON_BREAKING_SPACES,
+  SITE_WITH_A_PHONE_NUMBER_SPACED_WITH_OTHER_UNICODE_SPACES,
+  SITE_WITH_A_PHONE_NUMBER_WRITTEN_WITH_ITS_TRUNK_PREFIX,
+  SITE_WITHOUT_PERSONAL_DETAILS,
+  SITE_WITH_BIRTH_AND_CAREER_START_DATES_LEFT_NULL_IN_YAML,
+  SITE_BUILT_ON_THE_AUTHORS_BIRTHDAY,
+  SITE_BUILT_THE_DAY_BEFORE_THE_AUTHORS_BIRTHDAY,
+  SITE_WITH_SEVERAL_CONTACT_LINES_ON_THE_CV,
+  SITE_BUILT_ON_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START,
+  SITE_BUILT_THE_DAY_BEFORE_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START,
+  SITE_BUILT_ON_THE_FIRST_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START,
   SITE_WITH_A_CONDENSED_CV,
+  SITE_WITH_A_CONDENSED_CV_BUILT_ON_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START,
   SITE_WITH_A_CONDENSED_CV_OF_TWO_HIGHLIGHTS,
   SITE_WITH_A_CONDENSED_CV_OF_THREE_HIGHLIGHTS,
   SITE_WITH_A_CONDENSED_CV_OF_TEN_HIGHLIGHTS,
@@ -29,6 +45,25 @@ import {
   SITE_WITH_AN_ENGLISH_ENGAGEMENT_LEFT_OFF_THE_CV,
   SITE_WITH_A_FRENCH_ENGAGEMENT_OF_ANOTHER_SECTION_LEFT_OFF_THE_CV,
   SITE_WITH_AN_ENGLISH_ENGAGEMENT_OF_ANOTHER_SECTION_LEFT_OFF_THE_CV,
+  SITE_WITH_A_BIRTH_DATE_NOT_WRITTEN_YEAR_MONTH_DAY,
+  SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_NUMBER,
+  SITE_WITH_A_KEY_FIGURE_SINCE_A_NUMBER,
+  SITE_WITH_A_KEY_FIGURE_SINCE_A_NUMBER_IN_YAML,
+  SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_BOOLEAN,
+  SITE_WITH_A_KEY_FIGURE_SINCE_A_BOOLEAN,
+  SITE_WITH_A_KEY_FIGURE_SINCE_ZERO,
+  SITE_WITH_A_KEY_FIGURE_SINCE_FALSE,
+  SITE_WITH_A_KEY_FIGURE_SINCE_AN_EMPTY_TEXT,
+  SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_TABLE,
+  SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_TIME_OF_DAY,
+  SITE_WITH_A_KEY_FIGURE_SINCE_A_LIST,
+  SITE_WITH_KEY_FIGURES_SINCE_AN_EMPTY_LIST_OR_TABLE,
+  SITE_WITH_A_BIRTH_DATE_ON_A_DAY_THAT_DOES_NOT_EXIST,
+  SITE_WITH_A_KEY_FIGURE_SINCE_A_DAY_THAT_DOES_NOT_EXIST,
+  SITE_WITH_A_CAREER_START_DATE_NOT_WRITTEN_YEAR_MONTH_DAY,
+  SITE_WITH_A_BIRTH_DATE_GIVEN_AS_ZERO,
+  SITE_WITH_A_CAREER_START_DATE_GIVEN_AS_FALSE,
+  TEMPLATE_EXECUTION_ERROR,
   type BuildAttempt,
   type BuiltSite,
   buildSite,
@@ -67,6 +102,11 @@ function partsHolding(scope: Locator, holding: string[], apartFrom: string[] = [
   return parts;
 }
 
+/* The contact list: the lists within scope that hold every one of the free contact lines. */
+function contactListHolding(scope: Locator, contactLines: string[]): Locator {
+  return contactLines.reduce((lists, line) => lists.filter({ hasText: line }), scope.getByRole('list'));
+}
+
 test('the French CV page, /fr/cv/, shows the profile its front matter declares', async ({ page }) => {
   const response = await page.goto('/fr/cv/');
   expect(response?.status()).toBe(200);
@@ -75,7 +115,7 @@ test('the French CV page, /fr/cv/, shows the profile its front matter declares',
 
 test('the French CV page, /fr/cv/, shows the contact lines its front matter declares, in order', async ({ page }) => {
   /* The lines of params.contact in exampleSite/content/cv/_index.fr.md, in the order declared there. */
-  const contactLines = ['Exempleville-sur-Doubs (Jura)', 'jean@example.org', 'atelier.jean-exemple.example'];
+  const contactLines = ['Exempleville-sur-Doubs (Jura)'];
   const response = await page.goto('/fr/cv/');
   expect(response?.status()).toBe(200);
   const main = page.getByRole('main');
@@ -84,6 +124,549 @@ test('the French CV page, /fr/cv/, shows the contact lines its front matter decl
   }
   /* In order: each line comes after the one declared before it. */
   await expect(main).toHaveText(inOrder(contactLines));
+});
+
+test('the French CV page, /fr/cv/, shows the site’s e-mail address in its contact list, as a link that writes to it, after the contact lines its front matter declares', async ({
+  page,
+}) => {
+  /* The address comes from params.email in exampleSite/hugo.toml, the site's own address; the free
+     contact lines from params.contact in exampleSite/content/cv/_index.fr.md, in the order declared
+     there, which no longer hold that address. */
+  const email = 'jean@example.org';
+  const contactLines = ['Exempleville-sur-Doubs (Jura)'];
+  const response = await page.goto('/fr/cv/');
+  expect(response?.status()).toBe(200);
+  const contactList = contactListHolding(page.getByRole('main'), contactLines);
+  await expect(contactList).toHaveCount(1);
+  /* A link that writes to the address, the address as its text. */
+  const emailLink = contactList.getByRole('link', { name: email, exact: true });
+  await expect(emailLink).toBeVisible();
+  await expect(emailLink).toHaveAttribute('href', `mailto:${email}`);
+  /* Shown once: the free lines no longer hold it. */
+  await expect(contactList.getByText(email, { exact: true })).toHaveCount(1);
+  /* After the free contact lines. */
+  await expect(contactList).toHaveText(inOrder([...contactLines, email]));
+});
+
+test('the French CV page, /fr/cv/, shows the site’s phone number in its contact list, as written, as a link that calls it, between the contact lines its front matter declares and the e-mail address', async ({
+  page,
+}) => {
+  /* The number comes from params.phone in exampleSite/hugo.toml, a fictional number, written with
+     spaces; the address from params.email there; the free contact lines from params.contact in
+     exampleSite/content/cv/_index.fr.md, in the order declared there. */
+  const phone = '+33 1 99 00 12 34';
+  const email = 'jean@example.org';
+  const contactLines = ['Exempleville-sur-Doubs (Jura)'];
+  const response = await page.goto('/fr/cv/');
+  expect(response?.status()).toBe(200);
+  const contactList = contactListHolding(page.getByRole('main'), contactLines);
+  await expect(contactList).toHaveCount(1);
+  /* A link that calls the number, the number as written as its text, without the spaces in its
+     address. */
+  const phoneLink = contactList.getByRole('link', { name: phone, exact: true });
+  await expect(phoneLink).toBeVisible();
+  await expect(phoneLink).toHaveAttribute('href', 'tel:+33199001234');
+  /* Between the free contact lines and the e-mail address. */
+  await expect(contactList).toHaveText(inOrder([...contactLines, phone, email]));
+});
+
+test('the French CV page, /fr/cv/, shows the site’s website in its contact list, without its scheme, as a link that opens it, right after the e-mail address', async ({
+  page,
+}) => {
+  /* The website comes from params.website in exampleSite/hugo.toml, a fictional address; the e-mail
+     address from params.email there; the free contact lines from params.contact in
+     exampleSite/content/cv/_index.fr.md, which no longer hold the website. */
+  const website = 'https://atelier.jean-exemple.example';
+  const shownWebsite = 'atelier.jean-exemple.example';
+  const email = 'jean@example.org';
+  const contactLines = ['Exempleville-sur-Doubs (Jura)'];
+  const response = await page.goto('/fr/cv/');
+  expect(response?.status()).toBe(200);
+  const contactList = contactListHolding(page.getByRole('main'), contactLines);
+  await expect(contactList).toHaveCount(1);
+  /* A link that opens the website, the address without its scheme as its text. */
+  const websiteLink = contactList.getByRole('link', { name: shownWebsite, exact: true });
+  await expect(websiteLink).toBeVisible();
+  await expect(websiteLink).toHaveAttribute('href', website);
+  /* Shown once: the free lines no longer hold it. */
+  await expect(contactList.getByText(shownWebsite, { exact: true })).toHaveCount(1);
+  /* Right after the e-mail address. */
+  await expect(contactList).toHaveText(new RegExp(`${literally(email)}\\s*${literally(shownWebsite)}`));
+});
+
+test('built on the author’s birthday, the French and English CV pages show the author’s age, in their language, first in their contact list, before the contact lines their front matter declares', async ({
+  page,
+  context,
+}) => {
+  /* SITE_BUILT_ON_THE_AUTHORS_BIRTHDAY is the example site built on 2027-03-15, the 47th birthday
+     of the author born on 1980-03-15 (params.birthDate in exampleSite/hugo.toml); the free contact
+     lines come from params.contact in exampleSite/content/cv/_index.<language>.md. */
+  const site = SITE_BUILT_ON_THE_AUTHORS_BIRTHDAY;
+  const versions = [
+    { path: '/fr/cv/', age: '47 ans', contactLines: ['Exempleville-sur-Doubs (Jura)'] },
+    {
+      path: '/en/cv/',
+      age: '47 years old',
+      contactLines: ['Exempleville-sur-Doubs (Jura, France)'],
+    },
+  ];
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    for (const version of versions) {
+      const response = await page.goto(`${site.origin}${version.path}`);
+      expect(response?.status(), version.path).toBe(200);
+      const contactList = contactListHolding(page.getByRole('main'), version.contactLines);
+      await expect(contactList, version.path).toHaveCount(1);
+      /* The age, on the birthday itself, is its first item, before the free contact lines. */
+      await expect(contactList.getByRole('listitem').first(), version.path).toHaveText(version.age);
+      await expect(contactList, version.path).toHaveText(inOrder([version.age, ...version.contactLines]));
+    }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('built the day before the author’s birthday, the French CV page shows the age the author still has, in its contact list', async ({
+  page,
+  context,
+}) => {
+  /* SITE_BUILT_THE_DAY_BEFORE_THE_AUTHORS_BIRTHDAY is the example site built on 2027-03-14, the day
+     before the 47th birthday of the author born on 1980-03-15 (params.birthDate in
+     exampleSite/hugo.toml): the author is still 46. The free contact lines come from params.contact in
+     exampleSite/content/cv/_index.fr.md. */
+  const site = SITE_BUILT_THE_DAY_BEFORE_THE_AUTHORS_BIRTHDAY;
+  const contactLines = ['Exempleville-sur-Doubs (Jura)'];
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/`);
+    expect(response?.status()).toBe(200);
+    const contactList = contactListHolding(page.getByRole('main'), contactLines);
+    await expect(contactList).toHaveCount(1);
+    await expect(contactList.getByRole('listitem').filter({ hasText: /\bans\b/ })).toHaveText(['46 ans']);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('a French CV whose front matter declares several contact lines shows them in the order declared, after the age and before the phone number, the e-mail address and the website', async ({
+  page,
+  context,
+}) => {
+  /* SITE_WITH_SEVERAL_CONTACT_LINES_ON_THE_CV replaces the French CV with one whose params.contact
+     declares three free lines, in an order no sorting gives, and is built on the 47th birthday of the
+     author born on 1980-03-15 (params.birthDate in exampleSite/hugo.toml); the phone number, the
+     e-mail address and the website come from params.phone, params.email and params.website there. */
+  const site = SITE_WITH_SEVERAL_CONTACT_LINES_ON_THE_CV;
+  const contactLines = ['Permis B', 'Atelier sur rendez-vous', 'Exempleville-sur-Doubs (Jura)'];
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/`);
+    expect(response?.status()).toBe(200);
+    const contactList = contactListHolding(page.getByRole('main'), contactLines);
+    await expect(contactList).toHaveCount(1);
+    /* Every free line, in the order declared, between the age and the site's coordinates. */
+    await expect(contactList.getByRole('listitem')).toHaveText([
+      '47 ans',
+      ...contactLines,
+      '+33 1 99 00 12 34',
+      'jean@example.org',
+      'atelier.jean-exemple.example',
+    ]);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('built on the anniversary of the author’s career start, the French and English CV pages show the author’s years of experience, in their language, right after the hero title, before the contact list', async ({
+  page,
+  context,
+}) => {
+  /* SITE_BUILT_ON_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START is the example site built on
+     2027-09-01, 23 years to the day after the author's career start, which exampleSite/hugo.toml
+     declares in its [params] as careerStartDate = 2004-09-01. The hero
+     titles come from [params.hero] in exampleSite/content/_index.<language>.md; the age, the contact
+     list's first item, from params.birthDate (1980-03-15: 47 on that day), and the free contact
+     lines from params.contact in exampleSite/content/cv/_index.<language>.md. */
+  const site = SITE_BUILT_ON_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START;
+  const versions = [
+    {
+      path: '/fr/cv/',
+      heroTitle: 'Horloger indépendant',
+      experience: '23 ans d’expérience',
+      age: '47 ans',
+      contactLines: ['Exempleville-sur-Doubs (Jura)'],
+    },
+    {
+      path: '/en/cv/',
+      heroTitle: 'Independent clockmaker',
+      experience: '23 years of experience',
+      age: '47 years old',
+      contactLines: ['Exempleville-sur-Doubs (Jura, France)'],
+    },
+  ];
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    for (const version of versions) {
+      const response = await page.goto(`${site.origin}${version.path}`);
+      expect(response?.status(), version.path).toBe(200);
+      const main = page.getByRole('main');
+      const contactList = contactListHolding(main, version.contactLines);
+      await expect(contactList, version.path).toHaveCount(1);
+      /* The years of experience come right after the hero title, then the contact list, which opens
+         with the age; they are not one of its items. */
+      await expect(main, version.path).toHaveText(
+        new RegExp(
+          `${literally(version.heroTitle)}\\s*${literally(version.experience)}[\\s\\S]*${inOrder([version.age, ...version.contactLines]).source}`,
+        ),
+      );
+      await expect(contactList, version.path).not.toContainText(version.experience);
+    }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('built the day before the anniversary of the author’s career start, the French CV page shows the years of experience the author still has, right after the hero title', async ({
+  page,
+  context,
+}) => {
+  /* SITE_BUILT_THE_DAY_BEFORE_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START is the example site built on
+     2027-08-31, the day before the 23rd anniversary of the author's career start (params.careerStartDate
+     = 2004-09-01 in exampleSite/hugo.toml): the author still has 22 years of experience. The hero title
+     comes from [params.hero] in exampleSite/content/_index.fr.md. */
+  const site = SITE_BUILT_THE_DAY_BEFORE_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/`);
+    expect(response?.status()).toBe(200);
+    const main = page.getByRole('main');
+    await expect(main).toHaveText(
+      new RegExp(`${literally('Horloger indépendant')}\\s*${literally('22 ans d’expérience')}`),
+    );
+    await expect(main).not.toContainText('23 ans d’expérience');
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('built on the first anniversary of the author’s career start, the French and English CV pages show a single year of experience, in their language, right after the hero title', async ({
+  page,
+  context,
+}) => {
+  /* SITE_BUILT_ON_THE_FIRST_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START is the example site whose
+     params.careerStartDate is 2026-09-01 (tests/fixtures/career-started-in-2026/hugo.toml), built on
+     2027-09-01: the author has exactly one year of experience. The hero titles come from
+     [params.hero] in exampleSite/content/_index.<language>.md. */
+  const site = SITE_BUILT_ON_THE_FIRST_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START;
+  const versions = [
+    { path: '/fr/cv/', heroTitle: 'Horloger indépendant', experience: '1 an d’expérience' },
+    { path: '/en/cv/', heroTitle: 'Independent clockmaker', experience: '1 year of experience' },
+  ];
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    for (const version of versions) {
+      const response = await page.goto(`${site.origin}${version.path}`);
+      expect(response?.status(), version.path).toBe(200);
+      await expect(page.getByRole('main'), version.path).toHaveText(
+        new RegExp(`${literally(version.heroTitle)}\\s*${literally(version.experience)}`),
+      );
+    }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('the French CV page of another site, whose e-mail address and phone number differ, shows that site’s address and number as links that write to and call them, not the example site’s', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/other-cv-contact (see SITE_WITH_OTHER_CONTACT_DETAILS) sets params.email and
+     params.phone to fictional values distinct from the example site's; the CV page itself is still the
+     example site's, exampleSite/content/cv/_index.fr.md. */
+  const site = SITE_WITH_OTHER_CONTACT_DETAILS;
+  const email = 'camille@example.net';
+  const phone = '+33 1 99 00 56 78';
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/`);
+    expect(response?.status()).toBe(200);
+    const main = page.getByRole('main');
+    /* A link that writes to the site's address, the address as its text. */
+    const emailLink = main.getByRole('link', { name: email, exact: true });
+    await expect(emailLink).toBeVisible();
+    await expect(emailLink).toHaveAttribute('href', `mailto:${email}`);
+    /* A link that calls the site's number, the number as written as its text, without the spaces in
+       its address. */
+    const phoneLink = main.getByRole('link', { name: phone, exact: true });
+    await expect(phoneLink).toBeVisible();
+    await expect(phoneLink).toHaveAttribute('href', 'tel:+33199005678');
+    /* Not the example site's address nor its number. */
+    await expect(main.getByText('jean@example.org')).toHaveCount(0);
+    await expect(main.getByText('+33 1 99 00 12 34')).toHaveCount(0);
+    await expect(main.locator('a[href="mailto:jean@example.org"], a[href="tel:+33199001234"]')).toHaveCount(0);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('the French CV page of another site, whose website differs, shows that website without its scheme nor its final slash, as a link that opens it', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/other-cv-website (see SITE_WITH_ANOTHER_WEBSITE) sets params.website to a fictional
+     address distinct from the example site's, written with a final slash; the CV page itself is still
+     the example site's, exampleSite/content/cv/_index.fr.md. */
+  const site = SITE_WITH_ANOTHER_WEBSITE;
+  const website = 'http://www.autre-exemple.example/';
+  const shownWebsite = 'www.autre-exemple.example';
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/`);
+    expect(response?.status()).toBe(200);
+    const main = page.getByRole('main');
+    /* A link that opens the website, the address without its scheme nor its final slash as its text. */
+    const websiteLink = main.getByRole('link', { name: shownWebsite, exact: true });
+    await expect(websiteLink).toBeVisible();
+    await expect(websiteLink).toHaveText(new RegExp(`^\\s*${literally(shownWebsite)}\\s*$`));
+    await expect(websiteLink).toHaveAttribute('href', website);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('the French CV page of a site whose website is written without a scheme shows that website as written, as a link that opens it over HTTPS rather than relative to the CV page', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/cv-website-without-scheme (see SITE_WITH_A_WEBSITE_WRITTEN_WITHOUT_ITS_SCHEME) sets
+     params.website to a fictional address written without any scheme; the CV page itself is still the
+     example site's, exampleSite/content/cv/_index.fr.md. */
+  const site = SITE_WITH_A_WEBSITE_WRITTEN_WITHOUT_ITS_SCHEME;
+  const shownWebsite = 'atelier.autre-exemple.example';
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/`);
+    expect(response?.status()).toBe(200);
+    const main = page.getByRole('main');
+    /* The address as written as its text. */
+    const websiteLink = main.getByRole('link', { name: shownWebsite, exact: true });
+    await expect(websiteLink).toBeVisible();
+    await expect(websiteLink).toHaveText(new RegExp(`^\\s*${literally(shownWebsite)}\\s*$`));
+    /* Where the link leads, as the browser resolves it: the website over HTTPS, not an address under
+       the CV page. */
+    await expect(websiteLink).toHaveJSProperty('href', `https://${shownWebsite}/`);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('the French CV page of a site whose website is written protocol-relative shows that website without its leading slashes nor its final slash, as a link that opens it over HTTPS', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/cv-website-protocol-relative (see SITE_WITH_A_PROTOCOL_RELATIVE_WEBSITE) sets
+     params.website to a fictional address written '//www.autre-exemple.example/', with two leading
+     slashes but no scheme; the CV page itself is still the example site's, exampleSite/content/cv/_index.fr.md. */
+  const site = SITE_WITH_A_PROTOCOL_RELATIVE_WEBSITE;
+  const shownWebsite = 'www.autre-exemple.example';
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/`);
+    expect(response?.status()).toBe(200);
+    const main = page.getByRole('main');
+    /* The address without its slashes as its text. */
+    const websiteLink = main.getByRole('link', { name: shownWebsite, exact: true });
+    await expect(websiteLink).toBeVisible();
+    await expect(websiteLink).toHaveText(new RegExp(`^\\s*${literally(shownWebsite)}\\s*$`));
+    /* Where the link leads, as the browser resolves it: the website over HTTPS, whatever the scheme the
+       CV page is served with. */
+    await expect(websiteLink).toHaveJSProperty('href', `https://${shownWebsite}/`);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('the French CV page of a site whose phone number is written with non-breaking spaces shows that number as written, as a link that calls it without those spaces', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/cv-phone-with-non-breaking-spaces (see
+     SITE_WITH_A_PHONE_NUMBER_WRITTEN_WITH_NON_BREAKING_SPACES) sets params.phone to a fictional number
+     written as French typography writes it, with non-breaking spaces (U+00A0) and narrow non-breaking
+     spaces (U+202F) and no ordinary space; the CV page itself is still the example site's. */
+  const site = SITE_WITH_A_PHONE_NUMBER_WRITTEN_WITH_NON_BREAKING_SPACES;
+  const phone = '+33 1 99 00 43 21';
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/`);
+    expect(response?.status()).toBe(200);
+    const main = page.getByRole('main');
+    const phoneLink = main.getByRole('link', { name: phone, exact: true });
+    await expect(phoneLink).toBeVisible();
+    /* The number as written as its text, its non-breaking spaces kept. */
+    await expect(phoneLink).toHaveText(new RegExp(`^${literally(phone)}$`));
+    /* A link that calls the number, without those spaces in its address. */
+    await expect(phoneLink).toHaveAttribute('href', 'tel:+33199004321');
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('the French CV page of a site whose phone number is spaced with other Unicode spaces shows that number as written, as a link that calls it without those spaces', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/cv-phone-with-other-unicode-spaces (see
+     SITE_WITH_A_PHONE_NUMBER_SPACED_WITH_OTHER_UNICODE_SPACES) sets params.phone to a fictional number
+     spaced with an en space (U+2002), a figure space (U+2007) and thin spaces (U+2009), and no ordinary
+     space; the CV page itself is still the example site's. */
+  const site = SITE_WITH_A_PHONE_NUMBER_SPACED_WITH_OTHER_UNICODE_SPACES;
+  /* The number as the fixture writes it, its spaces as escapes. */
+  const phone = '+33\u20021\u200799\u200900\u200987\u200965';
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/`);
+    expect(response?.status()).toBe(200);
+    const main = page.getByRole('main');
+    const phoneLink = main.getByRole('link', { name: phone, exact: true });
+    await expect(phoneLink).toBeVisible();
+    /* The number as written as its text, its en, figure and thin spaces kept. */
+    await expect(phoneLink).toHaveText(new RegExp(`^${literally(phone)}$`));
+    /* A link that calls the number, without those spaces in its address. */
+    await expect(phoneLink).toHaveAttribute('href', 'tel:+33199008765');
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('the French CV page of a site whose phone number is written with the trunk prefix in brackets after the country code shows that number as written, as a link that calls it without that prefix', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/cv-phone-with-trunk-prefix (see SITE_WITH_A_PHONE_NUMBER_WRITTEN_WITH_ITS_TRUNK_PREFIX)
+     sets params.phone to a fictional number written with the French trunk prefix, 0, in brackets after
+     the country code; the CV page itself is still the example site's. */
+  const site = SITE_WITH_A_PHONE_NUMBER_WRITTEN_WITH_ITS_TRUNK_PREFIX;
+  const phone = '+33 (0)1 99 00 12 34';
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/`);
+    expect(response?.status()).toBe(200);
+    const main = page.getByRole('main');
+    const phoneLink = main.getByRole('link', { name: phone, exact: true });
+    await expect(phoneLink).toBeVisible();
+    /* The number as written as its text, its trunk prefix and brackets kept. */
+    await expect(phoneLink).toHaveText(new RegExp(`^${literally(phone)}$`));
+    /* A link that calls the number in its international form, without the trunk prefix, its brackets
+       nor its spaces in its address. */
+    await expect(phoneLink).toHaveAttribute('href', 'tel:+33199001234');
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('the French CV page of a site that declares no e-mail address, phone number, website, birth date nor career start, and no soft skills, builds and shows no empty contact item, no link to a website, no age, no years of experience and no soft skills heading', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/cv-without-personal-details (see SITE_WITHOUT_PERSONAL_DETAILS) leaves params.email,
+     params.phone, params.website, params.birthDate and params.careerStartDate unfilled, and gives the French CV the
+     example site's front matter without its softSkills list. The hero title comes from [params.hero]
+     in exampleSite/content/_index.fr.md, the free contact lines from params.contact, the skill groups
+     from the home page's [[params.background.skills]]. */
+  const site = SITE_WITHOUT_PERSONAL_DETAILS;
+  const contactLines = ['Exempleville-sur-Doubs (Jura)'];
+  const lastSkillGroup = { title: 'Finitions', items: ['Anglage', 'Perlage', 'Dorure à la feuille'] };
+  /* The build succeeds: buildSite throws otherwise. */
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/`);
+    expect(response?.status()).toBe(200);
+    const main = page.getByRole('main');
+    const contactList = contactListHolding(main, contactLines);
+    await expect(contactList).toHaveCount(1);
+    /* Its items are the free contact lines alone: no age, no empty item for the phone, the e-mail or the
+       website. */
+    await expect(contactList.getByRole('listitem')).toHaveText(contactLines);
+    /* No link that writes or calls to nowhere. */
+    await expect(main.locator('a[href^="mailto:"], a[href^="tel:"]')).toHaveCount(0);
+    /* No link in the contact list, to a website or anywhere else. */
+    await expect(contactList.getByRole('link')).toHaveCount(0);
+    /* Not the example site's website (https://atelier.jean-exemple.example) either, anywhere on the CV. */
+    await expect(main.locator('a[href*="atelier.jean-exemple.example"]')).toHaveCount(0);
+    await expect(main.getByText('atelier.jean-exemple.example')).toHaveCount(0);
+    /* No years of experience nor age: the hero title is followed right away by the first contact line. */
+    await expect(main).toHaveText(
+      new RegExp(`^\\s*Jean Exemple\\s*Horloger indépendant\\s*${literally(contactLines[0])}`),
+    );
+    /* No soft skills heading: the last skill group is the CV's last heading, its last item the CV's
+       last text. */
+    await expect(main.getByRole('heading').last()).toHaveText(lastSkillGroup.title);
+    await expect(main).toHaveText(
+      new RegExp(`${inOrder([lastSkillGroup.title, ...lastSkillGroup.items]).source}\\s*$`),
+    );
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('the French and English CV pages of a site whose YAML configuration leaves its birthDate empty and its careerStartDate null build and show no age and no years of experience', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/cv-dates-left-blank-in-yaml (see SITE_WITH_BIRTH_AND_CAREER_START_DATES_LEFT_NULL_IN_YAML)
+     writes `birthDate:` with no value and `careerStartDate: null`, both of which YAML reads as null.
+     The hero titles come from [params.hero] in exampleSite/content/_index.<language>.md, the free
+     contact lines from params.contact in exampleSite/content/cv/_index.<language>.md. */
+  const site = SITE_WITH_BIRTH_AND_CAREER_START_DATES_LEFT_NULL_IN_YAML;
+  const versions = [
+    {
+      path: '/fr/cv/',
+      heroTitle: 'Horloger indépendant',
+      age: /\bans\b/,
+      contactLines: ['Exempleville-sur-Doubs (Jura)'],
+    },
+    {
+      path: '/en/cv/',
+      heroTitle: 'Independent clockmaker',
+      age: /\byears? old\b/,
+      contactLines: ['Exempleville-sur-Doubs (Jura, France)'],
+    },
+  ];
+  /* The build succeeds: buildSite throws otherwise. */
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    for (const version of versions) {
+      const response = await page.goto(`${site.origin}${version.path}`);
+      expect(response?.status(), version.path).toBe(200);
+      const main = page.getByRole('main');
+      const contactList = contactListHolding(main, version.contactLines);
+      await expect(contactList, version.path).toHaveCount(1);
+      /* No age among the contact list's items. */
+      await expect(contactList.getByRole('listitem').filter({ hasText: version.age }), version.path).toHaveCount(0);
+      /* No years of experience nor age: the hero title is followed right away by the first contact line. */
+      await expect(main, version.path).toHaveText(
+        new RegExp(`^\\s*Jean Exemple\\s*${literally(version.heroTitle)}\\s*${literally(version.contactLines[0])}`),
+      );
+    }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
 });
 
 test('the French CV page, /fr/cv/, opens with the author name as its main heading, followed by the professional title of the French home page hero', async ({
@@ -424,6 +1007,40 @@ test('the French CV page, /fr/cv/, shows the skill groups of the French home pag
   await expect(main).toHaveText(inOrder(sequence));
 });
 
+test('the French CV page, /fr/cv/, shows the soft skills its front matter declares, in order, under a heading of their own, after the skill groups', async ({
+  page,
+}) => {
+  /* The soft skills come from the front matter of exampleSite/content/cv/_index.fr.md, which
+     declares them in its params.softSkills list, in this order. The skill groups come from
+     exampleSite/content/_index.fr.md, [[params.background.skills]], in the order declared there. */
+  const softSkills = ['Patience', 'Minutie', 'Sens de l’écoute', 'Goût de la transmission'];
+  const skillGroups = [
+    { title: 'Mécanique', items: ['Restauration de mouvements', 'Taillage d’engrenages'] },
+    { title: 'Finitions', items: ['Anglage', 'Perlage', 'Dorure à la feuille'] },
+  ];
+  const softSkillsHeading = 'Savoir-être';
+  const response = await page.goto('/fr/cv/');
+  expect(response?.status()).toBe(200);
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { name: softSkillsHeading, exact: true })).toBeVisible();
+  /* Together: one part of the CV holds the heading and every soft skill, apart from the skill
+     groups' titles and items, the name and the profile. */
+  const softSkillsPart = partsHolding(
+    main,
+    [softSkillsHeading, ...softSkills],
+    [...skillGroups.flatMap((group) => [group.title, ...group.items]), FRENCH_PROFILE, 'Jean Exemple'],
+  );
+  await expect(softSkillsPart.first()).toBeVisible();
+  for (const softSkill of softSkills) {
+    await expect(softSkillsPart.first().getByText(softSkill, { exact: true }), softSkill).toBeVisible();
+  }
+  /* In order: the skill groups, then the heading, then the soft skills in the order declared. */
+  const lastSkillGroup = skillGroups[skillGroups.length - 1];
+  await expect(main).toHaveText(
+    inOrder([lastSkillGroup.title, ...lastSkillGroup.items, softSkillsHeading, ...softSkills]),
+  );
+});
+
 test('the French CV page, /fr/cv/, is a document of its own, made to be printed: no site header, menu, footer, contact section or theme script', async ({
   page,
 }) => {
@@ -448,7 +1065,7 @@ test('the English CV page, /en/cv/, shows the English texts: its own profile and
      exampleSite/content/_index.en.md. */
   const englishProfile =
     'Independent watch and clock repairer, trained in the Jura. For twenty years, I have restored and serviced clocks, regulators and pocket watches, at the workshop as well as in their owners’ homes.';
-  const contactLines = ['Exempleville-sur-Doubs (Jura, France)', 'jean@example.org', 'atelier.jean-exemple.example'];
+  const contactLines = ['Exempleville-sur-Doubs (Jura, France)'];
   const mission = {
     title: 'The workshop’s astronomical clock',
     role: 'Lead clockmaker',
@@ -565,6 +1182,49 @@ test('the English CV page, /en/cv/, shows the English texts: its own profile and
   }
 });
 
+test('the English CV page, /en/cv/, shows the soft skills its own front matter declares, in order, under a heading of their own, after the skill groups, and none of the French CV’s soft skills nor its heading', async ({
+  page,
+}) => {
+  /* The soft skills come from the front matter of exampleSite/content/cv/_index.en.md, which
+     declares them in its params.softSkills list, in this order; the French ones from
+     exampleSite/content/cv/_index.fr.md, params.softSkills. The skill groups come from
+     exampleSite/content/_index.en.md, [[params.background.skills]], in the order declared there. */
+  const softSkills = ['Steadiness', 'Painstaking care', 'Attentive listening', 'Eagerness to pass on the craft'];
+  const frenchSoftSkills = ['Patience', 'Minutie', 'Sens de l’écoute', 'Goût de la transmission'];
+  const skillGroups = [
+    { title: 'Mechanics', items: ['Movement restoration', 'Gear cutting'] },
+    { title: 'Finishing', items: ['Bevelling', 'Circular graining', 'Gold leaf gilding'] },
+  ];
+  const englishProfile =
+    'Independent watch and clock repairer, trained in the Jura. For twenty years, I have restored and serviced clocks, regulators and pocket watches, at the workshop as well as in their owners’ homes.';
+  const softSkillsHeading = 'Soft skills';
+  const frenchSoftSkillsHeading = 'Savoir-être';
+  const response = await page.goto('/en/cv/');
+  expect(response?.status()).toBe(200);
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { name: softSkillsHeading, exact: true })).toBeVisible();
+  /* Together: one part of the CV holds the heading and every soft skill, apart from the skill
+     groups' titles and items, the name and the profile. */
+  const softSkillsPart = partsHolding(
+    main,
+    [softSkillsHeading, ...softSkills],
+    [...skillGroups.flatMap((group) => [group.title, ...group.items]), englishProfile, 'Jean Exemple'],
+  );
+  await expect(softSkillsPart.first()).toBeVisible();
+  for (const softSkill of softSkills) {
+    await expect(softSkillsPart.first().getByText(softSkill, { exact: true }), softSkill).toBeVisible();
+  }
+  /* In order: the skill groups, then the heading, then the soft skills in the order declared. */
+  const lastSkillGroup = skillGroups[skillGroups.length - 1];
+  await expect(main).toHaveText(
+    inOrder([lastSkillGroup.title, ...lastSkillGroup.items, softSkillsHeading, ...softSkills]),
+  );
+  /* None of the French CV's soft skills, nor its heading. */
+  for (const text of [frenchSoftSkillsHeading, ...frenchSoftSkills]) {
+    await expect(main.getByText(text, { exact: true }), text).toHaveCount(0);
+  }
+});
+
 test('the French and English CV pages each have a condensed version, at /fr/cv/condensed.html and /en/cv/condensed.html, with the same name, hero title, profile, contact lines, education and skills as the complete CV of its language, and each mission’s title, role, years and stack', async ({
   page,
   context,
@@ -580,7 +1240,7 @@ test('the French and English CV pages each have a condensed version, at /fr/cv/c
       address: '/fr/cv/condensed.html',
       heroTitle: 'Horloger indépendant',
       profile: FRENCH_PROFILE,
-      contactLines: ['Exempleville-sur-Doubs (Jura)', 'jean@example.org', 'atelier.jean-exemple.example'],
+      contactLines: ['Exempleville-sur-Doubs (Jura)'],
       educationEntries: [
         'CFC d’horloger rhabilleur — École d’horlogerie de Porrentruy, 2001',
         'Brevet de restaurateur de pendules — Lycée Victor-Bérard, Morez, 2003',
@@ -601,7 +1261,7 @@ test('the French and English CV pages each have a condensed version, at /fr/cv/c
       heroTitle: 'Independent clockmaker',
       profile:
         'Independent watch and clock repairer, trained in the Jura. For twenty years, I have restored and serviced clocks, regulators and pocket watches, at the workshop as well as in their owners’ homes.',
-      contactLines: ['Exempleville-sur-Doubs (Jura, France)', 'jean@example.org', 'atelier.jean-exemple.example'],
+      contactLines: ['Exempleville-sur-Doubs (Jura, France)'],
       educationEntries: [
         'Federal certificate in watch repair — Porrentruy School of Watchmaking, 2001',
         'Clock restoration diploma — Lycée Victor-Bérard, Morez, 2003',
@@ -652,6 +1312,122 @@ test('the French and English CV pages each have a condensed version, at /fr/cv/c
       for (const text of [mission.title, mission.role, mission.years, ...mission.stack]) {
         await expect(missionPart.first().getByText(text, { exact: true }), `${version.address}: ${text}`).toBeVisible();
       }
+    }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('built on the anniversary of the author’s career start, the French and English condensed CVs show the same years of experience, age, phone and e-mail links and soft skills as the complete CV of their language', async ({
+  page,
+  context,
+}) => {
+  /* SITE_WITH_A_CONDENSED_CV_BUILT_ON_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START is SITE_WITH_A_CONDENSED_CV
+     built on 2027-09-01: 23 years after the author's career start (params.careerStartDate =
+     2004-09-01 in exampleSite/hugo.toml), when the author, born on 1980-03-15 (params.birthDate), is
+     47. The phone number and e-mail address come from params.phone and params.email there; the hero
+     title and skill groups from exampleSite/content/_index.<lang>.md; the free contact lines and soft
+     skills from params.contact and params.softSkills in exampleSite/content/cv/_index.<lang>.md. */
+  const phone = '+33 1 99 00 12 34';
+  const email = 'jean@example.org';
+  const versions = [
+    {
+      address: '/fr/cv/condensed.html',
+      heroTitle: 'Horloger indépendant',
+      experience: '23 ans d’expérience',
+      age: '47 ans',
+      contactLines: ['Exempleville-sur-Doubs (Jura)'],
+      lastSkillGroup: { title: 'Finitions', items: ['Anglage', 'Perlage', 'Dorure à la feuille'] },
+      softSkills: ['Patience', 'Minutie', 'Sens de l’écoute', 'Goût de la transmission'],
+    },
+    {
+      address: '/en/cv/condensed.html',
+      heroTitle: 'Independent clockmaker',
+      experience: '23 years of experience',
+      age: '47 years old',
+      contactLines: ['Exempleville-sur-Doubs (Jura, France)'],
+      lastSkillGroup: { title: 'Finishing', items: ['Bevelling', 'Circular graining', 'Gold leaf gilding'] },
+      softSkills: ['Steadiness', 'Painstaking care', 'Attentive listening', 'Eagerness to pass on the craft'],
+    },
+  ];
+  const site = SITE_WITH_A_CONDENSED_CV_BUILT_ON_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    for (const version of versions) {
+      const response = await page.goto(`${site.origin}${version.address}`);
+      expect(response?.status(), version.address).toBe(200);
+      const body = page.locator('body');
+
+      const contactList = contactListHolding(body, version.contactLines);
+      await expect(contactList, version.address).toHaveCount(1);
+
+      /* The years of experience right after the hero title, then the contact list: the age first,
+         the free contact lines, the phone number, then the e-mail address. */
+      await expect(body, `${version.address}: years of experience`).toHaveText(
+        new RegExp(`${literally(version.heroTitle)}\\s*${literally(version.experience)}`),
+      );
+      await expect(contactList, version.address).not.toContainText(version.experience);
+      await expect(contactList.getByRole('listitem').first(), `${version.address}: age`).toHaveText(version.age);
+      await expect(contactList, version.address).toHaveText(
+        inOrder([version.age, ...version.contactLines, phone, email]),
+      );
+
+      /* A link that calls the number and one that writes to the address, each with its value as text. */
+      const phoneLink = contactList.getByRole('link', { name: phone, exact: true });
+      await expect(phoneLink, `${version.address}: phone`).toBeVisible();
+      await expect(phoneLink, `${version.address}: phone`).toHaveAttribute('href', 'tel:+33199001234');
+      const emailLink = contactList.getByRole('link', { name: email, exact: true });
+      await expect(emailLink, `${version.address}: e-mail`).toBeVisible();
+      await expect(emailLink, `${version.address}: e-mail`).toHaveAttribute('href', `mailto:${email}`);
+
+      /* The soft skills, in the order declared, after the skill groups. */
+      for (const softSkill of version.softSkills) {
+        await expect(body.getByText(softSkill, { exact: true }), `${version.address}: ${softSkill}`).toBeVisible();
+      }
+      await expect(body, `${version.address}: soft skills`).toHaveText(
+        inOrder([version.lastSkillGroup.title, ...version.lastSkillGroup.items, ...version.softSkills]),
+      );
+    }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('the English CV page and the French and English condensed CVs show the site’s website in their contact list, without its scheme, as a link that opens it, right after the e-mail address, as the French CV page does', async ({
+  page,
+  context,
+}) => {
+  /* The website comes from params.website in exampleSite/hugo.toml, a fictional address; the e-mail
+     address from params.email there; the free contact lines from params.contact in
+     exampleSite/content/cv/_index.<lang>.md, which do not hold the website. SITE_WITH_A_CONDENSED_CV
+     gives each CV page a condensed version too. */
+  const website = 'https://atelier.jean-exemple.example';
+  const shownWebsite = 'atelier.jean-exemple.example';
+  const email = 'jean@example.org';
+  const versions = [
+    { address: '/en/cv/', contactLines: ['Exempleville-sur-Doubs (Jura, France)'] },
+    { address: '/fr/cv/condensed.html', contactLines: ['Exempleville-sur-Doubs (Jura)'] },
+    { address: '/en/cv/condensed.html', contactLines: ['Exempleville-sur-Doubs (Jura, France)'] },
+  ];
+  const site = SITE_WITH_A_CONDENSED_CV;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    for (const version of versions) {
+      const response = await page.goto(`${site.origin}${version.address}`);
+      expect(response?.status(), version.address).toBe(200);
+      const contactList = contactListHolding(page.locator('body'), version.contactLines);
+      await expect(contactList, version.address).toHaveCount(1);
+      /* A link that opens the website, the address without its scheme as its text, shown once. */
+      const websiteLink = contactList.getByRole('link', { name: shownWebsite, exact: true });
+      await expect(websiteLink, version.address).toBeVisible();
+      await expect(websiteLink, version.address).toHaveAttribute('href', website);
+      await expect(contactList.getByText(shownWebsite, { exact: true }), version.address).toHaveCount(1);
+      /* Right after the e-mail address. */
+      await expect(contactList, version.address).toHaveText(
+        new RegExp(`${literally(email)}\\s*${literally(shownWebsite)}`),
+      );
     }
   } finally {
     removeDirectory(siteDirectory);
@@ -1269,6 +2045,411 @@ test.describe('CV content errors: build failure', () => {
     ];
     for (const buildErrorCase of cases) {
       expectBuildToFailNamingPageAndLanguage(buildErrorCase, 'the language');
+    }
+  });
+
+  test('a birthDate param that is not a date written YYYY-MM-DD makes the site build fail with an error message that names birthDate, the value given and the expected format', () => {
+    /* SITE_WITH_A_BIRTH_DATE_NOT_WRITTEN_YEAR_MONTH_DAY writes params.birthDate day/month/year, as
+       the text '15/03/1980' (see tests/fixtures/born-on-a-slashed-day/hugo.toml). Rather than a CV
+       showing a wrong age, or a failure in Go's date-parsing jargon, the person building the site
+       must get a failure whose message names, on one same line, the param, the value they wrote and
+       the format expected, YYYY-MM-DD, so that they can fix the value from that line alone. */
+    const value = '15/03/1980';
+    const build = tryToBuildSite(SITE_WITH_A_BIRTH_DATE_NOT_WRITTEN_YEAR_MONTH_DAY);
+    expect(build.succeeded, 'the site build should fail').toBe(false);
+    const messages = build.errors
+      .split('\n')
+      .filter((line) => /\bbirthDate\b/.test(line) && line.includes(value) && line.includes('YYYY-MM-DD'));
+    expect(messages, `error messages that name birthDate, ${value} and YYYY-MM-DD, in:\n${build.errors}`).not.toEqual(
+      [],
+    );
+  });
+
+  test('a careerStartDate param that is not a date written YYYY-MM-DD makes the site build fail with an error message that names careerStartDate, the value given and the expected format', () => {
+    /* SITE_WITH_A_CAREER_START_DATE_NOT_WRITTEN_YEAR_MONTH_DAY writes params.careerStartDate
+       day/month/year, as the text '01/09/2004' (see
+       tests/fixtures/career-started-on-a-slashed-day/hugo.toml), and keeps the example site's birth
+       date, written YYYY-MM-DD. Rather than a CV showing wrong years of experience, a failure in Go's
+       date-parsing jargon, or one that names another param, the person building the site must get a
+       failure whose message names, on one same line, the param, the value they wrote and the format
+       expected, YYYY-MM-DD, so that they can fix the value from that line alone. */
+    const value = '01/09/2004';
+    const build = tryToBuildSite(SITE_WITH_A_CAREER_START_DATE_NOT_WRITTEN_YEAR_MONTH_DAY);
+    expect(build.succeeded, 'the site build should fail').toBe(false);
+    const messages = build.errors
+      .split('\n')
+      .filter((line) => /\bcareerStartDate\b/.test(line) && line.includes(value) && line.includes('YYYY-MM-DD'));
+    expect(
+      messages,
+      `error messages that name careerStartDate, ${value} and YYYY-MM-DD, in:\n${build.errors}`,
+    ).not.toEqual([]);
+  });
+
+  test('a birthDate or a careerStartDate param that is not a date written YYYY-MM-DD makes the site build fail with its error message alone, without a template execution error after it', () => {
+    /* The two sites above write params.birthDate, then params.careerStartDate, day/month/year. The
+       message that names the param, the value and YYYY-MM-DD must be all the person building the
+       site reads: no Go template execution error, about the partial that raised it or the CV
+       template that called that partial, that would follow it and bury it in technical jargon.
+       Both params, so that keeping only one of them clear of that error does not pass. */
+    const cases = [
+      { name: 'birthDate', site: SITE_WITH_A_BIRTH_DATE_NOT_WRITTEN_YEAR_MONTH_DAY },
+      { name: 'careerStartDate', site: SITE_WITH_A_CAREER_START_DATE_NOT_WRITTEN_YEAR_MONTH_DAY },
+    ];
+    for (const { name, site } of cases) {
+      const build = tryToBuildSite(site);
+      expect(build.succeeded, `with a badly written ${name}, the site build should fail`).toBe(false);
+      expect(build.errors, `with a badly written ${name}, the error message should name ${name}`).toMatch(
+        new RegExp(`\\b${name}\\b.*YYYY-MM-DD`),
+      );
+      expect(
+        build.errors,
+        `with a badly written ${name}, no template execution error should follow the error message`,
+      ).not.toMatch(TEMPLATE_EXECUTION_ERROR);
+    }
+  });
+
+  test('a birthDate param, or a key figure’s since, given as a number rather than a date makes the site build fail with the error message of a date not written YYYY-MM-DD, naming the value given, without a template execution error after it', () => {
+    /* SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_NUMBER gives params.birthDate as the year 1980 alone,
+       without quotes (see tests/fixtures/born-in-a-bare-year/hugo.toml), and
+       SITE_WITH_A_KEY_FIGURE_SINCE_A_NUMBER gives the since of a key figure on its French home page
+       as the year 2009 alone, without quotes (see
+       tests/fixtures/years-counted-from-a-bare-year/content/_index.md): TOML reads both as
+       integers, not as texts nor dates. Rather than a CV or a home page counting years from a date
+       nobody wrote, the person building the site must get, as for a date written as a text in
+       another format, a failure whose message names, on one same line, the param, the value as
+       they wrote it, and the format expected, YYYY-MM-DD, and no Go template execution error that
+       would follow it and bury it in technical jargon. The value is looked for as a whole number,
+       so that a message that shows the number in another form (a character, a quoted rune, a
+       timestamp) does not pass. Both params, on the CV and on the home page, so that handling
+       only one of them does not pass. */
+    const cases = [
+      { name: 'birthDate', value: '1980', site: SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_NUMBER },
+      { name: 'since', value: '2009', site: SITE_WITH_A_KEY_FIGURE_SINCE_A_NUMBER },
+    ];
+    for (const { name, value, site } of cases) {
+      const build = tryToBuildSite(site);
+      expect(build.succeeded, `with ${name} given as the number ${value}, the site build should fail`).toBe(false);
+      const messages = build.errors
+        .split('\n')
+        .filter(
+          (line) =>
+            new RegExp(`\\b${name}\\b`).test(line) &&
+            new RegExp(`(?<!\\d)${value}(?!\\d)`).test(line) &&
+            line.includes('YYYY-MM-DD'),
+        );
+      expect(
+        messages,
+        `with ${name} given as the number ${value}, error messages that name ${name}, ${value} and YYYY-MM-DD, in:\n${build.errors}`,
+      ).not.toEqual([]);
+      expect(
+        build.errors,
+        `with ${name} given as the number ${value}, no template execution error should follow the error message`,
+      ).not.toMatch(TEMPLATE_EXECUTION_ERROR);
+    }
+  });
+
+  test('a key figure’s since given as a bare year in a YAML front matter makes the site build fail with the error message of a date not written YYYY-MM-DD, naming the value given, without a template execution error after it', () => {
+    /* SITE_WITH_A_KEY_FIGURE_SINCE_A_NUMBER_IN_YAML gives the since of a key figure on its French
+       home page as the year 2009 alone, without quotes, in a YAML front matter (see
+       tests/fixtures/years-counted-from-a-bare-year-in-yaml/content/_index.md): YAML reads it as a
+       whole number, as TOML does, but Hugo may give it another type than TOML's. Whatever the
+       front matter format, the person building the site must get the same failure as for the bare
+       year written in TOML: a message that names, on one same line, since, the value as they wrote
+       it, and the format expected, YYYY-MM-DD, and no Go template execution error that would
+       follow it and bury it in technical jargon. The value is looked for as a whole number, so
+       that a message that shows the number in another form (a character, a quoted rune, a
+       timestamp) does not pass. */
+    const build = tryToBuildSite(SITE_WITH_A_KEY_FIGURE_SINCE_A_NUMBER_IN_YAML);
+    expect(build.succeeded, 'with since given as the number 2009 in YAML, the site build should fail').toBe(false);
+    const messages = build.errors
+      .split('\n')
+      .filter((line) => /\bsince\b/.test(line) && /(?<!\d)2009(?!\d)/.test(line) && line.includes('YYYY-MM-DD'));
+    expect(
+      messages,
+      `with since given as the number 2009 in YAML, error messages that name since, 2009 and YYYY-MM-DD, in:\n${build.errors}`,
+    ).not.toEqual([]);
+    expect(
+      build.errors,
+      'with since given as the number 2009 in YAML, no template execution error should follow the error message',
+    ).not.toMatch(TEMPLATE_EXECUTION_ERROR);
+  });
+
+  test('a birthDate param, or a key figure’s since, written YYYY-MM-DD but on a day the calendar does not have makes the site build fail with the error message of a date not written YYYY-MM-DD, naming the value given, without a template execution error after it', () => {
+    /* SITE_WITH_A_BIRTH_DATE_ON_A_DAY_THAT_DOES_NOT_EXIST gives params.birthDate as the text
+       '1980-02-30' (see tests/fixtures/born-on-a-day-that-never-was/hugo.toml), and
+       SITE_WITH_A_KEY_FIGURE_SINCE_A_DAY_THAT_DOES_NOT_EXIST gives the since of a key figure on its
+       French home page as the text '2009-02-31' (see
+       tests/fixtures/years-counted-from-a-day-that-never-was/content/_index.md): both have the
+       shape YYYY-MM-DD, but name no day of the calendar, and are quoted, since TOML itself rejects
+       an impossible date written without quotes. Rather than a failure in Go's date-parsing
+       jargon, or a CV or a home page counting years from a day that never was, the person building
+       the site must get, as for a date written in another format, a failure whose message names,
+       on one same line, the param, the value as they wrote it, and the format expected,
+       YYYY-MM-DD, and no Go template execution error that would follow it and bury it in technical
+       jargon. Both params, on the CV and on the home page, so that handling only one of them does
+       not pass. */
+    const cases = [
+      { name: 'birthDate', value: '1980-02-30', site: SITE_WITH_A_BIRTH_DATE_ON_A_DAY_THAT_DOES_NOT_EXIST },
+      { name: 'since', value: '2009-02-31', site: SITE_WITH_A_KEY_FIGURE_SINCE_A_DAY_THAT_DOES_NOT_EXIST },
+    ];
+    for (const { name, value, site } of cases) {
+      const build = tryToBuildSite(site);
+      expect(build.succeeded, `with ${name} on the day that does not exist ${value}, the site build should fail`).toBe(
+        false,
+      );
+      const messages = build.errors
+        .split('\n')
+        .filter(
+          (line) => new RegExp(`\\b${name}\\b`).test(line) && line.includes(value) && line.includes('YYYY-MM-DD'),
+        );
+      expect(
+        messages,
+        `with ${name} on the day that does not exist ${value}, error messages that name ${name}, ${value} and YYYY-MM-DD, in:\n${build.errors}`,
+      ).not.toEqual([]);
+      expect(
+        build.errors,
+        `with ${name} on the day that does not exist ${value}, no template execution error should follow the error message`,
+      ).not.toMatch(TEMPLATE_EXECUTION_ERROR);
+    }
+  });
+
+  test('a birthDate param, or a key figure’s since, given as a boolean rather than a date makes the site build fail with the error message of a date not written YYYY-MM-DD, naming the value given, without a template execution error after it', () => {
+    /* SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_BOOLEAN gives params.birthDate as true, without quotes
+       (see tests/fixtures/born-on-a-yes-or-no/hugo.toml), and SITE_WITH_A_KEY_FIGURE_SINCE_A_BOOLEAN
+       gives the since of a key figure on its French home page as true, without quotes (see
+       tests/fixtures/years-counted-from-a-yes-or-no/content/_index.md): TOML reads both as
+       booleans, neither texts, numbers nor dates. Rather than a failure in Go's date-parsing
+       jargon, or a CV or a home page counting years from a date nobody wrote, the person building
+       the site must get, as for a date written as a number, a failure whose message names, on one
+       same line, the param, the value as they wrote it, and the format expected, YYYY-MM-DD, and no
+       Go template execution error that would follow it and bury it in technical jargon. Both
+       params, on the CV and on the home page, so that handling only one of them does not pass. */
+    const cases = [
+      { name: 'birthDate', value: 'true', site: SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_BOOLEAN },
+      { name: 'since', value: 'true', site: SITE_WITH_A_KEY_FIGURE_SINCE_A_BOOLEAN },
+    ];
+    for (const { name, value, site } of cases) {
+      const build = tryToBuildSite(site);
+      expect(build.succeeded, `with ${name} given as the boolean ${value}, the site build should fail`).toBe(false);
+      const messages = build.errors
+        .split('\n')
+        .filter(
+          (line) =>
+            new RegExp(`\\b${name}\\b`).test(line) &&
+            new RegExp(`\\b${value}\\b`).test(line) &&
+            line.includes('YYYY-MM-DD'),
+        );
+      expect(
+        messages,
+        `with ${name} given as the boolean ${value}, error messages that name ${name}, ${value} and YYYY-MM-DD, in:\n${build.errors}`,
+      ).not.toEqual([]);
+      expect(
+        build.errors,
+        `with ${name} given as the boolean ${value}, no template execution error should follow the error message`,
+      ).not.toMatch(TEMPLATE_EXECUTION_ERROR);
+    }
+  });
+
+  test('a key figure’s since given as 0 or as false, with no value, makes the site build fail with the error message of a date not written YYYY-MM-DD, naming the value given, rather than the one of a value that must start with a whole number', () => {
+    /* SITE_WITH_A_KEY_FIGURE_SINCE_ZERO gives the since of a key figure on its French home page as
+       0, without quotes (see tests/fixtures/years-counted-from-zero/content/_index.md), and
+       SITE_WITH_A_KEY_FIGURE_SINCE_FALSE gives it as false, without quotes (see
+       tests/fixtures/years-counted-from-a-no/content/_index.md), both without a value: TOML reads
+       them as a number and a boolean, which a template reads as empty, though the person building
+       the site did write a since. As for since given as 2009 or true, they must get a failure whose
+       message names, on one same line, since, the value as they wrote it, and the format expected,
+       YYYY-MM-DD, and not the message of a key figure whose value must start with a whole number,
+       which would send them looking for a value they never meant to write. No Go template execution
+       error may follow it. Both values, so that handling only one of them does not pass. */
+    const cases = [
+      { value: '0', valuePattern: /(?<!\d)0(?!\d)/, site: SITE_WITH_A_KEY_FIGURE_SINCE_ZERO },
+      { value: 'false', valuePattern: /\bfalse\b/, site: SITE_WITH_A_KEY_FIGURE_SINCE_FALSE },
+    ];
+    for (const { value, valuePattern, site } of cases) {
+      const build = tryToBuildSite(site);
+      expect(build.succeeded, `with since given as ${value} and no value, the site build should fail`).toBe(false);
+      const messages = build.errors
+        .split('\n')
+        .filter((line) => /\bsince\b/.test(line) && valuePattern.test(line) && line.includes('YYYY-MM-DD'));
+      expect(
+        messages,
+        `with since given as ${value} and no value, error messages that name since, ${value} and YYYY-MM-DD, in:\n${build.errors}`,
+      ).not.toEqual([]);
+      expect(
+        build.errors,
+        `with since given as ${value} and no value, the error should not ask for a value starting with a whole number`,
+      ).not.toMatch(/\bwhole\s+number\b/);
+      expect(
+        build.errors,
+        `with since given as ${value} and no value, no template execution error should follow the error message`,
+      ).not.toMatch(TEMPLATE_EXECUTION_ERROR);
+    }
+  });
+
+  test('a key figure’s since given as an empty text, with no value, makes the site build fail with the error message of a date not written YYYY-MM-DD, naming the key figure’s position, rather than the one of a value that must start with a whole number', () => {
+    /* SITE_WITH_A_KEY_FIGURE_SINCE_AN_EMPTY_TEXT gives the since of its French home page's second
+       key figure as an empty text, '', without a value (see
+       tests/fixtures/years-counted-from-a-blank-text/content/_index.md): a template reads it as
+       empty, though the person building the site did write a since. As for since given as 0 or
+       false, they must get a failure whose message names, on one same line, since, the key
+       figure's position, 2, and the format expected, YYYY-MM-DD — the value they wrote prints as
+       nothing, so the line cannot name it — and not the message of a key figure whose value must
+       start with a whole number, which would send them looking for a value they never meant to
+       write. No Go template execution error may follow it. */
+    const build = tryToBuildSite(SITE_WITH_A_KEY_FIGURE_SINCE_AN_EMPTY_TEXT);
+    expect(build.succeeded, 'with since given as an empty text and no value, the site build should fail').toBe(false);
+    const messages = build.errors
+      .split('\n')
+      .filter((line) => /\bsince\b/.test(line) && /(?<!\d)2(?!\d)/.test(line) && line.includes('YYYY-MM-DD'));
+    expect(
+      messages,
+      `with since given as an empty text and no value, error messages that name since, the position 2 and YYYY-MM-DD, in:\n${build.errors}`,
+    ).not.toEqual([]);
+    expect(
+      build.errors,
+      'with since given as an empty text and no value, the error should not ask for a value starting with a whole number',
+    ).not.toMatch(/\bwhole\s+number\b/);
+    expect(
+      build.errors,
+      'with since given as an empty text and no value, no template execution error should follow the error message',
+    ).not.toMatch(TEMPLATE_EXECUTION_ERROR);
+  });
+
+  test('a birthDate param given as a table, or a key figure’s since given as a list, rather than a date makes the site build fail with the error message of a date not written YYYY-MM-DD, without a template execution error after it', () => {
+    /* SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_TABLE gives params.birthDate as { year = 1980 } (see
+       tests/fixtures/born-on-a-table-of-fields/hugo.toml), which TOML reads as a table, and
+       SITE_WITH_A_KEY_FIGURE_SINCE_A_LIST gives the since of a key figure on its French home page as
+       [2009] (see tests/fixtures/years-counted-from-a-one-item-list/content/_index.md), which TOML
+       reads as an array: neither texts, numbers, booleans nor dates. Rather than a failure in Go's
+       date-parsing jargon, the person building the site must get, as for a date written as a number
+       or a boolean, a failure whose message names, on one same line, the param and the format
+       expected, YYYY-MM-DD, and no Go template execution error that would follow it and bury it in
+       technical jargon. Both params, on the CV and on the home page, so that handling only one of
+       them does not pass. */
+    const cases = [
+      { name: 'birthDate', shape: 'a table', site: SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_TABLE },
+      { name: 'since', shape: 'a list', site: SITE_WITH_A_KEY_FIGURE_SINCE_A_LIST },
+    ];
+    for (const { name, shape, site } of cases) {
+      const build = tryToBuildSite(site);
+      expect(build.succeeded, `with ${name} given as ${shape}, the site build should fail`).toBe(false);
+      const messages = build.errors
+        .split('\n')
+        .filter((line) => new RegExp(`\\b${name}\\b`).test(line) && line.includes('YYYY-MM-DD'));
+      expect(
+        messages,
+        `with ${name} given as ${shape}, error messages that name ${name} and YYYY-MM-DD, in:\n${build.errors}`,
+      ).not.toEqual([]);
+      expect(
+        build.errors,
+        `with ${name} given as ${shape}, no template execution error should follow the error message`,
+      ).not.toMatch(TEMPLATE_EXECUTION_ERROR);
+    }
+  });
+
+  test('a key figure’s since given as an empty list or an empty table, with a value or without one, makes the site build fail with the error message of a date not written YYYY-MM-DD, without a template execution error after it', () => {
+    /* SITE_WITH_KEY_FIGURES_SINCE_AN_EMPTY_LIST_OR_TABLE gives, on its French home page, the since
+       of its second and fourth key figures as an empty list, [], and of its third and fifth as an
+       empty table, {}, the second and third with a value, the fourth and fifth without one (see
+       tests/fixtures/years-counted-from-empty-brackets-or-braces/content/_index.md): a template
+       reads an empty list or table as empty, though the person building the site did write a
+       since. As for since given as a one-item list, they must get, for each of those key figures,
+       a failure whose message names, on one same line, since, the key figure's position, counted
+       from 1, and the format expected, YYYY-MM-DD, and no Go template execution error that would
+       follow it and bury it in technical jargon. An empty list and an empty table, with a value and
+       without one, so that handling only one of them does not pass. */
+    const build = tryToBuildSite(SITE_WITH_KEY_FIGURES_SINCE_AN_EMPTY_LIST_OR_TABLE);
+    expect(build.succeeded, 'with since given as an empty list or table, the site build should fail').toBe(false);
+    const cases = [
+      { position: 2, shape: 'an empty list, with a value' },
+      { position: 3, shape: 'an empty table, with a value' },
+      { position: 4, shape: 'an empty list, without a value' },
+      { position: 5, shape: 'an empty table, without a value' },
+    ];
+    for (const { position, shape } of cases) {
+      const messages = build.errors
+        .split('\n')
+        .filter(
+          (line) =>
+            /\bsince\b/.test(line) &&
+            new RegExp(`\\bkey\\s+figure\\s+${position}\\b`).test(line) &&
+            line.includes('YYYY-MM-DD'),
+        );
+      expect(
+        messages,
+        `with since given as ${shape}, error messages that name since, key figure ${position} and YYYY-MM-DD, in:\n${build.errors}`,
+      ).not.toEqual([]);
+    }
+    expect(
+      build.errors,
+      'with since given as an empty list or table, no template execution error should follow the error messages',
+    ).not.toMatch(TEMPLATE_EXECUTION_ERROR);
+  });
+
+  test('a birthDate param given as a time of day without a date makes the site build fail with the error message of a date not written YYYY-MM-DD, without a template execution error after it', () => {
+    /* SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_TIME_OF_DAY gives params.birthDate as 07:32:00, without
+       quotes (see tests/fixtures/born-at-a-time-of-day/hugo.toml), which TOML reads as a local time
+       of day, with no date: neither a text, a number, a boolean, a table, a list nor a date. Rather
+       than a failure in Go's date-parsing jargon, the person building the site must get, as for a
+       date given as a table, a failure whose message names, on one same line, the param and the
+       format expected, YYYY-MM-DD, and no Go template execution error that would follow it and bury
+       it in technical jargon. */
+    const build = tryToBuildSite(SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_TIME_OF_DAY);
+    expect(build.succeeded, 'with birthDate given as a time of day, the site build should fail').toBe(false);
+    const messages = build.errors
+      .split('\n')
+      .filter((line) => /\bbirthDate\b/.test(line) && line.includes('YYYY-MM-DD'));
+    expect(
+      messages,
+      `with birthDate given as a time of day, error messages that name birthDate and YYYY-MM-DD, in:\n${build.errors}`,
+    ).not.toEqual([]);
+    expect(
+      build.errors,
+      'with birthDate given as a time of day, no template execution error should follow the error message',
+    ).not.toMatch(TEMPLATE_EXECUTION_ERROR);
+  });
+
+  test('a birthDate param given as 0, or a careerStartDate param given as false, makes the site build fail with the error message of a date not written YYYY-MM-DD, naming the param and the value given, without a template execution error after it', () => {
+    /* SITE_WITH_A_BIRTH_DATE_GIVEN_AS_ZERO gives params.birthDate as 0, without quotes (see
+       tests/fixtures/born-on-nought/hugo.toml), and SITE_WITH_A_CAREER_START_DATE_GIVEN_AS_FALSE
+       gives params.careerStartDate as false, without quotes (see
+       tests/fixtures/career-started-on-a-no/hugo.toml): TOML reads them as a number and a boolean,
+       which a template reads as empty, though the person building the site did write the param.
+       Rather than a CV that silently leaves out the age or the years of experience, they must get,
+       as for a birthDate given as 1980 or true, a failure whose message names, on one same line,
+       the param, the value as they wrote it, and the format expected, YYYY-MM-DD, and no Go
+       template execution error that would follow it and bury it in technical jargon. Both params,
+       so that handling only one of them does not pass. */
+    const cases = [
+      {
+        name: 'birthDate',
+        value: '0',
+        valuePattern: /(?<!\d)0(?!\d)/,
+        site: SITE_WITH_A_BIRTH_DATE_GIVEN_AS_ZERO,
+      },
+      {
+        name: 'careerStartDate',
+        value: 'false',
+        valuePattern: /\bfalse\b/,
+        site: SITE_WITH_A_CAREER_START_DATE_GIVEN_AS_FALSE,
+      },
+    ];
+    for (const { name, value, valuePattern, site } of cases) {
+      const build = tryToBuildSite(site);
+      expect(build.succeeded, `with ${name} given as ${value}, the site build should fail`).toBe(false);
+      const messages = build.errors
+        .split('\n')
+        .filter(
+          (line) => new RegExp(`\\b${name}\\b`).test(line) && valuePattern.test(line) && line.includes('YYYY-MM-DD'),
+        );
+      expect(
+        messages,
+        `with ${name} given as ${value}, error messages that name ${name}, ${value} and YYYY-MM-DD, in:\n${build.errors}`,
+      ).not.toEqual([]);
+      expect(
+        build.errors,
+        `with ${name} given as ${value}, no template execution error should follow the error message`,
+      ).not.toMatch(TEMPLATE_EXECUTION_ERROR);
     }
   });
 });

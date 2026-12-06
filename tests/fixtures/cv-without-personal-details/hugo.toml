@@ -1,0 +1,15 @@
+# Configuration added to exampleSite/hugo.toml by the tests of a site that
+# declares no personal details: a configuration file added to another cannot
+# remove its keys, so this file leaves each of them unfilled, an empty text,
+# the closest to a site that does not declare it.
+[params]
+  # No e-mail address.
+  email = ''
+  # No phone number.
+  phone = ''
+  # No website.
+  website = ''
+  # No birth date, hence no age.
+  birthDate = ''
+  # No career start, hence no years of experience.
+  careerStartDate = ''

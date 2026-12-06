@@ -1,0 +1,9 @@
+# Configuration added to exampleSite/hugo.toml by the test of a site whose
+# phone number is written as French typography writes it: this file replaces
+# the site's phone number (params.phone).
+[params]
+  # Fictional number, in the range kept for fiction, distinct from the other
+  # fixtures', written with a non-breaking space (U+00A0) after the country
+  # code and the area code, and narrow non-breaking spaces (U+202F) between
+  # the other pairs of digits, without any ordinary space.
+  phone = "+33 1 99 00 43 21"

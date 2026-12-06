@@ -1,0 +1,14 @@
+{{- /* Whether a front matter or site date is a text not written YYYY-MM-DD, a text so written that names no day of the calendar, a number, such as a bare year written without quotes, a boolean, such as true written without quotes, a table or a list, or a TOML time of day written without a date. A TOML date written without quotes, which Hugo reads as a time, passes. Each caller words its own error. */}}
+{{- $type := printf "%T" . }}
+{{- $isNumberOrBoolean := partial "is-number-or-boolean.html" . }}
+{{- /* Hugo gives a table or a list another Go type according to where it is written (map..., hmaps.Params, []interface {}). */}}
+{{- $isTableOrList := findRE `^(map|hmaps\.|\[\])` $type | len | lt 0 }}
+{{- /* A TOML time of day written without a date (07:32:00) is a toml.LocalTime, which names no day. */}}
+{{- $isTimeOfDay := findRE `LocalTime$` $type | len | lt 0 }}
+{{- $isBadlyWritten := or $isNumberOrBoolean $isTableOrList $isTimeOfDay }}
+{{- if eq $type "string" }}
+  {{- $isBadlyWritten = not (findRE `^\d{4}-\d{2}-\d{2}$` .) }}
+  {{- /* A text of the right shape may still name no day of the calendar (30 February): parsing it then fails. */}}
+  {{- if and (not $isBadlyWritten) (try (time.AsTime .)).Err }}{{ $isBadlyWritten = true }}{{ end }}
+{{- end }}
+{{- return $isBadlyWritten }}

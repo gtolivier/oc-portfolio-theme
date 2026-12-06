@@ -1,0 +1,7 @@
+# Configuration added to exampleSite/hugo.toml by the tests of a site whose
+# birth date is the number zero rather than a date: this file replaces the
+# site's params.birthDate with 0, written without quotes, which TOML reads as an
+# integer, and a template as empty.
+[params]
+  # A zero, given by mistake in place of a year-month-day date.
+  birthDate = 0

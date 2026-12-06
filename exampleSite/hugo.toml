@@ -29,6 +29,22 @@ disableKinds = ['taxonomy', 'term']
   initials = ['E', 'X']
   # Sample author shown in the footer.
   author = 'Jean Exemple'
+  # The author's birth date, whose age comes first in the CV's contact list.
+  # The age and the years of experience below are counted in whole years when
+  # the site is built: they move on only when the site is built again.
+  birthDate = 1980-03-15
+  # The start of the author's career, whose years of experience come right
+  # after the hero title in the CV's header.
+  careerStartDate = 2004-09-01
+  # The site's own e-mail address, shown as a mailto link in the CV's
+  # contact list, after the free contact lines.
+  email = 'jean@example.org'
+  # The site's phone number, shown as a tel link in the CV's contact list,
+  # between the free contact lines and the e-mail address.
+  phone = '+33 1 99 00 12 34'
+  # The site's website, shown as a link without its scheme in the CV's
+  # contact list, right after the e-mail address.
+  website = 'https://atelier.jean-exemple.example'
   # The address the contact form posts to: a path on the site's own domain,
   # written from the domain's root, as the form posts to it as given (a
   # baseURL with a subpath does not prefix it).

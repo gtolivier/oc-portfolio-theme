@@ -1,5 +1,9 @@
 <!DOCTYPE html>
 {{/* The complete CV and the condensed one share everything but their experiences, which each defines. */ -}}
+{{ $hasCareerStartDate := partial "inline/is-given-date.html" site.Params.careerStartDate -}}
+{{ $hasBirthDate := partial "inline/is-given-date.html" site.Params.birthDate -}}
+{{/* The hero title, when the home page gives one: no empty paragraph to take the gap before the years of experience. */ -}}
+{{ $title := "" }}{{ with site.Home.Params.hero }}{{ $title = .title }}{{ end -}}
 <html lang="{{ site.Language.Locale }}" dir="{{ or site.Language.Direction `ltr` }}">
 <head>
   <meta charset="utf-8">
@@ -10,8 +14,17 @@
 <body>
   <main>
     <h1>{{ site.Params.author }}</h1>
-    {{ with site.Home.Params.hero }}<p class="title">{{ .title }}</p>{{ end }}
-    {{ with .Params.contact }}<ul class="contact">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
+    {{ if or $title $hasCareerStartDate }}<div class="headline">
+      {{ with $title }}<p class="title">{{ . }}</p>{{ end }}
+      {{ if $hasCareerStartDate }}<p class="years-of-experience">{{ i18n "experience" (dict "Count" (partial "whole-years-since.html" (dict "date" site.Params.careerStartDate "name" "careerStartDate"))) }}</p>{{ end }}
+    </div>{{ end }}
+    {{ if or .Params.contact site.Params.phone site.Params.email site.Params.website $hasBirthDate }}<ul class="contact">
+      {{- if $hasBirthDate }}<li>{{ i18n "age" (dict "Count" (partial "whole-years-since.html" (dict "date" site.Params.birthDate "name" "birthDate"))) }}</li>{{ end }}
+      {{- range .Params.contact }}<li>{{ . }}</li>{{ end }}
+      {{- with site.Params.phone }}<li class="coordinate"><a href="tel:{{ . | replaceRE `\(0\)` "" | replaceRE `[\s\p{Zs}]` "" }}">{{ . }}</a></li>{{ end }}
+      {{- with site.Params.email }}<li class="coordinate"><a href="mailto:{{ . }}">{{ . }}</a></li>{{ end }}
+      {{- with site.Params.website }}{{ $schemeName := `[a-zA-Z][a-zA-Z0-9+.-]*` }}{{ $address := . | replaceRE (printf `^(%s:)?//` $schemeName) "" }}<li class="coordinate"><a href="{{ if findRE (printf `^%s://` $schemeName) . }}{{ . }}{{ else }}https://{{ $address }}{{ end }}">{{ $address | strings.TrimSuffix "/" }}</a></li>{{ end -}}
+    </ul>{{ end }}
     {{ with .Params.profile }}<p class="profile">{{ . }}</p>{{ end }}
     {{ partial "cv/report-duplicate-citation.html" . }}
     {{ partial "cv/report-left-out-engagement.html" . }}
@@ -24,6 +37,17 @@
       {{ with .items }}<ul>{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
     </div>
     {{ end }}{{ end }}
+    {{ with .Params.softSkills }}
+    <div class="skills soft-skills">
+      <h3>{{ i18n "softSkills" }}</h3>
+      <ul>{{ range . }}<li>{{ . }}</li>{{ end }}</ul>
+    </div>
+    {{ end }}
   </main>
 </body>
 </html>
+
+{{- /* Whether a site date param is given: neither omitted, left empty nor null. Not with: a date written 0 or false, which TOML reads as a number or a boolean, is still given, for whole-years-since.html to reject. */}}
+{{- define "_partials/inline/is-given-date.html" }}
+  {{- return and (ne . "") (ne . nil) }}
+{{- end }}

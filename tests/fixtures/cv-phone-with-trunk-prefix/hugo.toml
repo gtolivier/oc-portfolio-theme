@@ -1,0 +1,8 @@
+# Configuration added to exampleSite/hugo.toml by the test of a site whose
+# phone number is written with the trunk prefix in brackets after the country
+# code: this file replaces the site's phone number (params.phone).
+[params]
+  # Fictional number, in the range kept for fiction: the example site's, written
+  # with the French trunk prefix, 0, in brackets after the country code, as
+  # some write an international number.
+  phone = '+33 (0)1 99 00 12 34'

@@ -27,6 +27,9 @@ import {
   SITE_WITH_BACKGROUND_PARAGRAPHS_AS_EMPTY_VALUES,
   SITE_WITH_SKILL_GROUP_ITEMS_AS_EMPTY_VALUES,
   SITE_WITH_AN_ENGLISH_HOME_WITH_BACKGROUND_PARTS_NOT_AS_LISTS,
+  SITE_WITH_A_KEY_FIGURE_SINCE_A_DATE_BUILT_ON_ITS_ANNIVERSARY,
+  SITE_WITH_A_KEY_FIGURE_SINCE_A_DATE_BUILT_THE_DAY_BEFORE_ITS_ANNIVERSARY,
+  SITE_WITH_KEY_FIGURES_SINCE_A_DATE_NOT_WRITTEN_YEAR_MONTH_DAY,
   TEMPLATE_EXECUTION_ERROR,
   type BuiltSite,
   buildSite,
@@ -1979,6 +1982,52 @@ test.describe('home page of another site, with a long word in a skill group titl
   });
 });
 
+test.describe('home page of another site, with a key figure counted since a date, without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('without JavaScript, on a French home page built on the anniversary of a key figure’s since date, the section "Parcours" shows that key figure as the full years elapsed since that date, next to its label', async ({
+    page,
+    context,
+  }) => {
+    /* tests/fixtures/key-figure-since-a-date/content/_index.md declares a single key figure with
+       since = '2009-01-01', no value, and the label "Ans au tour"; the site is built on 2027-01-01,
+       18 years to the day after that date, so that a count one year short on the anniversary
+       cannot pass. */
+    const site = SITE_WITH_A_KEY_FIGURE_SINCE_A_DATE_BUILT_ON_ITS_ANNIVERSARY;
+    const siteDirectory = buildSite(site);
+    try {
+      await serveSite(context, site, siteDirectory);
+      await page.goto(`${site.origin}/fr/`);
+      const section = backgroundSection(page);
+      await expect(section).toBeVisible();
+      await expectKeyFigures(section, [{ value: '18', label: 'Ans au tour' }]);
+    } finally {
+      removeDirectory(siteDirectory);
+    }
+  });
+
+  test('without JavaScript, on a French home page built the day before the anniversary of a key figure’s since date, the section "Parcours" shows that key figure as the full years elapsed since that date, next to its label', async ({
+    page,
+    context,
+  }) => {
+    /* The same home page as SITE_WITH_A_KEY_FIGURE_SINCE_A_DATE_BUILT_ON_ITS_ANNIVERSARY's, whose
+       single key figure has since = '2009-01-01', no value, and the label "Ans au tour", built on
+       2026-12-31, the day before its 18th anniversary, so that a count that rounds the nearly 18
+       years elapsed, rather than keeping only the full years, cannot pass. */
+    const site = SITE_WITH_A_KEY_FIGURE_SINCE_A_DATE_BUILT_THE_DAY_BEFORE_ITS_ANNIVERSARY;
+    const siteDirectory = buildSite(site);
+    try {
+      await serveSite(context, site, siteDirectory);
+      await page.goto(`${site.origin}/fr/`);
+      const section = backgroundSection(page);
+      await expect(section).toBeVisible();
+      await expectKeyFigures(section, [{ value: '17', label: 'Ans au tour' }]);
+    } finally {
+      removeDirectory(siteDirectory);
+    }
+  });
+});
+
 /* The lines of the build's errors that are background error messages. */
 function backgroundMessages(errors: string): string[] {
   return errors.split('\n').filter((line) => /\bbackground:/.test(line));
@@ -2045,6 +2094,38 @@ test.describe('background content errors: build failure', () => {
     expect(build.errors, 'no template execution error should follow the error message').not.toMatch(
       TEMPLATE_EXECUTION_ERROR,
     );
+  });
+
+  test('a home page with a key figure whose since is not a date written YYYY-MM-DD makes the site build fail, with an error message that names the position of that key figure, the value given, the expected format and the home page’s language, for a French home page and an English one', () => {
+    /* tests/fixtures/years-counted-from-a-slashed-day/content writes, on its French home page, the
+       since of its second key figure day/month/year, '01/09/2009', and on its English one, the
+       since of its third, '15/04/2011'. Rather than a figure showing wrong years, or a failure in
+       Go's date-parsing jargon, the person building the site must get, for each home page, a
+       background error message that names, on one same line, the key figure's position, counted
+       from 1 as the other key figure message gives it, the value they wrote, the format expected,
+       YYYY-MM-DD, and the home page's language by its code, as the other background messages do,
+       so that they can find and fix the value from that line alone. A different position and value
+       on each home page, and a French home page and an English one, so that a position, a value or
+       a language written in the template does not pass. */
+    const build = tryToBuildSite(SITE_WITH_KEY_FIGURES_SINCE_A_DATE_NOT_WRITTEN_YEAR_MONTH_DAY);
+    expect(build.succeeded, 'the site build should fail').toBe(false);
+    const cases = [
+      { language: 'fr', position: 2, value: '01/09/2009' },
+      { language: 'en', position: 3, value: '15/04/2011' },
+    ];
+    for (const { language, position, value } of cases) {
+      const messages = backgroundMessages(build.errors).filter(
+        (line) =>
+          new RegExp(`\\bkey\\s+figure\\s+${position}\\b`).test(line) &&
+          line.includes(value) &&
+          line.includes('YYYY-MM-DD') &&
+          new RegExp(languageCodePattern(language), 'u').test(line),
+      );
+      expect(
+        messages,
+        `a background error message that names key figure ${position}, ${value}, YYYY-MM-DD and the language, ${language}, in:\n${build.errors}`,
+      ).not.toEqual([]);
+    }
   });
 
   test('a home page whose skill groups are written [params.background.skills], with single brackets, rather than as a list of tables makes the site build fail with an error message that says to write them as [[params.background.skills]], without a template execution error after it', () => {

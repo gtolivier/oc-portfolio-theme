@@ -1,6 +1,16 @@
 [skipToContent]
 other = 'Skip to content'
 
+[age]
+other = '{{ .Count }} years old'
+
+[softSkills]
+other = 'Soft skills'
+
+[experience]
+one = '{{ .Count }} year of experience'
+other = '{{ .Count }} years of experience'
+
 [notFoundTitle]
 other = 'Page not found'
 

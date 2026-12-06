@@ -10,18 +10,24 @@ import { test, type BrowserContext } from '@playwright/test';
 
 export interface BuiltSite {
   /* The fixture's tests/fixtures/<name>/ directory. Its hugo.toml, if it
-     exists, is added to exampleSite/hugo.toml; its content/ directory, if
+     exists, is added to exampleSite/hugo.toml, and so is its hugo.yaml, for
+     a value TOML cannot write, such as null; its content/ directory, if
      it exists, is mounted in front of the example site's content, whose
      pages with the same path it replaces. That path is the page's, language
      included, not the file's: content/_index.md, read as French, the
-     default language, replaces the example site's content/_index.fr.md. */
-  fixture: string;
+     default language, replaces the example site's content/_index.fr.md.
+     Unset for the example site as it is, without a fixture. */
+  fixture?: string;
   origin: string;
   /* Path under which the site is served, of the form '/…/': '/' for a site
      served at the root of its origin, '/portfolio/' for a site deployed in
      a subdirectory. It completes the origin in the build's baseURL. */
   subpath: string;
   directoryPrefix: string;
+  /* The date and time the templates' `now` returns during the build
+     (hugo build --clock), in ISO 8601 with its time zone, for a site whose
+     pages depend on the build date. Unset, the time the build runs. */
+  clock?: string;
 }
 
 const themeRoot = path.resolve(__dirname, '..', '..');
@@ -54,20 +60,39 @@ const FIRST_TEST_SITE_PORT = EXAMPLE_SITE_UNDER_PORTFOLIO_PORT + 1;
 let testSiteCount = 0;
 
 /* The example site, modified by the tests/fixtures/<name>/ fixture, served
-   at the root of its origin or under the given subpath. */
-function testSite(fixtureName: string, { subpath = '/' }: { subpath?: string } = {}): BuiltSite {
+   at the root of its origin or under the given subpath, and built as if Hugo
+   ran at the given clock, if any (see BuiltSite.clock). */
+function testSite(fixtureName: string, { subpath = '/', clock }: { subpath?: string; clock?: string } = {}): BuiltSite {
+  return {
+    fixture: path.join(themeRoot, 'tests', 'fixtures', fixtureName),
+    origin: nextTestSiteOrigin(`the test site of the ${fixtureName} fixture`),
+    subpath,
+    directoryPrefix: `oc-portfolio-${fixtureName}-`,
+    ...(clock === undefined ? {} : { clock }),
+  };
+}
+
+/* The example site as it is, without a fixture, built as if Hugo ran at the
+   given clock (see BuiltSite.clock); name only tells its build directories
+   apart. */
+function exampleSiteBuiltAt(name: string, clock: string): BuiltSite {
+  return {
+    origin: nextTestSiteOrigin(`the ${name} test site`),
+    subpath: '/',
+    directoryPrefix: `oc-portfolio-${name}-`,
+    clock,
+  };
+}
+
+/* The origin of the next test site declared; site names it in the error. */
+function nextTestSiteOrigin(site: string): string {
   const port = FIRST_TEST_SITE_PORT + testSiteCount++;
   if (port > 65535) {
     throw new Error(
-      `EXAMPLE_SITE_PORT=${EXAMPLE_SITE_PORT} leaves no port for the test site of the ${fixtureName} fixture: pick a lower one, such as 2314`,
+      `EXAMPLE_SITE_PORT=${EXAMPLE_SITE_PORT} leaves no port for ${site}: pick a lower one, such as 2314`,
     );
   }
-  return {
-    fixture: path.join(themeRoot, 'tests', 'fixtures', fixtureName),
-    origin: `http://localhost:${port}`,
-    subpath,
-    directoryPrefix: `oc-portfolio-${fixtureName}-`,
-  };
+  return `http://localhost:${port}`;
 }
 
 /* The example site has no page with aliases: this site adds to it the pages
@@ -1990,6 +2015,297 @@ export const SITE_WITH_AN_ENGLISH_ENGAGEMENT_OF_ANOTHER_SECTION_LEFT_OFF_THE_CV 
   'english-cv-leaving-out-an-engagement-of-another-section',
 );
 
+/* The example site's e-mail address is 'jean@example.org' and its phone number '+33 1 99 00 12 34':
+   this site declares others in its params, 'camille@example.net' and '+33 1 99 00 56 78' (see
+   tests/fixtures/other-cv-contact/hugo.toml); its CV pages are still the example site's. */
+export const SITE_WITH_OTHER_CONTACT_DETAILS = testSite('other-cv-contact');
+
+/* The example site's website is 'https://atelier.jean-exemple.example': this site declares another
+   in its params, 'http://www.autre-exemple.example/', with another scheme and a final slash (see
+   tests/fixtures/other-cv-website/hugo.toml); its CV pages are still the example site's. */
+export const SITE_WITH_ANOTHER_WEBSITE = testSite('other-cv-website');
+
+/* The example site's website, 'https://atelier.jean-exemple.example', is written with its scheme: this
+   site declares another in its params, 'atelier.autre-exemple.example', written without any scheme (see
+   tests/fixtures/cv-website-without-scheme/hugo.toml); its CV pages are still the example site's. */
+export const SITE_WITH_A_WEBSITE_WRITTEN_WITHOUT_ITS_SCHEME = testSite('cv-website-without-scheme');
+
+/* The example site's website, 'https://atelier.jean-exemple.example', is written with its scheme: this
+   site declares another in its params, '//www.autre-exemple.example/', written protocol-relative, with
+   its two leading slashes but no scheme (see tests/fixtures/cv-website-protocol-relative/hugo.toml); its
+   CV pages are still the example site's. */
+export const SITE_WITH_A_PROTOCOL_RELATIVE_WEBSITE = testSite('cv-website-protocol-relative');
+
+/* The example site's phone number, '+33 1 99 00 12 34', is written with ordinary spaces: this site
+   writes another one as French typography does, '+33 1 99 00 43 21' with a non-breaking space
+   (U+00A0) after '+33' and after '1', and narrow non-breaking spaces (U+202F) between the other pairs
+   of digits, without any ordinary space (see tests/fixtures/cv-phone-with-non-breaking-spaces/hugo.toml);
+   its CV pages are still the example site's. */
+export const SITE_WITH_A_PHONE_NUMBER_WRITTEN_WITH_NON_BREAKING_SPACES = testSite('cv-phone-with-non-breaking-spaces');
+
+/* The example site's phone number, '+33 1 99 00 12 34', is written with ordinary spaces: this site
+   writes another one, '+33 1 99 00 87 65', spaced with other Unicode spaces, an en space (U+2002)
+   after '+33', a figure space (U+2007) after '1', and thin spaces (U+2009) between the other pairs of
+   digits, without any ordinary space (see tests/fixtures/cv-phone-with-other-unicode-spaces/hugo.toml);
+   its CV pages are still the example site's. */
+export const SITE_WITH_A_PHONE_NUMBER_SPACED_WITH_OTHER_UNICODE_SPACES = testSite('cv-phone-with-other-unicode-spaces');
+
+/* The example site's phone number, '+33 1 99 00 12 34', is written without its trunk prefix: this site
+   writes the same number with the French trunk prefix in brackets after the country code,
+   '+33 (0)1 99 00 12 34' (see tests/fixtures/cv-phone-with-trunk-prefix/hugo.toml); its CV pages are
+   still the example site's. */
+export const SITE_WITH_A_PHONE_NUMBER_WRITTEN_WITH_ITS_TRUNK_PREFIX = testSite('cv-phone-with-trunk-prefix');
+
+/* The example site declares an e-mail address, a phone number, a website, a birth date and a career
+   start, and its French CV soft skills: this site leaves those five params unfilled, empty texts (see
+   tests/fixtures/cv-without-personal-details/hugo.toml), and replaces the French CV with the one of
+   tests/fixtures/cv-without-personal-details/content, the example site's without its softSkills
+   list. */
+export const SITE_WITHOUT_PERSONAL_DETAILS = testSite('cv-without-personal-details');
+
+/* The example site declares a birth date and a career start: this site's YAML configuration leaves
+   both without a value, birthDate with nothing after the key and careerStartDate: null, which YAML
+   reads as null (see tests/fixtures/cv-dates-left-blank-in-yaml/hugo.yaml); its CV pages are still
+   the example site's. */
+export const SITE_WITH_BIRTH_AND_CAREER_START_DATES_LEFT_NULL_IN_YAML = testSite('cv-dates-left-blank-in-yaml');
+
+/* The example site declares its author's birth date, 1980-03-15, in its birthDate param (see
+   exampleSite/hugo.toml): this site is the example site as it is, built on the author's 47th
+   birthday, at noon, far enough from midnight that no time zone moves it to another day. */
+export const SITE_BUILT_ON_THE_AUTHORS_BIRTHDAY = exampleSiteBuiltAt(
+  'built-on-the-authors-birthday',
+  '2027-03-15T12:00:00+01:00',
+);
+
+/* The example site as it is, built the day before its author's 47th birthday (born 1980-03-15, see
+   SITE_BUILT_ON_THE_AUTHORS_BIRTHDAY), at noon, far enough from midnight that no time zone moves it
+   to another day: the author is still 46. */
+export const SITE_BUILT_THE_DAY_BEFORE_THE_AUTHORS_BIRTHDAY = exampleSiteBuiltAt(
+  'built-the-day-before-the-authors-birthday',
+  '2027-03-14T12:00:00+01:00',
+);
+
+/* The example site's French CV declares a single free contact line: this site replaces it with the one
+   of tests/fixtures/cv-with-several-contact-lines/content, the example site's with three free contact
+   lines, 'Permis B', 'Atelier sur rendez-vous' and 'Exempleville-sur-Doubs (Jura)', in that order,
+   which no sorting gives. It is built on the 47th birthday of the author, born on 1980-03-15 (see
+   SITE_BUILT_ON_THE_AUTHORS_BIRTHDAY), at noon, far enough from midnight that no time zone moves it to
+   another day; its phone number, e-mail address and website are still the example site's. */
+export const SITE_WITH_SEVERAL_CONTACT_LINES_ON_THE_CV = testSite('cv-with-several-contact-lines', {
+  clock: '2027-03-15T12:00:00+01:00',
+});
+
+/* The example site declares the start of its author's career, 2004-09-01, in its careerStartDate
+   param (see exampleSite/hugo.toml): this site is the example site as it is, built
+   on the 23rd anniversary of that start, at noon, far enough from midnight that no time zone moves
+   it to another day. */
+export const SITE_BUILT_ON_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START = exampleSiteBuiltAt(
+  'built-on-the-anniversary-of-the-authors-career-start',
+  '2027-09-01T12:00:00+02:00',
+);
+
+/* The example site as it is, built the day before the 23rd anniversary of its author's career start
+   (2004-09-01, see SITE_BUILT_ON_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START), at noon, far enough
+   from midnight that no time zone moves it to another day: the author still has 22 years of
+   experience. */
+export const SITE_BUILT_THE_DAY_BEFORE_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START = exampleSiteBuiltAt(
+  'built-the-day-before-the-anniversary-of-the-authors-career-start',
+  '2027-08-31T12:00:00+02:00',
+);
+
+/* The example site declares the start of its author's career, 2004-09-01, in its careerStartDate
+   param (see exampleSite/hugo.toml): this site moves it to 2026-09-01 (see
+   tests/fixtures/career-started-in-2026/hugo.toml) and is built on the first anniversary of that
+   start, at noon, far enough from midnight that no time zone moves it to another day: the author
+   has a single year of experience. */
+export const SITE_BUILT_ON_THE_FIRST_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START = testSite('career-started-in-2026', {
+  clock: '2027-09-01T12:00:00+02:00',
+});
+
+/* SITE_WITH_A_CONDENSED_CV, whose French and English CV pages also get a condensed version, built
+   on the 23rd anniversary of the author's career start (2004-09-01, see
+   SITE_BUILT_ON_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START), when the author, born on 1980-03-15,
+   is 47, at noon, far enough from midnight that no time zone moves it to another day. */
+export const SITE_WITH_A_CONDENSED_CV_BUILT_ON_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START = testSite('condensed-cv', {
+  clock: '2027-09-01T12:00:00+02:00',
+});
+
+/* The example site's French home page declares key figures whose values are written: this site
+   replaces that home page with the one of tests/fixtures/key-figure-since-a-date/content, without a
+   hero, clients nor projects, whose [params.background] declares a single key figure, a fictional
+   wood turner's, with a since date, 2009-01-01, and no value, labelled "Ans au tour". It is built
+   on the 18th anniversary of that date, at noon, far enough from midnight that no time zone moves
+   it to another day. */
+export const SITE_WITH_A_KEY_FIGURE_SINCE_A_DATE_BUILT_ON_ITS_ANNIVERSARY = testSite('key-figure-since-a-date', {
+  clock: '2027-01-01T12:00:00+01:00',
+});
+
+/* SITE_WITH_A_KEY_FIGURE_SINCE_A_DATE_BUILT_ON_ITS_ANNIVERSARY, built the day before the 18th
+   anniversary of its key figure's since date (2009-01-01), at noon, far enough from midnight that no
+   time zone moves it to another day: only 17 full years have elapsed since that date. */
+export const SITE_WITH_A_KEY_FIGURE_SINCE_A_DATE_BUILT_THE_DAY_BEFORE_ITS_ANNIVERSARY = testSite(
+  'key-figure-since-a-date',
+  { clock: '2026-12-31T12:00:00+01:00' },
+);
+
+/* The example site declares its author's birth date written YYYY-MM-DD, 1980-03-15 (see
+   exampleSite/hugo.toml): this site writes it day/month/year instead, as a text, '15/03/1980' (see
+   tests/fixtures/born-on-a-slashed-day/hugo.toml); its CV pages are still the example site's. Its
+   folder name avoids the param's name, that value and the format, which the error-message
+   assertion looks for. */
+export const SITE_WITH_A_BIRTH_DATE_NOT_WRITTEN_YEAR_MONTH_DAY = testSite('born-on-a-slashed-day');
+
+/* The example site declares its author's career start written YYYY-MM-DD, 2004-09-01 (see
+   exampleSite/hugo.toml): this site writes it day/month/year instead, as a text, '01/09/2004' (see
+   tests/fixtures/career-started-on-a-slashed-day/hugo.toml); its birth date and CV pages are still
+   the example site's. Its folder name avoids the param's name, that value and the format, which
+   the error-message assertion looks for. */
+export const SITE_WITH_A_CAREER_START_DATE_NOT_WRITTEN_YEAR_MONTH_DAY = testSite('career-started-on-a-slashed-day');
+
+/* The example site's home pages declare key figures whose values are written: this site replaces
+   both its French and its English home pages with those of
+   tests/fixtures/years-counted-from-a-slashed-day/content, without a hero, clients nor projects,
+   whose background declares a fictional wood turner's three key figures, one of which gives a since
+   date written day/month/year, as a text, rather than YYYY-MM-DD: the second on the French home
+   page, '01/09/2009', the third on the English one, '15/04/2011'. Its folder name avoids the words
+   background and figure, those values, the format and the language codes, which the error-message
+   assertion looks for. */
+export const SITE_WITH_KEY_FIGURES_SINCE_A_DATE_NOT_WRITTEN_YEAR_MONTH_DAY = testSite(
+  'years-counted-from-a-slashed-day',
+);
+
+/* The example site declares its author's birth date written YYYY-MM-DD, 1980-03-15 (see
+   exampleSite/hugo.toml): this site gives a year alone instead, as a number, 1980, written without
+   quotes, which TOML reads as an integer (see tests/fixtures/born-in-a-bare-year/hugo.toml); its
+   CV pages are still the example site's. Its folder name avoids the param's name, that value and
+   the format, which the error-message assertion looks for. */
+export const SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_NUMBER = testSite('born-in-a-bare-year');
+
+/* This site replaces the example site's French home page with
+   tests/fixtures/years-counted-from-a-bare-year/content/_index.md, without a hero, clients nor
+   projects, whose background declares a fictional wood turner's two key figures, the second of
+   which gives as its since a year alone, as a number, 2009, written without quotes, which TOML
+   reads as an integer, rather than a date; its English home page is still the example site's. Its
+   folder name avoids the word since, that value and the format, which the error-message assertion
+   looks for. */
+export const SITE_WITH_A_KEY_FIGURE_SINCE_A_NUMBER = testSite('years-counted-from-a-bare-year');
+
+/* The same French home page as SITE_WITH_A_KEY_FIGURE_SINCE_A_NUMBER's, written in YAML rather
+   than TOML (see tests/fixtures/years-counted-from-a-bare-year-in-yaml/content/_index.md): the
+   second key figure gives as its since a year alone, 2009, written without quotes, which YAML
+   reads as a whole number too, but not necessarily of the type TOML gives it; its English home page
+   is still the example site's. Its folder name avoids the word since, that value and the format,
+   which the error-message assertion looks for. */
+export const SITE_WITH_A_KEY_FIGURE_SINCE_A_NUMBER_IN_YAML = testSite('years-counted-from-a-bare-year-in-yaml');
+
+/* The example site declares its author's birth date written YYYY-MM-DD, 1980-03-15 (see
+   exampleSite/hugo.toml): this site gives a boolean instead, true, written without quotes, which
+   TOML reads as a boolean (see tests/fixtures/born-on-a-yes-or-no/hugo.toml); its CV pages are
+   still the example site's. Its folder name avoids the param's name, that value and the format,
+   which the error-message assertion looks for. */
+export const SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_BOOLEAN = testSite('born-on-a-yes-or-no');
+
+/* This site replaces the example site's French home page with
+   tests/fixtures/years-counted-from-a-yes-or-no/content/_index.md, without a hero, clients nor
+   projects, whose background declares a fictional wood turner's two key figures, the second of
+   which gives as its since a boolean, true, written without quotes, which TOML reads as a boolean,
+   rather than a date; its English home page is still the example site's. Its folder name avoids
+   the word since, that value and the format, which the error-message assertion looks for. */
+export const SITE_WITH_A_KEY_FIGURE_SINCE_A_BOOLEAN = testSite('years-counted-from-a-yes-or-no');
+
+/* This site replaces the example site's French home page with
+   tests/fixtures/years-counted-from-zero/content/_index.md, without a hero, clients nor projects,
+   whose background declares a fictional wood turner's two key figures, the second of which gives
+   as its since the number 0, written without quotes, which TOML reads as an integer, rather than a
+   date, and no value; its English home page is still the example site's. Its folder name avoids
+   the word since, that value, the format and the words "whole number", which the error-message
+   assertions look for. */
+export const SITE_WITH_A_KEY_FIGURE_SINCE_ZERO = testSite('years-counted-from-zero');
+
+/* This site replaces the example site's French home page with
+   tests/fixtures/years-counted-from-a-no/content/_index.md, without a hero, clients nor projects,
+   whose background declares a fictional wood turner's two key figures, the second of which gives
+   as its since the boolean false, written without quotes, which TOML reads as a boolean, rather
+   than a date, and no value; its English home page is still the example site's. Its folder name
+   avoids the word since, that value, the format and the words "whole number", which the
+   error-message assertions look for. */
+export const SITE_WITH_A_KEY_FIGURE_SINCE_FALSE = testSite('years-counted-from-a-no');
+
+/* This site replaces the example site's French home page with
+   tests/fixtures/years-counted-from-a-blank-text/content/_index.md, without a hero, clients nor
+   projects, whose background declares a fictional wood turner's two key figures, the second of
+   which gives as its since an empty text, '', rather than a date, and no value; its English home
+   page is still the example site's. Its folder name avoids the word since, the format and the
+   words "whole number", which the error-message assertions look for. */
+export const SITE_WITH_A_KEY_FIGURE_SINCE_AN_EMPTY_TEXT = testSite('years-counted-from-a-blank-text');
+
+/* The example site declares its author's birth date written YYYY-MM-DD, 1980-03-15 (see
+   exampleSite/hugo.toml): this site gives the number 0 instead, written without quotes, which TOML
+   reads as an integer and a template as empty (see tests/fixtures/born-on-nought/hugo.toml); its
+   career start and CV pages are still the example site's. Its folder name avoids the param's name,
+   that value and the format, which the error-message assertion looks for. */
+export const SITE_WITH_A_BIRTH_DATE_GIVEN_AS_ZERO = testSite('born-on-nought');
+
+/* The example site declares its author's career start written YYYY-MM-DD, 2004-09-01 (see
+   exampleSite/hugo.toml): this site gives the boolean false instead, written without quotes, which
+   TOML reads as a boolean and a template as empty (see
+   tests/fixtures/career-started-on-a-no/hugo.toml); its birth date and CV pages are still the
+   example site's. Its folder name avoids the param's name, that value and the format, which the
+   error-message assertion looks for. */
+export const SITE_WITH_A_CAREER_START_DATE_GIVEN_AS_FALSE = testSite('career-started-on-a-no');
+
+/* The example site declares its author's birth date written YYYY-MM-DD, 1980-03-15 (see
+   exampleSite/hugo.toml): this site gives a table instead, { year = 1980 }, which TOML reads as a
+   table of keys and values (see tests/fixtures/born-on-a-table-of-fields/hugo.toml); its CV pages
+   are still the example site's. Its folder name avoids the param's name and the format, which the
+   error-message assertion looks for. */
+export const SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_TABLE = testSite('born-on-a-table-of-fields');
+
+/* The example site declares its author's birth date written YYYY-MM-DD, 1980-03-15 (see
+   exampleSite/hugo.toml): this site gives a time of day instead, 07:32:00, written without quotes,
+   which TOML reads as a local time, with no date (see tests/fixtures/born-at-a-time-of-day/hugo.toml);
+   its CV pages are still the example site's. Its folder name avoids the param's name and the
+   format, which the error-message assertion looks for. */
+export const SITE_WITH_A_BIRTH_DATE_GIVEN_AS_A_TIME_OF_DAY = testSite('born-at-a-time-of-day');
+
+/* This site replaces the example site's French home page with
+   tests/fixtures/years-counted-from-a-one-item-list/content/_index.md, without a hero, clients nor
+   projects, whose background declares a fictional wood turner's two key figures, the second of
+   which gives as its since a list of one year, [2009], which TOML reads as an array, rather than a
+   date; its English home page is still the example site's. Its folder name avoids the word since
+   and the format, which the error-message assertion looks for. */
+export const SITE_WITH_A_KEY_FIGURE_SINCE_A_LIST = testSite('years-counted-from-a-one-item-list');
+
+/* This site replaces the example site's French home page with
+   tests/fixtures/years-counted-from-empty-brackets-or-braces/content/_index.md, without a hero,
+   clients nor projects, whose background declares a fictional wood turner's five key figures: the
+   first with a value alone; the second and the third give as their since an empty list, [], and an
+   empty table, {}, each with a value; the fourth and the fifth give the same, an empty list and an
+   empty table, without a value. Its English home page is still the example site's. Its folder name
+   avoids the word since and the format, which the error-message assertion looks for. */
+export const SITE_WITH_KEY_FIGURES_SINCE_AN_EMPTY_LIST_OR_TABLE = testSite(
+  'years-counted-from-empty-brackets-or-braces',
+);
+
+/* The example site declares its author's birth date written YYYY-MM-DD, 1980-03-15 (see
+   exampleSite/hugo.toml): this site writes it YYYY-MM-DD too, but on a day the calendar does not
+   have, 30 February, as a text, '1980-02-30' (see tests/fixtures/born-on-a-day-that-never-was/hugo.toml):
+   TOML itself rejects an impossible date written without quotes. Its CV pages are still the
+   example site's. Its folder name avoids the param's name, that value and the format, which the
+   error-message assertion looks for. */
+export const SITE_WITH_A_BIRTH_DATE_ON_A_DAY_THAT_DOES_NOT_EXIST = testSite('born-on-a-day-that-never-was');
+
+/* This site replaces the example site's French home page with
+   tests/fixtures/years-counted-from-a-day-that-never-was/content/_index.md, without a hero, clients
+   nor projects, whose background declares a fictional wood turner's two key figures, the second of
+   which gives as its since a date written YYYY-MM-DD but on a day the calendar does not have,
+   31 February, as a text, '2009-02-31'; its English home page is still the example site's. Its
+   folder name avoids the word since, that value and the format, which the error-message assertion
+   looks for. */
+export const SITE_WITH_A_KEY_FIGURE_SINCE_A_DAY_THAT_DOES_NOT_EXIST = testSite(
+  'years-counted-from-a-day-that-never-was',
+);
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */
@@ -2004,6 +2320,7 @@ function withSiteConfiguration<T>(site: BuiltSite, build: (configuration: string
 }
 
 function fixtureContentMount(site: BuiltSite, configurationDirectory: string): string[] {
+  if (site.fixture === undefined) return [];
   const content = path.join(site.fixture, 'content');
   if (!existsSync(content)) return [];
   const file = path.join(configurationDirectory, 'content.json');
@@ -2017,8 +2334,9 @@ function fixtureContentMount(site: BuiltSite, configurationDirectory: string): s
 }
 
 function fixtureConfiguration(site: BuiltSite): string[] {
-  const file = path.join(site.fixture, 'hugo.toml');
-  return existsSync(file) ? [file] : [];
+  const fixture = site.fixture;
+  if (fixture === undefined) return [];
+  return ['hugo.toml', 'hugo.yaml'].map((name) => path.join(fixture, name)).filter((file) => existsSync(file));
 }
 
 /* The arguments of every build of the example site: production, into
@@ -2038,7 +2356,15 @@ function baseBuildArguments(destination: string): string[] {
 }
 
 function buildArguments(site: BuiltSite, configuration: string, destination: string): string[] {
-  return [...baseBuildArguments(destination), '--config', configuration, '--baseURL', `${site.origin}${site.subpath}`];
+  const clock = site.clock === undefined ? [] : ['--clock', site.clock];
+  return [
+    ...baseBuildArguments(destination),
+    '--config',
+    configuration,
+    '--baseURL',
+    `${site.origin}${site.subpath}`,
+    ...clock,
+  ];
 }
 
 function createBuildDirectory(site: BuiltSite): string {

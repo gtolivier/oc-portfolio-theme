@@ -1,0 +1,7 @@
+# Configuration added to exampleSite/hugo.toml by the tests of a site whose
+# career start date is not written YYYY-MM-DD: this file replaces the site's
+# params.careerStartDate with a fictional date written day/month/year, as a
+# text.
+[params]
+  # Fictional career start, written the French way rather than year-month-day.
+  careerStartDate = '01/09/2004'
