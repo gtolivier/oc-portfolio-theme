@@ -972,6 +972,25 @@ test('the French CV page, /fr/cv/, shows the education entries of the French hom
   await expect(main).toHaveText(inOrder(educationEntries));
 });
 
+test('the French CV page, /fr/cv/, shows a heading “Formation” right before the education entries of the French home page’s background', async ({
+  page,
+}) => {
+  /* The entries come from the front matter of exampleSite/content/_index.fr.md, [params.background]
+     block, education key, in the order declared there. */
+  const educationEntries = [
+    'CFC d’horloger rhabilleur — École d’horlogerie de Porrentruy, 2001',
+    'Brevet de restaurateur de pendules — Lycée Victor-Bérard, Morez, 2003',
+  ];
+  const educationHeading = 'Formation';
+  const response = await page.goto('/fr/cv/');
+  expect(response?.status()).toBe(200);
+  const main = page.getByRole('main');
+  /* A real heading, which shows in the CV's outline. */
+  await expect(main.getByRole('heading', { name: educationHeading, exact: true })).toBeVisible();
+  /* Right before: the heading introduces the entries, with nothing in between. */
+  await expect(main).toHaveText(new RegExp([educationHeading, ...educationEntries].map(literally).join('\\s*')));
+});
+
 test('the French CV page, /fr/cv/, shows the skill groups of the French home page’s background, in the order the home page declares them, each with its title and its items together, in order', async ({
   page,
 }) => {
