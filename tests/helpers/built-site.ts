@@ -1830,6 +1830,25 @@ export const SITE_WITH_CV_EXPERIENCES_AGAINST_THE_SECTION_ORDER = testSite('cv-e
    at /fr/cv/condensed.html and /en/cv/condensed.html. */
 export const SITE_WITH_A_CONDENSED_CV = testSite('condensed-cv');
 
+/* To tell a forfait block's stack ordered by how many of its clients use each item from one in order
+   of first appearance, this site adds three French engagements to the work section, "Carillon de
+   salon à huit timbres" (work/carillon-salon, weight 1), "Pendule de voyage à répétition"
+   (work/pendule-de-voyage, weight 2) and "Cartel en vernis Martin" (work/cartel-vernis, weight 3), and
+   replaces the French CV with the one of
+   tests/fixtures/condensed-cv-of-forfait-clients-sharing-stack-items/content, which asks for the
+   theme's `condensed` output format itself, at /fr/cv/condensed.html, cites the mission
+   'work/horloge-astronomique', then declares a forfait block, "Restaurations au forfait pour des
+   collectionneurs", whose clients are, in that order, 'work/cartel-vernis', 'work/pendule-de-voyage'
+   and 'work/carillon-salon', against the section's order. Their stacks:
+   - cartel-vernis: ['Vernis Martin', 'Laiton'];
+   - pendule-de-voyage: ['Bronze', 'Laiton', 'Verre biseauté'];
+   - carillon-salon: ['Verre biseauté', 'Laiton', 'Vernis Martin', 'Acier trempé'].
+   The French engagement 'work/restauration-pendule', which that CV does not cite, is replaced with a
+   copy that declares [params.cv] exclude = true. */
+export const SITE_WITH_A_CONDENSED_CV_OF_FORFAIT_CLIENTS_SHARING_STACK_ITEMS = testSite(
+  'condensed-cv-of-forfait-clients-sharing-stack-items',
+);
+
 /* The example site's French CV shows skill groups, from its home page's background, and soft skills,
    from its own front matter: this site replaces both pages with those of
    tests/fixtures/cv-without-skills/content, a French home page, without a hero, clients nor

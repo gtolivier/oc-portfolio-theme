@@ -29,6 +29,7 @@ import {
   SITE_WITH_A_CONDENSED_CV_OF_TWO_HIGHLIGHTS,
   SITE_WITH_A_CONDENSED_CV_OF_THREE_HIGHLIGHTS,
   SITE_WITH_A_CONDENSED_CV_OF_TEN_HIGHLIGHTS,
+  SITE_WITH_A_CONDENSED_CV_OF_FORFAIT_CLIENTS_SHARING_STACK_ITEMS,
   SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_NOT_FOUND,
   SITE_WITH_AN_ENGLISH_CV_CITING_A_MISSION_NOT_FOUND,
   SITE_WITH_A_FRENCH_CV_CITING_A_FORFAIT_CLIENT_NOT_FOUND,
@@ -2217,6 +2218,84 @@ test('the condensed CV shows within a forfait block one stack list made of its c
     }
   } finally {
     removeDirectory(siteDirectory);
+  }
+});
+
+test('the condensed CV lists a forfait block’s stack items from the most used by its clients to the least, items used by as many clients in the order they first appear, clients in the CV page’s order', async ({
+  page,
+  context,
+}) => {
+  /* Two condensed CVs, so that no fixed order fits both, and an order of first appearance fits neither:
+     - SITE_WITH_A_CONDENSED_CV: the example site's French CV, exampleSite/content/cv/_index.fr.md, whose
+       forfait block cites 'work/restauration-pendule' then 'work/regulateur-noyer', whose stacks come
+       from their pages, exampleSite/content/work/<client>.fr.md: 'Laiton', in both, comes first, then
+       the others, each used by one client, in the order they first appear.
+     - SITE_WITH_A_CONDENSED_CV_OF_FORFAIT_CLIENTS_SHARING_STACK_ITEMS: the French CV of
+       tests/fixtures/condensed-cv-of-forfait-clients-sharing-stack-items/content, whose forfait block
+       cites three of that fixture's engagements, against the work section's order: 'Laiton', used by
+       all three, then 'Vernis Martin' and 'Verre biseauté', by two, in the order they first appear,
+       then 'Bronze' and 'Acier trempé', by one. */
+  const cases = [
+    {
+      site: SITE_WITH_A_CONDENSED_CV,
+      forfait: {
+        title: 'Restaurations au forfait pour des particuliers',
+        years: '2019 – 2025',
+        intro:
+          'Pendules de cheminée, régulateurs et montres de poche de famille, restaurés pour leurs propriétaires à un prix fixé d’avance, du démontage complet au réglage final.',
+      },
+      clients: [
+        { title: 'Restauration d’une pendule de cheminée', stack: ['Bronze doré', 'Laiton', 'Soie'] },
+        { title: 'Régulateur de parquet en noyer', stack: ['Noyer', 'Invar', 'Laiton'] },
+      ],
+      mergedStack: ['Laiton', 'Bronze doré', 'Soie', 'Noyer', 'Invar'],
+    },
+    {
+      site: SITE_WITH_A_CONDENSED_CV_OF_FORFAIT_CLIENTS_SHARING_STACK_ITEMS,
+      forfait: {
+        title: 'Restaurations au forfait pour des collectionneurs',
+        years: '2021 – 2025',
+        intro:
+          'Cartels, pendules de voyage et carillons de collection, restaurés pour leurs propriétaires à un prix fixé d’avance.',
+      },
+      clients: [
+        { title: 'Cartel en vernis Martin', stack: ['Vernis Martin', 'Laiton'] },
+        { title: 'Pendule de voyage à répétition', stack: ['Bronze', 'Laiton', 'Verre biseauté'] },
+        {
+          title: 'Carillon de salon à huit timbres',
+          stack: ['Verre biseauté', 'Laiton', 'Vernis Martin', 'Acier trempé'],
+        },
+      ],
+      mergedStack: ['Laiton', 'Vernis Martin', 'Verre biseauté', 'Bronze', 'Acier trempé'],
+    },
+  ];
+  const citedMissionTitle = 'Horloge astronomique de l’atelier';
+  for (const { site, forfait, clients, mergedStack } of cases) {
+    const siteDirectory = buildSite(site);
+    try {
+      await serveSite(context, site, siteDirectory);
+      const response = await page.goto(`${site.origin}/fr/cv/condensed.html`);
+      expect(response?.status()).toBe(200);
+      const body = page.locator('body');
+      /* The forfait block: one part holds its title, years, intro and its clients' titles, apart from
+         the cited mission, the name and the profile. */
+      const forfaitPart = partsHolding(
+        body,
+        [forfait.title, forfait.years, forfait.intro, ...clients.map((client) => client.title)],
+        [citedMissionTitle, FRENCH_PROFILE, 'Jean Exemple'],
+      ).first();
+      await expect(forfaitPart, forfait.title).toBeVisible();
+      /* Its stack list: within the block, the list apart from the list of its clients. */
+      let stackList = forfaitPart.getByRole('list');
+      for (const client of clients) {
+        stackList = stackList.filter({ hasNotText: client.title });
+      }
+      await expect(stackList, forfait.title).toHaveCount(1);
+      /* Its items, from the most used by the clients to the least. */
+      await expect(stackList.getByRole('listitem'), forfait.title).toHaveText(mergedStack);
+    } finally {
+      removeDirectory(siteDirectory);
+    }
   }
 });
 
