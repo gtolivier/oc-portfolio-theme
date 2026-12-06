@@ -52,6 +52,15 @@ async function makeCvs(): Promise<void> {
     mkdirSync(outputDirectory, { recursive: true });
     // The PDFs of an earlier run that this one does not print no longer reflect the site.
     for (const { file } of cvs) rmSync(path.join(outputDirectory, file), { force: true });
+    // A site that builds no CV page at all has nothing to print: say which pages were looked for.
+    const completeCvs = cvs.filter(({ maxPages }) => maxPages === MAX_COMPLETE_CV_PAGES);
+    if (!completeCvs.some(({ page }) => builtFileAt(page))) {
+      for (const { page, file } of completeCvs) {
+        console.error(`${file} cannot be printed: the page ${page} is not built`);
+      }
+      process.exitCode = 1;
+      return;
+    }
     for (const { page, file, maxPages } of cvs) {
       if (!builtFileAt(page)) {
         // A language the site builds has its condensed CV too: its absence is an error.
