@@ -19,8 +19,12 @@ import {
 
 /* The CV printed the way its PDFs are made: by Chromium, through page.pdf, with preferCSSPageSize,
    so that the size the page asks for (CSS @page size) wins over Playwright's default paper format,
-   Letter. Playwright's margins are left at their default. */
+   Letter. Playwright's margins are left at their default. Like the command, it waits for the web
+   fonts first: page.pdf does not, and a font still loading would print in a fallback face. */
 async function printAsTheCvPdfs(page: Page): Promise<PrintedPage[]> {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
   return readPrintedPdf(await page.pdf({ preferCSSPageSize: true }));
 }
 

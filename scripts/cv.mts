@@ -121,6 +121,11 @@ async function printCv(browser: Browser, cvPage: string): Promise<Buffer> {
   if (response?.status() !== 200) {
     throw new CvCommandFailure(`The CV page ${cvPage} answered ${response?.status()}`);
   }
+  // page.pdf does not wait for the web fonts: one still loading would print in a fallback face,
+  // with other line breaks and page count.
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
   const pdf = await page.pdf({ preferCSSPageSize: true });
   await context.close();
   return pdf;
