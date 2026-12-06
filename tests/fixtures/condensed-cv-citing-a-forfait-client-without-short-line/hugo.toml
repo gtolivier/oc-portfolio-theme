@@ -1,7 +1,0 @@
-# Configuration added to exampleSite/hugo.toml, as in
-# tests/fixtures/condensed-cv/hugo.toml: the CV section, in every language,
-# asks for the theme's `condensed` output format next to its usual HTML page.
-[[cascade]]
-  outputs = ['html', 'condensed']
-  [cascade.target]
-    path = '{/cv,/cv/**}'
