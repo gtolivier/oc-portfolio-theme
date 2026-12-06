@@ -294,9 +294,11 @@ h1 {
   font-size: 0.85em;
 }
 
-/* Read by assistive technologies, not shown. */
+/* Read by assistive technologies, not shown. It stays in the flow, a clipped
+   1px box whose negative margins take back its room: taken out of it, a grid
+   child would sit at the start of the grid, and a screen reader that scrolls to
+   it would jump to the top of the CV. */
 .visually-hidden {
-  position: absolute;
   width: 1px;
   height: 1px;
   margin: -1px;
