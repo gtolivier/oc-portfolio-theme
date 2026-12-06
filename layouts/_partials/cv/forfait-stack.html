@@ -1,6 +1,15 @@
-{{- /* The stack of a forfait block, the experience entry the CV page declares for it given as context: the stack items of its clients' pages, in order, each once. The condensed CV shows it in the block's heading. */}}
-{{- $stack := slice }}
+{{- /* The stack of a forfait block, the experience entry the CV page declares for it given as context: the stack items of its clients' pages, each once, from the most used by the clients to the least; items used by as many clients keep the order they first appear in, the clients being in the CV page's order. The condensed CV shows it in the block's heading. */}}
+{{- $all := slice }}
 {{- range .clients }}
-  {{- with partial "cv/client.html" . }}{{ with .Params.stack }}{{ $stack = $stack | append . }}{{ end }}{{ end }}
+  {{- with partial "cv/client.html" . }}{{ with .Params.stack }}{{ $all = $all | append (uniq .) }}{{ end }}{{ end }}
 {{- end }}
-{{- return uniq $stack }}
+{{- $counted := slice }}
+{{- range uniq $all }}
+  {{- $item := . }}
+  {{- $count := 0 }}
+  {{- range $all }}{{ if eq . $item }}{{ $count = add $count 1 }}{{ end }}{{ end }}
+  {{- $counted = $counted | append (dict "item" $item "count" $count) }}
+{{- end }}
+{{- $stack := slice }}
+{{- range sort $counted "count" "desc" }}{{ $stack = $stack | append .item }}{{ end }}
+{{- return $stack }}
