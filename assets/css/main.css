@@ -1124,7 +1124,7 @@ main {
     /* Rows ready for the left column's parts: the paragraphs have no set number. */
     --background-left-rows: 30;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
     grid-template-rows: repeat(var(--background-left-rows), auto) 1fr;
     column-gap: 48px;
     align-items: start;
