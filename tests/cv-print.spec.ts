@@ -251,47 +251,6 @@ test.describe('printed CV', () => {
     }
   });
 
-  test('printed, the condensed CV shows each skill group, soft skills included, on one line, its items side by side to the right of its title, while the complete CV keeps them under the title, one per line', async ({
-    page,
-    context,
-  }) => {
-    /* tests/fixtures/condensed-cv (see SITE_WITH_A_CONDENSED_CV) gives the example site's CV pages,
-       exampleSite/content/cv/_index.{fr,en}.md, their condensed version too. Each CV shows the two
-       skill groups of its home page, exampleSite/content/_index.{fr,en}.md, then its soft skills:
-       short items, which fit side by side on a printed line. */
-    const versions = [
-      { address: '/fr/cv/', condensed: false },
-      { address: '/en/cv/', condensed: false },
-      { address: '/fr/cv/condensed.html', condensed: true },
-      { address: '/en/cv/condensed.html', condensed: true },
-    ];
-    /* Printed as on paper: the print styles, on a page as wide as the text of the printed A4 page
-       (210 mm, less the 17 mm margins on each side that cv.css asks for, at 96 px per inch). */
-    await page.setViewportSize({ width: Math.floor(((210 - 2 * 17) / 25.4) * 96), height: 1000 });
-    await page.emulateMedia({ media: 'print' });
-    const site = SITE_WITH_A_CONDENSED_CV;
-    const siteDirectory = buildSite(site);
-    try {
-      await serveSite(context, site, siteDirectory);
-      const misplaced: string[] = [];
-      for (const { address, condensed } of versions) {
-        const response = await page.goto(`${site.origin}${address}`);
-        expect(response?.status(), address).toBe(200);
-        const groups = await skillGroupsWithTheirItems(page.getByRole('main'));
-        /* Two skill groups and the soft skills. */
-        expect(groups.length, `${address}: skill groups`).toBe(3);
-        const misplacedItems = condensed ? itemsOffTheirTitlesLine : itemsNotUnderOneAnother;
-        for (const { title, items } of groups) {
-          expect(items.length, `${address}, "${title.text}": items`).toBeGreaterThan(1);
-          misplaced.push(...misplacedItems(address, { title, items }));
-        }
-      }
-      expect(misplaced).toEqual([]);
-    } finally {
-      removeDirectory(siteDirectory);
-    }
-  });
-
   test('the printed CV starts an experience longer than the room left on its first page on that page', async ({
     page,
     context,
@@ -362,6 +321,49 @@ test.describe('printed CV', () => {
       removeDirectory(siteDirectory);
     }
   });
+});
+
+/* Outside 'printed CV': it emulates print media and measures the layout in the browser, without
+   page.pdf, so like any layout test it runs in every project. */
+test('printed, the condensed CV shows each skill group, soft skills included, on one line, its items side by side to the right of its title, while the complete CV keeps them under the title, one per line', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/condensed-cv (see SITE_WITH_A_CONDENSED_CV) gives the example site's CV pages,
+     exampleSite/content/cv/_index.{fr,en}.md, their condensed version too. Each CV shows the two
+     skill groups of its home page, exampleSite/content/_index.{fr,en}.md, then its soft skills:
+     short items, which fit side by side on a printed line. */
+  const versions = [
+    { address: '/fr/cv/', condensed: false },
+    { address: '/en/cv/', condensed: false },
+    { address: '/fr/cv/condensed.html', condensed: true },
+    { address: '/en/cv/condensed.html', condensed: true },
+  ];
+  /* Printed as on paper: the print styles, on a page as wide as the text of the printed A4 page
+     (210 mm, less the 17 mm margins on each side that cv.css asks for, at 96 px per inch). */
+  await page.setViewportSize({ width: Math.floor(((210 - 2 * 17) / 25.4) * 96), height: 1000 });
+  await page.emulateMedia({ media: 'print' });
+  const site = SITE_WITH_A_CONDENSED_CV;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const misplaced: string[] = [];
+    for (const { address, condensed } of versions) {
+      const response = await page.goto(`${site.origin}${address}`);
+      expect(response?.status(), address).toBe(200);
+      const groups = await skillGroupsWithTheirItems(page.getByRole('main'));
+      /* Two skill groups and the soft skills. */
+      expect(groups.length, `${address}: skill groups`).toBe(3);
+      const misplacedItems = condensed ? itemsOffTheirTitlesLine : itemsNotUnderOneAnother;
+      for (const { title, items } of groups) {
+        expect(items.length, `${address}, "${title.text}": items`).toBeGreaterThan(1);
+        misplaced.push(...misplacedItems(address, { title, items }));
+      }
+    }
+    expect(misplaced).toEqual([]);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
 });
 
 /* Each experience of the CV (an article) as the text of its heading (level 2) and the text of its
