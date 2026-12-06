@@ -1452,6 +1452,39 @@ test.describe('home page of another site, with a background of skill groups only
       `left edge of the skill groups (${groupsLeft} px) against the left edge of the section heading (${heading.left} px)`,
     ).toBeLessThanOrEqual(1);
   });
+
+  test('on a wide window, the section "Parcours" of a home page whose background declares only skill groups lays them out two per row across its full width: the second group shares the first one’s top, sits to its right and starts past the middle of the section', async ({
+    page,
+    context,
+  }) => {
+    await serveSite(context, SITE_WITH_A_SKILLS_ONLY_BACKGROUND, siteDirectory);
+    await page.setViewportSize(WIDE_WINDOW);
+    await page.goto(`${SITE_WITH_A_SKILLS_ONLY_BACKGROUND.origin}/fr/`);
+    await page.evaluate(() => document.fonts.ready);
+    const section = backgroundSection(page);
+    await expect(section).toBeVisible();
+    const sectionBox = await unionBox(section);
+    const middle = (sectionBox.left + sectionBox.right) / 2;
+    const [first, second] = [
+      await skillGroupBox(section, SKILLS_ONLY_GROUPS[0].title, SKILLS_ONLY_GROUPS[0].items[0]),
+      await skillGroupBox(section, SKILLS_ONLY_GROUPS[1].title, SKILLS_ONLY_GROUPS[1].items[0]),
+    ];
+    expect
+      .soft(
+        Math.abs(second.top - first.top),
+        `top of the second skill group (${second.top} px) against the top of the first one (${first.top} px)`,
+      )
+      .toBeLessThanOrEqual(1);
+    expect
+      .soft(
+        second.left,
+        `left edge of the second skill group against the right edge of the first one (${first.right} px)`,
+      )
+      .toBeGreaterThanOrEqual(first.right - 1);
+    expect
+      .soft(second.left, `left edge of the second skill group against the middle of the section (${middle} px)`)
+      .toBeGreaterThanOrEqual(middle);
+  });
 });
 
 /* The paragraphs tests/fixtures/background-paragraphs/content/_index.md declares for its
