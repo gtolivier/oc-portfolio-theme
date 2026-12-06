@@ -186,6 +186,40 @@ test.describe('cv command', { lock: 'exampleSite/cv' }, () => {
     }
   });
 
+  test('npm run cv removes the CV PDFs an earlier run left that it does not print this time', async () => {
+    /* The command runs twice. */
+    test.setTimeout(2 * MAX_COMMAND_DURATION_IN_MS + 30_000);
+    const englishPdfs = ['cv-en.pdf', 'cv-en-condensed.pdf'];
+    removeDirectory(exampleSiteCvDirectory);
+    try {
+      /* An earlier run, on the example site built in both languages, writes the English PDFs. */
+      const earlierRun = runCvCommand(['exampleSite', '--config', CONFIGURATION_WITH_A_CONDENSED_CV]);
+      expect(earlierRun.error, 'the earlier run runs').toBeUndefined();
+      expect(earlierRun.status, `the earlier run's exit code; standard error:\n${earlierRun.stderr}`).toBe(0);
+      for (const file of englishPdfs) {
+        expect(existsSync(writtenPdf(file)), `exampleSite/cv/${file} exists after the earlier run`).toBe(true);
+      }
+      /* Then the site is built in French only (tests/fixtures/single-language, see
+         SITE_WITH_A_SINGLE_LANGUAGE): the command prints no English CV, and the English PDFs of the
+         earlier run no longer reflect the site. */
+      const result = runCvCommand([
+        'exampleSite',
+        '--config',
+        `${CONFIGURATION_WITH_A_CONDENSED_CV},../tests/fixtures/single-language/hugo.toml`,
+      ]);
+      expect(result.error, 'the command runs').toBeUndefined();
+      expect(result.status, `exit code; standard error:\n${result.stderr}`).toBe(0);
+      for (const file of ['cv-fr.pdf', 'cv-fr-condensed.pdf']) {
+        expect(existsSync(writtenPdf(file)), `exampleSite/cv/${file} exists`).toBe(true);
+      }
+      for (const file of englishPdfs) {
+        expect(existsSync(writtenPdf(file)), `exampleSite/cv/${file}, left by the earlier run, exists`).toBe(false);
+      }
+    } finally {
+      removeDirectory(exampleSiteCvDirectory);
+    }
+  });
+
   test('npm run cv fails, naming the file and its page count, when a complete CV exceeds two pages', async () => {
     test.setTimeout(TEST_TIMEOUT_IN_MS);
     removeDirectory(exampleSiteCvDirectory);
