@@ -116,7 +116,7 @@
   {{- $background := .Params.background | default dict }}
   {{- $hasBackground := false }}
   {{- if reflect.IsMap $background }}
-  {{- range slice "stats" "intro" "paragraphs" "education" "skills" }}
+  {{- range slice "stats" "intro" "paragraphs" "skills" }}
   {{- if or (index $background .) (partial "is-blank-param.html" (dict "params" $background "key" .)) }}{{ $hasBackground = true }}{{ end }}
   {{- end }}
   {{- end }}
