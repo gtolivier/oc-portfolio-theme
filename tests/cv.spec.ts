@@ -1721,7 +1721,7 @@ test('the condensed CV shows as many first highlights of the mission as its CV p
   }
 });
 
-test('the condensed CV shows a forfait block with its title, years and intro, then only its clients’ titles, in the order the CV page declares them, without their CV lines or stacks', async ({
+test('the condensed CV shows a forfait block with its title, years and intro, then each of its clients as an item of a list, with its title and its CV short line, in the order the CV page declares them, without their CV lines or stacks', async ({
   page,
   context,
 }) => {
@@ -1731,7 +1731,12 @@ test('the condensed CV shows a forfait block with its title, years and intro, th
      'work/horloge-astronomique', a forfait block whose title, years and intro are written in the CV page
      itself and whose clients are 'work/restauration-pendule' and 'work/regulateur-noyer'; each client's
      title, params.cv.line and params.stack come from its page, exampleSite/content/work/<client>.fr.md,
-     and the complete CV shows them all. */
+     and the complete CV shows them all. Each client's short line is the params.cv.short key of that
+     same page, a one-line summary written next to params.cv.line:
+     - exampleSite/content/work/restauration-pendule.fr.md:
+         short = 'Pendule Empire en bronze doré remise en marche.'
+     - exampleSite/content/work/regulateur-noyer.fr.md:
+         short = 'Caisse de régulateur en noyer sculptée, balancier réglé.' */
   const forfait = {
     title: 'Restaurations au forfait pour des particuliers',
     years: '2019 – 2025',
@@ -1741,11 +1746,13 @@ test('the condensed CV shows a forfait block with its title, years and intro, th
   const clients = [
     {
       title: 'Restauration d’une pendule de cheminée',
+      short: 'Pendule Empire en bronze doré remise en marche.',
       line: 'Remis en marche une pendule Empire en bronze doré, de la sonnerie à la suspension du balancier.',
       stack: ['Bronze doré', 'Laiton', 'Soie'],
     },
     {
       title: 'Régulateur de parquet en noyer',
+      short: 'Caisse de régulateur en noyer sculptée, balancier réglé.',
       line: 'Sculpté une caisse de régulateur en noyer massif et réglé son balancier compensé pour une famille.',
       stack: ['Noyer', 'Invar', 'Laiton'],
     },
@@ -1769,13 +1776,19 @@ test('the condensed CV shows a forfait block with its title, years and intro, th
     for (const [what, text] of Object.entries(forfait)) {
       await expect(forfaitPart.first().getByText(text, { exact: true }), what).toBeVisible();
     }
-    for (const client of clients) {
-      await expect(forfaitPart.first().getByText(client.title, { exact: true }), client.title).toBeVisible();
-    }
     /* The intro, then the clients in the CV page's order. */
     await expect(forfaitPart.first()).toHaveText(inOrder([forfait.intro, ...clients.map((client) => client.title)]));
-    /* Their titles only: none of their CV lines anywhere, visible or not, and none of their stacks'
-       items within the forfait block. */
+    /* One list item per client, in the CV page's order, each holding that client's title and short
+       line. */
+    const clientItems = forfaitPart.first().getByRole('listitem');
+    await expect(clientItems).toHaveText(clients.map((client) => new RegExp(literally(client.title))));
+    for (const [index, client] of clients.entries()) {
+      const item = clientItems.nth(index);
+      await expect(item.getByText(client.title, { exact: true }), client.title).toBeVisible();
+      await expect(item.getByText(client.short, { exact: true }), client.short).toBeVisible();
+    }
+    /* Their titles and short lines only: none of their CV lines anywhere, visible or not, and none of
+       their stacks' items within the forfait block. */
     for (const client of clients) {
       await expect(body.getByText(client.line), client.line).toHaveCount(0);
       for (const item of client.stack) {
