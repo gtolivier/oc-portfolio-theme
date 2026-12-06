@@ -260,6 +260,12 @@ h1 {
   break-inside: avoid;
 }
 
+/* A page break never leaves an experience's heading block alone at the bottom
+   of a page: it stays with the first highlight or client entry. */
+.experience > :not(.highlights, .client) {
+  break-after: avoid;
+}
+
 /* From 600 px, an experience's years sit on the right of its title. */
 @media (min-width: 600px) {
   .experience {
