@@ -1815,6 +1815,20 @@ export const SITE_WITH_CV_EXPERIENCES_AGAINST_THE_SECTION_ORDER = testSite('cv-e
    at /fr/cv/condensed.html and /en/cv/condensed.html. */
 export const SITE_WITH_A_CONDENSED_CV = testSite('condensed-cv');
 
+/* The example site's CV fits on one printed page: this site gives the French CV several, to print
+   the edges where one page ends and the next begins. It replaces the French CV with the one of
+   tests/fixtures/long-cv/content, longer in every part: a longer profile, two contact
+   lines, seven soft skills, six missions of six to eight highlights each — five of them engagements
+   the fixture adds to the work section, 'work/automate-musee', 'work/carillon-cathedrale',
+   'work/horloges-gare', 'work/pendules-hotel-de-ville' and 'work/atelier-ecole', the sixth the
+   example site's 'work/horloge-astronomique' — and a forfait block of four clients, the example
+   site's 'work/restauration-pendule' and 'work/regulateur-noyer' and the fixture's
+   'work/cartel-vernis' and 'work/pendule-voyage'. It also replaces the French home page, whose
+   education and skill groups the CV shows, with one of four degrees and five skill groups. The CV
+   asks for the condensed version too, at /fr/cv/condensed.html, with two highlights per mission. The
+   English pages are the example site's. */
+export const SITE_WITH_A_LONG_CV = testSite('long-cv');
+
 /* The example site's CV pages declare no [params.condensed]: this site replaces the French CV with the
    one of tests/fixtures/condensed-cv-with-two-highlights/content, which asks for the theme's
    `condensed` output format itself (outputs = ['html', 'condensed']), so that it also gets a condensed

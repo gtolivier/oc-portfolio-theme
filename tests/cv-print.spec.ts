@@ -1,12 +1,13 @@
 import { test, expect } from '@playwright/test';
 import {
   SITE_WITH_A_CONDENSED_CV,
+  SITE_WITH_A_LONG_CV,
   buildSite,
   removeDirectory,
   runBuildTestsInOneProjectOnly,
   serveSite,
 } from './helpers/built-site';
-import { A4_PORTRAIT, readPrintedPdf } from './helpers/printed-pdf';
+import { A4_PORTRAIT, readPrintedPdf, type PrintedTextPiece } from './helpers/printed-pdf';
 
 /* The CV printed the way its PDFs are made: by Chromium, through page.pdf, with preferCSSPageSize,
    so that the size the page asks for (CSS @page size) wins over Playwright's default paper format,
@@ -39,6 +40,49 @@ test.describe('printed CV', () => {
           expect(height, `${address}, page ${index + 1}: height in points`).toBeCloseTo(A4_PORTRAIT.height, 0);
         });
       }
+    } finally {
+      removeDirectory(siteDirectory);
+    }
+  });
+
+  test('the printed CV keeps its text about 1 cm away from every edge of every page, where one page ends and the next begins too', async ({
+    page,
+    context,
+  }) => {
+    /* About 1 cm, in PostScript points: a coarse floor, not the design's margin. Playwright's own
+       margins are zero, so the margin must come from the CV's styles. */
+    const minimumMargin = 28;
+    /* tests/fixtures/long-cv (see SITE_WITH_A_LONG_CV) gives the French CV several printed pages. */
+    const site = SITE_WITH_A_LONG_CV;
+    const siteDirectory = buildSite(site);
+    try {
+      await serveSite(context, site, siteDirectory);
+      const response = await page.goto(`${site.origin}/fr/cv/`);
+      expect(response?.status()).toBe(200);
+      const printedPages = await readPrintedPdf(await page.pdf({ preferCSSPageSize: true }));
+      expect(printedPages.length, 'printed pages').toBeGreaterThan(1);
+      /* For each page and each edge, the piece of text closest to it, when closer than the floor. */
+      const textTooCloseToAnEdge: string[] = [];
+      printedPages.forEach(({ width, height, pieces }, index) => {
+        expect(pieces.length, `page ${index + 1}: pieces of text`).toBeGreaterThan(0);
+        const edges = {
+          left: (piece: PrintedTextPiece) => piece.left,
+          top: (piece: PrintedTextPiece) => piece.top,
+          right: (piece: PrintedTextPiece) => width - piece.right,
+          bottom: (piece: PrintedTextPiece) => height - piece.bottom,
+        };
+        for (const [edge, distanceTo] of Object.entries(edges)) {
+          const closest = pieces.reduce((nearest, piece) =>
+            distanceTo(piece) < distanceTo(nearest) ? piece : nearest,
+          );
+          if (distanceTo(closest) < minimumMargin) {
+            textTooCloseToAnEdge.push(
+              `page ${index + 1}, ${edge} edge: "${closest.text}" at ${distanceTo(closest).toFixed(1)} pt`,
+            );
+          }
+        }
+      });
+      expect(textTooCloseToAnEdge).toEqual([]);
     } finally {
       removeDirectory(siteDirectory);
     }
