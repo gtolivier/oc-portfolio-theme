@@ -255,9 +255,11 @@ h1 {
   font-size: 0.9em;
 }
 
-/* A page break never splits a client entry, a highlight or a skill. */
+/* A page break never splits a client entry, a highlight, an education entry or
+   a skill. */
 .client,
 .highlights > li,
+.education > li,
 .skills li {
   break-inside: avoid;
 }
