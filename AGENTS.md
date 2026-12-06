@@ -63,7 +63,8 @@ The roadmap (one conversation per feature) lives in the private repository
   dependencies sets `IBM_TELEMETRY_DISABLED: 'true'`, as
   `.github/workflows/playwright.yml` does.
 - `npm run cv -- <site> [hugo options]`: makes the CV's PDFs. It builds
-  the Hugo site at `<site>` in Hugo's development environment, passing it
+  the Hugo site at `<site>` — a path from the theme's root, where npm runs
+  the script — in Hugo's development environment, passing it
   the Hugo options that follow (`--config`, `--configDir`…, which Hugo
   reads from the site's folder), and prints its CV pages with Playwright's
   Chromium, served without a local port, into the site's `cv/` folder:
