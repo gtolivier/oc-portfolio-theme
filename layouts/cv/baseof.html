@@ -30,7 +30,7 @@
     {{ partial "cv/report-left-out-engagement.html" . }}
     {{ block "experiences" . }}{{ end }}
     {{ with site.Home.Params.background }}
-    {{ with partial "background-education.html" . }}<ul class="education">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
+    {{ with partial "background-education.html" . }}<h2>{{ i18n "education" }}</h2><ul class="education">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
     {{ range partial "background-skills.html" . }}
     <div class="skills">
       <h3>{{ .title }}</h3>
