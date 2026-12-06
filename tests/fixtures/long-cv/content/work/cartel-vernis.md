@@ -12,5 +12,6 @@ description = 'Cartel d’applique Louis XV au décor de vernis Martin, dont le 
   stack = ['Vernis Martin', 'Bronze doré', 'Laiton']
 
 [params.cv]
+  short = 'Cartel Louis XV en vernis Martin restauré, mouvement et caisse.'
   line = 'Restauré un cartel d’applique Louis XV, de son mouvement à sonnerie au vernis de sa caisse, avec une laqueuse de l’atelier voisin.'
 +++

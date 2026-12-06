@@ -323,6 +323,49 @@ test.describe('printed CV', () => {
   });
 });
 
+/* Outside 'printed CV': it emulates print media and measures the layout in the browser, without
+   page.pdf, so like any layout test it runs in every project. */
+test('printed, the condensed CV shows each skill group, soft skills included, on one line, its items side by side to the right of its title, while the complete CV keeps them under the title, one per line', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/condensed-cv (see SITE_WITH_A_CONDENSED_CV) gives the example site's CV pages,
+     exampleSite/content/cv/_index.{fr,en}.md, their condensed version too. Each CV shows the two
+     skill groups of its home page, exampleSite/content/_index.{fr,en}.md, then its soft skills:
+     short items, which fit side by side on a printed line. */
+  const versions = [
+    { address: '/fr/cv/', condensed: false },
+    { address: '/en/cv/', condensed: false },
+    { address: '/fr/cv/condensed.html', condensed: true },
+    { address: '/en/cv/condensed.html', condensed: true },
+  ];
+  /* Printed as on paper: the print styles, on a page as wide as the text of the printed A4 page
+     (210 mm, less the 17 mm margins on each side that cv.css asks for, at 96 px per inch). */
+  await page.setViewportSize({ width: Math.floor(((210 - 2 * 17) / 25.4) * 96), height: 1000 });
+  await page.emulateMedia({ media: 'print' });
+  const site = SITE_WITH_A_CONDENSED_CV;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const misplaced: string[] = [];
+    for (const { address, condensed } of versions) {
+      const response = await page.goto(`${site.origin}${address}`);
+      expect(response?.status(), address).toBe(200);
+      const groups = await skillGroupsWithTheirItems(page.getByRole('main'));
+      /* Two skill groups and the soft skills. */
+      expect(groups.length, `${address}: skill groups`).toBe(3);
+      const misplacedItems = condensed ? itemsOffTheirTitlesLine : itemsNotUnderOneAnother;
+      for (const { title, items } of groups) {
+        expect(items.length, `${address}, "${title.text}": items`).toBeGreaterThan(1);
+        misplaced.push(...misplacedItems(address, { title, items }));
+      }
+    }
+    expect(misplaced).toEqual([]);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
 /* Each experience of the CV (an article) as the text of its heading (level 2) and the text of its
    last block: its last client entry, for a forfait block (an article with client headings, level 3),
    from the client's heading to its stack; its last highlight, for a mission, the last item of its
@@ -355,6 +398,70 @@ async function skillGroupsWithTheirFirstSkill(main: Locator): Promise<{ title: s
     });
   }
   return groups;
+}
+
+/* A text the page shows, with the box it takes, in CSS pixels from the page's top left corner. */
+interface ShownBox {
+  text: string;
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+async function shownBox(element: Locator): Promise<ShownBox> {
+  const box = await element.boundingBox();
+  expect(box, `the box of "${await element.textContent()}"`).not.toBeNull();
+  const { x, y, width, height } = box!;
+  return { text: shownText(await element.textContent()), left: x, top: y, right: x + width, bottom: y + height };
+}
+
+/* A skill group as its title and its items, in order, each with its box. */
+interface SkillGroupBoxes {
+  title: ShownBox;
+  items: ShownBox[];
+}
+
+/* Each skill group of the CV, soft skills included, as its title (a level 3 heading outside the
+   experiences, whose client headings are level 3 too) and its items, in order, each with its box. */
+async function skillGroupsWithTheirItems(main: Locator): Promise<SkillGroupBoxes[]> {
+  const groups: SkillGroupBoxes[] = [];
+  for (const heading of await main.getByRole('heading', { level: 3 }).all()) {
+    if ((await heading.locator('xpath=ancestor::article').count()) > 0) continue;
+    const items: ShownBox[] = [];
+    for (const item of await heading.locator('xpath=..').getByRole('listitem').all()) {
+      items.push(await shownBox(item));
+    }
+    groups.push({ title: await shownBox(heading), items });
+  }
+  return groups;
+}
+
+/* What is wrong with the place of each item of the group, at the given address, if the items must
+   stand on the title's line: the item's middle within the title's height, and to the right of the
+   title or of the item before it. */
+function itemsOffTheirTitlesLine(address: string, { title, items }: SkillGroupBoxes): string[] {
+  const misplaced: string[] = [];
+  items.forEach((item, index) => {
+    const previous = index === 0 ? title : items[index - 1];
+    const where = `${address}, "${title.text}": "${item.text}"`;
+    const middle = (item.top + item.bottom) / 2;
+    if (middle < title.top || middle > title.bottom) misplaced.push(`${where} is off the title's line`);
+    if (item.left < previous.right - 1) misplaced.push(`${where} is not to the right of "${previous.text}"`);
+  });
+  return misplaced;
+}
+
+/* What is wrong with the place of each item of the group, at the given address, if the items must
+   stand under the title, one per line: each under the title, or under the item before it. */
+function itemsNotUnderOneAnother(address: string, { title, items }: SkillGroupBoxes): string[] {
+  const misplaced: string[] = [];
+  items.forEach((item, index) => {
+    const previous = index === 0 ? title : items[index - 1];
+    const where = `${address}, "${title.text}": "${item.text}"`;
+    if (item.top < previous.bottom - 1) misplaced.push(`${where} is not under "${previous.text}"`);
+  });
+  return misplaced;
 }
 
 /* Each experience of the CV (an article) as the text of its heading (level 2) and the text of the

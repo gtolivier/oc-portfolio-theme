@@ -12,5 +12,6 @@ description = 'Pendule d’officier à sonnerie au passage et répétition à la
   stack = ['Laiton', 'Verre biseauté', 'Cuir']
 
 [params.cv]
+  short = 'Pendule d’officier à répétition remise en état, avec son étui.'
   line = 'Remis en état une pendule d’officier à répétition, de son échappement à plateau à l’étui de cuir qui la protège en voyage.'
 +++

@@ -231,9 +231,82 @@ h1 {
   margin-top: 0.2em;
 }
 
+/* On the condensed CV, a forfait block's clients are a list of one line each,
+   marked ">" as the highlights are: the client's title, then its short line,
+   after a decorative dash. */
+.clients {
+  margin-top: 0.6em;
+  padding: 0;
+  list-style: none;
+}
+
+.clients > .client {
+  position: relative;
+  margin-top: 0.3em;
+  padding-left: 1.3em;
+  border-left: 0;
+}
+
+.clients > .client::before {
+  content: '>' / '';
+  position: absolute;
+  left: 0;
+  font-family: var(--font-mono);
+  color: var(--color-accent);
+}
+
+.clients > .client > * {
+  display: inline;
+}
+
+.clients > .client > h3::after {
+  content: '\a0— ' / '';
+  font-family: var(--font-sans);
+  font-weight: 400;
+}
+
+.clients > .client > p {
+  color: var(--cv-text-muted);
+}
+
+/* The education heading opens a part, as an experience does, titled as a
+   skill group is; the entries follow it closely. */
+.education-heading {
+  margin-top: var(--cv-part-gap);
+  padding-top: var(--cv-part-gap);
+  border-top: var(--cv-rule);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  break-after: avoid;
+}
+
+.education-heading + .education {
+  margin-top: 0.5em;
+  padding-top: 0;
+  border-top: 0;
+}
+
 .education {
   font-family: var(--font-mono);
   font-size: 0.85em;
+}
+
+/* Read by assistive technologies, not shown. It stays in the flow, a clipped
+   1px box whose negative margins take back its room: taken out of it, a grid
+   child would sit at the start of the grid, and a screen reader that scrolls to
+   it would jump to the top of the CV. */
+.visually-hidden {
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 .skills {
@@ -272,7 +345,7 @@ h1 {
 
 /* A page break never leaves an experience's heading block alone at the bottom
    of a page: it stays with the first highlight or client entry. */
-.experience > :not(.highlights, .client) {
+.experience > :not(.highlights, .client, .clients) {
   break-after: avoid;
 }
 
@@ -305,6 +378,51 @@ h1 {
   main {
     padding: 0;
     font-size: 10.5pt;
+  }
+
+  /* The condensed CV shows each skill group on one line: its title in a
+     column of its own, then its items side by side, a decorative dot after
+     each but the last, so that a line wrapped never starts with a dot,
+     instead of the ">" marker. */
+  .condensed .skills {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: baseline;
+    column-gap: 0.8em;
+    margin-top: 0.45em;
+  }
+
+  /* The first group (after the hidden skills heading) keeps the part gap
+     after an experience, and a smaller one after the education entries. */
+  .condensed .visually-hidden + .skills {
+    margin-top: var(--cv-part-gap);
+  }
+
+  .condensed .education + .visually-hidden + .skills {
+    margin-top: 1em;
+  }
+
+  .condensed .skills > h3 {
+    flex: 0 0 13em;
+    margin: 0;
+  }
+
+  .condensed .skills > ul {
+    flex-direction: row;
+    flex-wrap: wrap;
+    column-gap: 0.4em;
+  }
+
+  .condensed .skills li {
+    gap: 0.4em;
+  }
+
+  .condensed .skills li::before {
+    content: none;
+  }
+
+  .condensed .skills li:not(:last-child)::after {
+    content: '·' / '';
   }
 
   /* A page break that splits the profile or a forfait block's intro leaves at

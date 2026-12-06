@@ -13,6 +13,7 @@ import {
   SITE_WITH_A_PHONE_NUMBER_SPACED_WITH_OTHER_UNICODE_SPACES,
   SITE_WITH_A_PHONE_NUMBER_WRITTEN_WITH_ITS_TRUNK_PREFIX,
   SITE_WITHOUT_PERSONAL_DETAILS,
+  SITE_WITH_A_SKILLS_ONLY_BACKGROUND,
   SITE_WITH_BIRTH_AND_CAREER_START_DATES_LEFT_NULL_IN_YAML,
   SITE_BUILT_ON_THE_AUTHORS_BIRTHDAY,
   SITE_BUILT_THE_DAY_BEFORE_THE_AUTHORS_BIRTHDAY,
@@ -21,6 +22,7 @@ import {
   SITE_BUILT_THE_DAY_BEFORE_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START,
   SITE_BUILT_ON_THE_FIRST_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START,
   SITE_WITH_A_CONDENSED_CV,
+  SITE_WITH_A_CV_WITHOUT_SKILLS,
   SITE_WITH_A_CONDENSED_CV_BUILT_ON_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START,
   SITE_WITH_A_CONDENSED_CV_OF_TWO_HIGHLIGHTS,
   SITE_WITH_A_CONDENSED_CV_OF_THREE_HIGHLIGHTS,
@@ -42,6 +44,9 @@ import {
   SITE_WITH_AN_ENGLISH_CV_CITING_AN_EXCLUDED_FORFAIT_CLIENT,
   SITE_WITH_A_FRENCH_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_LINE,
   SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_LINE,
+  SITE_WITH_A_FRENCH_CONDENSED_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_SHORT_LINE,
+  SITE_WITH_AN_ENGLISH_CONDENSED_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_SHORT_LINE,
+  SITE_WITHOUT_A_CONDENSED_CV_CITING_FORFAIT_CLIENTS_WITHOUT_SHORT_LINES,
   SITE_WITH_A_FRENCH_ENGAGEMENT_LEFT_OFF_THE_CV,
   SITE_WITH_AN_ENGLISH_ENGAGEMENT_LEFT_OFF_THE_CV,
   SITE_WITH_A_FRENCH_ENGAGEMENT_OF_ANOTHER_SECTION_LEFT_OFF_THE_CV,
@@ -972,6 +977,54 @@ test('the French CV page, /fr/cv/, shows the education entries of the French hom
   await expect(main).toHaveText(inOrder(educationEntries));
 });
 
+test('the French CV page, /fr/cv/, shows a heading “Formation” right before the education entries of the French home page’s background', async ({
+  page,
+}) => {
+  /* The entries come from the front matter of exampleSite/content/_index.fr.md, [params.background]
+     block, education key, in the order declared there. */
+  const educationEntries = [
+    'CFC d’horloger rhabilleur — École d’horlogerie de Porrentruy, 2001',
+    'Brevet de restaurateur de pendules — Lycée Victor-Bérard, Morez, 2003',
+  ];
+  const educationHeading = 'Formation';
+  const response = await page.goto('/fr/cv/');
+  expect(response?.status()).toBe(200);
+  const main = page.getByRole('main');
+  /* A real heading, which shows in the CV's outline. */
+  await expect(main.getByRole('heading', { name: educationHeading, exact: true })).toBeVisible();
+  /* Right before: the heading introduces the entries, with nothing in between. */
+  await expect(main).toHaveText(new RegExp([educationHeading, ...educationEntries].map(literally).join('\\s*')));
+});
+
+test('the French CV page of a site whose home page background declares no education entries shows no education heading, though it shows that background’s skill groups', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/skills-only-background (see SITE_WITH_A_SKILLS_ONLY_BACKGROUND) replaces the French
+     home page with one whose [params.background] declares only skill groups, no education key. The
+     French CV page is the example site's, exampleSite/content/cv/_index.fr.md. */
+  const site = SITE_WITH_A_SKILLS_ONLY_BACKGROUND;
+  const skillGroupTitles = ['Tournage', 'Émaillage'];
+  const educationHeading = 'Formation';
+  /* The build succeeds: buildSite throws otherwise. */
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/`);
+    expect(response?.status()).toBe(200);
+    const main = page.getByRole('main');
+    /* The home page's background does reach the CV: its skill groups show. */
+    for (const title of skillGroupTitles) {
+      await expect(main.getByRole('heading', { name: title, exact: true }), title).toBeVisible();
+    }
+    /* No education heading with nothing under it, shown or hidden. */
+    await expect(main.getByRole('heading', { name: educationHeading, exact: true })).toHaveCount(0);
+    await expect(main.getByText(educationHeading, { exact: true })).toHaveCount(0);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
 test('the French CV page, /fr/cv/, shows the skill groups of the French home page’s background, in the order the home page declares them, each with its title and its items together, in order', async ({
   page,
 }) => {
@@ -1319,6 +1372,149 @@ test('the French and English CV pages each have a condensed version, at /fr/cv/c
   }
 });
 
+test('the English CV page shows a heading “Education” right before the education entries of the English home page’s background, and the French and English condensed CVs show the heading of their language right before their education entries', async ({
+  page,
+  context,
+}) => {
+  /* The entries come from the front matter of exampleSite/content/_index.<lang>.md, [params.background]
+     block, education key, in the order declared there. tests/fixtures/condensed-cv (see
+     SITE_WITH_A_CONDENSED_CV) gives the CV section the `condensed` output format; the complete English
+     CV is built there too, from exampleSite/content/cv/_index.en.md. */
+  const frenchEducationEntries = [
+    'CFC d’horloger rhabilleur — École d’horlogerie de Porrentruy, 2001',
+    'Brevet de restaurateur de pendules — Lycée Victor-Bérard, Morez, 2003',
+  ];
+  const englishEducationEntries = [
+    'Federal certificate in watch repair — Porrentruy School of Watchmaking, 2001',
+    'Clock restoration diploma — Lycée Victor-Bérard, Morez, 2003',
+  ];
+  const versions = [
+    { address: '/en/cv/', heading: 'Education', educationEntries: englishEducationEntries },
+    { address: '/fr/cv/condensed.html', heading: 'Formation', educationEntries: frenchEducationEntries },
+    { address: '/en/cv/condensed.html', heading: 'Education', educationEntries: englishEducationEntries },
+  ];
+  const site = SITE_WITH_A_CONDENSED_CV;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    for (const version of versions) {
+      const response = await page.goto(`${site.origin}${version.address}`);
+      expect(response?.status(), version.address).toBe(200);
+      const main = page.getByRole('main');
+      /* A real heading, which shows in the CV's outline. */
+      await expect(
+        main.getByRole('heading', { name: version.heading, exact: true }),
+        `${version.address}: heading`,
+      ).toBeVisible();
+      /* Right before: the heading introduces the entries, with nothing in between. */
+      await expect(main, `${version.address}: heading right before the entries`).toHaveText(
+        new RegExp([version.heading, ...version.educationEntries].map(literally).join('\\s*')),
+      );
+    }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('the French and English CV pages, complete and condensed, give their skill groups and soft skills a level-2 heading of their own, “Compétences” or “Skills”, which assistive technologies read but which is not shown, after the education heading; no such heading on a CV that shows neither skill groups nor soft skills', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/condensed-cv (see SITE_WITH_A_CONDENSED_CV) gives the CV section the `condensed`
+     output format; the CV pages themselves are the example site's. The skill group titles come from
+     exampleSite/content/_index.<lang>.md, [[params.background.skills]], in the order declared there;
+     the soft skills from params.softSkills in exampleSite/content/cv/_index.<lang>.md, under their
+     own heading. */
+  const french = {
+    educationHeading: 'Formation',
+    skillsHeading: 'Compétences',
+    skillGroupTitles: ['Mécanique', 'Finitions'],
+    softSkillsHeading: 'Savoir-être',
+  };
+  const english = {
+    educationHeading: 'Education',
+    skillsHeading: 'Skills',
+    skillGroupTitles: ['Mechanics', 'Finishing'],
+    softSkillsHeading: 'Soft skills',
+  };
+  const versions = [
+    { address: '/fr/cv/', ...french },
+    { address: '/fr/cv/condensed.html', ...french },
+    { address: '/en/cv/', ...english },
+    { address: '/en/cv/condensed.html', ...english },
+  ];
+
+  /* The CV's outline, as assistive technologies list it: each heading's level and name, in order. */
+  async function outline(main: Locator): Promise<{ level: number; name: string }[]> {
+    return main.getByRole('heading').evaluateAll((headings) =>
+      headings.map((heading) => ({
+        level: Number(heading.getAttribute('aria-level') ?? heading.tagName.slice(1)),
+        name: (heading.textContent ?? '').replace(/\s+/g, ' ').trim(),
+      })),
+    );
+  }
+
+  const site = SITE_WITH_A_CONDENSED_CV;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    for (const version of versions) {
+      const response = await page.goto(`${site.origin}${version.address}`);
+      expect(response?.status(), version.address).toBe(200);
+      const main = page.getByRole('main');
+      /* Read by assistive technologies: a level-2 heading with that name, in the accessibility tree. */
+      const skillsHeading = main.getByRole('heading', { level: 2, name: version.skillsHeading, exact: true });
+      await expect(skillsHeading, `${version.address}: skills heading`).toHaveCount(1);
+      /* Not shown: its box takes no visible room. */
+      const box = await skillsHeading.boundingBox();
+      expect(box === null || (box.width <= 1 && box.height <= 1), `${version.address}: skills heading not shown`).toBe(
+        true,
+      );
+      /* Of their own: from the education heading on, the outline gives the education, then the skills
+         heading, then, under it, the skill groups' titles and the soft skills heading. */
+      const headings = await outline(main);
+      const educationIndex = headings.findIndex(
+        (heading) => heading.level === 2 && heading.name === version.educationHeading,
+      );
+      expect(educationIndex, `${version.address}: education heading`).toBeGreaterThanOrEqual(0);
+      expect(headings.slice(educationIndex), `${version.address}: outline`).toEqual([
+        { level: 2, name: version.educationHeading },
+        { level: 2, name: version.skillsHeading },
+        ...version.skillGroupTitles.map((title) => ({ level: 3, name: title })),
+        { level: 3, name: version.softSkillsHeading },
+      ]);
+    }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+
+  /* tests/fixtures/cv-without-skills (see SITE_WITH_A_CV_WITHOUT_SKILLS) gives the French CV, complete
+     and condensed, education entries but neither skill groups nor soft skills. */
+  const siteWithoutSkills = SITE_WITH_A_CV_WITHOUT_SKILLS;
+  const directoryWithoutSkills = buildSite(siteWithoutSkills);
+  try {
+    await serveSite(context, siteWithoutSkills, directoryWithoutSkills);
+    for (const address of ['/fr/cv/', '/fr/cv/condensed.html']) {
+      const response = await page.goto(`${siteWithoutSkills.origin}${address}`);
+      expect(response?.status(), address).toBe(200);
+      const main = page.getByRole('main');
+      /* The background does reach the CV: its education heading is there. */
+      await expect(
+        main.getByRole('heading', { level: 2, name: french.educationHeading, exact: true }),
+        `${address}: education heading`,
+      ).toHaveCount(1);
+      /* No skills heading with nothing under it, read or shown. */
+      await expect(
+        main.getByRole('heading', { name: french.skillsHeading, exact: true }),
+        `${address}: no skills heading`,
+      ).toHaveCount(0);
+      await expect(main.getByText(french.skillsHeading, { exact: true }), `${address}: no skills text`).toHaveCount(0);
+    }
+  } finally {
+    removeDirectory(directoryWithoutSkills);
+  }
+});
+
 test('built on the anniversary of the author’s career start, the French and English condensed CVs show the same years of experience, age, phone and e-mail links and soft skills as the complete CV of their language', async ({
   page,
   context,
@@ -1628,7 +1824,7 @@ test('the condensed CV shows as many first highlights of the mission as its CV p
   }
 });
 
-test('the condensed CV shows a forfait block with its title, years and intro, then only its clients’ titles, in the order the CV page declares them, without their CV lines or stacks', async ({
+test('the condensed CV shows a forfait block with its title, years and intro, then each of its clients as an item of a list, with its title and its CV short line, in the order the CV page declares them, without their CV lines or stacks', async ({
   page,
   context,
 }) => {
@@ -1638,7 +1834,12 @@ test('the condensed CV shows a forfait block with its title, years and intro, th
      'work/horloge-astronomique', a forfait block whose title, years and intro are written in the CV page
      itself and whose clients are 'work/restauration-pendule' and 'work/regulateur-noyer'; each client's
      title, params.cv.line and params.stack come from its page, exampleSite/content/work/<client>.fr.md,
-     and the complete CV shows them all. */
+     and the complete CV shows them all. Each client's short line is the params.cv.short key of that
+     same page, a one-line summary written next to params.cv.line:
+     - exampleSite/content/work/restauration-pendule.fr.md:
+         short = 'Pendule Empire en bronze doré remise en marche.'
+     - exampleSite/content/work/regulateur-noyer.fr.md:
+         short = 'Caisse de régulateur en noyer sculptée, balancier réglé.' */
   const forfait = {
     title: 'Restaurations au forfait pour des particuliers',
     years: '2019 – 2025',
@@ -1648,11 +1849,13 @@ test('the condensed CV shows a forfait block with its title, years and intro, th
   const clients = [
     {
       title: 'Restauration d’une pendule de cheminée',
+      short: 'Pendule Empire en bronze doré remise en marche.',
       line: 'Remis en marche une pendule Empire en bronze doré, de la sonnerie à la suspension du balancier.',
       stack: ['Bronze doré', 'Laiton', 'Soie'],
     },
     {
       title: 'Régulateur de parquet en noyer',
+      short: 'Caisse de régulateur en noyer sculptée, balancier réglé.',
       line: 'Sculpté une caisse de régulateur en noyer massif et réglé son balancier compensé pour une famille.',
       stack: ['Noyer', 'Invar', 'Laiton'],
     },
@@ -1676,13 +1879,19 @@ test('the condensed CV shows a forfait block with its title, years and intro, th
     for (const [what, text] of Object.entries(forfait)) {
       await expect(forfaitPart.first().getByText(text, { exact: true }), what).toBeVisible();
     }
-    for (const client of clients) {
-      await expect(forfaitPart.first().getByText(client.title, { exact: true }), client.title).toBeVisible();
-    }
     /* The intro, then the clients in the CV page's order. */
     await expect(forfaitPart.first()).toHaveText(inOrder([forfait.intro, ...clients.map((client) => client.title)]));
-    /* Their titles only: none of their CV lines anywhere, visible or not, and none of their stacks'
-       items within the forfait block. */
+    /* One list item per client, in the CV page's order, each holding that client's title and short
+       line. */
+    const clientItems = forfaitPart.first().getByRole('listitem');
+    await expect(clientItems).toHaveText(clients.map((client) => new RegExp(literally(client.title))));
+    for (const [index, client] of clients.entries()) {
+      const item = clientItems.nth(index);
+      await expect(item.getByText(client.title, { exact: true }), client.title).toBeVisible();
+      await expect(item.getByText(client.short, { exact: true }), client.short).toBeVisible();
+    }
+    /* Their titles and short lines only: none of their CV lines anywhere, visible or not, and none of
+       their stacks' items within the forfait block. */
     for (const client of clients) {
       await expect(body.getByText(client.line), client.line).toHaveCount(0);
       for (const item of client.stack) {
@@ -2003,6 +2212,49 @@ test.describe('CV content errors: build failure', () => {
     for (const buildErrorCase of cases) {
       expectBuildToFailNamingPageAndLanguage(buildErrorCase, "the CV page's language");
     }
+  });
+
+  test('a condensed CV whose forfait block cites a client page without a [params.cv] short line makes the site build fail with an error message that names that page and the CV page’s language, for a French and for an English CV, while the same site without a condensed CV builds', () => {
+    /* SITE_WITH_A_FRENCH_CONDENSED_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_SHORT_LINE and
+       SITE_WITH_AN_ENGLISH_CONDENSED_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_SHORT_LINE give the CV
+       section the `condensed` output format, and give, the first, the French 'work/regulateur-noyer',
+       the second, the English 'work/restauration-pendule' a [params.cv] line but no short line; the
+       example site's CV pages, kept as they are, cite both as forfait clients, the French one second
+       and the English one first among their clients, next to a client that gives its short line.
+       Every page they cite exists, once, none is excluded and each client gives its line, so the
+       missing short line alone can make the build fail. Rather than a condensed CV silently showing a
+       client without its summary, the person building the site must get a failure whose message
+       names, on one same line, the client page and the CV page's language, by its code (fr, en), as
+       for a client without a line (see the test above). Both languages and two places among the
+       clients, so that a message naming a language written in the template, or a check limited to
+       the first or last client, does not pass.
+       The short line is only shown by the condensed CV: SITE_WITHOUT_A_CONDENSED_CV_CITING_FORFAIT_CLIENTS_WITHOUT_SHORT_LINES
+       gives the same two client pages without a short line, but keeps the example site's
+       configuration, whose CV pages have no condensed version, and must still build. */
+    const cases = [
+      {
+        name: 'a French condensed CV citing, second, a client page without a short line',
+        site: SITE_WITH_A_FRENCH_CONDENSED_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_SHORT_LINE,
+        page: 'work/regulateur-noyer',
+        language: 'fr',
+      },
+      {
+        name: 'an English condensed CV citing, first, a client page without a short line',
+        site: SITE_WITH_AN_ENGLISH_CONDENSED_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_SHORT_LINE,
+        page: 'work/restauration-pendule',
+        language: 'en',
+      },
+    ];
+    for (const buildErrorCase of cases) {
+      expectBuildToFailNamingPageAndLanguage(buildErrorCase, "the CV page's language");
+    }
+    const buildWithoutCondensedCv = tryToBuildSite(
+      SITE_WITHOUT_A_CONDENSED_CV_CITING_FORFAIT_CLIENTS_WITHOUT_SHORT_LINES,
+    );
+    expect(
+      buildWithoutCondensedCv.succeeded,
+      `without a condensed CV, client pages without a short line should let the site build, but:\n${buildWithoutCondensedCv.errors}`,
+    ).toBe(true);
   });
 
   test('an engagement page that the CV page neither cites nor excludes makes the site build fail with an error message that names that page and the language, while the cited engagements, the excluded ones and the project pages are not named, for a French and for an English CV', () => {

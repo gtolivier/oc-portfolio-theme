@@ -1,3 +1,4 @@
+{{ define "main-class" }} class="condensed"{{ end }}
 {{ define "experiences" }}
     {{ $condensedHighlights := 0 }}
     {{ with .Params.condensed }}{{ with .highlights }}{{ $condensedHighlights = . }}{{ end }}{{ end }}
@@ -5,11 +6,15 @@
       {{ if not .page }}
       <article class="experience forfait">
         {{ partial "cv/forfait-heading.html" . }}
-        {{ range .clients }}{{ with partial "cv/client.html" . }}
-        <div class="client">
-          <h3>{{ .Title }}</h3>
-        </div>
+        <ul class="clients">
+        {{ range .clients }}{{ $reference := . }}{{ with partial "cv/client.html" . }}
+          {{ $short := index .Params "cv" "short" }}{{ if not $short }}{{ errorf "cv: a forfait block of the condensed CV page cites a client page that gives no [params.cv] short line (language: %s): %q" site.Language.Lang $reference }}{{ end }}
+          <li class="client">
+            <h3>{{ .Title }}</h3>
+            {{ with $short }}<p>{{ . }}</p>{{ end }}
+          </li>
         {{ end }}{{ end }}
+        </ul>
       </article>
       {{ else }}{{ with partial "cv/mission.html" .page }}
       <article class="experience">

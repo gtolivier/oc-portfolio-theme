@@ -1821,6 +1821,16 @@ export const SITE_WITH_CV_EXPERIENCES_AGAINST_THE_SECTION_ORDER = testSite('cv-e
    at /fr/cv/condensed.html and /en/cv/condensed.html. */
 export const SITE_WITH_A_CONDENSED_CV = testSite('condensed-cv');
 
+/* The example site's French CV shows skill groups, from its home page's background, and soft skills,
+   from its own front matter: this site replaces both pages with those of
+   tests/fixtures/cv-without-skills/content, a French home page, without a hero, clients nor
+   projects, whose [params.background] declares only a fictional upholsterer's two education entries,
+   no skill groups, and a French CV page that declares no params.softSkills, otherwise the example
+   site's. Like SITE_WITH_A_CONDENSED_CV, it gives the CV section the `condensed` output format too
+   (see tests/fixtures/cv-without-skills/hugo.toml): that French CV shows neither skill groups nor
+   soft skills, at /fr/cv/ nor at /fr/cv/condensed.html. */
+export const SITE_WITH_A_CV_WITHOUT_SKILLS = testSite('cv-without-skills');
+
 /* The example site's CV fits on one printed page: this site gives the French CV several, to print
    the edges where one page ends and the next begins. It replaces the French CV with the one of
    tests/fixtures/long-cv/content, longer in every part: a longer profile, two contact
@@ -2020,6 +2030,38 @@ export const SITE_WITH_A_FRENCH_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_LINE = testSi
    gives its line. Every page it cites exists, once, and none is excluded. */
 export const SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_LINE = testSite(
   'english-cv-citing-a-forfait-client-without-line',
+);
+
+/* Each forfait client page of the example site's French CV gives its short line for the condensed
+   CV: this site gives the CV section, in both languages, the theme's `condensed` output format (see
+   tests/fixtures/condensed-cv-citing-a-forfait-client-without-short-line/hugo.toml, the same as
+   tests/fixtures/condensed-cv/hugo.toml), and replaces the French 'work/regulateur-noyer' with a
+   copy of tests/fixtures/condensed-cv-citing-a-forfait-client-without-short-line/content whose
+   [params.cv] table gives its line but no short line. It keeps the example site's French CV, whose
+   forfait block cites 'work/restauration-pendule', which gives its short line, then
+   'work/regulateur-noyer'. Every page it cites exists, once, none is excluded, and each forfait
+   client gives its line. */
+export const SITE_WITH_A_FRENCH_CONDENSED_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_SHORT_LINE = testSite(
+  'condensed-cv-citing-a-forfait-client-without-short-line',
+);
+
+/* The same for the English CV: this site gives the CV section the `condensed` output format too,
+   replaces the English 'work/restauration-pendule' with a copy of
+   tests/fixtures/english-condensed-cv-citing-a-forfait-client-without-short-line/content whose
+   [params.cv] table gives its line but no short line. It keeps the example site's English CV, whose
+   forfait block cites 'work/restauration-pendule' first, then 'work/regulateur-noyer', which gives
+   both. Every page it cites exists, once, none is excluded, and each forfait client gives its line. */
+export const SITE_WITH_AN_ENGLISH_CONDENSED_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_SHORT_LINE = testSite(
+  'english-condensed-cv-citing-a-forfait-client-without-short-line',
+);
+
+/* The client pages of the two sites above, without their condensed CVs: this site replaces the
+   French 'work/regulateur-noyer' and the English 'work/restauration-pendule' with the copies of
+   tests/fixtures/cv-citing-forfait-clients-without-short-lines/content, which give their line but no
+   short line, and keeps the example site's configuration, whose CV pages only have their complete
+   version. */
+export const SITE_WITHOUT_A_CONDENSED_CV_CITING_FORFAIT_CLIENTS_WITHOUT_SHORT_LINES = testSite(
+  'cv-citing-forfait-clients-without-short-lines',
 );
 
 /* The example site's French CV cites each of its French engagement pages: this site keeps that CV,
