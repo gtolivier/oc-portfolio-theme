@@ -5,6 +5,7 @@
   "scripts": {
     "test": "playwright test",
     "fonts": "node scripts/fonts.mjs",
+    "cv": "node scripts/cv.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p assets/js",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

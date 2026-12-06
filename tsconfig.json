@@ -4,7 +4,7 @@
   // Playwright the tests. This file covers the Node side (tests, Playwright
   // configuration); assets/js/tsconfig.json covers the browser script,
   // without Node's types.
-  "include": ["tests", "playwright.config.ts"],
+  "include": ["tests", "scripts", "playwright.config.ts"],
   "compilerOptions": {
     "noEmit": true,
 
