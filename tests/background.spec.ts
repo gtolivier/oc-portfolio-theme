@@ -929,32 +929,22 @@ test('on the French home page, the section "Parcours" shows the intro lines the 
 });
 
 /* The education entries the example site's French home page declares (exampleSite/content/_index.fr.md,
-   [params.background] block, education key: a list of strings, one per entry), in the order its
-   front matter lists them. */
+   [params.background] block, education key: a list of strings, one per entry). The CV shows them;
+   the home page does not. */
 const EDUCATION_ENTRIES = [
   'CFC d’horloger rhabilleur — École d’horlogerie de Porrentruy, 2001',
   'Brevet de restaurateur de pendules — Lycée Victor-Bérard, Morez, 2003',
 ];
 
-/* The section lists the education entries given, in order. */
-async function expectEducationEntries(section: Locator, entries: string[]): Promise<void> {
-  /* A list of the section, found by the first entry it holds, has one item per entry, in the
-     order declared, and nothing else. */
-  const list = section
-    .getByRole('list')
-    .filter({ has: section.page().getByRole('listitem').filter({ hasText: entries[0] }) });
-  await expect(list).toHaveCount(1);
-  await expect(list).toBeVisible();
-  await expect(list.getByRole('listitem')).toHaveText(entries);
-}
-
-test('on the French home page, the section "Parcours" lists the education entries the home page declares, in order', async ({
+test('on the French home page, the section "Parcours" is shown, since the home page declares other background parts, but holds none of the education entries the home page declares, neither on screen nor hidden', async ({
   page,
 }) => {
   await page.goto('/fr/');
   const section = backgroundSection(page);
   await expect(section).toBeVisible();
-  await expectEducationEntries(section, EDUCATION_ENTRIES);
+  for (const entry of EDUCATION_ENTRIES) {
+    await expect(section, `the education entry "${entry}"`).not.toContainText(entry);
+  }
 });
 
 /* The skill groups the example site's French home page declares (exampleSite/content/_index.fr.md,
@@ -1041,11 +1031,8 @@ async function skillGroupBox(section: Locator, title: string, firstItem: string)
 }
 
 /* The boxes of the parts of the example site's French background section, in the viewport's
-   coordinates: the key figures, the intro, the education entries and each skill group. */
-async function backgroundPartBoxes(
-  section: Locator,
-): Promise<{ figures: Box; intro: Box; education: Box; groups: Box[] }> {
-  const page = section.page();
+   coordinates: the key figures, the intro and each skill group. */
+async function backgroundPartBoxes(section: Locator): Promise<{ figures: Box; intro: Box; groups: Box[] }> {
   /* The key figures: every value and label shown. */
   const figures = await unionBox(
     ...KEY_FIGURES.flatMap(({ value, label }) => [
@@ -1054,27 +1041,23 @@ async function backgroundPartBoxes(
     ]),
   );
   const intro = await unionBox(section.getByRole('paragraph').filter({ hasText: INTRO_LINES[0] }));
-  const education = await unionBox(
-    section.getByRole('list').filter({ has: page.getByRole('listitem').filter({ hasText: EDUCATION_ENTRIES[0] }) }),
-  );
   const groups: Box[] = [];
   for (const { title, items } of SKILL_GROUPS) groups.push(await skillGroupBox(section, title, items[0]));
-  return { figures, intro, education, groups };
+  return { figures, intro, groups };
 }
 
-test('on a phone, the section "Parcours" is one column: the key figures, the intro and the education entries end above the first skill group, the skill groups are stacked one under another in the same column, and the page does not scroll horizontally', async ({
+test('on a phone, the section "Parcours" is one column: the key figures and the intro end above the first skill group, the skill groups are stacked one under another in the same column, and the page does not scroll horizontally', async ({
   page,
 }) => {
   await page.setViewportSize(PHONE);
   await page.goto('/fr/');
   const section = backgroundSection(page);
   await expect(section).toBeVisible();
-  const { figures, intro, education, groups } = await backgroundPartBoxes(section);
+  const { figures, intro, groups } = await backgroundPartBoxes(section);
   const firstGroup = groups[0];
   for (const [name, box] of [
     ['the key figures', figures],
     ['the intro', intro],
-    ['the education entries', education],
   ] as const) {
     expect
       .soft(box.bottom, `bottom of ${name} against the top of the first skill group (${firstGroup.top} px)`)
@@ -1101,7 +1084,7 @@ test('on a phone, the section "Parcours" is one column: the key figures, the int
 /* A wide window, the same size as the one the work section's layout is checked at. */
 const WIDE_WINDOW = { width: 1280, height: 800 };
 
-test('on a wide window, the section "Parcours" has two columns: the key figures, the intro and the education entries on the left of every skill group, both columns starting at the same height, the skill groups two per row, and the page does not scroll horizontally', async ({
+test('on a wide window, the section "Parcours" has two columns: the key figures and the intro on the left of every skill group, both columns starting at the same height, the skill groups two per row, and the page does not scroll horizontally', async ({
   page,
 }) => {
   await page.setViewportSize(WIDE_WINDOW);
@@ -1109,13 +1092,12 @@ test('on a wide window, the section "Parcours" has two columns: the key figures,
   await page.evaluate(() => document.fonts.ready);
   const section = backgroundSection(page);
   await expect(section).toBeVisible();
-  const { figures, intro, education, groups } = await backgroundPartBoxes(section);
+  const { figures, intro, groups } = await backgroundPartBoxes(section);
   const groupsLeft = Math.min(...groups.map((box) => box.left));
   /* The left column: each of its parts ends before the left edge of every skill group. */
   const leftColumn = [
     ['the key figures', figures],
     ['the intro', intro],
-    ['the education entries', education],
   ] as const;
   for (const [name, box] of leftColumn) {
     expect
@@ -1154,7 +1136,7 @@ function isLargeText(fontSize: number, fontWeight: number): boolean {
   return fontSize >= 24 || (fontSize >= (14 * 4) / 3 && fontWeight >= 700);
 }
 
-test('on the French home page, every text of the section "Parcours" — its heading and number, the key figures’ values and labels, the intro, the education entries, the skill group headings and their items — contrasts at least 4.5:1 with what is behind it, or 3:1 for large text', async ({
+test('on the French home page, every text of the section "Parcours" — its heading and number, the key figures’ values and labels, the intro, the skill group headings and their items — contrasts at least 4.5:1 with what is behind it, or 3:1 for large text', async ({
   page,
 }) => {
   await page.goto('/fr/');
@@ -1162,14 +1144,12 @@ test('on the French home page, every text of the section "Parcours" — its head
   await expect(section).toBeVisible();
   const texts = await displayedTexts(section);
   /* Each kind of text of the section is measured: the heading's number and title, each key
-     figure's value and label, each intro line, each education entry, each group's title and
-     each of its items. */
+     figure's value and label, each intro line, each group's title and each of its items. */
   const expected = [
     '02 //',
     'Parcours',
     ...KEY_FIGURES.flatMap(({ value, label }) => [value, label]),
     ...INTRO_LINES,
-    ...EDUCATION_ENTRIES,
     ...SKILL_GROUPS.flatMap(({ title, items }) => [title, ...items]),
   ];
   for (const piece of expected) {
@@ -1208,10 +1188,6 @@ const ENGLISH_BACKGROUND = {
     'Independent workshop since 2004.',
     'Clocks, regulators and pocket watches.',
   ],
-  education: [
-    'Federal certificate in watch repair — Porrentruy School of Watchmaking, 2001',
-    'Clock restoration diploma — Lycée Victor-Bérard, Morez, 2003',
-  ],
   skills: [
     { title: 'Mechanics', items: ['Movement restoration', 'Gear cutting'] },
     { title: 'Finishing', items: ['Bevelling', 'Circular graining', 'Gold leaf gilding'] },
@@ -1221,7 +1197,7 @@ const ENGLISH_BACKGROUND = {
 test.describe('English home page, without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('without JavaScript, on the English home page, the section is headed "Background" and shows the key figures, intro lines, education entries and skill groups the English home page declares', async ({
+  test('without JavaScript, on the English home page, the section is headed "Background" and shows the key figures, intro lines and skill groups the English home page declares', async ({
     page,
   }) => {
     await page.goto('/en/');
@@ -1230,7 +1206,6 @@ test.describe('English home page, without JavaScript', () => {
     await expect(section.getByRole('heading', { level: 2 })).toHaveAccessibleName('Background');
     await expectKeyFigures(section, ENGLISH_BACKGROUND.keyFigures);
     await expectIntroLines(section, ENGLISH_BACKGROUND.intro);
-    await expectEducationEntries(section, ENGLISH_BACKGROUND.education);
     await expectSkillGroups(section, ENGLISH_BACKGROUND.skills);
   });
 });
@@ -1293,8 +1268,8 @@ test.describe('home page of another site, with a background that declares nothin
 
 /* What tests/fixtures/other-background/content/_index.md declares for its background: a luthier's,
    with other words than the example site's in every part and other numbers of entries (three key
-   figures, two intro lines, one education entry, three skill groups), so that the example site's
-   content, or any fixed content, cannot pass. */
+   figures, two intro lines, three skill groups), so that the example site's content, or any fixed
+   content, cannot pass. */
 const OTHER_BACKGROUND = {
   keyFigures: [
     { value: '15', label: 'Ans d’établi' },
@@ -1302,7 +1277,6 @@ const OTHER_BACKGROUND = {
     { value: '8', label: 'Apprentis formés' },
   ],
   intro: ['Formée à la lutherie dans les Vosges.', 'Atelier de quartier depuis 2010.'],
-  education: ['Diplôme des métiers d’art en lutherie — École de lutherie fictive de Mirecourt, 2009'],
   skills: [
     { title: 'Facture', items: ['Montage de violons', 'Sculpture de volutes'] },
     { title: 'Vernis', items: ['Vernis à l’huile'] },
@@ -1319,7 +1293,7 @@ test.describe('home page of another site, with another background', () => {
     removeDirectory(siteDirectory);
   });
 
-  test('on the French home page of another site, the section "Parcours" shows the key figures, intro lines, education entries and skill groups that site declares, and none of the example site’s', async ({
+  test('on the French home page of another site, the section "Parcours" shows the key figures, intro lines and skill groups that site declares, and none of the example site’s', async ({
     page,
     context,
   }) => {
@@ -1329,14 +1303,12 @@ test.describe('home page of another site, with another background', () => {
     await expect(section).toBeVisible();
     await expectKeyFigures(section, OTHER_BACKGROUND.keyFigures);
     await expectIntroLines(section, OTHER_BACKGROUND.intro);
-    await expectEducationEntries(section, OTHER_BACKGROUND.education);
     await expectSkillGroups(section, OTHER_BACKGROUND.skills);
-    /* Nothing of the example site's background: no figure label, intro line, education entry,
-       group title or item of its French home page. */
+    /* Nothing of the example site's background: no figure label, intro line, group title or item
+       of its French home page. */
     const exampleTexts = [
       ...KEY_FIGURES.map(({ label }) => label),
       ...INTRO_LINES,
-      ...EDUCATION_ENTRIES,
       ...SKILL_GROUPS.flatMap(({ title, items }) => [title, ...items]),
     ];
     for (const text of exampleTexts) {
@@ -1648,7 +1620,7 @@ test.describe('home page of another site, with a background told in paragraphs a
     expect.soft(pageWidth, 'width of the page content').toBeLessThanOrEqual(PHONE.width);
   });
 
-  test('on a wide window, in the section "Parcours" of a home page whose background declares paragraphs along with key figures, education entries and skill groups, the paragraphs sit in the left column with the key figures and the education entries, left of every skill group, and the left column’s parts follow each other with the same space between any two of them, however tall the skill groups', async ({
+  test('on a wide window, in the section "Parcours" of a home page whose background declares paragraphs along with key figures, education entries and skill groups, the paragraphs sit in the left column with the key figures, left of every skill group, and the left column’s parts follow each other with the same space between any two of them, however tall the skill groups', async ({
     page,
     context,
   }) => {
@@ -1659,9 +1631,9 @@ test.describe('home page of another site, with a background told in paragraphs a
     const section = backgroundSection(page);
     await expect(section).toBeVisible();
     /* tests/fixtures/background-paragraphs-with-other-parts/content/_index.md declares two key
-       figures, three paragraphs, two education entries and six skill groups of eight items each:
-       the left column's parts, top to bottom, are the key figures, the paragraphs in order, then
-       the education entries. */
+       figures, three paragraphs, two education entries, which the home page does not show, and six
+       skill groups of eight items each: the left column's parts, top to bottom, are the key
+       figures, then the paragraphs in order. */
     const skillGroups = [
       { title: 'Mouvements', firstItem: 'Pendules comtoises' },
       { title: 'Automates', firstItem: 'Cames' },
@@ -1679,11 +1651,6 @@ test.describe('home page of another site, with a background told in paragraphs a
     for (const start of PARAGRAPH_STARTS_ALONG_OTHER_PARTS) {
       paragraphs.push(await unionBox(section.getByRole('paragraph').filter({ hasText: start })));
     }
-    const education = await unionBox(
-      section.getByRole('list').filter({
-        has: page.getByRole('listitem').filter({ hasText: 'Diplôme des métiers d’art en horlogerie' }),
-      }),
-    );
     const groups: Box[] = [];
     for (const { title, firstItem } of skillGroups) groups.push(await skillGroupBox(section, title, firstItem));
     const leftColumn: [string, Box][] = [
@@ -1692,7 +1659,6 @@ test.describe('home page of another site, with a background told in paragraphs a
         `the paragraph starting "${start}"`,
         paragraphs[index],
       ]),
-      ['the education entries', education],
     ];
     /* The left column: each of its parts ends before the left edge of every skill group. */
     const groupsLeft = Math.min(...groups.map((box) => box.left));
@@ -1761,9 +1727,9 @@ test.describe('home page of another site, with skill groups whose items are empt
 });
 
 /* What tests/fixtures/background-without-skills/content/_index.md declares for its background: a
-   bookbinder's four key figures, two long intro lines and two long education entries, and no skill
-   groups. Every part is wide enough to reach past the middle of the section when it has its full
-   width. */
+   bookbinder's four key figures and two long intro lines, and no skill groups (its two long
+   education entries are not shown on the home page). Every part is wide enough to reach past the
+   middle of the section when it has its full width. */
 const BACKGROUND_WITHOUT_SKILLS = {
   keyFigures: [
     { value: '18', label: 'Ans de reliure à la main' },
@@ -1774,10 +1740,6 @@ const BACKGROUND_WITHOUT_SKILLS = {
   intro: [
     'Relieuse d’art installée depuis 2006 dans un atelier fictif des pentes de la Croix-Rousse, entre papiers marbrés, cuirs teints à la main et presses anciennes.',
     'Reliures de création, restauration de registres et petites éditions numérotées pour des bibliothèques et des collectionneurs.',
-  ],
-  education: [
-    'Diplôme des métiers d’art en reliure et dorure — École fictive des arts du livre de Lyon, promotion 2005',
-    'Certificat de restauration des documents graphiques — Institut fictif du patrimoine écrit, 2007',
   ],
 };
 
@@ -1790,7 +1752,7 @@ test.describe('home page of another site, with a background without skill groups
     removeDirectory(siteDirectory);
   });
 
-  test('on a wide window, the section "Parcours" of a home page whose background declares no skill groups uses its full width: the key figures, the intro and the education entries reach past the middle of the section, with no empty column left for skill groups', async ({
+  test('on a wide window, the section "Parcours" of a home page whose background declares no skill groups uses its full width: the key figures and the intro reach past the middle of the section, with no empty column left for skill groups', async ({
     page,
     context,
   }) => {
@@ -1812,15 +1774,9 @@ test.describe('home page of another site, with a background without skill groups
     const intro = await unionBox(
       section.getByRole('paragraph').filter({ hasText: BACKGROUND_WITHOUT_SKILLS.intro[0] }),
     );
-    const education = await unionBox(
-      section.getByRole('list').filter({
-        has: page.getByRole('listitem').filter({ hasText: BACKGROUND_WITHOUT_SKILLS.education[0] }),
-      }),
-    );
     for (const [name, box] of [
       ['the key figures', figures],
       ['the intro', intro],
-      ['the education entries', education],
     ] as const) {
       expect
         .soft(box.right, `right edge of ${name} against the middle of the section (${middle} px)`)
@@ -1838,7 +1794,7 @@ test.describe('home page of another site, with long words in its background', ()
     removeDirectory(siteDirectory);
   });
 
-  test('on a phone, an education entry and a skill item that each hold a word wider than the screen wrap within the section "Parcours": their text stays inside the section, and the page does not scroll horizontally', async ({
+  test('on a phone, a skill item that holds a word wider than the screen wraps within the section "Parcours": its text stays inside the section, and the page does not scroll horizontally', async ({
     page,
     context,
   }) => {
@@ -1848,11 +1804,10 @@ test.describe('home page of another site, with long words in its background', ()
     await page.evaluate(() => document.fonts.ready);
     const section = backgroundSection(page);
     await expect(section).toBeVisible();
-    /* tests/fixtures/long-background-words/content/_index.md declares an education entry holding a
-       school's name, and a skill item that is a web address, each a single word, without a hyphen
-       nor a space, wider than the screen. */
+    /* tests/fixtures/long-background-words/content/_index.md declares a skill item that is a web
+       address, a single word, without a hyphen nor a space, wider than the screen. It also declares
+       an education entry, which the home page does not show. */
     const longWords = {
-      'education entry': 'Conservatoirefictifdesartshorlogersetdesautomatesanciensdupaysdemontbéliard',
       'skill item': 'restaurationdesautomatesetdesboîtesàmusiqueanciennes.atelierfictif.exemple',
     };
     const sectionBox = await unionBox(section);
