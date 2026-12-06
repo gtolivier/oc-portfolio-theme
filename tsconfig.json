@@ -1,7 +1,8 @@
 {
   // Visit https://aka.ms/tsconfig to read more about this file
   // Type checking only: Hugo (js.Build) compiles the theme script,
-  // Playwright the tests. This file covers the Node side (tests, Playwright
+  // Playwright the tests, and Node runs the scripts by stripping their types.
+  // This file covers the Node side (tests, scripts, Playwright
   // configuration); assets/js/tsconfig.json covers the browser script,
   // without Node's types.
   "include": ["tests", "scripts", "playwright.config.ts"],

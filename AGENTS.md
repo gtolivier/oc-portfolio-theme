@@ -47,8 +47,8 @@ The roadmap (one conversation per feature) lives in the private repository
   test, one worker per CPU core, and `test.only` refused; a test that
   fails once then passes is reported as flaky, not failed.
 - `npm run typecheck`: TypeScript type check (theme script in
-  `assets/js/`, tests, Playwright configuration). Hugo compiles the script
-  with `js.Build`.
+  `assets/js/`, scripts in `scripts/`, tests, Playwright configuration).
+  Hugo compiles the script with `js.Build`.
 - `npm run format`: formats the repository with Prettier (`.prettierrc.json`);
   `npm run format:check` only checks, as the CI does. `.prettierignore`
   leaves out the Go templates of `layouts/` and of the archetypes, which
