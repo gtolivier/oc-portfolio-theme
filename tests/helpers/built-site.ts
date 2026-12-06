@@ -2451,6 +2451,16 @@ export const SITE_WITH_A_CV_SKILL_GROUP_OF_FOUR_ITEMS = testSite('cv-with-four-h
    and the CV section keeps its HTML output alone. */
 export const SITE_WITH_A_CV_DECLARING_LANGUAGES = testSite('cv-with-languages');
 
+/* The same for both languages and both versions of the CV: this site replaces the French and English CVs
+   with those of tests/fixtures/condensed-cv-with-languages/content, the example site's with languages of
+   their own in their params.languages, in an order no sorting gives: in French, 'Français — langue
+   maternelle', 'Allemand — notions' and 'Anglais — courant'; in English, 'French — native', 'Italian —
+   fluent' and 'German — basic'. The home pages are still the example site's. Like
+   SITE_WITH_A_CONDENSED_CV, it gives the CV section the `condensed` output format too (see
+   tests/fixtures/condensed-cv-with-languages/hugo.toml), at /fr/cv/condensed.html and
+   /en/cv/condensed.html. */
+export const SITE_WITH_CONDENSED_CVS_DECLARING_LANGUAGES = testSite('condensed-cv-with-languages');
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */
