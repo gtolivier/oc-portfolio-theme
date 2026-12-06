@@ -64,7 +64,7 @@
 {{- define "_partials/inline/report-crowded-skill-group.html" }}
   {{- $maxItemsPerSkillGroup := 3 }}
   {{- range $position, $group := . }}
-    {{- if gt (len $group.items) $maxItemsPerSkillGroup }}{{ errorf "cv: skill group %d of the CV page has more than three items (language: %s)" (add $position 1) site.Language.Lang }}{{ end }}
+    {{- if gt (len (default slice $group.items)) $maxItemsPerSkillGroup }}{{ errorf "cv: skill group %d of the CV page has more than three items (language: %s)" (add $position 1) site.Language.Lang }}{{ end }}
   {{- end }}
 {{- end }}
 
