@@ -117,6 +117,38 @@ test.describe('cv command', { lock: 'exampleSite/cv' }, () => {
       removeDirectory(exampleSiteCvDirectory);
     }
   });
+
+  test('npm run cv prints only the languages the site builds', async () => {
+    test.setTimeout(MAX_COMMAND_DURATION_IN_MS + 30_000);
+    /* The profile of the example site's French CV (exampleSite/content/cv/_index.fr.md). */
+    const frenchProfile = 'Horloger rhabilleur indépendant, formé dans le Jura.';
+    removeDirectory(exampleSiteCvDirectory);
+    try {
+      /* The same site and options as the tests above, plus the configuration of
+         tests/fixtures/single-language (see SITE_WITH_A_SINGLE_LANGUAGE), which disables English:
+         the site is built in French only. */
+      const result = runCvCommand([
+        'exampleSite',
+        '--config',
+        'hugo.toml,../tests/fixtures/condensed-cv/hugo.toml,../tests/fixtures/single-language/hugo.toml',
+      ]);
+      expect(result.error, 'the command runs').toBeUndefined();
+      expect(result.status, `exit code; standard error:\n${result.stderr}`).toBe(0);
+      for (const file of ['cv-fr.pdf', 'cv-fr-condensed.pdf']) {
+        const pdf = path.join(exampleSiteCvDirectory, file);
+        expect(existsSync(pdf), `exampleSite/cv/${file} exists`).toBe(true);
+        const printedPages = await readPrintedPdf(readFileSync(pdf));
+        expect(printedPages.length, `${file}: printed pages`).toBeGreaterThan(0);
+        const printedText = comparable(printedPages.map(({ text }) => text).join('\n'));
+        expect(printedText, `${file}: the French profile`).toContain(comparable(frenchProfile));
+      }
+      for (const file of ['cv-en.pdf', 'cv-en-condensed.pdf']) {
+        expect(existsSync(path.join(exampleSiteCvDirectory, file)), `exampleSite/cv/${file} exists`).toBe(false);
+      }
+    } finally {
+      removeDirectory(exampleSiteCvDirectory);
+    }
+  });
 });
 
 /* A text in a form the CV's front matter and the PDF's text can be compared in: ligatures undone,
