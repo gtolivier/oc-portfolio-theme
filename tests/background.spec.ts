@@ -1248,7 +1248,7 @@ test.describe('home page of another site, with a background that declares nothin
     removeDirectory(siteDirectory);
   });
 
-  test('a home page whose background declares neither key figures, intro, education nor skill groups (empty lists, or only keys the theme does not know) shows no section "Parcours": no such heading, no empty region', async ({
+  test('a home page whose background declares neither key figures, intro nor skill groups (empty lists, or only keys the theme does not know), and no education entries, which only the CV shows, shows no section "Parcours": no such heading, no empty region', async ({
     page,
     context,
   }) => {
@@ -1393,7 +1393,7 @@ test.describe('home page of another site, with a background of skill groups only
     removeDirectory(siteDirectory);
   });
 
-  test('on the French home page of another site whose background declares only skill groups, the section "Parcours" shows them, with no empty slot for key figures, intro lines or education entries', async ({
+  test('on the French home page of another site whose background declares only skill groups, the section "Parcours" shows them, with no empty slot for key figures or intro lines', async ({
     page,
     context,
   }) => {
@@ -1430,7 +1430,7 @@ test.describe('home page of another site, with a background of skill groups only
     expect(strayElements, 'elements of the section taking room on screen outside its headings and groups').toEqual([]);
   });
 
-  test('on a wide window, the section "Parcours" of a home page whose background declares only skill groups uses its full width: the skill groups start at the left edge of the section heading, with no empty column for key figures, intro or education entries', async ({
+  test('on a wide window, the section "Parcours" of a home page whose background declares only skill groups uses its full width: the skill groups start at the left edge of the section heading, with no empty column for key figures or intro', async ({
     page,
     context,
   }) => {
@@ -1517,7 +1517,7 @@ test.describe('home page of another site, with a background told in paragraphs',
     }
   });
 
-  test('on the French home page of another site whose background declares only paragraphs, the section "Parcours" shows them, with no empty slot for key figures, intro lines, education entries or skill groups', async ({
+  test('on the French home page of another site whose background declares only paragraphs, the section "Parcours" shows them, with no empty slot for key figures, intro lines or skill groups', async ({
     page,
     context,
   }) => {
@@ -1527,7 +1527,7 @@ test.describe('home page of another site, with a background told in paragraphs',
     await expect(section).toBeVisible();
     await expect(section.getByRole('paragraph'), 'paragraphs of the section').toHaveCount(BACKGROUND_PARAGRAPHS.length);
     /* No empty slot an assistive technology would announce: no term or definition of a key figure,
-       no list of education entries or of skill items, and no skill group heading. */
+       no list of skill items, and no skill group heading. */
     await expect(section.getByRole('term'), 'terms of the section').toHaveCount(0);
     await expect(section.getByRole('definition'), 'definitions of the section').toHaveCount(0);
     await expect(section.getByRole('list'), 'lists of the section').toHaveCount(0);
