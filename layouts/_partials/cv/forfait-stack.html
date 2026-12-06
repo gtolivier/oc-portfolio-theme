@@ -1,0 +1,6 @@
+{{- /* The stack of a forfait block, the experience entry the CV page declares for it given as context: the stack items of its clients' pages, in order, each once. The condensed CV shows it in the block's heading. */}}
+{{- $stack := slice }}
+{{- range .clients }}
+  {{- with partial "cv/client.html" . }}{{ with .Params.stack }}{{ $stack = $stack | append . }}{{ end }}{{ end }}
+{{- end }}
+{{- return uniq $stack }}

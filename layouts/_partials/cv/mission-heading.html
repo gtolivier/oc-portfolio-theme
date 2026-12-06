@@ -3,5 +3,5 @@
 <h2>{{ $mission.Title }}</h2>
 <p class="role">{{ $mission.Params.role }}</p>
 <p class="years">{{ $mission.Params.years }}</p>
-{{ with $mission.Params.stack }}<ul class="stack">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
+{{ partial "cv/stack.html" $mission.Params.stack }}
 {{ with .intro }}<p class="intro">{{ . }}</p>{{ end }}

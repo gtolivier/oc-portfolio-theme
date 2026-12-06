@@ -5,9 +5,7 @@
     {{ range .Params.experiences }}
       {{ if not .page }}
       <article class="experience forfait">
-        {{ $stack := slice }}
-        {{ range .clients }}{{ with partial "cv/client.html" . }}{{ with .Params.stack }}{{ $stack = $stack | append . | uniq }}{{ end }}{{ end }}{{ end }}
-        {{ partial "cv/forfait-heading.html" (merge . (dict "stack" $stack)) }}
+        {{ partial "cv/forfait-heading.html" (merge . (dict "stack" (partial "cv/forfait-stack.html" .))) }}
         <ul class="clients">
         {{ range .clients }}{{ $reference := . }}{{ with partial "cv/client.html" . }}
           {{ $short := index .Params "cv" "short" }}{{ if not $short }}{{ errorf "cv: a forfait block of the condensed CV page cites a client page that gives no [params.cv] short line (language: %s): %q" site.Language.Lang $reference }}{{ end }}

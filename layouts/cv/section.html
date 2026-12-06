@@ -7,7 +7,7 @@
         <div class="client">
           <h3>{{ .Title }}</h3>
           {{ with .Params.cv }}{{ with .line }}<p class="line">{{ . }}</p>{{ end }}{{ end }}
-          {{ with .Params.stack }}<ul class="stack">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
+          {{ partial "cv/stack.html" .Params.stack }}
         </div>
         {{ end }}{{ end }}
       </article>
