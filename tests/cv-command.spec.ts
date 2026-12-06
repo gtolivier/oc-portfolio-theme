@@ -1,5 +1,6 @@
-import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test, expect } from '@playwright/test';
 import { removeDirectory, runBuildTestsInOneProjectOnly } from './helpers/built-site';
@@ -220,6 +221,47 @@ test.describe('cv command', { lock: 'exampleSite/cv' }, () => {
         result.status,
         `exit code, with cv-fr-condensed.pdf printed on ${condensedPageCount} pages; standard error:\n${result.stderr}`,
       ).not.toBe(0);
+    } finally {
+      removeDirectory(exampleSiteCvDirectory);
+    }
+  });
+
+  test('npm run cv prints the CV of a site that keeps it off its production build', async () => {
+    test.setTimeout(MAX_COMMAND_DURATION_IN_MS + 30_000);
+    /* The same site and options as the tests above, plus --configDir pointing at
+       tests/fixtures/cv-off-the-published-site/config, whose production/ folder keeps the CV section
+       from being rendered in Hugo's production environment, the default one of a build. Hugo reads
+       --configDir from the site's folder. */
+    const hugoOptions = [
+      '--config',
+      'hugo.toml,../tests/fixtures/condensed-cv/hugo.toml',
+      '--configDir',
+      '../tests/fixtures/cv-off-the-published-site/config',
+    ];
+    /* The fixture's premise: a plain build of the site with these options has no French CV page. */
+    const productionBuild = mkdtempSync(path.join(tmpdir(), 'cv-off-the-published-site-'));
+    try {
+      execFileSync('hugo', ['--quiet', '--source', 'exampleSite', '--destination', productionBuild, ...hugoOptions], {
+        cwd: themeRoot,
+        stdio: 'pipe',
+      });
+      expect(existsSync(path.join(productionBuild, 'fr', 'cv', 'index.html')), 'the production build’s CV page').toBe(
+        false,
+      );
+    } finally {
+      rmSync(productionBuild, { recursive: true, force: true });
+    }
+    removeDirectory(exampleSiteCvDirectory);
+    try {
+      const result = runCvCommand(['exampleSite', ...hugoOptions]);
+      expect(result.error, 'the command runs').toBeUndefined();
+      expect(result.status, `exit code; standard error:\n${result.stderr}`).toBe(0);
+      for (const file of ['cv-fr.pdf', 'cv-en.pdf', 'cv-fr-condensed.pdf', 'cv-en-condensed.pdf']) {
+        const pdf = path.join(exampleSiteCvDirectory, file);
+        expect(existsSync(pdf), `exampleSite/cv/${file} exists`).toBe(true);
+        const printedPages = await readPrintedPdf(readFileSync(pdf));
+        expect(printedPages.length, `${file}: printed pages`).toBeGreaterThan(0);
+      }
     } finally {
       removeDirectory(exampleSiteCvDirectory);
     }
