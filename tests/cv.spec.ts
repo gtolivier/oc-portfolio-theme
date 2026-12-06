@@ -70,6 +70,7 @@ import {
   SITE_WITH_A_CAREER_START_DATE_NOT_WRITTEN_YEAR_MONTH_DAY,
   SITE_WITH_A_BIRTH_DATE_GIVEN_AS_ZERO,
   SITE_WITH_A_CAREER_START_DATE_GIVEN_AS_FALSE,
+  SITE_WITH_A_CV_SKILL_GROUP_OF_FOUR_ITEMS,
   TEMPLATE_EXECUTION_ERROR,
   type BuildAttempt,
   type BuiltSite,
@@ -2481,6 +2482,29 @@ test.describe('CV content errors: build failure', () => {
     for (const buildErrorCase of cases) {
       expectBuildToFailNamingPageAndLanguage(buildErrorCase, 'the language');
     }
+  });
+
+  test('a CV page whose own skill group holds more than three items makes the site build fail with an error message that names that group’s position and the CV page’s language', () => {
+    /* SITE_WITH_A_CV_SKILL_GROUP_OF_FOUR_ITEMS gives its French CV page two [[params.hardSkills]]
+       groups, the first of three items, the second of four (see
+       tests/fixtures/cv-with-four-hard-skills-in-a-group/content/cv/_index.md). A group of three is
+       fine — SITE_WITH_A_CV_DECLARING_ITS_OWN_SKILL_GROUPS has one and builds — but rather than a CV
+       silently showing a group longer than the layout allows, the person building the site must get
+       a failure whose message, a CV error starting with "cv:", names, on one same line, the group's
+       position, 2, counted from 1, and the CV page's language, by its code (fr), so that they can
+       find the group to shorten from that line alone. */
+    const build = tryToBuildSite(SITE_WITH_A_CV_SKILL_GROUP_OF_FOUR_ITEMS);
+    expect(build.succeeded, 'with a skill group of four items, the site build should fail').toBe(false);
+    const messages = build.errors
+      .split('\n')
+      .filter(
+        (line) =>
+          line.includes('cv:') && /(?<!\d)2(?!\d)/.test(line) && new RegExp(languageCodePattern('fr'), 'u').test(line),
+      );
+    expect(
+      messages,
+      `with a skill group of four items, error messages that name the group's position, 2, and the CV page's language, fr, in:\n${build.errors}`,
+    ).not.toEqual([]);
   });
 
   test('a birthDate param that is not a date written YYYY-MM-DD makes the site build fail with an error message that names birthDate, the value given and the expected format', () => {

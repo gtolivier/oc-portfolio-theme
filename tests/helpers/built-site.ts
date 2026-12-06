@@ -2409,6 +2409,13 @@ export const SITE_WITH_A_KEY_FIGURE_SINCE_A_DAY_THAT_DOES_NOT_EXIST = testSite(
   'years-counted-from-a-day-that-never-was',
 );
 
+/* The same as SITE_WITH_A_CV_DECLARING_ITS_OWN_SKILL_GROUPS for the French CV, with one item more in
+   its second skill group: this site replaces the French CV with the one of
+   tests/fixtures/cv-with-four-hard-skills-in-a-group/content, whose [[params.hardSkills]] are
+   "Spécialités", of three items, then "Outillage", of four; it cites the same pages. Its English CV
+   is still the example site's, and the CV section keeps its HTML output alone. */
+export const SITE_WITH_A_CV_SKILL_GROUP_OF_FOUR_ITEMS = testSite('cv-with-four-hard-skills-in-a-group');
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */
