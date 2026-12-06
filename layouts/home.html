@@ -154,14 +154,6 @@
     {{- range $paragraphs }}
     <p>{{ . }}</p>
     {{- end }}
-    {{- $education := partial "background-education.html" $background }}
-    {{- with $education }}
-    <ul class="background-education">
-      {{- range . }}
-      <li>{{ . }}</li>
-      {{- end }}
-    </ul>
-    {{- end }}
     {{- $skills := partial "background-skills.html" $background }}
     {{- with $skills }}
     <div class="background-skill-groups">
