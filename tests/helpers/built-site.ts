@@ -1821,6 +1821,16 @@ export const SITE_WITH_CV_EXPERIENCES_AGAINST_THE_SECTION_ORDER = testSite('cv-e
    at /fr/cv/condensed.html and /en/cv/condensed.html. */
 export const SITE_WITH_A_CONDENSED_CV = testSite('condensed-cv');
 
+/* The example site's French CV shows skill groups, from its home page's background, and soft skills,
+   from its own front matter: this site replaces both pages with those of
+   tests/fixtures/cv-without-skills/content, a French home page, without a hero, clients nor
+   projects, whose [params.background] declares only a fictional upholsterer's two education entries,
+   no skill groups, and a French CV page that declares no params.softSkills, otherwise the example
+   site's. Like SITE_WITH_A_CONDENSED_CV, it gives the CV section the `condensed` output format too
+   (see tests/fixtures/cv-without-skills/hugo.toml): that French CV shows neither skill groups nor
+   soft skills, at /fr/cv/ nor at /fr/cv/condensed.html. */
+export const SITE_WITH_A_CV_WITHOUT_SKILLS = testSite('cv-without-skills');
+
 /* The example site's CV fits on one printed page: this site gives the French CV several, to print
    the edges where one page ends and the next begins. It replaces the French CV with the one of
    tests/fixtures/long-cv/content, longer in every part: a longer profile, two contact

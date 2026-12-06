@@ -1,0 +1,9 @@
+# Configuration added to exampleSite/hugo.toml by the tests of a CV without
+# skill groups nor soft skills: the CV section, in every language, asks for the
+# theme's `condensed` output format next to its usual HTML page, as
+# tests/fixtures/condensed-cv/hugo.toml does, so that both versions of the
+# French CV this fixture declares get built.
+[[cascade]]
+  outputs = ['html', 'condensed']
+  [cascade.target]
+    path = '{/cv,/cv/**}'

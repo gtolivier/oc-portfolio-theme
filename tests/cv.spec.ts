@@ -22,6 +22,7 @@ import {
   SITE_BUILT_THE_DAY_BEFORE_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START,
   SITE_BUILT_ON_THE_FIRST_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START,
   SITE_WITH_A_CONDENSED_CV,
+  SITE_WITH_A_CV_WITHOUT_SKILLS,
   SITE_WITH_A_CONDENSED_CV_BUILT_ON_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START,
   SITE_WITH_A_CONDENSED_CV_OF_TWO_HIGHLIGHTS,
   SITE_WITH_A_CONDENSED_CV_OF_THREE_HIGHLIGHTS,
@@ -1412,6 +1413,105 @@ test('the English CV page shows a heading “Education” right before the educa
     }
   } finally {
     removeDirectory(siteDirectory);
+  }
+});
+
+test('the French and English CV pages, complete and condensed, give their skill groups and soft skills a level-2 heading of their own, “Compétences” or “Skills”, which assistive technologies read but which is not shown, after the education heading; no such heading on a CV that shows neither skill groups nor soft skills', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/condensed-cv (see SITE_WITH_A_CONDENSED_CV) gives the CV section the `condensed`
+     output format; the CV pages themselves are the example site's. The skill group titles come from
+     exampleSite/content/_index.<lang>.md, [[params.background.skills]], in the order declared there;
+     the soft skills from params.softSkills in exampleSite/content/cv/_index.<lang>.md, under their
+     own heading. */
+  const french = {
+    educationHeading: 'Formation',
+    skillsHeading: 'Compétences',
+    skillGroupTitles: ['Mécanique', 'Finitions'],
+    softSkillsHeading: 'Savoir-être',
+  };
+  const english = {
+    educationHeading: 'Education',
+    skillsHeading: 'Skills',
+    skillGroupTitles: ['Mechanics', 'Finishing'],
+    softSkillsHeading: 'Soft skills',
+  };
+  const versions = [
+    { address: '/fr/cv/', ...french },
+    { address: '/fr/cv/condensed.html', ...french },
+    { address: '/en/cv/', ...english },
+    { address: '/en/cv/condensed.html', ...english },
+  ];
+
+  /* The CV's outline, as assistive technologies list it: each heading's level and name, in order. */
+  async function outline(main: Locator): Promise<{ level: number; name: string }[]> {
+    return main.getByRole('heading').evaluateAll((headings) =>
+      headings.map((heading) => ({
+        level: Number(heading.getAttribute('aria-level') ?? heading.tagName.slice(1)),
+        name: (heading.textContent ?? '').replace(/\s+/g, ' ').trim(),
+      })),
+    );
+  }
+
+  const site = SITE_WITH_A_CONDENSED_CV;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    for (const version of versions) {
+      const response = await page.goto(`${site.origin}${version.address}`);
+      expect(response?.status(), version.address).toBe(200);
+      const main = page.getByRole('main');
+      /* Read by assistive technologies: a level-2 heading with that name, in the accessibility tree. */
+      const skillsHeading = main.getByRole('heading', { level: 2, name: version.skillsHeading, exact: true });
+      await expect(skillsHeading, `${version.address}: skills heading`).toHaveCount(1);
+      /* Not shown: its box takes no visible room. */
+      const box = await skillsHeading.boundingBox();
+      expect(box === null || (box.width <= 1 && box.height <= 1), `${version.address}: skills heading not shown`).toBe(
+        true,
+      );
+      /* Of their own: from the education heading on, the outline gives the education, then the skills
+         heading, then, under it, the skill groups' titles and the soft skills heading. */
+      const headings = await outline(main);
+      const educationIndex = headings.findIndex(
+        (heading) => heading.level === 2 && heading.name === version.educationHeading,
+      );
+      expect(educationIndex, `${version.address}: education heading`).toBeGreaterThanOrEqual(0);
+      expect(headings.slice(educationIndex), `${version.address}: outline`).toEqual([
+        { level: 2, name: version.educationHeading },
+        { level: 2, name: version.skillsHeading },
+        ...version.skillGroupTitles.map((title) => ({ level: 3, name: title })),
+        { level: 3, name: version.softSkillsHeading },
+      ]);
+    }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+
+  /* tests/fixtures/cv-without-skills (see SITE_WITH_A_CV_WITHOUT_SKILLS) gives the French CV, complete
+     and condensed, education entries but neither skill groups nor soft skills. */
+  const siteWithoutSkills = SITE_WITH_A_CV_WITHOUT_SKILLS;
+  const directoryWithoutSkills = buildSite(siteWithoutSkills);
+  try {
+    await serveSite(context, siteWithoutSkills, directoryWithoutSkills);
+    for (const address of ['/fr/cv/', '/fr/cv/condensed.html']) {
+      const response = await page.goto(`${siteWithoutSkills.origin}${address}`);
+      expect(response?.status(), address).toBe(200);
+      const main = page.getByRole('main');
+      /* The background does reach the CV: its education heading is there. */
+      await expect(
+        main.getByRole('heading', { level: 2, name: french.educationHeading, exact: true }),
+        `${address}: education heading`,
+      ).toHaveCount(1);
+      /* No skills heading with nothing under it, read or shown. */
+      await expect(
+        main.getByRole('heading', { name: french.skillsHeading, exact: true }),
+        `${address}: no skills heading`,
+      ).toHaveCount(0);
+      await expect(main.getByText(french.skillsHeading, { exact: true }), `${address}: no skills text`).toHaveCount(0);
+    }
+  } finally {
+    removeDirectory(directoryWithoutSkills);
   }
 });
 
