@@ -23,6 +23,7 @@ import {
   SITE_BUILT_ON_THE_FIRST_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START,
   SITE_WITH_A_CONDENSED_CV,
   SITE_WITH_A_CV_WITHOUT_SKILLS,
+  SITE_WITH_A_CV_DECLARING_ITS_OWN_SKILL_GROUPS,
   SITE_WITH_A_CONDENSED_CV_BUILT_ON_THE_ANNIVERSARY_OF_THE_AUTHORS_CAREER_START,
   SITE_WITH_A_CONDENSED_CV_OF_TWO_HIGHLIGHTS,
   SITE_WITH_A_CONDENSED_CV_OF_THREE_HIGHLIGHTS,
@@ -1059,6 +1060,58 @@ test('the French CV page, /fr/cv/, shows the skill groups of the French home pag
      items, in the order declared. */
   const sequence = skillGroups.flatMap((group) => [group.title, ...group.items]);
   await expect(main).toHaveText(inOrder(sequence));
+});
+
+test('a French CV page that declares its own skill groups shows them, in the order it declares them, each with its title and its items together, in order, instead of the French home page’s background skill groups', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/cv-with-hard-skills (see SITE_WITH_A_CV_DECLARING_ITS_OWN_SKILL_GROUPS) replaces the
+     French CV page with the example site's plus [[params.hardSkills]] groups, each with a title and an
+     items list. The groups have different numbers of items, so that items moved from one group to the
+     other cannot pass. The French home page is still the example site's, exampleSite/content/_index.fr.md,
+     whose [[params.background.skills]] declares the groups "Mécanique" and "Finitions". */
+  const site = SITE_WITH_A_CV_DECLARING_ITS_OWN_SKILL_GROUPS;
+  const skillGroups = [
+    { title: 'Spécialités', items: ['Pendules comtoises', 'Montres à gousset', 'Horloges d’édifice'] },
+    { title: 'Outillage', items: ['Tour d’horloger', 'Fraiseuse à pignons'] },
+  ];
+  const homePageGroups = [
+    { title: 'Mécanique', items: ['Restauration de mouvements', 'Taillage d’engrenages'] },
+    { title: 'Finitions', items: ['Anglage', 'Perlage', 'Dorure à la feuille'] },
+  ];
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/`);
+    expect(response?.status()).toBe(200);
+    const main = page.getByRole('main');
+    for (const group of skillGroups) {
+      const otherGroups = skillGroups.filter((other) => other !== group);
+      /* Together: one part of the CV holds the group's title and all its items, apart from the other
+         groups' titles and items, the name and the profile. */
+      const groupPart = partsHolding(
+        main,
+        [group.title, ...group.items],
+        [...otherGroups.flatMap((other) => [other.title, ...other.items]), FRENCH_PROFILE, 'Jean Exemple'],
+      );
+      await expect(groupPart.first(), group.title).toBeVisible();
+      await expect(groupPart.first().getByText(group.title, { exact: true }), group.title).toBeVisible();
+      for (const item of group.items) {
+        await expect(groupPart.first().getByText(item, { exact: true }), `${group.title}: ${item}`).toBeVisible();
+      }
+    }
+    /* In order: the groups in the order the CV page declares them, each title followed by its own
+       items, in the order declared. */
+    const sequence = skillGroups.flatMap((group) => [group.title, ...group.items]);
+    await expect(main).toHaveText(inOrder(sequence));
+    /* Instead of the home page's groups: none of their titles nor items, shown or hidden. */
+    for (const text of homePageGroups.flatMap((group) => [group.title, ...group.items])) {
+      await expect(main.getByText(text, { exact: true }), `no ${text}`).toHaveCount(0);
+    }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
 });
 
 test('the French CV page, /fr/cv/, shows the soft skills its front matter declares, in order, under a heading of their own, after the skill groups', async ({
