@@ -285,7 +285,7 @@ Font License 1.1 (the `*-LICENSE.txt` files next to them).
 
 - **Design and development** — Olivier Charvoz
 - **Logo and graphic charter** —
-  [Atelier Barbichettes](https://www.atelier-barbichettes.fr/accueil/oc-consultant-en-informatique/)
+  [Atelier Barbichettes](https://www.atelier-barbichettes.fr/)
 - **Fonts** — IBM Plex Sans and IBM Plex Mono, by IBM, under the SIL Open
   Font License
 
