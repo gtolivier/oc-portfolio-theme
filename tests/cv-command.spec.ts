@@ -226,6 +226,43 @@ test.describe('cv command', { lock: 'exampleSite/cv' }, () => {
     }
   });
 
+  test('npm run cv fails, naming the condensed CV it cannot print, when the CV page has no condensed version', async () => {
+    test.setTimeout(MAX_COMMAND_DURATION_IN_MS + 30_000);
+    /* The fixture's premise: the example site alone, without tests/fixtures/condensed-cv, builds
+       its French CV page but no condensed version of it. */
+    const plainBuild = mkdtempSync(path.join(tmpdir(), 'cv-without-condensed-version-'));
+    try {
+      execFileSync('hugo', ['--quiet', '--source', 'exampleSite', '--destination', plainBuild], {
+        cwd: themeRoot,
+        stdio: 'pipe',
+      });
+      expect(existsSync(path.join(plainBuild, 'fr', 'cv', 'index.html')), 'the French CV page').toBe(true);
+      expect(
+        existsSync(path.join(plainBuild, 'fr', 'cv', 'condensed.html')),
+        'the condensed version of the French CV page',
+      ).toBe(false);
+    } finally {
+      rmSync(plainBuild, { recursive: true, force: true });
+    }
+    removeDirectory(exampleSiteCvDirectory);
+    try {
+      const result = runCvCommand(['exampleSite']);
+      expect(result.error, 'the command runs').toBeUndefined();
+      expect(result.status, `exit code; standard error:\n${result.stderr}`).not.toBe(0);
+      /* Some line of the error output names the French condensed CV it could not print, by its page
+         (/fr/cv/condensed.html) or by its file (cv-fr-condensed.pdf), whatever the wording around. */
+      const linesNamingTheMissingCondensedCv = result.stderr
+        .split('\n')
+        .filter((line) => line.includes('/fr/cv/condensed.html') || line.includes('cv-fr-condensed.pdf'));
+      expect(
+        linesNamingTheMissingCondensedCv,
+        `error lines naming the French condensed CV; standard error:\n${result.stderr}`,
+      ).not.toEqual([]);
+    } finally {
+      removeDirectory(exampleSiteCvDirectory);
+    }
+  });
+
   test('npm run cv prints the CV of a site that keeps it off its production build', async () => {
     test.setTimeout(MAX_COMMAND_DURATION_IN_MS + 30_000);
     /* The same site and options as the tests above, plus --configDir pointing at
