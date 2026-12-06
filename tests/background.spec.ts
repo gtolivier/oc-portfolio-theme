@@ -1387,6 +1387,14 @@ const SKILLS_ONLY_GROUPS = [
   { title: 'Émaillage', items: ['Émaux de cendre'] },
 ];
 
+/* The box of each skill group SKILLS_ONLY_GROUPS declares, in its order, in the viewport's
+   coordinates. */
+async function skillsOnlyGroupBoxes(section: Locator): Promise<Box[]> {
+  const groups: Box[] = [];
+  for (const { title, items } of SKILLS_ONLY_GROUPS) groups.push(await skillGroupBox(section, title, items[0]));
+  return groups;
+}
+
 test.describe('home page of another site, with a background of skill groups only', () => {
   let siteDirectory: string;
   test.beforeAll(() => {
@@ -1444,8 +1452,7 @@ test.describe('home page of another site, with a background of skill groups only
     const section = backgroundSection(page);
     await expect(section).toBeVisible();
     const heading = await unionBox(section.getByRole('heading', { level: 2 }));
-    const groups: Box[] = [];
-    for (const { title, items } of SKILLS_ONLY_GROUPS) groups.push(await skillGroupBox(section, title, items[0]));
+    const groups = await skillsOnlyGroupBoxes(section);
     const groupsLeft = Math.min(...groups.map((box) => box.left));
     expect(
       Math.abs(groupsLeft - heading.left),
@@ -1465,10 +1472,7 @@ test.describe('home page of another site, with a background of skill groups only
     await expect(section).toBeVisible();
     const sectionBox = await unionBox(section);
     const middle = (sectionBox.left + sectionBox.right) / 2;
-    const [first, second] = [
-      await skillGroupBox(section, SKILLS_ONLY_GROUPS[0].title, SKILLS_ONLY_GROUPS[0].items[0]),
-      await skillGroupBox(section, SKILLS_ONLY_GROUPS[1].title, SKILLS_ONLY_GROUPS[1].items[0]),
-    ];
+    const [first, second] = await skillsOnlyGroupBoxes(section);
     expect
       .soft(
         Math.abs(second.top - first.top),
