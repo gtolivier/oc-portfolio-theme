@@ -2020,6 +2020,12 @@ export const SITE_WITH_AN_ENGLISH_ENGAGEMENT_OF_ANOTHER_SECTION_LEFT_OFF_THE_CV 
    tests/fixtures/other-cv-contact/hugo.toml); its CV pages are still the example site's. */
 export const SITE_WITH_OTHER_CONTACT_DETAILS = testSite('other-cv-contact');
 
+/* The example site's author is 'Jean Exemple' and its CV pages are titled 'CV': this site declares
+   another author in its params, 'Lucie Imaginaire' (see tests/fixtures/other-cv-title/hugo.toml), and
+   replaces the French CV with the one of tests/fixtures/other-cv-title/content, the example site's
+   under another title, 'Parcours professionnel'. */
+export const SITE_WITH_ANOTHER_AUTHOR_AND_CV_TITLE = testSite('other-cv-title');
+
 /* The example site's website is 'https://atelier.jean-exemple.example': this site declares another
    in its params, 'http://www.autre-exemple.example/', with another scheme and a final slash (see
    tests/fixtures/other-cv-website/hugo.toml); its CV pages are still the example site's. */

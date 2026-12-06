@@ -1,0 +1,7 @@
+# Configuration added to exampleSite/hugo.toml by the tests of a site whose
+# author and CV page title differ from the example site's: this file replaces
+# the site's author (params.author), and the fixture's content/cv/_index.md
+# replaces the French CV page with one under another title.
+[params]
+  # Fictional author, distinct from the example site's.
+  author = 'Lucie Imaginaire'
