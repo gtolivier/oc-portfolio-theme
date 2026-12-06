@@ -366,6 +366,34 @@ test('printed, the condensed CV shows each skill group, soft skills included, on
   }
 });
 
+/* Outside 'printed CV' too: it measures the layout in the browser, on screen and with print media
+   emulated, without page.pdf. */
+test('on a wide screen and printed, the complete CV shows its skill groups, soft skills included, in a single column: each group below the one before it, at the same left edge', async ({
+  page,
+}) => {
+  /* The French CV, exampleSite/content/cv/_index.fr.md, shows the two skill groups of its home page,
+     exampleSite/content/_index.fr.md, then its soft skills. */
+  const layouts = [
+    /* On screen, wide enough for the A4 sheet. */
+    { name: 'wide screen', media: 'screen' as const, width: 1280 },
+    /* Printed as on paper: the print styles, on a page as wide as the text of the printed A4 page
+       (210 mm, less the 17 mm margins on each side that cv.css asks for, at 96 px per inch). */
+    { name: 'printed', media: 'print' as const, width: Math.floor(((210 - 2 * 17) / 25.4) * 96) },
+  ];
+  const misplaced: string[] = [];
+  for (const { name, media, width } of layouts) {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.emulateMedia({ media });
+    const response = await page.goto('/fr/cv/');
+    expect(response?.status(), name).toBe(200);
+    const groups = await skillGroupsWithTheirItems(page.getByRole('main'));
+    /* Two skill groups and the soft skills. */
+    expect(groups.length, `${name}: skill groups`).toBe(3);
+    misplaced.push(...groupsNotInOneColumn(name, groups));
+  }
+  expect(misplaced).toEqual([]);
+});
+
 /* Each experience of the CV (an article) as the text of its heading (level 2) and the text of its
    last block: its last client entry, for a forfait block (an article with client headings, level 3),
    from the client's heading to its stack; its last highlight, for a mission, the last item of its
@@ -460,6 +488,24 @@ function itemsNotUnderOneAnother(address: string, { title, items }: SkillGroupBo
     const previous = index === 0 ? title : items[index - 1];
     const where = `${address}, "${title.text}": "${item.text}"`;
     if (item.top < previous.bottom - 1) misplaced.push(`${where} is not under "${previous.text}"`);
+  });
+  return misplaced;
+}
+
+/* What is wrong with the place of each skill group, in the given layout, if the groups must stand
+   in a single column: each group's title below the whole group before it (its title and its items),
+   at the left edge of the first group's title. */
+function groupsNotInOneColumn(layout: string, groups: SkillGroupBoxes[]): string[] {
+  const misplaced: string[] = [];
+  groups.forEach(({ title }, index) => {
+    if (index === 0) return;
+    const previous = groups[index - 1];
+    const previousBottom = Math.max(previous.title.bottom, ...previous.items.map((item) => item.bottom));
+    const where = `${layout}: "${title.text}"`;
+    if (title.top < previousBottom - 1) misplaced.push(`${where} is not below the group "${previous.title.text}"`);
+    if (Math.abs(title.left - groups[0].title.left) > 1) {
+      misplaced.push(`${where} does not start at the left edge of "${groups[0].title.text}"`);
+    }
   });
   return misplaced;
 }
