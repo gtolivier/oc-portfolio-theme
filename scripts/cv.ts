@@ -18,11 +18,12 @@ const site = path.resolve(siteArgument);
 const origin = 'http://cv.invalid';
 const outputDirectory = path.join(site, 'cv');
 const MAX_COMPLETE_CV_PAGES = 2;
+const MAX_CONDENSED_CV_PAGES = 1;
 const cvs: { page: string; file: string; maxPages?: number }[] = [
   { page: '/fr/cv/', file: 'cv-fr.pdf', maxPages: MAX_COMPLETE_CV_PAGES },
   { page: '/en/cv/', file: 'cv-en.pdf', maxPages: MAX_COMPLETE_CV_PAGES },
-  { page: '/fr/cv/condensed.html', file: 'cv-fr-condensed.pdf' },
-  { page: '/en/cv/condensed.html', file: 'cv-en-condensed.pdf' },
+  { page: '/fr/cv/condensed.html', file: 'cv-fr-condensed.pdf', maxPages: MAX_CONDENSED_CV_PAGES },
+  { page: '/en/cv/condensed.html', file: 'cv-en-condensed.pdf', maxPages: MAX_CONDENSED_CV_PAGES },
 ];
 const buildDirectory = mkdtempSync(path.join(tmpdir(), 'cv-'));
 
