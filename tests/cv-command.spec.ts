@@ -149,6 +149,45 @@ test.describe('cv command', { lock: 'exampleSite/cv' }, () => {
       removeDirectory(exampleSiteCvDirectory);
     }
   });
+
+  test('npm run cv fails, naming the file and its page count, when a complete CV exceeds two pages', async () => {
+    test.setTimeout(MAX_COMMAND_DURATION_IN_MS + 30_000);
+    removeDirectory(exampleSiteCvDirectory);
+    try {
+      /* The same site and options as the tests above, plus tests/fixtures/long-cv/content-mount.toml,
+         which mounts the content of tests/fixtures/long-cv (see SITE_WITH_A_LONG_CV) in front of the
+         example site's: its complete French CV prints on more than two pages. */
+      const result = runCvCommand([
+        'exampleSite',
+        '--config',
+        'hugo.toml,../tests/fixtures/condensed-cv/hugo.toml,../tests/fixtures/long-cv/content-mount.toml',
+      ]);
+      expect(result.error, 'the command runs').toBeUndefined();
+      /* The command still writes every PDF, the one that is too long included, so that its author
+         can look at it. */
+      for (const file of ['cv-fr.pdf', 'cv-en.pdf', 'cv-fr-condensed.pdf', 'cv-en-condensed.pdf']) {
+        expect(existsSync(path.join(exampleSiteCvDirectory, file)), `exampleSite/cv/${file} exists`).toBe(true);
+      }
+      const pageCount = (await readPrintedPdf(readFileSync(path.join(exampleSiteCvDirectory, 'cv-fr.pdf')))).length;
+      expect(pageCount, 'cv-fr.pdf: printed pages, more than two with this fixture').toBeGreaterThan(2);
+      expect(
+        result.status,
+        `exit code, with cv-fr.pdf printed on ${pageCount} pages; standard error:\n${result.stderr}`,
+      ).not.toBe(0);
+      /* Some line of the error output names the file and gives its page count, as a number on its
+         own, whatever the wording around them. */
+      const pageCountAsAWord = new RegExp(`(?<!\\d)${pageCount}(?!\\d)`);
+      const linesNamingTheFileAndItsPageCount = result.stderr
+        .split('\n')
+        .filter((line) => line.includes('cv-fr.pdf') && pageCountAsAWord.test(line));
+      expect(
+        linesNamingTheFileAndItsPageCount,
+        `error lines naming cv-fr.pdf and its ${pageCount} pages; standard error:\n${result.stderr}`,
+      ).not.toEqual([]);
+    } finally {
+      removeDirectory(exampleSiteCvDirectory);
+    }
+  });
 });
 
 /* A text in a form the CV's front matter and the PDF's text can be compared in: ligatures undone,
