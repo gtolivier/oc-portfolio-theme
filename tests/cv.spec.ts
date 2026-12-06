@@ -43,6 +43,9 @@ import {
   SITE_WITH_AN_ENGLISH_CV_CITING_AN_EXCLUDED_FORFAIT_CLIENT,
   SITE_WITH_A_FRENCH_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_LINE,
   SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_LINE,
+  SITE_WITH_A_FRENCH_CONDENSED_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_SHORT_LINE,
+  SITE_WITH_AN_ENGLISH_CONDENSED_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_SHORT_LINE,
+  SITE_WITHOUT_A_CONDENSED_CV_CITING_FORFAIT_CLIENTS_WITHOUT_SHORT_LINES,
   SITE_WITH_A_FRENCH_ENGAGEMENT_LEFT_OFF_THE_CV,
   SITE_WITH_AN_ENGLISH_ENGAGEMENT_LEFT_OFF_THE_CV,
   SITE_WITH_A_FRENCH_ENGAGEMENT_OF_ANOTHER_SECTION_LEFT_OFF_THE_CV,
@@ -2109,6 +2112,49 @@ test.describe('CV content errors: build failure', () => {
     for (const buildErrorCase of cases) {
       expectBuildToFailNamingPageAndLanguage(buildErrorCase, "the CV page's language");
     }
+  });
+
+  test('a condensed CV whose forfait block cites a client page without a [params.cv] short line makes the site build fail with an error message that names that page and the CV page’s language, for a French and for an English CV, while the same site without a condensed CV builds', () => {
+    /* SITE_WITH_A_FRENCH_CONDENSED_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_SHORT_LINE and
+       SITE_WITH_AN_ENGLISH_CONDENSED_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_SHORT_LINE give the CV
+       section the `condensed` output format, and give, the first, the French 'work/regulateur-noyer',
+       the second, the English 'work/restauration-pendule' a [params.cv] line but no short line; the
+       example site's CV pages, kept as they are, cite both as forfait clients, the French one second
+       and the English one first among their clients, next to a client that gives its short line.
+       Every page they cite exists, once, none is excluded and each client gives its line, so the
+       missing short line alone can make the build fail. Rather than a condensed CV silently showing a
+       client without its summary, the person building the site must get a failure whose message
+       names, on one same line, the client page and the CV page's language, by its code (fr, en), as
+       for a client without a line (see the test above). Both languages and two places among the
+       clients, so that a message naming a language written in the template, or a check limited to
+       the first or last client, does not pass.
+       The short line is only shown by the condensed CV: SITE_WITHOUT_A_CONDENSED_CV_CITING_FORFAIT_CLIENTS_WITHOUT_SHORT_LINES
+       gives the same two client pages without a short line, but keeps the example site's
+       configuration, whose CV pages have no condensed version, and must still build. */
+    const cases = [
+      {
+        name: 'a French condensed CV citing, second, a client page without a short line',
+        site: SITE_WITH_A_FRENCH_CONDENSED_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_SHORT_LINE,
+        page: 'work/regulateur-noyer',
+        language: 'fr',
+      },
+      {
+        name: 'an English condensed CV citing, first, a client page without a short line',
+        site: SITE_WITH_AN_ENGLISH_CONDENSED_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_SHORT_LINE,
+        page: 'work/restauration-pendule',
+        language: 'en',
+      },
+    ];
+    for (const buildErrorCase of cases) {
+      expectBuildToFailNamingPageAndLanguage(buildErrorCase, "the CV page's language");
+    }
+    const buildWithoutCondensedCv = tryToBuildSite(
+      SITE_WITHOUT_A_CONDENSED_CV_CITING_FORFAIT_CLIENTS_WITHOUT_SHORT_LINES,
+    );
+    expect(
+      buildWithoutCondensedCv.succeeded,
+      `without a condensed CV, client pages without a short line should let the site build, but:\n${buildWithoutCondensedCv.errors}`,
+    ).toBe(true);
   });
 
   test('an engagement page that the CV page neither cites nor excludes makes the site build fail with an error message that names that page and the language, while the cited engagements, the excluded ones and the project pages are not named, for a French and for an English CV', () => {
