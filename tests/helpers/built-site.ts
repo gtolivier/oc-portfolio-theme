@@ -1792,10 +1792,13 @@ export const SITE_WITH_LISTS_IN_QUOTES_ON_THE_INK = testSite('lists-in-quotes-on
    which that CV no longer cites, is replaced with a copy that declares [params.cv] exclude = true. */
 export const SITE_WITH_A_FORFAIT_BLOCK_ON_THE_CV = testSite('cv-with-forfait');
 
-/* The example site's French CV cites its mission, 'work/horloge-astronomique', by its page alone:
-   this site replaces that CV with the one of tests/fixtures/cv-with-a-mission-intro/content, the
-   example site's with an intro next to that page reference, a paragraph of context the CV page
-   writes itself for that mission. */
+/* The example site's CVs cite their mission, 'work/horloge-astronomique', by its page alone: this
+   site replaces the French and English CVs with those of tests/fixtures/cv-with-a-mission-intro/content,
+   the example site's with an intro next to that page reference, a paragraph of context each CV page
+   writes itself for that mission, in its own language. Like SITE_WITH_A_CONDENSED_CV, it gives the CV
+   section the `condensed` output format too (see tests/fixtures/cv-with-a-mission-intro/hugo.toml), at
+   /fr/cv/condensed.html and /en/cv/condensed.html, where the French CV keeps two highlights per
+   mission ([params.condensed] highlights = 2) and the English one, one. */
 export const SITE_WITH_A_MISSION_INTRO_ON_THE_CV = testSite('cv-with-a-mission-intro');
 
 /* To tell the order of a forfait block's clients from the work section's order, this site adds two

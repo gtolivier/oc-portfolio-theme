@@ -828,6 +828,88 @@ test('a French CV page that gives a mission it cites by its page an intro shows 
   }
 });
 
+test('the French condensed CV and the English CV, complete and condensed, show the intro their own CV page gives a mission it cites by its page, within that mission, after the mission’s stack and before the highlights they keep', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/cv-with-a-mission-intro/content/cv/_index{,.en}.md (see
+     SITE_WITH_A_MISSION_INTRO_ON_THE_CV) give their entry page = 'work/horloge-astronomique' an intro,
+     written in each CV page itself, in its language; the French CV keeps two highlights per mission in
+     its condensed version, the English one, one. The mission's title, params.stack and
+     params.cv.highlights come from exampleSite/content/work/horloge-astronomique/index.{fr,en}.md. */
+  const french = {
+    intro:
+      'Mission de deux ans au musée, au sein de l’équipe de Balancier & Associés : une horloge murale unique, conçue, taillée et réglée à l’atelier, puis installée dans la grande salle.',
+    missionTitle: 'Horloge astronomique de l’atelier',
+    stack: ['Laiton', 'Acier', 'Verre'],
+    highlights: [
+      'Conçu le train d’engrenages qui corrige chaque jour l’équation du temps.',
+      'Taillé à la main la came en acier trempé et le rouage de lunaison.',
+      'Gravé le disque de verre qui marque le lever du soleil à la latitude de l’atelier.',
+      'Formé l’équipe du musée au remontage et au réglage hebdomadaires de l’horloge.',
+    ],
+    forfaitTitle: 'Restaurations au forfait pour des particuliers',
+    profile: FRENCH_PROFILE,
+  };
+  const english = {
+    intro:
+      'A two-year mission at the museum, within the Balancier & Partners team: a one-off wall clock, designed, cut and adjusted at the workshop, then installed in the great hall.',
+    missionTitle: 'The workshop’s astronomical clock',
+    stack: ['Brass', 'Steel', 'Glass'],
+    highlights: [
+      'Designed the gear train that corrects the equation of time every day.',
+      'Hand-cut the hardened steel cam and the lunar month wheel.',
+      'Engraved the glass disc that marks sunrise at the workshop’s latitude.',
+      'Trained the museum’s staff in the clock’s weekly winding and adjustment.',
+    ],
+    forfaitTitle: 'Fixed-price restorations for private owners',
+    profile:
+      'Independent watch and clock repairer, trained in the Jura. For twenty years, I have restored and serviced clocks, regulators and pocket watches, at the workshop as well as in their owners’ homes.',
+  };
+  const versions = [
+    {
+      address: '/fr/cv/condensed.html',
+      ...french,
+      keptHighlights: french.highlights.slice(0, 2),
+      otherLanguageIntro: english.intro,
+    },
+    { address: '/en/cv/', ...english, keptHighlights: english.highlights, otherLanguageIntro: french.intro },
+    {
+      address: '/en/cv/condensed.html',
+      ...english,
+      keptHighlights: english.highlights.slice(0, 1),
+      otherLanguageIntro: french.intro,
+    },
+  ];
+  const site = SITE_WITH_A_MISSION_INTRO_ON_THE_CV;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    for (const version of versions) {
+      const response = await page.goto(`${site.origin}${version.address}`);
+      expect(response?.status(), version.address).toBe(200);
+      const main = page.getByRole('main');
+      /* Within that mission: one part of the CV holds the mission's title and its intro, apart from the
+         forfait block, the name and the profile. */
+      const missionPart = partsHolding(
+        main,
+        [version.missionTitle, version.intro],
+        [version.forfaitTitle, version.profile, 'Jean Exemple'],
+      );
+      await expect(missionPart.first(), version.address).toBeVisible();
+      await expect(missionPart.first().getByText(version.intro, { exact: true }), version.address).toBeVisible();
+      /* After the mission's stack and before the highlights the CV keeps. */
+      await expect(missionPart.first(), version.address).toHaveText(
+        inOrder([version.missionTitle, ...version.stack, version.intro, ...version.keptHighlights]),
+      );
+      /* Its own language's intro, not the other's. */
+      await expect(main.getByText(version.otherLanguageIntro), version.address).toHaveCount(0);
+    }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
 test('the French CV page, /fr/cv/, shows a forfait block with the title, years and intro it declares for it, together, apart from the mission it cites by its page', async ({
   page,
   context,

@@ -6,6 +6,9 @@ profile = 'Horloger rhabilleur indépendant, formé dans le Jura. Depuis vingt a
 contact = ['Exempleville-sur-Doubs (Jura)']
 softSkills = ['Patience', 'Minutie', 'Sens de l’écoute', 'Goût de la transmission']
 
+[params.condensed]
+highlights = 2
+
 [[params.experiences]]
   page = 'work/horloge-astronomique'
   intro = 'Mission de deux ans au musée, au sein de l’équipe de Balancier & Associés : une horloge murale unique, conçue, taillée et réglée à l’atelier, puis installée dans la grande salle.'
