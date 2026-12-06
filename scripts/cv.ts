@@ -35,8 +35,7 @@ try {
     for (const { page, file, maxPages } of cvs) {
       if (!builtFileAt(page)) {
         // A language the site builds has its condensed CV too: its absence is an error.
-        const language = page.split('/')[1];
-        if (builtFileAt(`/${language}/cv/`)) {
+        if (buildsLanguageOf(page)) {
           console.error(`${file} cannot be printed: the page ${page} is not built`);
           process.exitCode = 1;
         }
@@ -107,6 +106,13 @@ async function printCv(browser: Browser, cvPage: string): Promise<Buffer> {
 // `/Type /Pages` tree nodes) rather than through a PDF library: the script adds no dependency.
 function countPdfPages(pdf: Buffer): number {
   return pdf.toString('latin1').match(/\/Type\s*\/Page(?![a-zA-Z])/g)?.length ?? 0;
+}
+
+// Whether the site builds the language of a CV page (/<language>/cv/…): it does when that
+// language's complete CV page is built.
+function buildsLanguageOf(cvPage: string): boolean {
+  const language = cvPage.split('/')[1];
+  return builtFileAt(`/${language}/cv/`) !== undefined;
 }
 
 // The file of the built site that a request for <pathname> gets, as a web
