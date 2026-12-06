@@ -1,0 +1,12 @@
+# Configuration read in Hugo's production environment only, by the test that
+# runs `npm run cv` on the example site with --configDir pointing at the
+# config/ folder next to it: as a site that keeps its CV off the published
+# site would, the CV section, in every language, is neither rendered nor
+# listed. In the development environment, Hugo reads config/development/,
+# which does not exist here, and builds the CV as usual.
+[[cascade]]
+  [cascade.build]
+    render = 'never'
+    list = 'never'
+  [cascade.target]
+    path = '{/cv,/cv/**}'

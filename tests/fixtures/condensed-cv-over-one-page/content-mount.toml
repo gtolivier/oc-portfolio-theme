@@ -1,0 +1,20 @@
+# Configuration added to exampleSite/hugo.toml by the tests that run
+# `npm run cv` on the example site with this fixture's content: it mounts the
+# content/ folder next to it, then the mission 'work/horloges-gare' of
+# tests/fixtures/long-cv, of eleven highlights, in front of the example site's
+# content. The first mount wins for a page with the same path: this fixture's
+# French CV replaces the example site's, cites that mission next to the example
+# site's engagements, and its condensed version keeps every highlight: it
+# prints on more than one page, while its complete version stays within two.
+# Source paths are read from the example site's folder.
+[[module.mounts]]
+  source = '../tests/fixtures/condensed-cv-over-one-page/content'
+  target = 'content'
+
+[[module.mounts]]
+  source = '../tests/fixtures/long-cv/content/work/horloges-gare.md'
+  target = 'content/work/horloges-gare.md'
+
+[[module.mounts]]
+  source = 'content'
+  target = 'content'

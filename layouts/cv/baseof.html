@@ -8,7 +8,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ .Title }}</title>
+  <title>{{ with site.Params.author }}{{ . }} — {{ end }}{{ .Title }}</title>
   {{ partial "stylesheet.html" "css/cv.css" }}
 </head>
 <body>

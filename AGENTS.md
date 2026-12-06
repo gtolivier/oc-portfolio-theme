@@ -47,8 +47,8 @@ The roadmap (one conversation per feature) lives in the private repository
   test, one worker per CPU core, and `test.only` refused; a test that
   fails once then passes is reported as flaky, not failed.
 - `npm run typecheck`: TypeScript type check (theme script in
-  `assets/js/`, tests, Playwright configuration). Hugo compiles the script
-  with `js.Build`.
+  `assets/js/`, scripts in `scripts/`, tests, Playwright configuration).
+  Hugo compiles the script with `js.Build`.
 - `npm run format`: formats the repository with Prettier (`.prettierrc.json`);
   `npm run format:check` only checks, as the CI does. `.prettierignore`
   leaves out the Go templates of `layouts/` and of the archetypes, which
@@ -62,6 +62,21 @@ The roadmap (one conversation per feature) lives in the private repository
   metrics to IBM from CI runs, so every workflow that installs the npm
   dependencies sets `IBM_TELEMETRY_DISABLED: 'true'`, as
   `.github/workflows/playwright.yml` does.
+- `npm run cv -- <site> [hugo options]`: makes the CV's PDFs. It builds
+  the Hugo site at `<site>` — a path from the theme's root, where npm runs
+  the script — in Hugo's development environment, passing it
+  the Hugo options that follow (`--config`, `--configDir`…, which Hugo
+  reads from the site's folder), and prints its CV pages with Playwright's
+  Chromium, served without a local port, into the site's `cv/` folder:
+  `cv-fr.pdf`, `cv-en.pdf`, `cv-fr-condensed.pdf`, `cv-en-condensed.pdf`,
+  for the languages the site builds, after removing those of an earlier
+  run. It writes every PDF, then fails if a complete CV prints on more
+  than two A4 pages, a condensed one on more than one, if the site builds
+  no CV page, or if a language the site builds lacks its complete or
+  condensed CV page.
+  The example site's CV pages have no condensed version on their own:
+  `npm run cv -- exampleSite --config hugo.toml,../tests/fixtures/condensed-cv/hugo.toml`.
+  Its `cv/` folder is ignored by git.
 
 ## Rules
 
@@ -108,9 +123,13 @@ The roadmap (one conversation per feature) lives in the private repository
     the user.
 - **Playwright e2e tests**: a test describes a behavior the visitor can see
   (text, link, navigation, rendering at a screen size), not an
-  implementation detail. Only exception: a content error (badly filled
-  front matter) that must make the site build fail is tested through the
-  failure of `hugo build` and its message, since no page results from it.
+  implementation detail. Two exceptions, since no page results from them:
+  - a content error (badly filled front matter) that must make the site
+    build fail is tested through the failure of `hugo build` and its
+    message;
+  - the `npm run cv` command is tested through what its user gets: the
+    PDFs it writes (their pages and text), its exit status and its error
+    messages.
 - **Test granularity**: keep the suite short and stable.
   - One test per behavior a visitor would see break: content, links,
     navigation, languages, accessibility, no horizontal overflow, the
