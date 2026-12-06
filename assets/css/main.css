@@ -1085,7 +1085,7 @@ main {
   margin-top: var(--background-skills-gap);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--background-skills-gap) 48px;
+  gap: var(--background-skills-gap);
 }
 
 .background-skills > h3 {
