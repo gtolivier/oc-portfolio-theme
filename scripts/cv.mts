@@ -55,19 +55,13 @@ async function makeCvs(): Promise<void> {
     // A site that builds no CV page at all has nothing to print: say which pages were looked for.
     const completeCvs = cvs.filter(({ maxPages }) => maxPages === MAX_COMPLETE_CV_PAGES);
     if (!completeCvs.some(({ page }) => builtFileAt(page))) {
-      for (const { page, file } of completeCvs) {
-        console.error(`${file} cannot be printed: the page ${page} is not built`);
-      }
-      process.exitCode = 1;
+      for (const { page, file } of completeCvs) reportUnbuiltCv(file, page);
       return;
     }
     for (const { page, file, maxPages } of cvs) {
       if (!builtFileAt(page)) {
         // A language the site builds has its condensed CV too: its absence is an error.
-        if (buildsLanguageOf(page)) {
-          console.error(`${file} cannot be printed: the page ${page} is not built`);
-          process.exitCode = 1;
-        }
+        if (buildsLanguageOf(page)) reportUnbuiltCv(file, page);
         continue;
       }
       const pdf = await printCv(browser, page);
@@ -81,6 +75,12 @@ async function makeCvs(): Promise<void> {
   } finally {
     await browser.close();
   }
+}
+
+// Fails the command, naming the CV file that cannot be printed for want of its page.
+function reportUnbuiltCv(file: string, cvPage: string): void {
+  console.error(`${file} cannot be printed: the page ${cvPage} is not built`);
+  process.exitCode = 1;
 }
 
 // Builds the site into the build directory, for the origin the browser
