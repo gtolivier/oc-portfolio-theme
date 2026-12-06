@@ -4,6 +4,11 @@
 
 @import './base.css';
 
+/* The printed CV, and its PDF, is A4 portrait. */
+@page {
+  size: A4 portrait;
+}
+
 :root {
   --cv-text-muted: rgb(var(--color-ink-channels) / 0.75);
   --cv-rule: 1px solid rgb(var(--color-ink-channels) / 0.15);
