@@ -15,18 +15,23 @@ if (!siteArgument) {
 }
 const site = path.resolve(siteArgument);
 const origin = 'http://cv.invalid';
-const frenchCvPage = '/fr/cv/';
 const outputDirectory = path.join(site, 'cv');
-const frenchCvFile = 'cv-fr.pdf';
+const cvs = [
+  { page: '/fr/cv/', file: 'cv-fr.pdf' },
+  { page: '/en/cv/', file: 'cv-en.pdf' },
+  { page: '/fr/cv/condensed.html', file: 'cv-fr-condensed.pdf' },
+  { page: '/en/cv/condensed.html', file: 'cv-en-condensed.pdf' },
+];
 const buildDirectory = mkdtempSync(path.join(tmpdir(), 'cv-'));
 
 try {
   buildSite();
   const browser = await chromium.launch();
   try {
-    const pdf = await printFrenchCv(browser);
     mkdirSync(outputDirectory, { recursive: true });
-    writeFileSync(path.join(outputDirectory, frenchCvFile), pdf);
+    for (const { page, file } of cvs) {
+      writeFileSync(path.join(outputDirectory, file), await printCv(browser, page));
+    }
   } finally {
     await browser.close();
   }
@@ -48,8 +53,8 @@ function buildSite(): void {
   }
 }
 
-// Prints the built site's French CV page; exits if the page does not load.
-async function printFrenchCv(browser: Browser): Promise<Buffer> {
+// Prints a CV page of the built site; exits if the page does not load.
+async function printCv(browser: Browser, cvPage: string): Promise<Buffer> {
   const context = await browser.newContext();
   await context.route(`${origin}/**`, async (route) => {
     const file = builtFileAt(new URL(route.request().url()).pathname);
@@ -57,12 +62,14 @@ async function printFrenchCv(browser: Browser): Promise<Buffer> {
     else await route.fulfill({ status: 404, body: 'Not found' });
   });
   const page = await context.newPage();
-  const response = await page.goto(`${origin}${frenchCvPage}`);
+  const response = await page.goto(`${origin}${cvPage}`);
   if (response?.status() !== 200) {
-    console.error(`The French CV page answered ${response?.status()}`);
+    console.error(`The CV page ${cvPage} answered ${response?.status()}`);
     process.exit(1);
   }
-  return page.pdf({ preferCSSPageSize: true });
+  const pdf = await page.pdf({ preferCSSPageSize: true });
+  await context.close();
+  return pdf;
 }
 
 // The file of the built site that a request for <pathname> gets, as a web
