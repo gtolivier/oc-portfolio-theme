@@ -34,7 +34,9 @@
     {{ with partial "background-education.html" . }}<h2 class="education-heading">{{ i18n "education" }}</h2><ul class="education">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
     {{ $skillGroups = partial "background-skills.html" . }}
     {{ end }}
-    {{ with .Params.hardSkills }}{{ $skillGroups = . }}{{ end }}
+    {{ with .Params.hardSkills }}{{ $skillGroups = . }}
+    {{ range $position, $group := . }}{{ if gt (len $group.items) 3 }}{{ errorf "cv: skill group %d of the CV page has more than three items (language: %s)" (add $position 1) site.Language.Lang }}{{ end }}{{ end }}
+    {{ end }}
     {{ if or $skillGroups .Params.softSkills }}<h2 class="visually-hidden">{{ i18n "skills" }}</h2>{{ end }}
     {{ range $skillGroups }}
     <div class="skills">
