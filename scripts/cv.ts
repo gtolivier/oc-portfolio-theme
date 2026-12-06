@@ -1,6 +1,7 @@
 // Makes the CV's PDFs: `npm run cv -- <site> [hugo options]` builds the Hugo
 // site at <site>, passing it the Hugo options that follow, and prints its CV
-// page into the site's cv/ folder. The built site is served to the browser
+// pages — French and English, complete and condensed — into the site's cv/
+// folder. The built site is served to the browser
 // through route interception: no local port is used.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
