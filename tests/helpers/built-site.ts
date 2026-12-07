@@ -2552,6 +2552,16 @@ export const SITE_WITH_A_KEY_FIGURE_SINCE_A_DAY_THAT_DOES_NOT_EXIST = testSite(
    section keeps its HTML output alone. */
 export const SITE_WITH_A_CV_DECLARING_LANGUAGES = testSite('cv-with-languages');
 
+/* A CV's languages may be much shorter than its education entries: this site replaces the French CV
+   with the one of tests/fixtures/cv-with-short-languages/content, the example site's with three
+   languages of one word each in its params.languages, 'Français', 'Allemand' and 'Anglais', and the
+   example site's education entries in its params.education, 'CFC d’horloger rhabilleur — École
+   d’horlogerie de Porrentruy, 2001' and 'Brevet de restaurateur de pendules — Lycée Victor-Bérard,
+   Morez, 2003', too long to fit on one line in two thirds of the text's width on a wide screen or
+   printed, short enough to fit beside a column no wider than its longest language. The home pages and
+   the English CV are still the example site's, and the CV section keeps its HTML output alone. */
+export const SITE_WITH_A_CV_DECLARING_SHORT_LANGUAGES = testSite('cv-with-short-languages');
+
 /* The CV shows the education its own CV page declares: this site replaces the French and English CVs
    with those of tests/fixtures/cv-with-its-own-education/content, the example site's with three
    education entries of their own in their params.education, none of them the example site's, in an

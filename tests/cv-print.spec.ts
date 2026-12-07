@@ -1,8 +1,8 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import {
   SITE_WITH_A_CONDENSED_CV,
-  SITE_WITH_A_CV_DECLARING_LANGUAGES,
   SITE_WITH_A_CV_DECLARING_LANGUAGES_WITHOUT_EDUCATION,
+  SITE_WITH_A_CV_DECLARING_SHORT_LANGUAGES,
   SITE_WITH_A_LONG_CV,
   SITE_WITH_A_LONG_EDUCATION_ON_THE_CV,
   SITE_WITH_A_MISSION_WITHOUT_HIGHLIGHTS_ON_THE_CV,
@@ -451,15 +451,17 @@ test('on a wide screen and printed, the complete CV shows its skill groups, soft
 
 /* Outside 'printed CV' too: it measures the layout in the browser, on screen and with print media
    emulated, without page.pdf. */
-test('on a wide screen and printed, a CV showing education and languages sets the languages in a column to the right of the education, side by side, their headings level, the education column about twice as wide; on a phone, the languages come below the education, at the same left edge', async ({
+test('on a wide screen and printed, a CV showing education and languages sets the languages in a column to the right of the education, side by side, their headings level, the languages column as wide as its longest language, each language on one line, and the education taking the rest of the width, where an entry too long for two thirds of it fits on one line; on a phone, the languages come below the education, at the same left edge', async ({
   page,
   context,
   isMobile,
 }) => {
-  /* tests/fixtures/cv-with-languages (see SITE_WITH_A_CV_DECLARING_LANGUAGES) replaces the French CV page
-     with the example site's plus three languages; its education entries come from that CV page,
-     [params] block, education key, the same as the example site's, under the heading “Formation”, and
-     the languages come under the heading “Langues”. */
+  /* tests/fixtures/cv-with-short-languages (see SITE_WITH_A_CV_DECLARING_SHORT_LANGUAGES) replaces the
+     French CV page with the example site's plus three languages of one word each; its education
+     entries come from that CV page, [params] block, education key, the same as the example site's,
+     under the heading “Formation”, and the languages come under the heading “Langues”. Each education
+     entry is too long to fit on one line in two thirds of the text's width, and short enough to fit
+     beside a column no wider than the longest language. */
   const education = {
     heading: 'Formation',
     entries: [
@@ -469,11 +471,11 @@ test('on a wide screen and printed, a CV showing education and languages sets th
   };
   const languages = {
     heading: 'Langues',
-    entries: ['Français — langue maternelle', 'Allemand — notions', 'Anglais — courant'],
+    entries: ['Français', 'Allemand', 'Anglais'],
   };
   /* On mobile projects, the device's own screen counts as a phone too. */
   const phoneWidths = isMobile ? [page.viewportSize()!.width, 390] : [390];
-  const site = SITE_WITH_A_CV_DECLARING_LANGUAGES;
+  const site = SITE_WITH_A_CV_DECLARING_SHORT_LANGUAGES;
   const siteDirectory = buildSite(site);
   try {
     await serveSite(context, site, siteDirectory);
@@ -685,11 +687,13 @@ function groupsNotInOneColumn(layout: string, groups: SkillGroupBoxes[]): string
   return misplaced;
 }
 
-/* A part of the CV made of short entries, the education or the languages: its heading's box, and the
-   column it takes, the smallest box holding its heading and its list. */
+/* A part of the CV made of short entries, the education or the languages: its heading's box, the
+   column it takes, the smallest box holding its heading and its list, and the box of each entry, in
+   order. */
 interface EntriesPartBoxes {
   heading: ShownBox;
   column: ShownBox;
+  entries: ShownBox[];
 }
 
 /* The part of the CV whose level-2 heading and list of entries are given: the heading found by its
@@ -705,6 +709,10 @@ async function entriesPartBoxes(
   await expect(list, `${layout}: the list under "${heading}"`).toHaveCount(1);
   const headingBox = await shownBox(headingElement);
   const listBox = await shownBox(list);
+  const entryBoxes: ShownBox[] = [];
+  for (const entry of await list.getByRole('listitem').all()) {
+    entryBoxes.push(await shownBox(entry));
+  }
   return {
     heading: headingBox,
     column: {
@@ -714,13 +722,18 @@ async function entriesPartBoxes(
       right: Math.max(headingBox.right, listBox.right),
       bottom: Math.max(headingBox.bottom, listBox.bottom),
     },
+    entries: entryBoxes,
   };
 }
 
 /* What is wrong, in the given layout, if the languages must stand in a column to the right of the
-   education, side by side with it: the languages column starting at or after the education column's
-   right edge, the two headings' bottom edges (where their text sits) level, and the education column
-   between 1.5 and 2.5 times as wide as the languages column. */
+   education, side by side with it, as wide as the longest language, the education taking the rest of
+   the width: the languages column starting at or after the education column's right edge, the two
+   headings' bottom edges (where their text sits) level, and every entry, of the languages and of the
+   education, on one line — its box less than one and a half times as tall as the shortest language's,
+   which fits on one line in any of these layouts, in the same font. Each language thus fits its
+   column, and each education entry, which the fixture makes too long for two thirds of the width,
+   fits in what the languages leave. */
 function languagesNotBesideEducation(
   layout: string,
   education: EntriesPartBoxes,
@@ -733,13 +746,19 @@ function languagesNotBesideEducation(
   if (Math.abs(languages.heading.bottom - education.heading.bottom) > 2) {
     misplaced.push(`${layout}: the languages heading is not level with the education heading`);
   }
-  const educationWidth = education.column.right - education.column.left;
-  const languagesWidth = languages.column.right - languages.column.left;
-  const ratio = educationWidth / languagesWidth;
-  if (ratio < 1.5 || ratio > 2.5) {
-    misplaced.push(
-      `${layout}: the education column is ${ratio.toFixed(2)} times as wide as the languages column, not about twice`,
-    );
+  const oneLine = languages.entries.reduce((shortest, entry) =>
+    entry.text.length < shortest.text.length ? entry : shortest,
+  );
+  const oneLineHeight = oneLine.bottom - oneLine.top;
+  for (const [part, entries] of [
+    ['language', languages.entries],
+    ['education entry', education.entries],
+  ] as const) {
+    for (const entry of entries) {
+      if (entry.bottom - entry.top >= 1.5 * oneLineHeight) {
+        misplaced.push(`${layout}: the ${part} "${entry.text}" is not on one line`);
+      }
+    }
   }
   return misplaced;
 }
