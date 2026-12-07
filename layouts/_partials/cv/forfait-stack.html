@@ -1,0 +1,15 @@
+{{- /* The stack of a forfait block, the pages of its clients given as context, in the CV page's order: their stack items, each once, from the most used by the clients to the least; items used by as many clients keep the order they first appear in. The condensed CV shows it in the block's heading. */}}
+{{- $clientUses := slice }}
+{{- range . }}
+  {{- with .Params.stack }}{{ $clientUses = $clientUses | append (uniq .) }}{{ end }}
+{{- end }}
+{{- $itemCounts := slice }}
+{{- range uniq $clientUses }}
+  {{- $item := . }}
+  {{- $count := 0 }}
+  {{- range $clientUses }}{{ if eq . $item }}{{ $count = add $count 1 }}{{ end }}{{ end }}
+  {{- $itemCounts = $itemCounts | append (dict "item" $item "count" $count) }}
+{{- end }}
+{{- $stack := slice }}
+{{- range sort $itemCounts "count" "desc" }}{{ $stack = $stack | append .item }}{{ end }}
+{{- return $stack }}

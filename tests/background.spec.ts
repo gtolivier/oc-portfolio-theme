@@ -27,6 +27,7 @@ import {
   SITE_WITH_BACKGROUND_PARTS_AS_EMPTY_VALUES,
   SITE_WITH_BACKGROUND_PARAGRAPHS_AS_EMPTY_VALUES,
   SITE_WITH_SKILL_GROUP_ITEMS_AS_EMPTY_VALUES,
+  SITE_WITH_SKILL_GROUP_ITEMS_MIXING_TEXTS_AND_LISTS,
   SITE_WITH_AN_ENGLISH_HOME_WITH_BACKGROUND_PARTS_NOT_AS_LISTS,
   SITE_WITH_A_KEY_FIGURE_SINCE_A_DATE_BUILT_ON_ITS_ANNIVERSARY,
   SITE_WITH_A_KEY_FIGURE_SINCE_A_DATE_BUILT_THE_DAY_BEFORE_ITS_ANNIVERSARY,
@@ -1800,6 +1801,40 @@ test.describe('home page of another site, with skill groups whose items are empt
       /* No items, and no empty list an assistive technology would announce. */
       await expect(section.getByRole('listitem'), 'items of the section').toHaveCount(0);
       await expect(section.getByRole('list'), 'lists of the section').toHaveCount(0);
+    } finally {
+      removeDirectory(siteDirectory);
+    }
+  });
+});
+
+/* The texts of the only skill group tests/fixtures/grouped-know-how/content/_index.md declares, in
+   the order written: a watchmaker's items that mix two lists of two texts, which the CV shows
+   together, and a text on its own. */
+const SKILL_ITEMS_MIXING_TEXTS_AND_LISTS = [
+  'Régulation / Réglage',
+  'Spiraux / Balanciers',
+  'Complications / Quantièmes',
+  'Répétitions minutes',
+  'Horloges de marine',
+];
+
+test.describe('home page of another site, with a skill group whose items mix texts and lists of texts', () => {
+  test('on the French home page, a skill group whose items mix texts and lists of texts shows every text as a list item of its own, in one flat list, in the order written, without brackets nor two texts run together', async ({
+    page,
+    context,
+  }) => {
+    const siteDirectory = buildSite(SITE_WITH_SKILL_GROUP_ITEMS_MIXING_TEXTS_AND_LISTS);
+    try {
+      await serveSite(context, SITE_WITH_SKILL_GROUP_ITEMS_MIXING_TEXTS_AND_LISTS, siteDirectory);
+      await page.goto(`${SITE_WITH_SKILL_GROUP_ITEMS_MIXING_TEXTS_AND_LISTS.origin}/fr/`);
+      const section = backgroundSection(page);
+      await expect(section).toBeVisible();
+      /* The home page ignores the grouping: one list, no list nested in an item, and one item per
+         text, each holding that text alone. */
+      await expect(section.getByRole('list'), 'lists of the section').toHaveCount(1);
+      await expect(section.getByRole('listitem'), 'the skill items, in order').toHaveText(
+        SKILL_ITEMS_MIXING_TEXTS_AND_LISTS,
+      );
     } finally {
       removeDirectory(siteDirectory);
     }

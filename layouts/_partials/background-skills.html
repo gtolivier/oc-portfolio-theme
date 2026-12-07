@@ -1,4 +1,4 @@
-{{- /* The skill groups of the home page's background, the params.background map given as context: the list of groups from param-list-or-empty.html, or else an empty list, after raising the build error that says what is wrong (a group that is not a table, or items that are not a list). The home page and the CV both show them. */}}
+{{- /* The skill groups of the home page's background, the params.background map given as context: the list of groups from param-list-or-empty.html, or else an empty list, after raising the build error that says what is wrong (a group that is not a table, or items that are not a list). The home page and the CV both show them; an entry of a group's items is a text, or a list of texts that the CV shows together, in one bullet, and the home page one by one. */}}
 {{- $notTablesError := printf "background: the skill groups must be written as a list of tables, [[params.background.skills]], with double brackets (language: %s)" site.Language.Lang }}
 {{- $skills := partial "param-list-or-empty.html" (dict "params" . "key" "skills" "error" $notTablesError) }}
 {{- range $index, $group := $skills }}

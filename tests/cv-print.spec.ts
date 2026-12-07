@@ -1,6 +1,8 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import {
   SITE_WITH_A_CONDENSED_CV,
+  SITE_WITH_A_CV_DECLARING_LANGUAGES,
+  SITE_WITH_A_CV_DECLARING_LANGUAGES_WITHOUT_EDUCATION,
   SITE_WITH_A_LONG_CV,
   SITE_WITH_A_LONG_EDUCATION_ON_THE_CV,
   SITE_WITH_A_MISSION_WITHOUT_HIGHLIGHTS_ON_THE_CV,
@@ -16,6 +18,18 @@ import {
   type PrintedPage,
   type PrintedTextPiece,
 } from './helpers/printed-pdf';
+
+/* The width of the text of the printed A4 page: 210 mm, less the 17 mm margins on each side that
+   cv.css asks for, at 96 px per inch. */
+const PRINTED_TEXT_WIDTH = Math.floor(((210 - 2 * 17) / 25.4) * 96);
+
+/* The layouts where the complete CV sets its parts as on the A4 sheet. */
+const WIDE_SCREEN_AND_PRINTED_LAYOUTS = [
+  /* On screen, wide enough for the A4 sheet. */
+  { name: 'wide screen', media: 'screen' as const, width: 1280 },
+  /* Printed as on paper: the print styles, on a page as wide as the text of the printed A4 page. */
+  { name: 'printed', media: 'print' as const, width: PRINTED_TEXT_WIDTH },
+];
 
 /* The CV printed the way its PDFs are made: by Chromium, through page.pdf, with preferCSSPageSize,
    so that the size the page asks for (CSS @page size) wins over Playwright's default paper format,
@@ -339,9 +353,8 @@ test('printed, the condensed CV shows each skill group, soft skills included, on
     { address: '/fr/cv/condensed.html', condensed: true },
     { address: '/en/cv/condensed.html', condensed: true },
   ];
-  /* Printed as on paper: the print styles, on a page as wide as the text of the printed A4 page
-     (210 mm, less the 17 mm margins on each side that cv.css asks for, at 96 px per inch). */
-  await page.setViewportSize({ width: Math.floor(((210 - 2 * 17) / 25.4) * 96), height: 1000 });
+  /* Printed as on paper: the print styles, on a page as wide as the text of the printed A4 page. */
+  await page.setViewportSize({ width: PRINTED_TEXT_WIDTH, height: 1000 });
   await page.emulateMedia({ media: 'print' });
   const site = SITE_WITH_A_CONDENSED_CV;
   const siteDirectory = buildSite(site);
@@ -358,6 +371,140 @@ test('printed, the condensed CV shows each skill group, soft skills included, on
       for (const { title, items } of groups) {
         expect(items.length, `${address}, "${title.text}": items`).toBeGreaterThan(1);
         misplaced.push(...misplacedItems(address, { title, items }));
+      }
+    }
+    expect(misplaced).toEqual([]);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+/* Outside 'printed CV' too: it measures the layout in the browser, on screen and with print media
+   emulated, without page.pdf. */
+test('on a wide screen and printed, the complete CV shows its skill groups, soft skills included, in a single column: each group below the one before it, at the same left edge', async ({
+  page,
+}) => {
+  /* The French CV, exampleSite/content/cv/_index.fr.md, shows the two skill groups of its home page,
+     exampleSite/content/_index.fr.md, then its soft skills. */
+  const misplaced: string[] = [];
+  for (const { name, media, width } of WIDE_SCREEN_AND_PRINTED_LAYOUTS) {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.emulateMedia({ media });
+    const response = await page.goto('/fr/cv/');
+    expect(response?.status(), name).toBe(200);
+    const groups = await skillGroupsWithTheirItems(page.getByRole('main'));
+    /* Two skill groups and the soft skills. */
+    expect(groups.length, `${name}: skill groups`).toBe(3);
+    misplaced.push(...groupsNotInOneColumn(name, groups));
+  }
+  expect(misplaced).toEqual([]);
+});
+
+/* Outside 'printed CV' too: it measures the layout in the browser, on screen and with print media
+   emulated, without page.pdf. */
+test('on a wide screen and printed, a CV showing education and languages sets the languages in a column to the right of the education, side by side, their headings level, the education column about twice as wide; on a phone, the languages come below the education, at the same left edge', async ({
+  page,
+  context,
+  isMobile,
+}) => {
+  /* tests/fixtures/cv-with-languages (see SITE_WITH_A_CV_DECLARING_LANGUAGES) replaces the French CV page
+     with the example site's plus three languages; its education entries come from the example site's
+     French home page, exampleSite/content/_index.fr.md, [params.background] block, education key, under
+     the heading “Formation”, and the languages come under the heading “Langues”. */
+  const education = {
+    heading: 'Formation',
+    entries: [
+      'CFC d’horloger rhabilleur — École d’horlogerie de Porrentruy, 2001',
+      'Brevet de restaurateur de pendules — Lycée Victor-Bérard, Morez, 2003',
+    ],
+  };
+  const languages = {
+    heading: 'Langues',
+    entries: ['Français — langue maternelle', 'Allemand — notions', 'Anglais — courant'],
+  };
+  /* On mobile projects, the device's own screen counts as a phone too. */
+  const phoneWidths = isMobile ? [page.viewportSize()!.width, 390] : [390];
+  const site = SITE_WITH_A_CV_DECLARING_LANGUAGES;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const misplaced: string[] = [];
+    const layouts = [
+      ...WIDE_SCREEN_AND_PRINTED_LAYOUTS.map((layout) => ({ ...layout, sideBySide: true })),
+      ...phoneWidths.map((width) => ({
+        name: `phone (${width} px)`,
+        media: 'screen' as const,
+        width,
+        sideBySide: false,
+      })),
+    ];
+    for (const { name, media, width, sideBySide } of layouts) {
+      await page.setViewportSize({ width, height: 1000 });
+      await page.emulateMedia({ media });
+      const response = await page.goto(`${site.origin}/fr/cv/`);
+      expect(response?.status(), name).toBe(200);
+      const main = page.getByRole('main');
+      const educationPart = await entriesPartBoxes(main, education, name);
+      const languagesPart = await entriesPartBoxes(main, languages, name);
+      misplaced.push(
+        ...(sideBySide
+          ? languagesNotBesideEducation(name, educationPart, languagesPart)
+          : languagesNotBelowEducation(name, educationPart, languagesPart)),
+      );
+    }
+    expect(misplaced).toEqual([]);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+/* Outside 'printed CV' too: it measures the layout in the browser, on screen and with print media
+   emulated, without page.pdf. */
+test('on a wide screen and printed, a CV showing its education without languages gives the education the whole width of the text, and a CV showing its languages without education gives the languages the whole width of the text, from its left edge', async ({
+  page,
+  context,
+}) => {
+  /* The French CV of the example site, exampleSite/content/cv/_index.fr.md, declares no languages; its
+     education entries come from the example site's French home page, exampleSite/content/_index.fr.md,
+     under the heading “Formation”. tests/fixtures/cv-with-languages-without-education (see
+     SITE_WITH_A_CV_DECLARING_LANGUAGES_WITHOUT_EDUCATION) gives the French CV three languages, under
+     the heading “Langues”, and its home page no education entries. Both CVs show experiences, which
+     take the whole width of the text. */
+  const education = {
+    heading: 'Formation',
+    entries: [
+      'CFC d’horloger rhabilleur — École d’horlogerie de Porrentruy, 2001',
+      'Brevet de restaurateur de pendules — Lycée Victor-Bérard, Morez, 2003',
+    ],
+  };
+  const languages = {
+    heading: 'Langues',
+    entries: ['Français — langue maternelle', 'Allemand — notions', 'Anglais — courant'],
+  };
+  const site = SITE_WITH_A_CV_DECLARING_LANGUAGES_WITHOUT_EDUCATION;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const cvs = [
+      { name: 'education without languages', address: '/fr/cv/', shown: education, leftOut: languages },
+      { name: 'languages without education', address: `${site.origin}/fr/cv/`, shown: languages, leftOut: education },
+    ];
+    const misplaced: string[] = [];
+    for (const { name: cv, address, shown, leftOut } of cvs) {
+      for (const { name: layoutName, media, width } of WIDE_SCREEN_AND_PRINTED_LAYOUTS) {
+        const layout = `${cv}, ${layoutName}`;
+        await page.setViewportSize({ width, height: 1000 });
+        await page.emulateMedia({ media });
+        const response = await page.goto(address);
+        expect(response?.status(), layout).toBe(200);
+        const main = page.getByRole('main');
+        await expect(
+          main.getByRole('heading', { level: 2, name: leftOut.heading, exact: true }),
+          `${layout}: heading "${leftOut.heading}"`,
+        ).toHaveCount(0);
+        const part = await entriesPartBoxes(main, shown, layout);
+        const text = await shownBox(main.getByRole('article').first());
+        misplaced.push(...partNotAcrossTheText(layout, part, text));
       }
     }
     expect(misplaced).toEqual([]);
@@ -461,6 +608,117 @@ function itemsNotUnderOneAnother(address: string, { title, items }: SkillGroupBo
     const where = `${address}, "${title.text}": "${item.text}"`;
     if (item.top < previous.bottom - 1) misplaced.push(`${where} is not under "${previous.text}"`);
   });
+  return misplaced;
+}
+
+/* What is wrong with the place of each skill group, in the given layout, if the groups must stand
+   in a single column: each group's title below the whole group before it (its title and its items),
+   at the left edge of the first group's title. */
+function groupsNotInOneColumn(layout: string, groups: SkillGroupBoxes[]): string[] {
+  const misplaced: string[] = [];
+  groups.forEach(({ title }, index) => {
+    if (index === 0) return;
+    const previous = groups[index - 1];
+    const previousBottom = Math.max(previous.title.bottom, ...previous.items.map((item) => item.bottom));
+    const where = `${layout}: "${title.text}"`;
+    if (title.top < previousBottom - 1) misplaced.push(`${where} is not below the group "${previous.title.text}"`);
+    if (Math.abs(title.left - groups[0].title.left) > 1) {
+      misplaced.push(`${where} does not start at the left edge of "${groups[0].title.text}"`);
+    }
+  });
+  return misplaced;
+}
+
+/* A part of the CV made of short entries, the education or the languages: its heading's box, and the
+   column it takes, the smallest box holding its heading and its list. */
+interface EntriesPartBoxes {
+  heading: ShownBox;
+  column: ShownBox;
+}
+
+/* The part of the CV whose level-2 heading and list of entries are given: the heading found by its
+   text, the list as the one list that holds every entry. */
+async function entriesPartBoxes(
+  main: Locator,
+  { heading, entries }: { heading: string; entries: string[] },
+  layout: string,
+): Promise<EntriesPartBoxes> {
+  const headingElement = main.getByRole('heading', { level: 2, name: heading, exact: true });
+  await expect(headingElement, `${layout}: heading "${heading}"`).toHaveCount(1);
+  const list = entries.reduce((lists, entry) => lists.filter({ hasText: entry }), main.getByRole('list'));
+  await expect(list, `${layout}: the list under "${heading}"`).toHaveCount(1);
+  const headingBox = await shownBox(headingElement);
+  const listBox = await shownBox(list);
+  return {
+    heading: headingBox,
+    column: {
+      text: heading,
+      left: Math.min(headingBox.left, listBox.left),
+      top: Math.min(headingBox.top, listBox.top),
+      right: Math.max(headingBox.right, listBox.right),
+      bottom: Math.max(headingBox.bottom, listBox.bottom),
+    },
+  };
+}
+
+/* What is wrong, in the given layout, if the languages must stand in a column to the right of the
+   education, side by side with it: the languages column starting at or after the education column's
+   right edge, the two headings' bottom edges (where their text sits) level, and the education column
+   between 1.5 and 2.5 times as wide as the languages column. */
+function languagesNotBesideEducation(
+  layout: string,
+  education: EntriesPartBoxes,
+  languages: EntriesPartBoxes,
+): string[] {
+  const misplaced: string[] = [];
+  if (languages.column.left < education.column.right - 1) {
+    misplaced.push(`${layout}: the languages column is not to the right of the education column`);
+  }
+  if (Math.abs(languages.heading.bottom - education.heading.bottom) > 2) {
+    misplaced.push(`${layout}: the languages heading is not level with the education heading`);
+  }
+  const educationWidth = education.column.right - education.column.left;
+  const languagesWidth = languages.column.right - languages.column.left;
+  const ratio = educationWidth / languagesWidth;
+  if (ratio < 1.5 || ratio > 2.5) {
+    misplaced.push(
+      `${layout}: the education column is ${ratio.toFixed(2)} times as wide as the languages column, not about twice`,
+    );
+  }
+  return misplaced;
+}
+
+/* What is wrong, in the given layout, if the languages must come below the education: the languages
+   heading below the whole education column, at its left edge. */
+function languagesNotBelowEducation(
+  layout: string,
+  education: EntriesPartBoxes,
+  languages: EntriesPartBoxes,
+): string[] {
+  const misplaced: string[] = [];
+  if (languages.heading.top < education.column.bottom - 1) {
+    misplaced.push(`${layout}: the languages heading is not below the education entries`);
+  }
+  if (Math.abs(languages.column.left - education.column.left) > 1) {
+    misplaced.push(`${layout}: the languages do not start at the left edge of the education`);
+  }
+  return misplaced;
+}
+
+/* What is wrong, in the given layout, if the part must take the whole width of the text, as an
+   experience does: the part's column starting at the experience's left edge, and at least 90% as
+   wide. */
+function partNotAcrossTheText(layout: string, part: EntriesPartBoxes, experience: ShownBox): string[] {
+  const misplaced: string[] = [];
+  if (Math.abs(part.column.left - experience.left) > 1) {
+    misplaced.push(`${layout}: "${part.column.text}" does not start at the left edge of the text`);
+  }
+  const share = (part.column.right - part.column.left) / (experience.right - experience.left);
+  if (share < 0.9) {
+    misplaced.push(
+      `${layout}: "${part.column.text}" takes ${Math.round(share * 100)}% of the text's width, not all of it`,
+    );
+  }
   return misplaced;
 }
 

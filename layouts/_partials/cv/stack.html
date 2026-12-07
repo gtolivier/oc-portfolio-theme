@@ -1,0 +1,2 @@
+{{- /* The stack line of a CV entry, its stack items given as context; nothing when there are none. A mission, a forfait block on the condensed CV and a client on the complete CV all show one. */}}
+{{- with . }}<ul class="stack">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}

@@ -7,6 +7,9 @@ other = '{{ .Count }} ans'
 [education]
 other = 'Formation'
 
+[languages]
+other = 'Langues'
+
 [skills]
 other = 'Compétences'
 

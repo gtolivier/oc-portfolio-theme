@@ -14,7 +14,8 @@
 :root {
   --cv-text-muted: rgb(var(--color-ink-channels) / 0.75);
   --cv-rule: 1px solid rgb(var(--color-ink-channels) / 0.15);
-  /* Between the parts the rules separate: the experiences and the education. */
+  /* Between the parts the rules separate: the experiences, the education and
+     the languages. */
   --cv-part-gap: 1.6em;
 }
 
@@ -25,15 +26,14 @@ body {
   font-family: var(--font-sans);
 }
 
-/* A grid whose parts span every column but the skill groups, which share a
-   row as long as the width allows. Each part is spaced by its top margin
-   alone, so that a part left out leaves no gap. */
+/* A grid of one column on a phone, its parts one below the other; from 600 px,
+   the languages get a second one (below). Each part is spaced by its top
+   margin alone, so that a part left out leaves no gap. */
 main {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(12em, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   /* The rows keep their height in a sheet taller than the text. */
   align-content: start;
-  column-gap: 2em;
   padding: 32px 20px 48px;
   font-size: 15px;
   line-height: 1.5;
@@ -41,13 +41,12 @@ main {
 }
 
 main > * {
-  grid-column: 1 / -1;
   margin: 0;
 }
 
 h1 {
   font-family: var(--font-mono);
-  font-size: 1.9em;
+  font-size: 1.5em;
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.02em;
@@ -85,7 +84,7 @@ h1 {
 .contact {
   display: flex;
   flex-wrap: wrap;
-  column-gap: 1.4em;
+  column-gap: 0.5em;
   margin-top: 0.6em;
   padding: 0;
   list-style: none;
@@ -112,6 +111,14 @@ h1 {
   order: 2;
 }
 
+/* Within each line, a decorative dot follows every item but the line's last,
+   as between the items of a stack, so that a line wrapped on a narrow screen
+   never starts with a dot. */
+.contact > li:not(.coordinate):has(+ li:not(.coordinate))::after,
+.contact > .coordinate:has(+ .coordinate)::after {
+  content: '\a0·' / '';
+}
+
 /* The phone, e-mail and website links read like the other contact lines:
    only their underline tells them apart. */
 .contact a {
@@ -127,7 +134,7 @@ h1 {
 /* An experience: its heading block (title, role, years, stack), then its
    highlights, or for a forfait block its intro and its clients. */
 .experience,
-.education {
+.entries {
   margin-top: var(--cv-part-gap);
   padding-top: var(--cv-part-gap);
   border-top: var(--cv-rule);
@@ -181,11 +188,11 @@ h1 {
   text-wrap: pretty;
 }
 
-/* The highlights, the education entries and the skill items are lists whose
-   marker, ">", is decorative, as on the home page: its empty alternative text
-   keeps it from assistive technologies. */
+/* The highlights, the education and language entries and the skill items are
+   lists whose marker, ">", is decorative, as on the home page: its empty
+   alternative text keeps it from assistive technologies. */
 .highlights,
-.education,
+.entries,
 .skills > ul {
   display: flex;
   flex-direction: column;
@@ -195,14 +202,14 @@ h1 {
 }
 
 .highlights > li,
-.education > li,
+.entries > li,
 .skills li {
   display: flex;
   gap: 0.7em;
 }
 
 .highlights > li::before,
-.education > li::before,
+.entries > li::before,
 .skills li::before {
   content: '>' / '';
   font-family: var(--font-mono);
@@ -216,7 +223,7 @@ h1 {
 
 /* A forfait block's clients, set off from its intro by a rule in the accent. */
 .client {
-  margin-top: 0.8em;
+  margin-top: 0.6em;
   padding-left: 0.9em;
   border-left: 2px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
 }
@@ -269,9 +276,9 @@ h1 {
   color: var(--cv-text-muted);
 }
 
-/* The education heading opens a part, as an experience does, titled as a
-   skill group is; the entries follow it closely. */
-.education-heading {
+/* The education and languages headings each open a part, as an experience
+   does, titled as a skill group is; their entries follow them closely. */
+.entries-heading {
   margin-top: var(--cv-part-gap);
   padding-top: var(--cv-part-gap);
   border-top: var(--cv-rule);
@@ -283,15 +290,46 @@ h1 {
   break-after: avoid;
 }
 
-.education-heading + .education {
+.entries-heading + .entries {
   margin-top: 0.5em;
   padding-top: 0;
   border-top: 0;
 }
 
-.education {
+.entries {
   font-family: var(--font-mono);
   font-size: 0.85em;
+}
+
+/* From 600 px, the languages stand on the right of the education, which is
+   about twice as wide. Every other part spans both columns; the dense flow
+   moves the languages up beside the education, rather than below it. */
+@media (min-width: 600px) {
+  main {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-auto-flow: row dense;
+    column-gap: 1.5em;
+  }
+
+  main > * {
+    grid-column: 1 / -1;
+  }
+
+  main > .entries-heading,
+  main > .entries {
+    grid-column: 1;
+  }
+
+  main > .languages {
+    grid-column: 2;
+  }
+
+  /* A part alone of the two takes the whole width of the text. */
+  main:not(:has(.languages)) > .entries-heading,
+  main:not(:has(.languages)) > .entries,
+  main:not(:has(.entries-heading:not(.languages))) > .languages {
+    grid-column: 1 / -1;
+  }
 }
 
 /* Read by assistive technologies, not shown. It stays in the flow, a clipped
@@ -310,8 +348,13 @@ h1 {
 }
 
 .skills {
-  grid-column: auto;
   margin-top: var(--cv-part-gap);
+}
+
+/* The skill groups, one under the other, keep closer together than the
+   parts the rules separate. */
+.skills + .skills {
+  margin-top: 0.8em;
 }
 
 .skills > h3 {
@@ -324,15 +367,16 @@ h1 {
 }
 
 .skills > ul {
+  gap: 0.1em;
   margin: 0;
   font-size: 0.9em;
 }
 
-/* A page break never splits a client entry, a highlight, an education entry or
-   a skill. */
+/* A page break never splits a client entry, a highlight, an education or
+   language entry or a skill. */
 .client,
 .highlights > li,
-.education > li,
+.entries > li,
 .skills li {
   break-inside: avoid;
 }
@@ -380,30 +424,43 @@ h1 {
     font-size: 10.5pt;
   }
 
-  /* The condensed CV shows each skill group on one line: its title in a
-     column of its own, then its items side by side, a decorative dot after
-     each but the last, so that a line wrapped never starts with a dot,
-     instead of the ">" marker. */
+  /* The condensed CV, held to one page, sets its lines and the gaps around
+     its rules closer. */
+  .condensed {
+    --cv-part-gap: 0.9em;
+    line-height: 1.4;
+  }
+
+  .condensed .clients > .client {
+    margin-top: 0.15em;
+  }
+
+  /* The condensed CV shows each skill group on one line: its title, then its
+     items side by side right after it, a decorative dot after each but the
+     last, so that a line wrapped never starts with a dot, instead of the ">"
+     marker. */
   .condensed .skills {
     display: flex;
-    grid-column: 1 / -1;
     align-items: baseline;
     column-gap: 0.8em;
     margin-top: 0.45em;
   }
 
   /* The first group (after the hidden skills heading) keeps the part gap
-     after an experience, and a smaller one after the education entries. */
+     after an experience, and a smaller one after the education or language
+     entries. */
   .condensed .visually-hidden + .skills {
     margin-top: var(--cv-part-gap);
   }
 
-  .condensed .education + .visually-hidden + .skills {
+  .condensed .entries + .visually-hidden + .skills {
     margin-top: 1em;
   }
 
+  /* A long title wraps rather than squeeze its items. */
   .condensed .skills > h3 {
-    flex: 0 0 13em;
+    flex: none;
+    max-width: 13em;
     margin: 0;
   }
 
