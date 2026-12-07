@@ -2,7 +2,8 @@
 {{ define "skill-groups" }}{{ partial "cv/skill-groups.html" (dict "groups" (where .groups "condensed" "!=" false) "condensed" true) }}{{ end }}
 {{ define "experiences" }}
     {{ $condensedHighlights := 0 }}
-    {{ with .Params.condensed }}{{ with .highlights }}{{ $condensedHighlights = . }}{{ end }}{{ end }}
+    {{ $condensedStack := 0 }}
+    {{ with .Params.condensed }}{{ with .highlights }}{{ $condensedHighlights = . }}{{ end }}{{ with .stack }}{{ $condensedStack = . }}{{ end }}{{ end }}
     {{ range .Params.experiences }}
       {{ if not .page }}
       {{ $clients := slice }}
@@ -10,7 +11,9 @@
         {{ $clients = $clients | append . }}
       {{ end }}{{ end }}
       <article class="experience forfait">
-        {{ partial "cv/forfait-heading.html" (dict "forfait" . "stack" (partial "cv/forfait-stack.html" $clients)) }}
+        {{ $forfaitStack := partial "cv/forfait-stack.html" $clients }}
+        {{ if $condensedStack }}{{ $forfaitStack = first $condensedStack $forfaitStack }}{{ end }}
+        {{ partial "cv/forfait-heading.html" (dict "forfait" . "stack" $forfaitStack) }}
         <ul class="clients">
         {{ range $clients }}
           <li class="client">
