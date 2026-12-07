@@ -159,9 +159,11 @@
     {{- range $paragraphs }}
     <p>{{ . }}</p>
     {{- end }}
-    {{- with $skills }}
+    {{- $hasShownGroup := false }}
+    {{- range $skills }}{{ if or (partial "condensed-skills.html" .items) (not .items) }}{{ $hasShownGroup = true }}{{ end }}{{ end }}
+    {{- if $hasShownGroup }}
     <div class="background-skill-groups">
-      {{- range . }}
+      {{- range $skills }}
       {{- $shownEntries := partial "condensed-skills.html" .items }}
       {{- if or $shownEntries (not .items) }}
       <div class="background-skills">
