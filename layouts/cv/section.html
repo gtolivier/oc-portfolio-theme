@@ -2,7 +2,7 @@
     {{ range .Params.experiences }}
       {{ if not .page }}
       <article class="experience forfait">
-        {{ partial "cv/forfait-heading.html" . }}
+        {{ partial "cv/forfait-heading.html" (dict "forfait" .) }}
         {{ range .clients }}{{ with partial "cv/client.html" . }}
         <div class="client">
           <h3>{{ .Title }}</h3>

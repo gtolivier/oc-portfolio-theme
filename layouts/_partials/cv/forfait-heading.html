@@ -1,5 +1,6 @@
-{{- /* A forfait block's heading, the experience entry the CV page declares for it given as context: its title, years, stack line and intro. The complete CV and the condensed one both show it; only the condensed one adds to the entry a stack (the stack items of its clients, each once), and the stack line shows only then. */}}
-<h2>{{ .title }}</h2>
-<p class="years">{{ .years }}</p>
+{{- /* A forfait block's heading, given as context the experience entry the CV page declares for it (forfait) and, on the condensed CV only, the block's stack (stack): its title, years, stack line and intro. The complete CV and the condensed one both show it; the stack line shows only when a stack is given. */}}
+{{- $forfait := .forfait }}
+<h2>{{ $forfait.title }}</h2>
+<p class="years">{{ $forfait.years }}</p>
 {{ partial "cv/stack.html" .stack }}
-<p class="intro">{{ .intro }}</p>
+<p class="intro">{{ $forfait.intro }}</p>
