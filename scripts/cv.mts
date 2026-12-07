@@ -212,19 +212,27 @@ function findWrappedGroupTitles(texts: PrintedText[], skillGroups: SkillGroup[])
   const wrappedGroupTitles: string[] = [];
   let searchStart = 0;
   for (const { title, lastWord } of skillGroups) {
-    const titleIndex = texts.findIndex((piece, index) => index >= searchStart && sameText(piece.text.trim(), title));
+    const titleIndex = texts.findIndex(
+      (piece, index) => index >= searchStart && sameText(piece.text.trim().replace(/\s*:$/, ''), title),
+    );
     if (titleIndex === -1) continue;
     searchStart = titleIndex + 1;
     const titleText = texts[titleIndex];
     const isOnTitleLine = texts.some(
       ({ text, page, baseline }) =>
-        text.toLocaleLowerCase().includes(lastWord.toLocaleLowerCase()) &&
+        endsWithWord(text, lastWord) &&
         page === titleText.page &&
         Math.abs(baseline - titleText.baseline) < SAME_LINE_TOLERANCE_IN_POINTS,
     );
     if (!isOnTitleLine) wrappedGroupTitles.push(title);
   }
   return wrappedGroupTitles;
+}
+
+// Whether a text holds a word as a word of its own, not inside a longer one ("Go" in "Django").
+function endsWithWord(text: string, word: string): boolean {
+  const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, 'iu').test(text);
 }
 
 // Whether two texts are the same but for their case: the CV prints some titles in capitals.
