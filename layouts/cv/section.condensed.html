@@ -10,8 +10,10 @@
         {{ if not (index .Params "cv" "short") }}{{ errorf "cv: a forfait block of the condensed CV page cites a client page that gives no [params.cv] short line (language: %s): %q" site.Language.Lang $reference }}{{ end }}
         {{ $clients = $clients | append . }}
       {{ end }}{{ end }}
+      {{ $clientsCovering := slice }}
+      {{ range $clients }}{{ $clientsCovering = $clientsCovering | append (dict "Params" (dict "stack" (partial "cv/covering-skills.html" (partial "cv/hero-listed-stack.html" (.Params.stack | default slice))))) }}{{ end }}
       <article class="experience forfait">
-        {{ partial "cv/forfait-heading.html" (dict "forfait" . "stack" (partial "cv/hero-listed-stack.html" (partial "cv/forfait-stack.html" $clients))) }}
+        {{ partial "cv/forfait-heading.html" (dict "forfait" . "stack" (partial "cv/forfait-stack.html" $clientsCovering)) }}
         <ul class="clients">
         {{ range $clients }}
           <li class="client">
