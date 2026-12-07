@@ -115,15 +115,20 @@
   {{- end }}
   {{- $background := .Params.background | default dict }}
   {{- $hasBackground := false }}
-  {{- $skills := slice }}
+  {{- $shownGroups := slice }}
   {{- if reflect.IsMap $background }}
   {{- if isset $background "education" }}{{ errorf "background: the education is no longer read from the home page: move it to the CV page, [params] block, education key (language: %s)" $lang }}{{ end }}
   {{- range slice "stats" "intro" "paragraphs" }}
   {{- if or (index $background .) (partial "is-blank-param.html" (dict "params" $background "key" .)) }}{{ $hasBackground = true }}{{ end }}
   {{- end }}
   {{- /* Skill groups with cvOnly = true are for the CV alone: the home page does not show them, and they do not make a background section on their own. Read once on the home page, so that a badly written group raises its build error only once from it. */}}
-  {{- $skills = where (partial "background-skills.html" $background) "cvOnly" "!=" true }}
-  {{- if or $skills (partial "is-blank-param.html" (dict "params" $background "key" "skills")) }}{{ $hasBackground = true }}{{ end }}
+  {{- $skills := where (partial "background-skills.html" $background) "cvOnly" "!=" true }}
+  {{- /* background-skills.html leaves as a group's items only an empty value or a list with no list among it, in which every table has a text name that is not blank. A table with condensed = false is left out, and so is a group left with no entry to show: like a cvOnly group, it does not make a background section on its own. */}}
+  {{- range $skills }}
+  {{- $shownEntries := partial "condensed-skills.html" .items }}
+  {{- if or $shownEntries (not .items) }}{{ $shownGroups = $shownGroups | append (dict "title" .title "entries" $shownEntries) }}{{ end }}
+  {{- end }}
+  {{- if or $shownGroups (partial "is-blank-param.html" (dict "params" $background "key" "skills")) }}{{ $hasBackground = true }}{{ end }}
   {{- end }}
   {{- if $hasBackground }}
   <section class="background" aria-labelledby="background-heading">
@@ -159,18 +164,16 @@
     {{- range $paragraphs }}
     <p>{{ . }}</p>
     {{- end }}
-    {{- with $skills }}
+    {{- /* An entry is a text, or a table that gives its name: the home page shows the text, or the name, as an item of its own. */}}
+    {{- with $shownGroups }}
     <div class="background-skill-groups">
       {{- range . }}
       <div class="background-skills">
         <h3>{{ .title }}</h3>
-        {{- /* background-skills.html leaves only lists and empty values as items. An entry is a text, or a list of texts that the CV joins in one bullet: the home page shows each text as an item of its own. */}}
-        {{- with .items }}
+        {{- with .entries }}
         <ul>
           {{- range . }}
-          {{- range cond (reflect.IsSlice .) . (slice .) }}
-          <li>{{ . }}</li>
-          {{- end }}
+          <li>{{ partial "skill-name.html" . }}</li>
           {{- end }}
         </ul>
         {{- end }}

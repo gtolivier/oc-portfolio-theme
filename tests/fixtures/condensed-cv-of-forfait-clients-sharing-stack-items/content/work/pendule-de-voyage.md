@@ -13,5 +13,4 @@ weight = 2
 
 [params.cv]
   line = 'Remis en état la répétition des heures d’une pendule d’officier et changé ses glaces biseautées.'
-  short = 'Pendule d’officier remise en état, glaces changées.'
 +++

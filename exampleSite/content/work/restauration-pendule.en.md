@@ -11,7 +11,6 @@ description = 'An Empire gilt-bronze clock brought back to life: movement cleane
   stack = ['Gilt bronze', 'Brass', 'Silk']
 
 [params.cv]
-  short = 'Empire gilt-bronze clock running again.'
   line = 'Brought an Empire gilt-bronze clock back to life, from the striking train to the pendulum suspension.'
 
 [[params.parts]]

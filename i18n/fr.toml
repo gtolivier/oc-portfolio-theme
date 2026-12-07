@@ -13,6 +13,10 @@ other = 'Langues'
 [skills]
 other = 'Compétences'
 
+# French typography puts a no-break space before the colon.
+[nameWithDetail]
+other = '{{ .Name }} : {{ .Detail }}'
+
 [experience]
 one = '{{ .Count }} an d’expérience'
 other = '{{ .Count }} ans d’expérience'

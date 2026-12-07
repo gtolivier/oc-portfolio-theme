@@ -1,0 +1,21 @@
+{{- /* The skill groups of a CV, given as context a dict with the groups from background-skills.html (groups) and whether it is the condensed CV (condensed): when there is a group to show, a skills heading for screen readers, then each group with its title and its list. On the complete CV, in a group with details, every skill's name is in bold, as its parts' names are; the condensed CV shows a skill's name alone, without its detail, leaves out a skill with condensed = false and does not show a group left with no skill to show. The complete CV's groups stand in a block of their own, which its styles set in columns; the condensed CV's follow the heading, which its print styles rely on. */}}
+{{- $condensed := .condensed }}
+{{- $shownGroups := slice }}
+{{- range .groups }}
+{{- $items := slice }}
+{{- with .items }}{{ $items = cond $condensed (partial "condensed-skills.html" .) . }}{{ end }}
+{{- if or $items (not .items) }}{{ $shownGroups = $shownGroups | append (dict "title" .title "items" $items) }}{{ end }}
+{{- end }}
+{{- with $shownGroups }}
+<h2 class="visually-hidden">{{ i18n "skills" }}</h2>
+{{ if not $condensed }}<div class="skill-groups">{{ end }}
+{{- range . }}
+{{- $hasDetail := false }}
+{{- range .items }}{{ if and (reflect.IsMap .) .detail }}{{ $hasDetail = true }}{{ end }}{{ end }}
+<div class="skills{{ if not $hasDetail }} skills-plain{{ end }}">
+  <h3>{{ .title }}</h3>
+  {{ with .items }}<ul>{{ range . }}<li>{{ if and $hasDetail (not $condensed) }}{{ $detail := "" }}{{ if reflect.IsMap . }}{{ $detail = .detail }}{{ end }}{{ partial "cv/name-with-detail.html" (dict "name" (partial "skill-name.html" .) "detail" $detail) }}{{ else }}{{ partial "skill-name.html" . }}{{ end }}</li>{{ end }}</ul>{{ end }}
+</div>
+{{- end }}
+{{ if not $condensed }}</div>{{ end }}
+{{- end }}

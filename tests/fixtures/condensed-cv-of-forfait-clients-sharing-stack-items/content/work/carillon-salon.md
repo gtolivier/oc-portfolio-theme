@@ -13,5 +13,4 @@ weight = 1
 
 [params.cv]
   line = 'Réaccordé les huit timbres d’un carillon de salon et redressé son cylindre à picots.'
-  short = 'Carillon de salon réaccordé, cylindre redressé.'
 +++

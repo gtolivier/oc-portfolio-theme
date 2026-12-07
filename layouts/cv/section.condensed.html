@@ -1,28 +1,28 @@
 {{ define "main-class" }} class="condensed"{{ end }}
+{{ define "skill-groups" }}{{ partial "cv/skill-groups.html" (dict "groups" .groups "condensed" true) }}{{ end }}
 {{ define "experiences" }}
     {{ $condensedHighlights := 0 }}
     {{ with .Params.condensed }}{{ with .highlights }}{{ $condensedHighlights = . }}{{ end }}{{ end }}
     {{ range .Params.experiences }}
       {{ if not .page }}
       {{ $clients := slice }}
-      {{ range .clients }}{{ $reference := . }}{{ with partial "cv/client.html" . }}
-        {{ if not (index .Params "cv" "short") }}{{ errorf "cv: a forfait block of the condensed CV page cites a client page that gives no [params.cv] short line (language: %s): %q" site.Language.Lang $reference }}{{ end }}
+      {{ range .clients }}{{ with partial "cv/client.html" . }}
         {{ $clients = $clients | append . }}
       {{ end }}{{ end }}
       <article class="experience forfait">
-        {{ partial "cv/forfait-heading.html" (dict "forfait" . "stack" (partial "cv/hero-listed-stack.html" (partial "cv/forfait-stack.html" $clients))) }}
+        {{ partial "cv/forfait-heading.html" (dict "forfait" . "stack" (partial "cv/forfait-stack.html" $clients)) }}
         <ul class="clients">
         {{ range $clients }}
           <li class="client">
             <h3>{{ .Title }}</h3>
-            {{ with index .Params "cv" "short" }}<p>{{ . }}</p>{{ end }}
+            {{ with index .Params "cv" "line" }}<p>{{ . }}</p>{{ end }}
           </li>
         {{ end }}
         </ul>
       </article>
       {{ else }}{{ $intro := .intro }}{{ with partial "cv/mission.html" .page }}
       <article class="experience">
-        {{ partial "cv/mission-heading.html" (dict "mission" . "stack" (partial "cv/hero-listed-stack.html" .Params.stack) "intro" $intro) }}
+        {{ partial "cv/mission-heading.html" (dict "mission" . "stack" (partial "cv/condensed-stack.html" .) "intro" $intro) }}
         {{ with .Params.cv }}{{ with .highlights }}{{ with first $condensedHighlights . }}<ul class="highlights">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}{{ end }}{{ end }}
       </article>
       {{ end }}{{ end }}
