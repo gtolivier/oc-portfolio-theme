@@ -988,16 +988,16 @@ test('the French CV page, /fr/cv/, shows within a forfait block one line per cli
      'work/horloge-astronomique', a forfait block whose title and intro are written in the CV page
      itself and whose clients are 'work/restauration-pendule' and 'work/regulateur-noyer'; each
      client's title, params.cv.line and params.stack come from its page,
-     exampleSite/content/work/<client>.fr.md. */
+     exampleSite/content/work/<client>.fr.md. 'work/restauration-pendule' declares [[params.parts]],
+     which the CV shows instead of its line: its line is left out here. */
   const forfait = {
     title: 'Restaurations au forfait pour des particuliers',
     intro:
       'Pendules de cheminée, régulateurs et montres de poche de famille, restaurés pour leurs propriétaires à un prix fixé d’avance, du démontage complet au réglage final.',
   };
-  const clients = [
+  const clients: { title: string; line?: string; stack: string[] }[] = [
     {
       title: 'Restauration d’une pendule de cheminée',
-      line: 'Remis en marche une pendule Empire en bronze doré, de la sonnerie à la suspension du balancier.',
       stack: ['Bronze doré', 'Laiton', 'Soie'],
     },
     {
@@ -1020,18 +1020,130 @@ test('the French CV page, /fr/cv/, shows within a forfait block one line per cli
   await expect(forfaitPart).toBeVisible();
   for (const client of clients) {
     const otherTitles = clients.filter((other) => other !== client).map((other) => other.title);
-    /* One line per client: within the forfait block, one part holds that client's title, line and
-       whole stack, apart from the block's own intro and the other clients. */
+    /* One line per client: within the forfait block, one part holds that client's title, line (if
+       checked here) and whole stack, apart from the block's own intro and the other clients. */
     const clientPart = partsHolding(
       forfaitPart,
-      [client.title, client.line, ...client.stack],
+      [client.title, ...(client.line ? [client.line] : []), ...client.stack],
       [forfait.intro, ...otherTitles],
     );
     await expect(clientPart.first(), client.title).toBeVisible();
     await expect(clientPart.first().getByText(client.title, { exact: true }), client.title).toBeVisible();
-    await expect(clientPart.first().getByText(client.line, { exact: true }), client.line).toBeVisible();
+    if (client.line) {
+      await expect(clientPart.first().getByText(client.line, { exact: true }), client.line).toBeVisible();
+    }
     for (const item of client.stack) {
       await expect(clientPart.first().getByText(item, { exact: true }), `${client.title}: ${item}`).toBeVisible();
+    }
+  }
+});
+
+test('on the French and English CV pages, a forfait client shows its years and its parts as a list, each part its name, then its description after a colon, with a no-break space before the colon in French and no space in English, in the order written, and its CV line only when it has no parts', async ({
+  page,
+}) => {
+  /* exampleSite/content/cv/_index.{fr,en}.md declare, after the cited mission
+     'work/horloge-astronomique', a forfait block whose clients are 'work/restauration-pendule' and
+     'work/regulateur-noyer'. Each client's title, params.years, params.cv.line and [[params.parts]]
+     come from its page, exampleSite/content/work/<client>.{fr,en}.md: the first one declares three
+     parts, the second one none. */
+  const versions = [
+    {
+      address: '/fr/cv/',
+      citedMissionTitle: 'Horloge astronomique de l’atelier',
+      intro:
+        'Pendules de cheminée, régulateurs et montres de poche de famille, restaurés pour leurs propriétaires à un prix fixé d’avance, du démontage complet au réglage final.',
+      withParts: {
+        title: 'Restauration d’une pendule de cheminée',
+        years: '2019 – 2020',
+        line: 'Remis en marche une pendule Empire en bronze doré, de la sonnerie à la suspension du balancier.',
+        partNames: ['Mouvement à sonnerie', 'Suspension du balancier', 'Émail du cadran'],
+        /* In French, a no-break space (U+00A0) before the colon, a space after it. */
+        parts: [
+          'Mouvement à sonnerie : Démontage, nettoyage et huilage des rouages et du barillet.',
+          'Suspension du balancier : Remplacement du fil de soie et réglage du battement.',
+          'Émail du cadran : Reprise des chiffres effacés et du vernis fendillé.',
+        ],
+      },
+      withoutParts: {
+        title: 'Régulateur de parquet en noyer',
+        years: '2022 – 2024',
+        line: 'Sculpté une caisse de régulateur en noyer massif et réglé son balancier compensé pour une famille.',
+      },
+    },
+    {
+      address: '/en/cv/',
+      citedMissionTitle: 'The workshop’s astronomical clock',
+      intro:
+        'Family mantel clocks, regulators and pocket watches, restored for their owners at a price agreed in advance, from full dismantling to final adjustment.',
+      withParts: {
+        title: 'Restoration of a mantel clock',
+        years: '2019 – 2020',
+        line: 'Brought an Empire gilt-bronze clock back to life, from the striking train to the pendulum suspension.',
+        partNames: ['Striking movement', 'Pendulum suspension', 'Dial enamel'],
+        /* In English, no space before the colon, a space after it. */
+        parts: [
+          'Striking movement: Wheels and barrel taken apart, cleaned and oiled.',
+          'Pendulum suspension: Silk thread replaced and beat adjusted.',
+          'Dial enamel: Worn numerals restored and crazed varnish redone.',
+        ],
+      },
+      withoutParts: {
+        title: 'Walnut floor regulator',
+        years: '2022 – 2024',
+        line: 'Carved a solid walnut regulator case and adjusted its compensated pendulum for a family.',
+      },
+    },
+  ];
+  for (const version of versions) {
+    const { address, withParts, withoutParts } = version;
+    const response = await page.goto(address);
+    expect(response?.status(), address).toBe(200);
+    const main = page.getByRole('main');
+    /* The forfait block: one part of the CV holds its intro and both clients' titles, apart from the
+       cited mission and the name. */
+    const forfaitPart = partsHolding(
+      main,
+      [version.intro, withParts.title, withoutParts.title],
+      [version.citedMissionTitle, 'Jean Exemple'],
+    ).first();
+    await expect(forfaitPart, `${address}: the forfait block`).toBeVisible();
+
+    /* The client with parts: within the forfait block, one part holds its title, its years and its
+       parts' names, apart from the block's intro and the other client. */
+    const withPartsPart = partsHolding(
+      forfaitPart,
+      [withParts.title, withParts.years, ...withParts.partNames],
+      [version.intro, withoutParts.title],
+    ).first();
+    await expect(withPartsPart, `${address}: ${withParts.title}`).toBeVisible();
+    await expect(
+      withPartsPart.getByText(withParts.years, { exact: true }),
+      `${address}: ${withParts.title}: years`,
+    ).toBeVisible();
+    /* One list holds its parts, one item per part, each holding exactly its text, in the order
+       written. A regular expression keeps Playwright from turning the no-break space into a plain one
+       before comparing. */
+    const partList = listsHolding(withPartsPart, withParts.partNames);
+    await expect(partList, `${address}: the list of the parts`).toHaveCount(1);
+    await expect(partList.getByRole('listitem'), `${address}: the part items`).toHaveText(
+      withParts.parts.map((part) => new RegExp(`^\\s*${literally(part)}\\s*$`)),
+    );
+    /* Its parts take the place of its CV line, which shows nowhere on the page. */
+    await expect(main.getByText(withParts.line), `${address}: ${withParts.line}`).toHaveCount(0);
+
+    /* The client without parts: one part holds its title, its years and its CV line, apart from the
+       block's intro and the other client. */
+    const withoutPartsPart = partsHolding(
+      forfaitPart,
+      [withoutParts.title, withoutParts.years, withoutParts.line],
+      [version.intro, withParts.title],
+    ).first();
+    await expect(withoutPartsPart, `${address}: ${withoutParts.title}`).toBeVisible();
+    for (const text of [withoutParts.years, withoutParts.line]) {
+      await expect(
+        withoutPartsPart.getByText(text, { exact: true }),
+        `${address}: ${withoutParts.title}: ${text}`,
+      ).toBeVisible();
     }
   }
 });
@@ -1494,10 +1606,11 @@ test('the English CV page, /en/cv/, shows the English texts: its own profile, co
     intro:
       'Family mantel clocks, regulators and pocket watches, restored for their owners at a price agreed in advance, from full dismantling to final adjustment.',
   };
-  const clients = [
+  /* 'work/restauration-pendule' declares [[params.parts]], which the CV shows instead of its line: its
+     line is left out here. */
+  const clients: { title: string; line?: string; stack: string[] }[] = [
     {
       title: 'Restoration of a mantel clock',
-      line: 'Brought an Empire gilt-bronze clock back to life, from the striking train to the pendulum suspension.',
       stack: ['Gilt bronze', 'Brass', 'Silk'],
     },
     {
@@ -1565,13 +1678,10 @@ test('the English CV page, /en/cv/, shows the English texts: its own profile, co
   }
   for (const client of clients) {
     const otherTitles = clients.filter((other) => other !== client).map((other) => other.title);
-    const clientPart = partsHolding(
-      forfaitPart,
-      [client.title, client.line, ...client.stack],
-      [forfait.intro, ...otherTitles],
-    );
+    const clientTexts = [client.title, ...(client.line ? [client.line] : []), ...client.stack];
+    const clientPart = partsHolding(forfaitPart, clientTexts, [forfait.intro, ...otherTitles]);
     await expect(clientPart.first(), client.title).toBeVisible();
-    for (const text of [client.title, client.line, ...client.stack]) {
+    for (const text of clientTexts) {
       await expect(clientPart.first().getByText(text, { exact: true }), `${client.title}: ${text}`).toBeVisible();
     }
   }
