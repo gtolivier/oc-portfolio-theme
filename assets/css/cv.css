@@ -416,10 +416,11 @@ h1 {
   }
 }
 
-/* The condensed CV shows each skill group's title on a line of its own, then
-   its items side by side below it, a decorative dot after each but the
-   last, so that a line wrapped never starts with a dot, instead of the ">"
-   marker: on paper, and on a screen wide enough for the A4 sheet. */
+/* On paper, and from 860 px on screen, where the CV shows as an A4 sheet
+   (below), the condensed CV shows each skill group's title on a line of its
+   own, then its items side by side below it, without the ">" marker: a
+   decorative dot follows each but the last, so that a line wrapped never
+   starts with a dot. Narrower, they stay one per line under the title. */
 @media print, screen and (min-width: 860px) {
   .condensed .skills > h3 {
     margin: 0;
