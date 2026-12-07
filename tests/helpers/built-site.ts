@@ -2039,6 +2039,22 @@ export const SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_STACK_THROUGH_NO
   'condensed-cv-with-skills-covering-the-stack-through-no-break-spaces',
 );
 
+/* Like SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_STACK_THROUGH_NO_BREAK_SPACES, but with
+   narrow no-break spaces (U+202F), which French typography puts in some places, instead of no-break
+   spaces. The site gives the CV section the `condensed` output format (see
+   tests/fixtures/condensed-cv-with-skills-covering-the-stack-through-narrow-no-break-spaces/hugo.toml)
+   and replaces the French mission 'work/horloge-astronomique', which the example site's French CV
+   cites, with a copy whose stack is 'Laiton', 'Verre soufflé' with a narrow no-break space, and 'Émail
+   peint' with an ordinary space. Its French home page, in
+   tests/fixtures/condensed-cv-with-skills-covering-the-stack-through-narrow-no-break-spaces/content,
+   has a hero without stack, and one skill group declaring, in this order: 'Anglage', a text;
+   'Soufflage de globes', covers = ['Verre soufflé'] with an ordinary space; 'Peinture sur émail',
+   covers = ['Émail peint'] with a narrow no-break space. No skill covers 'Laiton'. The French CV pages
+   are still the example site's. */
+export const SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_STACK_THROUGH_NARROW_NO_BREAK_SPACES = testSite(
+  'condensed-cv-with-skills-covering-the-stack-through-narrow-no-break-spaces',
+);
+
 /* The condensed CV shows, on a forfait block's stack line, the names of the home page's skills that
    cover its clients' stack items: like SITE_WITH_A_CONDENSED_CV, this site gives the CV section the
    `condensed` output format (see tests/fixtures/condensed-cv-with-skills-covering-the-forfait-stack/hugo.toml).
