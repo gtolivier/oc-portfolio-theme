@@ -17,8 +17,6 @@
   /* Between the parts the rules separate: the experiences, the education and
      the languages. */
   --cv-part-gap: 1.6em;
-  /* Between skills shown side by side rather than one per line. */
-  --cv-side-by-side-skill-gap: 1.1em;
 }
 
 body {
@@ -368,7 +366,11 @@ h1 {
   border: 0;
 }
 
+/* A skill group stands on one line: its title, its colon, then its items,
+   which wrap under each other only when the line is full. */
 .skills {
+  display: flex;
+  align-items: baseline;
   margin-top: var(--cv-part-gap);
 }
 
@@ -379,8 +381,7 @@ h1 {
 }
 
 /* The complete CV's skill groups stand in a block of their own, one under the
-   other. From 600 px, they stand in two columns of the same width, whatever
-   the languages' column. */
+   other. */
 .skill-groups {
   display: flex;
   flex-direction: column;
@@ -414,32 +415,10 @@ h1 {
 }
 
 .skills li::before {
-  content: '>' / '';
   margin-inline-end: 0.3em;
-  font-family: var(--font-mono);
-  color: var(--color-accent);
 }
 
-/* A skill group stands on one line: its title, its colon, then its items,
-   which wrap under each other only when the line is full. The colon and the
-   commas, which make the group read as one text, show. */
-.skills {
-  display: flex;
-  align-items: baseline;
-}
-
-.skills > .visually-hidden,
-.skills li > .visually-hidden {
-  display: inline;
-  width: auto;
-  height: auto;
-  margin: 0;
-  overflow: visible;
-  clip-path: none;
-  white-space: normal;
-}
-
-.skills > .visually-hidden {
+.skills > .colon {
   margin-inline-end: 0.5em;
 }
 
@@ -456,7 +435,7 @@ h1 {
 /* A page break never leaves a skill group's title alone at the bottom of a
    page: it stays with the first skill. */
 .skills > h3,
-.skills > h3 + .visually-hidden {
+.skills > .colon {
   break-after: avoid;
 }
 
