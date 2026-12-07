@@ -1,0 +1,37 @@
+# Configuration added to exampleSite/hugo.toml by the tests that run
+# `npm run cv` on the example site with this fixture's content: it mounts the
+# content/ folder next to it, then the home page and four of the missions of
+# tests/fixtures/long-cv, in front of the example site's content. The first
+# mount wins for a page with the same path: this fixture's French CV replaces
+# the example site's, cites those missions next to the example site's
+# engagements, and shows the skill groups of the long CV's home page. It is
+# the CV of tests/fixtures/cv-on-three-pages without its last mission: its
+# complete version prints on three pages, the third holding only a little
+# text: its last line reaches about 42 % of the page's text area (inside the
+# printed page margins), far under the three quarters a last page must reach
+# and under half, so that a few lines more or less do not change that. Its
+# condensed version, of one highlight per mission, fits on one page. Source paths are read from the example site's
+# folder.
+[[module.mounts]]
+  source = '../tests/fixtures/cv-with-a-short-last-page/content'
+  target = 'content'
+
+[[module.mounts]]
+  source = '../tests/fixtures/long-cv/content/work/automate-musee.md'
+  target = 'content/work/automate-musee.md'
+
+[[module.mounts]]
+  source = '../tests/fixtures/long-cv/content/work/carillon-cathedrale.md'
+  target = 'content/work/carillon-cathedrale.md'
+
+[[module.mounts]]
+  source = '../tests/fixtures/long-cv/content/work/cartel-vernis.md'
+  target = 'content/work/cartel-vernis.md'
+
+[[module.mounts]]
+  source = '../tests/fixtures/long-cv/content/work/horloges-gare.md'
+  target = 'content/work/horloges-gare.md'
+
+[[module.mounts]]
+  source = 'content'
+  target = 'content'

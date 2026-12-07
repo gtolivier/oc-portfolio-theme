@@ -72,6 +72,18 @@ async function readWrittenPdf(file: string): Promise<PrintedPage[]> {
   return readPrintedPdf(readFileSync(writtenPdf(file)));
 }
 
+/* The margin the CV's print styles give every printed page, above and below its text area (@page
+   in assets/css/cv.css: 18 mm), in PostScript points, as the printed pages' geometry. */
+const PRINTED_PAGE_MARGIN = (18 / 25.4) * 72;
+
+/* How far down its text area — the page inside its top and bottom margins — the last text of a
+   printed page reaches, as a fraction of that area's height: 0 at its top, 1 at its bottom. */
+function textAreaFill(printedPage: PrintedPage): number {
+  const textBottom = Math.max(...printedPage.pieces.map(({ bottom }) => bottom));
+  const textAreaHeight = printedPage.height - 2 * PRINTED_PAGE_MARGIN;
+  return (textBottom - PRINTED_PAGE_MARGIN) / textAreaHeight;
+}
+
 /* The text of every printed page, in one comparable form (see comparable). */
 function comparableText(printedPages: PrintedPage[]): string {
   return comparable(printedPages.map(({ text }) => text).join('\n'));
@@ -282,6 +294,75 @@ test.describe('cv command', { lock: 'exampleSite/cv' }, () => {
         linesNamingTheFileAndItsPageCount,
         `error lines naming cv-fr.pdf and its ${pageCount} pages; standard error:\n${result.stderr}`,
       ).not.toEqual([]);
+    } finally {
+      removeDirectory(exampleSiteCvDirectory);
+    }
+  });
+
+  test('npm run cv fails, naming the file, when the last page of a complete CV printed on several pages is filled less than three quarters of its height, and passes when that last page is filled beyond it', async () => {
+    /* The command runs twice. */
+    test.setTimeout(2 * MAX_COMMAND_DURATION_IN_MS + 30_000);
+    /* The share of its text area's height a complete CV's last page must be filled to, when the CV
+       prints on more than one page. */
+    const minLastPageFill = 3 / 4;
+    removeDirectory(exampleSiteCvDirectory);
+    try {
+      /* With tests/fixtures/cv-with-a-short-last-page/content-mount.toml too, which mounts a French
+         CV whose complete version prints on several pages, the last of which holds only a little
+         text: filled to about 42 % of its text area, far under three quarters. Its condensed
+         version fits on one page, and the English CV, the example site's, prints on one page: only
+         the French complete CV's last page can fail the command. */
+      const result = runCvCommand([
+        'exampleSite',
+        '--config',
+        `${CONFIGURATION_WITH_A_CONDENSED_CV},../tests/fixtures/cv-with-a-short-last-page/content-mount.toml`,
+      ]);
+      expect(result.error, 'the command runs').toBeUndefined();
+      /* The command still writes every PDF, the one whose last page is too short included, so that
+         its author can look at it. */
+      for (const file of ['cv-fr.pdf', 'cv-en.pdf', 'cv-fr-condensed.pdf', 'cv-en-condensed.pdf']) {
+        expect(existsSync(writtenPdf(file)), `exampleSite/cv/${file} exists`).toBe(true);
+      }
+      /* The fixture's premises: the complete CV prints on more than one page and within the three
+         allowed, its last page filled under half its text area, and the condensed CV on one page. */
+      const shortPages = await readWrittenPdf('cv-fr.pdf');
+      expect(shortPages.length, 'cv-fr.pdf: printed pages, more than one with this fixture').toBeGreaterThan(1);
+      expect(shortPages.length, 'cv-fr.pdf: printed pages, within three with this fixture').toBeLessThanOrEqual(3);
+      const shortFill = textAreaFill(shortPages[shortPages.length - 1]);
+      expect(shortFill, 'cv-fr.pdf: the fill of its last page, under half with this fixture').toBeLessThan(1 / 2);
+      expect((await readWrittenPdf('cv-fr-condensed.pdf')).length, 'cv-fr-condensed.pdf: printed pages').toBe(1);
+      expect(
+        result.status,
+        `exit code, with the last page of cv-fr.pdf filled to ${Math.round(shortFill * 100)} %; standard error:\n${result.stderr}`,
+      ).not.toBe(0);
+      /* Some line of the error output names the file, whatever the wording around it. */
+      const linesNamingTheFile = result.stderr.split('\n').filter((line) => line.includes('cv-fr.pdf'));
+      expect(linesNamingTheFile, `error lines naming cv-fr.pdf; standard error:\n${result.stderr}`).not.toEqual([]);
+
+      removeDirectory(exampleSiteCvDirectory);
+      /* With tests/fixtures/cv-on-three-pages/content-mount.toml instead, whose complete French CV
+         prints on three pages, the third filled to about 82 % of its text area, beyond three
+         quarters, and whose condensed version fits on one page. */
+      const filledRun = runCvCommand([
+        'exampleSite',
+        '--config',
+        `${CONFIGURATION_WITH_A_CONDENSED_CV},../tests/fixtures/cv-on-three-pages/content-mount.toml`,
+      ]);
+      expect(filledRun.error, 'the filled CV run runs').toBeUndefined();
+      /* The fixture's premises: the complete CV prints on more than one page, its last filled beyond
+         three quarters of its text area, and the condensed CV on one page. */
+      const filledPages = await readWrittenPdf('cv-fr.pdf');
+      expect(filledPages.length, 'cv-fr.pdf: printed pages, more than one with this fixture').toBeGreaterThan(1);
+      const filledFill = textAreaFill(filledPages[filledPages.length - 1]);
+      expect(
+        filledFill,
+        'cv-fr.pdf: the fill of its last page, beyond three quarters with this fixture',
+      ).toBeGreaterThan(minLastPageFill);
+      expect((await readWrittenPdf('cv-fr-condensed.pdf')).length, 'cv-fr-condensed.pdf: printed pages').toBe(1);
+      expect(
+        filledRun.status,
+        `exit code, with the last page of cv-fr.pdf filled to ${Math.round(filledFill * 100)} %; standard error:\n${filledRun.stderr}`,
+      ).toBe(0);
     } finally {
       removeDirectory(exampleSiteCvDirectory);
     }
