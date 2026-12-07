@@ -1,4 +1,4 @@
-{{- /* The stack items given as context, replaced by the names of the home page's skills that cover them, in the given order, each skill once; an item no skill covers is left out, and so is a skill with condensed = false. The items unchanged when no skill of the home page declares covers. An item and a covers entry match whether their words are apart by a no-break space or an ordinary one. */}}
+{{- /* The stack items given as context, replaced by the names of the home page's skills that cover them, in the given order, each skill once; an item no skill covers is left out. A skill with condensed = false is ignored altogether: it covers no item, and the items are unchanged when no other skill of the home page declares covers. An item and a covers entry match whether their words are apart by a no-break space or an ordinary one. */}}
 {{- $skills := slice }}
 {{- with site.Home.Params.background }}{{ range partial "background-skills.html" . }}{{ range .items }}{{ if and (reflect.IsMap .) .covers (not (partial "skill-left-out-of-condensed.html" .)) }}{{ $skills = $skills | append . }}{{ end }}{{ end }}{{ end }}{{ end }}
 {{- if not $skills }}{{ return . }}{{ end }}
@@ -8,6 +8,6 @@
 {{- $names := slice }}
 {{- range . }}
   {{- $item := replace . $nbsp " " }}
-  {{- range $skillsWithOrdinarySpaces }}{{ if and (in .covers $item) (not (partial "skill-left-out-of-condensed.html" .)) }}{{ if not (in $names .name) }}{{ $names = $names | append .name }}{{ end }}{{ break }}{{ end }}{{ end }}
+  {{- range $skillsWithOrdinarySpaces }}{{ if in .covers $item }}{{ if not (in $names .name) }}{{ $names = $names | append .name }}{{ end }}{{ break }}{{ end }}{{ end }}
 {{- end }}
 {{- return $names }}
