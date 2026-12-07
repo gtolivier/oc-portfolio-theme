@@ -132,8 +132,8 @@ contact endpoint (fields, redirects, JSON answer) and the 404 redirects that
 ## Front matter
 
 The examples are in TOML, as in the example site. The theme checks most
-parameters of the home page, the work entries (facts, stack, links) and the
-CV's citations: badly filled (a text where a list is expected, a missing
+parameters of the home page, the work entries (facts, stack, links), the
+CV page's `education` and the CV's citations: badly filled (a text where a list is expected, a missing
 field, a reference to a page that does not exist), they make the build fail
 with a message that says what is wrong and where. Others are not checked:
 the CV's `profile`, `contact` and `languages`, a mission
@@ -141,7 +141,10 @@ entry's `intro`, a fixed-price block's `title`, `years` and `intro`,
 `[[params.parts]]` and the highlights. A wrong type there may fail with a raw
 template error or show as it is. A missing `profile`, `contact`,
 `education`, `languages` or mission `intro` shows nothing in its place;
-elsewhere, a missing value may leave an empty element.
+elsewhere, a missing value may leave an empty element. Keys of an older
+version of the theme that moved elsewhere — the CV page's `softSkills`, the
+home page's `[params.background] education` — make the build fail with a
+message that says where they go, even when left empty.
 
 ### Home page (`content/_index.<lang>.md`)
 
@@ -151,7 +154,7 @@ elsewhere, a missing value may leave an empty element.
 | `[params] work`                  | A list of work entries featured as cards, by page reference (`'work/my-entry'`).                                                                                                                                                                                                                                                                           |
 | `[params.hero] title`            | The title shown after the author's name.                                                                                                                                                                                                                                                                                                                   |
 | `[params.hero] tagline`          | A list of lines, one per line break.                                                                                                                                                                                                                                                                                                                       |
-| `[params.hero] stack`            | A list of technologies. Also the primary ones: the condensed CV keeps, on its stack lines, only the technologies listed here (all of them when the hero has no stack).                                                                                                                                                                                     |
+| `[params.hero] stack`            | A list of technologies. Also the primary ones: the condensed CV keeps, on its stack lines, only the technologies listed here, spelled exactly the same (all of them when the hero has no stack).                                                                                                                                                           |
 | `[[params.hero.actions]]`        | The hero's buttons: `label`, and either `pageRef` (a page of the site) or `url`.                                                                                                                                                                                                                                                                           |
 | `[params.background] stats`      | Key figures, as `[[params.background.stats]]` tables with `label` and either `value` (starting with a whole number) or `since`, a date written `YYYY-MM-DD`, shown as the whole years elapsed since it.                                                                                                                                                    |
 | `[params.background] intro`      | A list of lines, shown as one paragraph with line breaks.                                                                                                                                                                                                                                                                                                  |
