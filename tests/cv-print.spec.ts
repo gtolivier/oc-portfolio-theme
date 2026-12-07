@@ -268,6 +268,83 @@ test.describe('printed CV', () => {
     }
   });
 
+  test('on the CVs, complete and condensed, printed and on screen at any width, a skill group’s items start on its title’s line, right of the title, and the groups stand one under the other at the same left edge', async ({
+    page,
+    context,
+  }) => {
+    /* tests/fixtures/condensed-cv (see SITE_WITH_A_CONDENSED_CV) gives the example site's CV pages,
+       exampleSite/content/cv/_index.{fr,en}.md, their condensed version too. Each CV shows the three
+       skill groups of its home page, exampleSite/content/_index.{fr,en}.md, the last of them its soft
+       skills, with cvOnly = true; each group is short enough to fit on one line, printed and on a wide
+       screen. On screen, the layout is measured in the browser; printed, in the PDF the CV prints to,
+       whose text must show the punctuation the group reads with, not only hold it hidden. Printing
+       needs page.pdf, which Chromium alone has: the whole test runs in one project, the screen widths
+       set by the test itself. */
+    const languages = [
+      {
+        addresses: ['/fr/cv/', '/fr/cv/condensed.html'],
+        colon: ' :',
+        skillGroups: [
+          { title: 'Mécanique', items: ['Restauration de mouvements', 'Taillage d’engrenages'] },
+          { title: 'Finitions', items: ['Anglage', 'Perlage', 'Dorure à la feuille'] },
+          { title: 'Savoir-être', items: ['Patience', 'Minutie', 'Sens de l’écoute', 'Goût de la transmission'] },
+        ],
+      },
+      {
+        addresses: ['/en/cv/', '/en/cv/condensed.html'],
+        colon: ':',
+        skillGroups: [
+          { title: 'Mechanics', items: ['Movement restoration', 'Gear cutting'] },
+          { title: 'Finishing', items: ['Bevelling', 'Circular graining', 'Gold leaf gilding'] },
+          {
+            title: 'Soft skills',
+            items: ['Steadiness', 'Painstaking care', 'Attentive listening', 'Eagerness to pass on the craft'],
+          },
+        ],
+      },
+    ];
+    /* A phone and a wide screen, where the complete CV shows as an A4 sheet. */
+    const screenWidths = [390, 1280];
+    const site = SITE_WITH_A_CONDENSED_CV;
+    const siteDirectory = buildSite(site);
+    try {
+      await serveSite(context, site, siteDirectory);
+      const misplaced: string[] = [];
+      for (const { addresses, colon, skillGroups } of languages) {
+        for (const address of addresses) {
+          for (const width of screenWidths) {
+            const layout = `${address}, screen (${width} px)`;
+            await page.setViewportSize({ width, height: 1000 });
+            await page.emulateMedia({ media: 'screen' });
+            const response = await page.goto(`${site.origin}${address}`);
+            expect(response?.status(), layout).toBe(200);
+            const groups: SkillGroupBoxes[] = [];
+            for (const group of skillGroups) {
+              groups.push(await skillGroupBoxes(page.getByRole('main'), group, layout));
+            }
+            misplaced.push(...skillGroupsNotOneLineEach(layout, groups));
+          }
+          /* Printed: each group is one line of the printed text, alone on it: its title, its colon,
+             then its items separated by commas. A colon or a comma hidden by the styles is not
+             printed: the line must show them. */
+          await page.emulateMedia({ media: 'screen' });
+          const response = await page.goto(`${site.origin}${address}`);
+          expect(response?.status(), `${address}, printed`).toBe(200);
+          const lines = (await printAsTheCvPdfs(page)).flatMap(({ pieces }) => printedLines(pieces));
+          for (const group of skillGroups) {
+            const expected = `${group.title}${colon} ${group.items.join(', ')}`;
+            if (!lines.some((pieces) => lineText(pieces) === withPunctuation(expected))) {
+              misplaced.push(`${address}, printed: no line reads "${expected}"`);
+            }
+          }
+        }
+      }
+      expect(misplaced).toEqual([]);
+    } finally {
+      removeDirectory(siteDirectory);
+    }
+  });
+
   test('the printed CV starts an experience longer than the room left on its first page on that page', async ({
     page,
     context,
@@ -588,6 +665,131 @@ async function skillGroupsWithTheirFirstSkill(main: Locator): Promise<{ title: s
     groups.push({ title, firstSkill });
   }
   return groups;
+}
+
+/* A skill group as the boxes of its texts, in CSS pixels from the viewport's top left corner: its
+   title's, its first item's (the box of its first line), and the group's whole, from the start of
+   its title to the end of its last item. */
+interface SkillGroupBoxes {
+  title: ShownBox;
+  firstItem: ShownBox;
+  whole: ShownBox;
+}
+
+/* The boxes of the skill group whose title and items are given: in the smallest part of the CV
+   holding its title, a level-3 heading, and every one of its items, the boxes of the texts
+   themselves, whatever elements hold them. */
+async function skillGroupBoxes(
+  main: Locator,
+  { title, items }: { title: string; items: string[] },
+  layout: string,
+): Promise<SkillGroupBoxes> {
+  /* From the page: a locator given to `has` is matched within each candidate part. */
+  const heading = main.page().getByRole('heading', { level: 3, name: title, exact: true });
+  const part = items
+    .reduce((parts, item) => parts.filter({ hasText: item }), main.locator('*'))
+    .filter({
+      has: heading,
+    });
+  await expect(part.last(), `${layout}: the skill group "${title}"`).toBeVisible();
+  const boxes = await part.last().evaluate(
+    (element, { title, firstItem, lastItem }) => {
+      const texts: Text[] = [];
+      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) texts.push(walker.currentNode as Text);
+      /* The range of the first text node, from the given one on, that holds the given text. */
+      const rangeOf = (text: string, from: number) => {
+        const index = texts.findIndex((node, position) => position >= from && node.data.includes(text));
+        if (index < 0) return null;
+        const range = document.createRange();
+        const start = texts[index].data.indexOf(text);
+        range.setStart(texts[index], start);
+        range.setEnd(texts[index], start + text.length);
+        return { index, range };
+      };
+      const box = (rect: DOMRect, text: string) => ({
+        text,
+        left: rect.left,
+        top: rect.top,
+        right: rect.right,
+        bottom: rect.bottom,
+      });
+      const titleRange = rangeOf(title, 0);
+      if (!titleRange) return null;
+      const firstRange = rangeOf(firstItem, titleRange.index);
+      const lastRange = rangeOf(lastItem, titleRange.index);
+      if (!firstRange || !lastRange) return null;
+      const whole = document.createRange();
+      whole.setStart(titleRange.range.startContainer, titleRange.range.startOffset);
+      whole.setEnd(lastRange.range.endContainer, lastRange.range.endOffset);
+      return {
+        title: box(titleRange.range.getBoundingClientRect(), title),
+        firstItem: box(firstRange.range.getClientRects()[0], firstItem),
+        whole: box(whole.getBoundingClientRect(), title),
+      };
+    },
+    { title, firstItem: items[0], lastItem: items[items.length - 1] },
+  );
+  expect(boxes, `${layout}: the texts of the skill group "${title}"`).not.toBeNull();
+  return boxes!;
+}
+
+/* What is wrong, in the given layout, if each skill group must show its items from its title's line
+   on, the groups one under the other: a group's first item not at its title's line (its top more
+   than half the title's height away from the title's) or not to the right of the title, a group not
+   below the whole group before it, or not at its left edge. */
+function skillGroupsNotOneLineEach(layout: string, groups: SkillGroupBoxes[]): string[] {
+  const misplaced: string[] = [];
+  groups.forEach(({ title, firstItem, whole }, index) => {
+    if (Math.abs(firstItem.top - title.top) > (title.bottom - title.top) / 2) {
+      misplaced.push(`${layout}: "${firstItem.text}" does not start on the line of "${title.text}"`);
+    }
+    if (firstItem.left < title.right - 1) {
+      misplaced.push(`${layout}: "${firstItem.text}" is not to the right of "${title.text}"`);
+    }
+    if (index === 0) return;
+    const previous = groups[index - 1];
+    if (whole.top < previous.whole.bottom - 1) {
+      misplaced.push(`${layout}: the group "${title.text}" is not below the group "${previous.title.text}"`);
+    }
+    if (Math.abs(title.left - previous.title.left) > 1) {
+      misplaced.push(
+        `${layout}: the group "${title.text}" does not start at the left edge of the group "${previous.title.text}"`,
+      );
+    }
+  });
+  return misplaced;
+}
+
+/* The lines of a printed page: its pieces of text grouped by line, those whose vertical middle is
+   within half a piece's height of each other, top to bottom, each line's pieces left to right. */
+function printedLines(pieces: PrintedTextPiece[]): PrintedTextPiece[][] {
+  const middle = (piece: PrintedTextPiece) => (piece.top + piece.bottom) / 2;
+  const lines: PrintedTextPiece[][] = [];
+  for (const piece of [...pieces].sort((a, b) => a.top - b.top)) {
+    const line = lines.find(
+      (candidate) => Math.abs(middle(candidate[0]) - middle(piece)) < (piece.bottom - piece.top) / 2,
+    );
+    if (line) line.push(piece);
+    else lines.push([piece]);
+  }
+  return lines.map((line) => line.sort((a, b) => a.left - b.left));
+}
+
+/* A text in a form a printed line and the text it comes from can be compared in, punctuation
+   included: ligatures undone, in lower case, since the styles may write some texts in capitals,
+   letters, digits, colons and commas only, without the spaces, which the page and pdf.js place
+   differently, nor the bullets and markers the styles may add. */
+function withPunctuation(text: string): string {
+  return text
+    .normalize('NFKC')
+    .toLocaleLowerCase('fr')
+    .replace(/[^\p{L}\p{N}:,]+/gu, '');
+}
+
+/* The text of a printed line, its pieces left to right, in the form withPunctuation gives. */
+function lineText(pieces: PrintedTextPiece[]): string {
+  return withPunctuation(pieces.map(({ text }) => text).join(''));
 }
 
 /* A text the page shows, with the box it takes, in CSS pixels from the page's top left corner. */
