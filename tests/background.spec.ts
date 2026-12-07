@@ -19,6 +19,7 @@ import {
   SITE_WITH_BACKGROUND_SKILLS_AS_A_SINGLE_TABLE,
   SITE_WITH_BACKGROUND_SKILLS_AS_A_LIST_OF_TEXTS,
   SITE_WITH_A_SKILL_GROUP_WHOSE_ITEMS_ARE_A_TEXT,
+  SITE_WITH_SKILL_GROUPS_WHOSE_CV_ONLY_IS_NOT_A_BOOLEAN,
   SITE_WITH_EDUCATION_AS_A_TEXT,
   SITE_WITH_EDUCATION_AS_A_LIST_OF_TABLES,
   SITE_WITH_A_BACKGROUND_INTRO_AS_A_TEXT,
@@ -2337,6 +2338,41 @@ test.describe('background content errors: build failure', () => {
       /\bbackground:.*\bitems\b.*\blist\b/,
     );
     expect(build.errors, 'no template execution error should follow the error message').not.toMatch(
+      TEMPLATE_EXECUTION_ERROR,
+    );
+  });
+
+  test('a home page with a skill group whose cvOnly is neither true nor false (a text or a number) makes the site build fail, with an error message that names the position of that skill group and the home page’s language, for a French home page and an English one, without a template execution error after it', () => {
+    /* tests/fixtures/trades-flagged-with-yes-and-one/content writes, on its French home page, the
+       cvOnly of its second skill group as a text, 'yes', and on its English one, the cvOnly of its
+       third as a number, 1, rather than true or false. Rather than a group that quietly shows on
+       the home page, or quietly does not, the person building the site must get, for each home
+       page, a background error message that names, on its own line, cvOnly, the skill group's
+       position, counted from 1 as the items message gives it, and the home page's language by its
+       code, as the other background messages do, whatever the rest of the wording, and no Go
+       template execution error that would follow it and bury it in technical jargon. A text and a
+       number, a different position on each home page, and a French home page and an English one,
+       so that rejecting only one kind of value, or a position or a language written in the
+       template, does not pass. */
+    const build = tryToBuildSite(SITE_WITH_SKILL_GROUPS_WHOSE_CV_ONLY_IS_NOT_A_BOOLEAN);
+    expect(build.succeeded, 'the site build should fail').toBe(false);
+    const cases = [
+      { language: 'fr', position: 2 },
+      { language: 'en', position: 3 },
+    ];
+    for (const { language, position } of cases) {
+      const messages = backgroundMessages(build.errors).filter(
+        (line) =>
+          /\bcvOnly\b/.test(line) &&
+          new RegExp(`\\bskill\\s+group\\s+${position}\\b`).test(line) &&
+          new RegExp(languageCodePattern(language), 'u').test(line),
+      );
+      expect(
+        messages,
+        `a background error message that names cvOnly, skill group ${position} and the language, ${language}, in:\n${build.errors}`,
+      ).not.toEqual([]);
+    }
+    expect(build.errors, 'no template execution error should follow the error messages').not.toMatch(
       TEMPLATE_EXECUTION_ERROR,
     );
   });

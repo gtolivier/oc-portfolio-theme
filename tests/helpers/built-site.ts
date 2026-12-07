@@ -948,6 +948,15 @@ export const SITE_WITH_BACKGROUND_SKILLS_AS_A_LIST_OF_TEXTS = testSite('bare-cra
    assertions look for. */
 export const SITE_WITH_A_SKILL_GROUP_WHOSE_ITEMS_ARE_A_TEXT = testSite('know-how-as-text');
 
+/* The example site's home pages write no cvOnly in their skill groups: this site replaces both its
+   French and its English home pages with those of tests/fixtures/trades-flagged-with-yes-and-one/
+   content, without a hero, clients nor projects, whose background declares a fictional
+   bookbinder's three skill groups, one of which writes its cvOnly as neither true nor false: the
+   second on the French home page, as a text, 'yes', and the third on the English one, as a number,
+   1. Its folder name avoids the words background, skill, group and cvOnly, the positions and the
+   language codes, which the error-message assertion looks for. */
+export const SITE_WITH_SKILL_GROUPS_WHOSE_CV_ONLY_IS_NOT_A_BOOLEAN = testSite('trades-flagged-with-yes-and-one');
+
 /* The example site's French home page writes its education entries as a list of texts: this site
    replaces that home page with the one of tests/fixtures/diploma-as-text/content, without a hero,
    clients nor projects, whose background declares a fictional luthier's only education entry as a
