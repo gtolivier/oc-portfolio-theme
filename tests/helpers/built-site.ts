@@ -847,6 +847,17 @@ export const SITE_WITH_A_SKILL_GROUP_WITH_CONDENSED_FALSE = testSite('skill-grou
    /<lang>/cv/ and at /<lang>/cv/condensed.html, both the example site's CV pages. */
 export const SITE_WITH_A_SKILL_GROUP_LEFT_OUT_OF_THE_CONDENSED_CV = testSite('condensed-cv-leaving-out-a-skill-group');
 
+/* The example site's French home page declares no skill group with condensed = false: this site
+   replaces it with the one of tests/fixtures/condensed-cv-leaving-out-every-skill-group/content,
+   without a hero, clients nor projects, whose [params.background] declares only two skill groups, a
+   fictional bookbinder's, "Reliure" and "Dorure sur cuir", both with condensed = false, two items
+   each, and no soft skills. The CV section also gets the `condensed` output format (see
+   tests/fixtures/condensed-cv-leaving-out-every-skill-group/hugo.toml): the French CV shows at
+   /fr/cv/ and at /fr/cv/condensed.html, both the example site's CV page. */
+export const SITE_WITH_EVERY_SKILL_GROUP_LEFT_OUT_OF_THE_CONDENSED_CV = testSite(
+  'condensed-cv-leaving-out-every-skill-group',
+);
+
 /* The example site's French home page declares its background intro as lines of one paragraph:
    this site replaces that home page with the one of tests/fixtures/background-paragraphs/content,
    without a hero, clients nor projects, whose [params.background] declares only paragraphs, a
