@@ -164,7 +164,13 @@
         {{- with .items }}
         <ul>
           {{- range . }}
+          {{- if reflect.IsSlice . }}
+          {{- range . }}
           <li>{{ . }}</li>
+          {{- end }}
+          {{- else }}
+          <li>{{ . }}</li>
+          {{- end }}
           {{- end }}
         </ul>
         {{- end }}
