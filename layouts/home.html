@@ -123,7 +123,7 @@
   {{- end }}
   {{- /* Skill groups with cvOnly = true are for the CV alone: the home page does not show them, and they do not make a background section on their own. Read once on the home page, so that a badly written group raises its build error only once from it. */}}
   {{- $skills := where (partial "background-skills.html" $background) "cvOnly" "!=" true }}
-  {{- /* background-skills.html leaves only lists and empty values as items. A table with condensed = false is left out, and so is a group left with no entry to show: like a cvOnly group, it does not make a background section on its own. */}}
+  {{- /* background-skills.html leaves as a group's items only an empty value or a list with no list among it, in which every table has a text name that is not blank. A table with condensed = false is left out, and so is a group left with no entry to show: like a cvOnly group, it does not make a background section on its own. */}}
   {{- range $skills }}
   {{- $shownEntries := partial "condensed-skills.html" .items }}
   {{- if or $shownEntries (not .items) }}{{ $shownGroups = $shownGroups | append (dict "title" .title "entries" $shownEntries) }}{{ end }}
