@@ -36,12 +36,7 @@
     {{ with partial "inline/cv-education.html" .Params }}{{ partial "inline/cv-entries.html" (dict "heading" (i18n "education") "entries" .) }}{{ end }}
     {{ with .Params.languages }}{{ partial "inline/cv-entries.html" (dict "heading" (i18n "languages") "entries" . "class" "languages") }}{{ end }}
     {{ if $skillGroups }}<h2 class="visually-hidden">{{ i18n "skills" }}</h2>{{ end }}
-    {{ range $skillGroups }}
-    <div class="skills">
-      <h3>{{ .title }}</h3>
-      {{ with .items }}<ul>{{ range . }}<li>{{ if reflect.IsSlice . }}{{ delimit . "\u00a0· " }}{{ else if reflect.IsMap . }}{{ if .detail }}{{ i18n "skillWithDetail" (dict "Name" .name "Detail" .detail) }}{{ else }}{{ .name }}{{ end }}{{ else }}{{ . }}{{ end }}</li>{{ end }}</ul>{{ end }}
-    </div>
-    {{ end }}
+    {{ block "skill-groups" (dict "groups" $skillGroups) }}{{ partial "cv/skill-groups.html" (dict "groups" .groups "condensed" false) }}{{ end }}
     {{ if isset .Params "softskills" }}{{ errorf "cv: the softSkills param of the CV page is no longer read: write them as a skill group of the home page, [[params.background.skills]], with cvOnly = true (language: %s)" site.Language.Lang }}{{ end }}
   </main>
 </body>

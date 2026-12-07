@@ -1,0 +1,12 @@
+{{- /* The skill groups of a CV, given as context a dict with the groups from background-skills.html (groups) and whether it is the condensed CV (condensed): each group with its title and its list. The condensed CV shows a skill's name alone, without its detail, leaves out a skill with condensed = false and does not show a group left with no skill to show. */}}
+{{- $condensed := .condensed }}
+{{- range .groups }}
+{{- $items := slice }}
+{{- with .items }}{{ range . }}{{ if not (and $condensed (reflect.IsMap .) (isset . "condensed") (not .condensed)) }}{{ $items = $items | append (dict "entry" .) }}{{ end }}{{ end }}{{ end }}
+{{- if or $items (not .items) }}
+<div class="skills">
+  <h3>{{ .title }}</h3>
+  {{ with $items }}<ul>{{ range . }}{{ $entry := .entry }}<li>{{ if reflect.IsSlice $entry }}{{ delimit $entry " · " }}{{ else if reflect.IsMap $entry }}{{ if and $entry.detail (not $condensed) }}{{ i18n "skillWithDetail" (dict "Name" $entry.name "Detail" $entry.detail) }}{{ else }}{{ $entry.name }}{{ end }}{{ else }}{{ $entry }}{{ end }}</li>{{ end }}</ul>{{ end }}
+</div>
+{{- end }}
+{{- end }}
