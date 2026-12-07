@@ -2011,6 +2011,16 @@ export const SITE_WITH_CONDENSED_CVS_KEEPING_THE_FIRST_FORFAIT_STACK_ITEMS = tes
   'condensed-cv-with-a-short-forfait-stack',
 );
 
+/* Like SITE_WITH_CONDENSED_CVS_KEEPING_THE_FIRST_FORFAIT_STACK_ITEMS, but this site replaces the
+   French CV alone, with the one of tests/fixtures/condensed-cv-without-a-forfait-stack/content, the
+   example site's, which cites the mission 'work/horloge-astronomique', then a forfait block whose
+   clients are 'work/restauration-pendule' and 'work/regulateur-noyer', with [params.condensed]
+   stack = 0, as highlights = 0 keeps no highlight. It gives the CV section the `condensed` output
+   format too (see tests/fixtures/condensed-cv-without-a-forfait-stack/hugo.toml), at
+   /fr/cv/condensed.html. The home pages, the work pages and the English CV are still the example
+   site's. */
+export const SITE_WITH_A_CONDENSED_CV_KEEPING_NO_FORFAIT_STACK_ITEM = testSite('condensed-cv-without-a-forfait-stack');
+
 /* The example site's French CV shows skill groups, from its home page's background, the soft skills
    among them, as its last group, with cvOnly = true: this site replaces both pages with those of
    tests/fixtures/cv-without-skills/content, a French home page, without a hero, clients, projects

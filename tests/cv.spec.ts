@@ -31,6 +31,7 @@ import {
   SITE_WITH_A_CONDENSED_CV_OF_TEN_HIGHLIGHTS,
   SITE_WITH_A_CONDENSED_CV_OF_FORFAIT_CLIENTS_SHARING_STACK_ITEMS,
   SITE_WITH_CONDENSED_CVS_KEEPING_THE_FIRST_FORFAIT_STACK_ITEMS,
+  SITE_WITH_A_CONDENSED_CV_KEEPING_NO_FORFAIT_STACK_ITEM,
   SITE_WITH_A_CONDENSED_CV_UNDER_A_HERO_LISTING_ITS_FORFAIT_STACK,
   SITE_WITH_A_CONDENSED_CV_UNDER_A_HERO_WITHOUT_STACK,
   SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_NOT_FOUND,
@@ -3261,6 +3262,84 @@ test('the condensed CV’s forfait stack line keeps only the N items most used b
             `${complete}: ${client.title}: ${item}`,
           ).toBeVisible();
         }
+      }
+    }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('the condensed CV shows no stack line for a forfait block when the CV page gives [params.condensed] stack = 0, as highlights = 0 keeps no highlight, the block’s title, years, intro and clients still shown, while the complete CV still shows each client’s whole stack', async ({
+  page,
+  context,
+}) => {
+  /* SITE_WITH_A_CONDENSED_CV_KEEPING_NO_FORFAIT_STACK_ITEM replaces the French CV page with the
+     example site's plus [params.condensed] stack = 0, and gives the CV section the `condensed` output
+     format. Its forfait block cites 'work/restauration-pendule' then 'work/regulateur-noyer', whose
+     stacks come from their pages, exampleSite/content/work/<client>.fr.md; without that key, the
+     block's stack line would be 'Laiton', 'Bronze doré', 'Soie', 'Noyer', 'Invar' (the tests above pin
+     that half). Zero keeps none of them: no stack line at all, not even an empty list. */
+  const missionTitle = 'Horloge astronomique de l’atelier';
+  const forfait = {
+    title: 'Restaurations au forfait pour des particuliers',
+    years: '2019 – 2025',
+    intro:
+      'Pendules de cheminée, régulateurs et montres de poche de famille, restaurés pour leurs propriétaires à un prix fixé d’avance, du démontage complet au réglage final.',
+  };
+  const clients = [
+    { title: 'Restauration d’une pendule de cheminée', stack: ['Bronze doré', 'Laiton', 'Soie'] },
+    { title: 'Régulateur de parquet en noyer', stack: ['Noyer', 'Invar', 'Laiton'] },
+  ];
+  const clientTitles = clients.map((client) => client.title);
+  const mergedStack = ['Laiton', 'Bronze doré', 'Soie', 'Noyer', 'Invar'];
+  const site = SITE_WITH_A_CONDENSED_CV_KEEPING_NO_FORFAIT_STACK_ITEM;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+
+    /* The condensed CV: the forfait block, one part holding its title, years, intro and its clients'
+       titles, apart from the cited mission and the name, each of them shown; the list of its clients is
+       there, but no other list, empty or not, and none of its clients' stack items. */
+    let response = await page.goto(`${site.origin}/fr/cv/condensed.html`);
+    expect(response?.status(), 'condensed').toBe(200);
+    const forfaitPart = partsHolding(
+      page.getByRole('main'),
+      [forfait.title, forfait.years, forfait.intro, ...clientTitles],
+      [missionTitle, 'Jean Exemple'],
+    ).first();
+    await expect(forfaitPart, 'condensed: forfait block').toBeVisible();
+    for (const [what, text] of Object.entries(forfait)) {
+      await expect(forfaitPart.getByText(text, { exact: true }), `condensed: ${what}`).toBeVisible();
+    }
+    const clientList = listsHolding(forfaitPart, clientTitles).last();
+    await expect(clientList.getByRole('listitem'), 'condensed: clients').toHaveText(
+      clientTitles.map((title) => new RegExp(literally(title))),
+    );
+    await expect(listsApartFrom(forfaitPart, clientTitles), 'condensed: stack line').toHaveCount(0);
+    for (const item of mergedStack) {
+      await expect(forfaitPart.getByText(item, { exact: true }), `condensed: ${item}`).toHaveCount(0);
+    }
+
+    /* The complete CV: each client still shows its whole stack, within its own line, apart from the
+       block's intro and the other clients. */
+    response = await page.goto(`${site.origin}/fr/cv/`);
+    expect(response?.status(), 'complete').toBe(200);
+    const completeForfaitPart = partsHolding(
+      page.getByRole('main'),
+      [forfait.title, forfait.intro],
+      [missionTitle, 'Jean Exemple'],
+    ).first();
+    await expect(completeForfaitPart, 'complete: forfait block').toBeVisible();
+    for (const client of clients) {
+      const otherTitles = clientTitles.filter((title) => title !== client.title);
+      const clientPart = partsHolding(
+        completeForfaitPart,
+        [client.title, ...client.stack],
+        [forfait.intro, ...otherTitles],
+      ).first();
+      await expect(clientPart, `complete: ${client.title}`).toBeVisible();
+      for (const item of client.stack) {
+        await expect(clientPart.getByText(item, { exact: true }), `complete: ${client.title}: ${item}`).toBeVisible();
       }
     }
   } finally {
