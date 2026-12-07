@@ -1,0 +1,10 @@
+{{- /* The stack items given as context, replaced by the names of the home page's skills that cover them, in the given order, each skill once; an item no skill covers is left out, and so is a skill with condensed = false. The items unchanged when no skill of the home page declares covers. */}}
+{{- $skills := slice }}
+{{- with site.Home.Params.background }}{{ range partial "background-skills.html" . }}{{ range .items }}{{ if and (reflect.IsMap .) .covers }}{{ $skills = $skills | append . }}{{ end }}{{ end }}{{ end }}{{ end }}
+{{- if not $skills }}{{ return . }}{{ end }}
+{{- $names := slice }}
+{{- range . }}
+  {{- $item := . }}
+  {{- range $skills }}{{ if and (in .covers $item) (or (not (isset . "condensed")) .condensed) }}{{ if not (in $names .name) }}{{ $names = $names | append .name }}{{ end }}{{ break }}{{ end }}{{ end }}
+{{- end }}
+{{- return $names }}
