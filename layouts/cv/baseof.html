@@ -35,6 +35,7 @@
     {{ $education = partial "background-education.html" . }}
     {{ $skillGroups = partial "background-skills.html" . }}
     {{ end }}
+    {{ with .Params.education }}{{ $education = . }}{{ end }}
     {{ with $education }}{{ partial "inline/cv-entries.html" (dict "heading" (i18n "education") "entries" .) }}{{ end }}
     {{ with .Params.languages }}{{ partial "inline/cv-entries.html" (dict "heading" (i18n "languages") "entries" . "class" "languages") }}{{ end }}
     {{ if $skillGroups }}<h2 class="visually-hidden">{{ i18n "skills" }}</h2>{{ end }}
