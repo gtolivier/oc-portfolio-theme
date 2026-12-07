@@ -958,41 +958,16 @@ export const SITE_WITH_SKILL_GROUPS_WHOSE_CV_ONLY_IS_NOT_A_BOOLEAN = testSite('t
    the positions and the language codes, which the error-message assertion looks for. */
 export const SITE_WITH_SKILLS_WRITTEN_TOGETHER_AS_A_LIST = testSite('finishes-in-pairs');
 
-/* The example site's home pages write each skill as a text, or as a table whose name and detail
-   are texts: this site replaces both its French and its English home pages with those of
-   tests/fixtures/misfilled-glasswork-entries/content, without a hero, clients nor projects, whose
-   background declares a fictional glassmaker's skill groups, some of which write a skill as a
-   badly filled table, after a skill written right: on the French home page, the second group a
-   table without a name, { detail = 'motifs floraux' }, and the third a table whose name is a
-   number, { name = 3 }; on the English one, the first group a table whose detail is a list,
-   { name = 'Blowpipe work', detail = ['hollow ware'] }. Its folder name avoids the words
-   background, skill, group, name and detail, the positions and the language codes, which the
-   error-message assertion looks for. */
-export const SITE_WITH_SKILL_TABLES_WHOSE_NAME_OR_DETAIL_IS_NOT_A_TEXT = testSite('misfilled-glasswork-entries');
-
-/* The example site's home pages write each skill as a text, or as a table whose name is a text
-   with something in it: this site replaces both its French and its English home pages with those
-   of tests/fixtures/unlabelled-kiln-wares/content, without a hero, clients nor projects, whose
-   background declares a fictional potter's skill groups, one of which writes a skill as a table
-   whose name is blank, after a skill written right: on the French home page, the third group a
-   table whose name is empty, { name = '', detail = 'cuisson réductrice' }; on the English one,
-   the second group a table whose name holds only spaces, { name = '  ' }. Its folder name avoids
-   the words background, skill, group and name, the positions and the language codes, which the
-   error-message assertion looks for. */
-export const SITE_WITH_SKILL_TABLES_WHOSE_NAME_IS_BLANK = testSite('unlabelled-kiln-wares');
-
-/* The example site's home pages write no skill as a table with covers or condensed: this site
-   replaces both its French and its English home pages with those of
-   tests/fixtures/lathe-tags-awry/content, without a hero, clients nor projects, whose background
-   declares a fictional woodturner's skill groups. Each home page's first group writes a skill as a
-   table filled right, with covers a list of texts (and, on the French home page, condensed = true);
-   the others write, after a skill written right, a badly filled table: on the French home page,
-   the second group a table whose covers is a text, { covers = 'Bois' }, and the third a table
-   whose condensed is a text, { condensed = 'non' }; on the English one, the second group a table
-   whose covers is a list holding a number, { covers = ['Wood', 3] }. Its folder name avoids the
-   words background, skill, group, covers and condensed, the positions and the language codes,
-   which the error-message assertion looks for. */
-export const SITE_WITH_SKILL_TABLES_WHOSE_COVERS_OR_CONDENSED_IS_MISFILLED = testSite('lathe-tags-awry');
+/* The example site's home pages write each skill as a text: this site replaces both its French and
+   its English home pages with those of tests/fixtures/veneers-labelled-in-braces/content, without a
+   hero, clients nor projects, whose background declares a fictional marquetry maker's three skill
+   groups, one of which still writes a skill as a table, the former model, filled as it allowed:
+   the second on the French home page, after a text, a table with a name alone,
+   { name = 'Frisage' }, and the third on the English one, first, a table with a name, a detail,
+   covers and condensed, { name = 'Inlay cutting', detail = '…', covers = ['Walnut'],
+   condensed = true }. Its folder name avoids the words background, skill, group, text, table and
+   name, the positions and the language codes, which the error-message assertion looks for. */
+export const SITE_WITH_A_SKILL_WRITTEN_AS_A_TABLE = testSite('veneers-labelled-in-braces');
 
 /* The education belongs to the CV page's [params], not to the home page's background: this site
    replaces the example site's French home page with the one of tests/fixtures/diploma-as-text/content,
@@ -1097,74 +1072,12 @@ export const SITE_WITH_BACKGROUND_PARAGRAPHS_AS_EMPTY_VALUES = testSite('blank-s
    left out, items = '' and items = false. */
 export const SITE_WITH_SKILL_GROUP_ITEMS_AS_EMPTY_VALUES = testSite('blank-know-how');
 
-/* The example site's French home page writes each skill group's items as a list of texts: this
-   site replaces that home page with the one of tests/fixtures/named-know-how/content, without a
-   hero, clients nor projects, whose [params.background] declares only a fictional watchmaker's
-   single skill group, "Mécanique", whose items mix tables with a name and a text: a table, a text,
-   then a table, { name = '…' }. */
-export const SITE_WITH_SKILL_ITEMS_AS_TABLES_WITH_A_NAME = testSite('named-know-how');
-
-/* Same as SITE_WITH_SKILL_ITEMS_AS_TABLES_WITH_A_NAME, with the home page of
-   tests/fixtures/know-how-left-out-of-the-condensed/content, whose [params.background] declares
-   only a fictional gilder's three skill groups: "Dorure", whose items are a text, a table with
-   condensed = false, { name = 'Dorure à la feuille', condensed = false }, then a table with a name
-   alone; "Restauration", whose two items are both tables with condensed = false; and
-   "Encadrement", a single text. */
-export const SITE_WITH_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED = testSite('know-how-left-out-of-the-condensed');
-
-/* Same as SITE_WITH_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED, with the home page of
-   tests/fixtures/background-with-all-know-how-left-out/content, whose [params.background] declares
-   a fictional gilder's two long intro lines, one long paragraph and two skill groups, "Dorure" and
-   "Encadrement", whose items are all tables with condensed = false: the home page has no skill
-   group left to show. */
-export const SITE_WITH_ALL_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED = testSite('background-with-all-know-how-left-out');
-
-/* Same as SITE_WITH_ALL_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED, with the home page of
-   tests/fixtures/background-of-know-how-all-left-out/content, whose [params.background] declares
-   only a fictional gilder's two skill groups, "Dorure" and "Encadrement", whose items are all
-   tables with condensed = false; no key figures, intro lines nor paragraphs. The home page has
-   nothing of its background to display. */
-export const SITE_WITH_ONLY_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED = testSite('background-of-know-how-all-left-out');
-
-/* The example site's French and English home pages write each skill group's items as a list of
-   texts: this site replaces them with those of tests/fixtures/know-how-with-details/content, without
-   a hero, clients nor projects, whose [params.background] declares only a fictional gilder's single
-   skill group, "Ornementation" in French and "Ornamentation" in English, whose items are, in each
-   language's own words, a table with a name and a detail, { name = '…', detail = '…' }, a table
-   with a name alone, a table with a name, a detail and condensed = false, then a text. The CV pages
-   are still the example site's. */
-export const SITE_WITH_SKILL_ITEMS_AS_TABLES_WITH_A_DETAIL = testSite('know-how-with-details');
-
-/* The example site's French home page writes each skill group's items as a list of texts, without
-   any detail: this site replaces that home page with the one of
+/* This site replaces the example site's French home page with the one of
    tests/fixtures/know-how-with-and-without-details/content, without a hero, clients nor projects,
    whose [params.background] declares only a fictional watchmaker's three skill groups: "Mécanique"
-   and "Finitions", whose two items each are tables with a name and a detail,
-   { name = '…', detail = '…' }, then "Savoir-être", with cvOnly = true, whose four short items are
-   texts, without any detail. The CV pages are still the example site's. */
-export const SITE_WITH_SKILL_GROUPS_WITH_AND_WITHOUT_DETAILS = testSite('know-how-with-and-without-details');
-
-/* The example site's French and English home pages write each skill group's items as a list of
-   texts: this site replaces them with those of tests/fixtures/condensed-cv-with-know-how-as-tables/content,
-   without a hero, clients nor projects, whose [params.background] declares only a fictional gilder's
-   three skill groups, in each language's own words: "Ornementation" ("Ornamentation"), whose items
-   are a table with a name and a detail, a table with a name alone, a table with a name, a detail and
-   condensed = false, then a text; "Conservation préventive" ("Preventive conservation"), whose two
-   items are both tables with condensed = false; and "Encadrement" ("Framing"), a table with a name
-   and a detail, then a text. The CV pages are still the example site's; like
-   SITE_WITH_A_CONDENSED_CV, it gives the CV section the `condensed` output format too (see
-   tests/fixtures/condensed-cv-with-know-how-as-tables/hugo.toml), at /fr/cv/condensed.html and
-   /en/cv/condensed.html. */
-export const SITE_WITH_A_CONDENSED_CV_UNDER_SKILL_ITEMS_AS_TABLES = testSite('condensed-cv-with-know-how-as-tables');
-
-/* Like SITE_WITH_A_CONDENSED_CV_UNDER_SKILL_ITEMS_AS_TABLES, this site replaces the French home page
-   only, with the one of
-   tests/fixtures/condensed-cv-with-all-know-how-left-out/content, whose [params.background] declares
-   only a fictional gilder's two skill groups, "Dorure" and "Encadrement", whose items are all tables
-   with condensed = false: the complete French CV shows both groups, the condensed one has no skill
-   left to show. It gives the CV section the `condensed` output format too (see
-   tests/fixtures/condensed-cv-with-all-know-how-left-out/hugo.toml), at /fr/cv/condensed.html. */
-export const SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_ALL_LEFT_OUT = testSite('condensed-cv-with-all-know-how-left-out');
+   and "Finitions", of two texts each, then "Savoir-être", with cvOnly = true, of four short texts.
+   The CV pages are still the example site's. */
+export const SITE_WITH_THREE_SKILL_GROUPS_ON_THE_CV = testSite('know-how-with-and-without-details');
 
 /* The example site's English home page writes its key figures and skill groups as lists of tables
    and its intro as a list of texts, and leaves the education to the CV page: this site replaces
@@ -2015,83 +1928,6 @@ export const SITE_WITH_A_CONDENSED_CV_UNDER_A_HERO_LISTING_ITS_FORFAIT_STACK = t
    tests/fixtures/condensed-cv-under-a-hero-without-stack/content has a hero that gives a title and
    leaves out the stack key: no stack at all. */
 export const SITE_WITH_A_CONDENSED_CV_UNDER_A_HERO_WITHOUT_STACK = testSite('condensed-cv-under-a-hero-without-stack');
-
-/* The condensed CV shows, on a mission's stack line, the names of the home page's skills that cover
-   its stack items: like SITE_WITH_A_CONDENSED_CV, this site gives the CV section the `condensed`
-   output format (see tests/fixtures/condensed-cv-with-skills-covering-the-stack/hugo.toml). It
-   replaces the French mission 'work/horloge-astronomique', which the example site's French CV cites,
-   with a copy whose stack is 'Laiton', 'Acier', 'Verre', 'Émail', and the French home page with the
-   one of tests/fixtures/condensed-cv-with-skills-covering-the-stack/content, whose hero stack lists
-   those four items and whose skill groups declare, in this order: 'Anglage', a text; 'Émaillage des
-   cadrans', covers = ['Émail']; 'Gravure sur verre', covers = ['Verre'] and condensed = false;
-   'Restauration de mouvements', with a detail, covers = ['Laiton', 'Verre']; 'Taillage
-   d’engrenages', a text. No skill covers 'Acier'. The French CV pages are still the example
-   site's. */
-export const SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_STACK = testSite(
-  'condensed-cv-with-skills-covering-the-stack',
-);
-
-/* Like SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_STACK, but its mission and skills write
-   their multi-word names with no-break spaces (U+00A0) in some places and ordinary spaces in others,
-   as writers of French content often do. The site gives the CV section the `condensed` output format
-   (see tests/fixtures/condensed-cv-with-skills-covering-the-stack-through-no-break-spaces/hugo.toml)
-   and replaces the French mission 'work/horloge-astronomique', which the example site's French CV
-   cites, with a copy whose stack is 'Laiton', 'Verre soufflé' with a no-break space, and 'Émail peint'
-   with an ordinary space. Its French home page, in
-   tests/fixtures/condensed-cv-with-skills-covering-the-stack-through-no-break-spaces/content, has a
-   hero without stack, and one skill group declaring, in this
-   order: 'Anglage', a text; 'Soufflage de globes', covers = ['Verre soufflé'] with an ordinary space;
-   'Peinture sur émail', covers = ['Émail peint'] with a no-break space. No skill covers 'Laiton'. The
-   French CV pages are still the example site's. */
-export const SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_STACK_THROUGH_NO_BREAK_SPACES = testSite(
-  'condensed-cv-with-skills-covering-the-stack-through-no-break-spaces',
-);
-
-/* Like SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_STACK_THROUGH_NO_BREAK_SPACES, but with
-   narrow no-break spaces (U+202F), which French typography puts in some places, instead of no-break
-   spaces. The site gives the CV section the `condensed` output format (see
-   tests/fixtures/condensed-cv-with-skills-covering-the-stack-through-narrow-no-break-spaces/hugo.toml)
-   and replaces the French mission 'work/horloge-astronomique', which the example site's French CV
-   cites, with a copy whose stack is 'Laiton', 'Verre soufflé' with a narrow no-break space, and 'Émail
-   peint' with an ordinary space. Its French home page, in
-   tests/fixtures/condensed-cv-with-skills-covering-the-stack-through-narrow-no-break-spaces/content,
-   has a hero without stack, and one skill group declaring, in this order: 'Anglage', a text;
-   'Soufflage de globes', covers = ['Verre soufflé'] with an ordinary space; 'Peinture sur émail',
-   covers = ['Émail peint'] with a narrow no-break space. No skill covers 'Laiton'. The French CV pages
-   are still the example site's. */
-export const SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_STACK_THROUGH_NARROW_NO_BREAK_SPACES = testSite(
-  'condensed-cv-with-skills-covering-the-stack-through-narrow-no-break-spaces',
-);
-
-/* The condensed CV shows, on a forfait block's stack line, the names of the home page's skills that
-   cover its clients' stack items: like SITE_WITH_A_CONDENSED_CV, this site gives the CV section the
-   `condensed` output format (see tests/fixtures/condensed-cv-with-skills-covering-the-forfait-stack/hugo.toml).
-   The example site's French CV declares a forfait block whose clients are, in that order,
-   'work/restauration-pendule', whose stack is 'Bronze doré', 'Laiton', 'Soie', and
-   'work/regulateur-noyer', which this site replaces with a copy whose stack is 'Noyer', 'Invar',
-   'Laiton', 'Acier'. It replaces the French home page with the one of
-   tests/fixtures/condensed-cv-with-skills-covering-the-forfait-stack/content, whose hero stack lists
-   every one of those items and whose skill groups declare, in this order: 'Anglage', a text; 'Dorure
-   au mercure', covers = ['Bronze doré']; 'Réglage de précision', covers = ['Invar', 'Acier'];
-   'Ébénisterie', covers = ['Noyer'] and condensed = false; 'Montage des suspensions', covers =
-   ['Soie', 'Noyer']; 'Taillage d’engrenages', a text. No skill covers 'Laiton'. The French CV pages
-   are still the example site's. */
-export const SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_FORFAIT_STACK = testSite(
-  'condensed-cv-with-skills-covering-the-forfait-stack',
-);
-
-/* Like SITE_WITH_A_CONDENSED_CV, this site gives the CV section the `condensed` output format (see
-   tests/fixtures/condensed-cv-with-only-left-out-skills-covering-the-stack/hugo.toml). It replaces the
-   French home page with the one of
-   tests/fixtures/condensed-cv-with-only-left-out-skills-covering-the-stack/content, whose hero gives no
-   stack and whose skill groups declare, in this order: 'Anglage', a text; 'Gravure sur verre', covers =
-   ['Verre'] and condensed = false; 'Ébénisterie', covers = ['Noyer', 'Laiton'] and condensed = false;
-   'Restauration de mouvements', a table with a detail and no covers; 'Taillage d’engrenages', a text.
-   The only skills that declare covers are thus left out of the condensed lists. The French CV pages
-   and the work pages are still the example site's. */
-export const SITE_WITH_A_CONDENSED_CV_UNDER_ONLY_LEFT_OUT_SKILLS_COVERING_ITS_STACK = testSite(
-  'condensed-cv-with-only-left-out-skills-covering-the-stack',
-);
 
 /* To tell a forfait block's stack ordered by how many of its clients use each item from one in order
    of first appearance, this site adds three French engagements to the work section, "Carillon de

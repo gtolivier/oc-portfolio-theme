@@ -1,9 +1,0 @@
-# Configuration added to exampleSite/hugo.toml by the test of the condensed CV's stack lines when the
-# only skills that declare covers are left out of the condensed lists: the CV section, in every
-# language, asks for the theme's `condensed` output format next to its usual HTML page, as
-# tests/fixtures/condensed-cv/hugo.toml does, so that the example site's CV pages, unchanged, also get
-# a condensed version.
-[[cascade]]
-  outputs = ['html', 'condensed']
-  [cascade.target]
-    path = '{/cv,/cv/**}'

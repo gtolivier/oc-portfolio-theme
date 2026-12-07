@@ -20,9 +20,7 @@ import {
   SITE_WITH_A_SKILL_GROUP_WHOSE_ITEMS_ARE_A_TEXT,
   SITE_WITH_SKILL_GROUPS_WHOSE_CV_ONLY_IS_NOT_A_BOOLEAN,
   SITE_WITH_SKILLS_WRITTEN_TOGETHER_AS_A_LIST,
-  SITE_WITH_SKILL_TABLES_WHOSE_NAME_OR_DETAIL_IS_NOT_A_TEXT,
-  SITE_WITH_SKILL_TABLES_WHOSE_NAME_IS_BLANK,
-  SITE_WITH_SKILL_TABLES_WHOSE_COVERS_OR_CONDENSED_IS_MISFILLED,
+  SITE_WITH_A_SKILL_WRITTEN_AS_A_TABLE,
   SITE_WITH_EDUCATION_AS_A_TEXT,
   SITE_WITH_EDUCATION_AS_A_LIST_OF_TABLES,
   SITE_WITH_HOME_PAGES_DECLARING_EDUCATION,
@@ -35,10 +33,6 @@ import {
   SITE_WITH_BACKGROUND_PARTS_AS_EMPTY_VALUES,
   SITE_WITH_BACKGROUND_PARAGRAPHS_AS_EMPTY_VALUES,
   SITE_WITH_SKILL_GROUP_ITEMS_AS_EMPTY_VALUES,
-  SITE_WITH_SKILL_ITEMS_AS_TABLES_WITH_A_NAME,
-  SITE_WITH_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED,
-  SITE_WITH_ALL_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED,
-  SITE_WITH_ONLY_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED,
   SITE_WITH_AN_ENGLISH_HOME_WITH_BACKGROUND_PARTS_NOT_AS_LISTS,
   SITE_WITH_A_KEY_FIGURE_SINCE_A_DATE_BUILT_ON_ITS_ANNIVERSARY,
   SITE_WITH_A_KEY_FIGURE_SINCE_A_DATE_BUILT_THE_DAY_BEFORE_ITS_ANNIVERSARY,
@@ -1839,132 +1833,6 @@ test.describe('home page of another site, with skill groups whose items are empt
   });
 });
 
-/* The names of the only skill group tests/fixtures/named-know-how/content/_index.md declares, in
-   the order written: a watchmaker's items written as a table with a name, as a text, then as a
-   table with a name again. */
-const SKILL_ITEMS_AS_TABLES_WITH_A_NAME = {
-  title: 'Mécanique',
-  items: ['Restauration de mouvements', 'Taillage d’engrenages', 'Réglage de l’échappement'],
-};
-
-test.describe('home page of another site, with skills written as tables with a name', () => {
-  test('on the French home page, a skill written as a table with a name, { name = … }, shows its name as an item of its group, like a skill written as a text, in the order written', async ({
-    page,
-    context,
-  }) => {
-    const siteDirectory = buildSite(SITE_WITH_SKILL_ITEMS_AS_TABLES_WITH_A_NAME);
-    try {
-      await serveSite(context, SITE_WITH_SKILL_ITEMS_AS_TABLES_WITH_A_NAME, siteDirectory);
-      await page.goto(`${SITE_WITH_SKILL_ITEMS_AS_TABLES_WITH_A_NAME.origin}/fr/`);
-      const section = backgroundSection(page);
-      await expect(section).toBeVisible();
-      await expectSkillGroups(section, [SKILL_ITEMS_AS_TABLES_WITH_A_NAME]);
-    } finally {
-      removeDirectory(siteDirectory);
-    }
-  });
-});
-
-/* The skill groups tests/fixtures/know-how-left-out-of-the-condensed/content/_index.md declares,
-   as the home page shows them: "Dorure" without its table with condensed = false, and
-   "Encadrement". "Restauration", between them, whose items are all tables with
-   condensed = false, is left out. */
-const SKILL_GROUPS_WITHOUT_ITEMS_NOT_CONDENSED = [
-  { title: 'Dorure', items: ['Préparation des assiettes', 'Brunissage à l’agate'] },
-  { title: 'Encadrement', items: ['Montage sous verre'] },
-];
-
-test.describe('home page of another site, with skills written as tables with condensed = false', () => {
-  test('on the French home page, a skill written as a table with condensed = false is not shown, and a skill group whose every skill is such a table is not shown at all, neither its title nor its list', async ({
-    page,
-    context,
-  }) => {
-    const siteDirectory = buildSite(SITE_WITH_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED);
-    try {
-      await serveSite(context, SITE_WITH_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED, siteDirectory);
-      await page.goto(`${SITE_WITH_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED.origin}/fr/`);
-      const section = backgroundSection(page);
-      await expect(section).toBeVisible();
-      await expectSkillGroups(section, SKILL_GROUPS_WITHOUT_ITEMS_NOT_CONDENSED);
-      /* Nothing else: no heading nor list for the group left with no skill to show, and no item
-         for a skill written as a table with condensed = false. */
-      await expect(section.getByRole('heading', { level: 3 }), 'the skill group headings').toHaveCount(
-        SKILL_GROUPS_WITHOUT_ITEMS_NOT_CONDENSED.length,
-      );
-      await expect(section.getByRole('list'), 'the skill group lists').toHaveCount(
-        SKILL_GROUPS_WITHOUT_ITEMS_NOT_CONDENSED.length,
-      );
-      await expect(section.getByRole('listitem'), 'the skill items').toHaveText(
-        SKILL_GROUPS_WITHOUT_ITEMS_NOT_CONDENSED.flatMap(({ items }) => items),
-      );
-    } finally {
-      removeDirectory(siteDirectory);
-    }
-  });
-});
-
-/* The first intro line and the paragraph tests/fixtures/background-with-all-know-how-left-out/content/_index.md
-   declares, next to skill groups whose every skill is a table with condensed = false. */
-const BACKGROUND_WITH_ALL_SKILLS_LEFT_OUT = {
-  firstIntroLine:
-    'Doreuse installée depuis 2009 dans un atelier fictif du quartier des Chartrons, entre feuilles d’or battu, apprêts au blanc de Meudon et pierres d’agate.',
-  paragraph:
-    'Chaque cadre passe par les mêmes étapes, de l’encollage à la reparure, puis par une longue patine qui accorde l’or neuf aux parties restées d’origine.',
-};
-
-test.describe('home page of another site, whose skill groups all hold only tables with condensed = false', () => {
-  test('on a wide window, the section "Parcours" of a home page whose every skill is a table with condensed = false, so that no skill group is shown, uses its full width, as a background without skill groups does: the intro and the paragraph end at the right edge of the section heading, with no empty column left for skill groups', async ({
-    page,
-    context,
-  }) => {
-    const siteDirectory = buildSite(SITE_WITH_ALL_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED);
-    try {
-      await serveSite(context, SITE_WITH_ALL_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED, siteDirectory);
-      await page.setViewportSize(WIDE_WINDOW);
-      await page.goto(`${SITE_WITH_ALL_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED.origin}/fr/`);
-      await page.evaluate(() => document.fonts.ready);
-      const section = backgroundSection(page);
-      await expect(section).toBeVisible();
-      const heading = await unionBox(section.getByRole('heading', { level: 2 }));
-      for (const [name, text] of [
-        ['the intro', BACKGROUND_WITH_ALL_SKILLS_LEFT_OUT.firstIntroLine],
-        ['the paragraph', BACKGROUND_WITH_ALL_SKILLS_LEFT_OUT.paragraph],
-      ] as const) {
-        const box = await unionBox(section.getByRole('paragraph').filter({ hasText: text }));
-        expect
-          .soft(box.right, `right edge of ${name} against the right edge of the section heading (${heading.right} px)`)
-          .toBeGreaterThanOrEqual(heading.right - 1);
-      }
-    } finally {
-      removeDirectory(siteDirectory);
-    }
-  });
-
-  test('a home page whose background declares no key figures, intro nor paragraphs, and only skill groups whose every skill is a table with condensed = false, shows no section "Parcours": no such heading, no empty region', async ({
-    page,
-    context,
-  }) => {
-    const siteDirectory = buildSite(SITE_WITH_ONLY_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED);
-    try {
-      await serveSite(context, SITE_WITH_ONLY_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED, siteDirectory);
-      await page.goto(`${SITE_WITH_ONLY_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED.origin}/fr/`);
-      /* tests/fixtures/background-of-know-how-all-left-out/content/_index.md declares a
-         params.background of skill groups alone, every skill a table with condensed = false: its
-         text is displayed… */
-      const main = page.getByRole('main');
-      await expect(main.getByText('Accueil fictif d’une doreuse dont le parcours n’a que')).toBeVisible();
-      /* …with no background section, named or not, even empty. */
-      await expect(page.getByRole('region', { name: 'Parcours' })).toHaveCount(0);
-      await expect(page.getByRole('heading', { name: 'Parcours' })).toHaveCount(0);
-      await expect(page.getByText('Parcours', { exact: true })).toHaveCount(0);
-      await expect(main.getByRole('region')).toHaveCount(0);
-      await expect(main.getByRole('heading')).toHaveCount(0);
-    } finally {
-      removeDirectory(siteDirectory);
-    }
-  });
-});
-
 /* What tests/fixtures/background-without-skills/content/_index.md declares for its background: a
    bookbinder's four key figures and two long intro lines, and no skill groups. Every part is wide
    enough to reach past the middle of the section when it has its full width. */
@@ -2454,106 +2322,33 @@ test.describe('background content errors: build failure', () => {
     );
   });
 
-  test('a home page with a skill group that writes a skill as a table without a name, or whose name or detail is not a text, makes the site build fail, with an error message per such group that names its position and the home page’s language, for a French home page and an English one, without a template execution error after it', () => {
-    /* tests/fixtures/misfilled-glasswork-entries/content writes, on its French home page, among the
-       items of its second skill group, a table without a name, { detail = 'motifs floraux' }, and
-       among those of its third, a table whose name is a number, { name = 3 }; on its English one,
-       among the items of its first, a table whose detail is a list,
-       { name = 'Blowpipe work', detail = ['hollow ware'] }. Each after a skill written right. Rather
-       than an empty bullet, a bare number or a list's raw printout on the home page or the CV, the
-       person building the site must get, for each such group, a background error message that
-       names, on one same line, the skill group's position, counted from 1 as the other skill group
-       messages give it, and the home page's language by its code, as the other background messages
-       do, whatever the rest of the wording, and no Go template execution error that would follow
-       it and bury it in technical jargon. A missing name, a name and a detail that are not texts,
-       different positions, and a French home page and an English one, so that rejecting only one of
-       these mistakes, checking only a group's first skill, or a position or a language written in
-       the template, does not pass. */
-    const build = tryToBuildSite(SITE_WITH_SKILL_TABLES_WHOSE_NAME_OR_DETAIL_IS_NOT_A_TEXT);
+  test('a home page with a skill group whose items include a skill written as a table ({ name = … }) makes the site build fail, with an error message that names the position of that skill group and the home page’s language and says to write each skill as a text, for a French home page and an English one, without a template execution error after it', () => {
+    /* tests/fixtures/veneers-labelled-in-braces/content writes, on its French home page, among the
+       items of its second skill group, after a text, a skill as a table with a name alone,
+       { name = 'Frisage' }, and on its English one, first among the items of its third, a skill as
+       a table with everything the former model allowed, filled right: a name, a detail, covers and
+       condensed. A skill is now a text and nothing else: rather than a table quietly read as a
+       name, or quietly shown as a raw map, the person building the site must get, for each home
+       page, a background error message that names, on one same line, the skill group's position,
+       counted from 1 as the other skill group messages give it, the home page's language by its
+       code, as the other background messages do, and the way to write a skill instead, a text,
+       whatever the rest of the wording, and no Go template execution error that would follow it
+       and bury it in technical jargon. A bare table and a full one, a different position on each
+       home page, the table after a text or first, and a French home page and an English one, so
+       that rejecting only one shape of table, or a position or a language written in the template,
+       does not pass. */
+    const build = tryToBuildSite(SITE_WITH_A_SKILL_WRITTEN_AS_A_TABLE);
     expect(build.succeeded, `the site build should fail, Hugo said:\n${build.errors}`).toBe(false);
     const cases = [
-      { mistake: 'a table without a name', language: 'fr', position: 2 },
-      { mistake: 'a table whose name is a number', language: 'fr', position: 3 },
-      { mistake: 'a table whose detail is a list', language: 'en', position: 1 },
+      { language: 'fr', position: 2 },
+      { language: 'en', position: 3 },
     ];
-    for (const { mistake, language, position } of cases) {
+    for (const { language, position } of cases) {
+      const messages = skillGroupMessages(build.errors, position, language).filter((line) => /\btext\b/.test(line));
       expect(
-        skillGroupMessages(build.errors, position, language),
-        `with ${mistake}, a background error message that names skill group ${position} and the language, ${language}, in:\n${build.errors}`,
+        messages,
+        `a background error message that names skill group ${position}, the language, ${language}, and says to write each skill as a text, in:\n${build.errors}`,
       ).not.toEqual([]);
-    }
-    expect(build.errors, 'no template execution error should follow the error messages').not.toMatch(
-      TEMPLATE_EXECUTION_ERROR,
-    );
-  });
-
-  test('a home page with a skill group that writes a skill as a table whose name is empty or holds only spaces makes the site build fail, with an error message per such group that names its position and the home page’s language, for a French home page and an English one, without a template execution error after it', () => {
-    /* tests/fixtures/unlabelled-kiln-wares/content writes, on its French home page, among the items
-       of its third skill group, a table whose name is empty,
-       { name = '', detail = 'cuisson réductrice' }, and on its English one, among the items of its
-       second, a table whose name holds only spaces, { name = '  ' }. Each after a skill written
-       right. A blank name is no more a name than a missing one: rather than an empty bullet, or a
-       detail standing alone, on the home page or the CV, the person building the site must get,
-       for each such group, a background error message that names, on one same line, the skill
-       group's position, counted from 1 as the other skill group messages give it, and the home
-       page's language by its code, as the other background messages do, whatever the rest of the
-       wording, and no Go template execution error that would follow it and bury it in technical
-       jargon. An empty name and a name of spaces only, different positions, and a French home page
-       and an English one, so that rejecting only one of these mistakes, checking only a group's
-       first skill, or a position or a language written in the template, does not pass. */
-    const build = tryToBuildSite(SITE_WITH_SKILL_TABLES_WHOSE_NAME_IS_BLANK);
-    expect(build.succeeded, `the site build should fail, Hugo said:\n${build.errors}`).toBe(false);
-    const cases = [
-      { mistake: 'a table whose name is empty', language: 'fr', position: 3 },
-      { mistake: 'a table whose name holds only spaces', language: 'en', position: 2 },
-    ];
-    for (const { mistake, language, position } of cases) {
-      expect(
-        skillGroupMessages(build.errors, position, language),
-        `with ${mistake}, a background error message that names skill group ${position} and the language, ${language}, in:\n${build.errors}`,
-      ).not.toEqual([]);
-    }
-    expect(build.errors, 'no template execution error should follow the error messages').not.toMatch(
-      TEMPLATE_EXECUTION_ERROR,
-    );
-  });
-
-  test('a home page with a skill group that writes a skill as a table whose covers is not a list of texts, or whose condensed is neither true nor false, makes the site build fail, with an error message per such group that names its position and the home page’s language, for a French home page and an English one, while a group whose table is filled right gets none, without a template execution error after them', () => {
-    /* tests/fixtures/lathe-tags-awry/content writes, on its French home page, among the items of its
-       second skill group, a table whose covers is a text, { name = 'Vernissage', covers = 'Bois' },
-       and among those of its third, a table whose condensed is a text,
-       { name = 'Bédanes', condensed = 'non' }; on its English one, among the items of its second, a
-       table whose covers is a list holding a number, { name = 'Varnishing', covers = ['Wood', 3] }.
-       Each after a skill written right. Rather than a skill quietly kept or dropped, or a stack
-       quietly matched or missed, the person building the site must get, for each such group, a
-       background error message that names, on one same line, the skill group's position, counted
-       from 1 as the other skill group messages give it, and the home page's language by its code,
-       as the other background messages do, whatever the rest of the wording. Each home page's first
-       group writes its table right, covers a list of texts (and condensed = true on the French
-       one): no message names it, so that rejecting every covers or every condensed does not pass.
-       A covers that is a text, a covers whose list holds a number, a condensed that is a text,
-       different positions, and a French home page and an English one, so that rejecting only one
-       of these mistakes, checking only a group's first skill, or a position or a language written
-       in the template, does not pass. And no Go template execution error that would follow the
-       messages and bury them in technical jargon. */
-    const build = tryToBuildSite(SITE_WITH_SKILL_TABLES_WHOSE_COVERS_OR_CONDENSED_IS_MISFILLED);
-    expect(build.succeeded, `the site build should fail, Hugo said:\n${build.errors}`).toBe(false);
-    const cases = [
-      { mistake: 'a covers that is a text', language: 'fr', position: 2 },
-      { mistake: 'a condensed that is a text', language: 'fr', position: 3 },
-      { mistake: 'a covers whose list holds a number', language: 'en', position: 2 },
-    ];
-    for (const { mistake, language, position } of cases) {
-      expect(
-        skillGroupMessages(build.errors, position, language),
-        `with ${mistake}, a background error message that names skill group ${position} and the language, ${language}, in:\n${build.errors}`,
-      ).not.toEqual([]);
-    }
-    for (const language of ['fr', 'en']) {
-      expect(
-        skillGroupMessages(build.errors, 1, language),
-        `no background error message should name skill group 1, filled right, and the language, ${language}`,
-      ).toEqual([]);
     }
     expect(build.errors, 'no template execution error should follow the error messages').not.toMatch(
       TEMPLATE_EXECUTION_ERROR,

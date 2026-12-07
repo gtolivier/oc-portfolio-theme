@@ -32,11 +32,6 @@ import {
   SITE_WITH_A_CONDENSED_CV_OF_FORFAIT_CLIENTS_SHARING_STACK_ITEMS,
   SITE_WITH_A_CONDENSED_CV_UNDER_A_HERO_LISTING_ITS_FORFAIT_STACK,
   SITE_WITH_A_CONDENSED_CV_UNDER_A_HERO_WITHOUT_STACK,
-  SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_STACK,
-  SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_STACK_THROUGH_NO_BREAK_SPACES,
-  SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_STACK_THROUGH_NARROW_NO_BREAK_SPACES,
-  SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_FORFAIT_STACK,
-  SITE_WITH_A_CONDENSED_CV_UNDER_ONLY_LEFT_OUT_SKILLS_COVERING_ITS_STACK,
   SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_NOT_FOUND,
   SITE_WITH_AN_ENGLISH_CV_CITING_A_MISSION_NOT_FOUND,
   SITE_WITH_A_FRENCH_CV_CITING_A_FORFAIT_CLIENT_NOT_FOUND,
@@ -88,9 +83,6 @@ import {
   SITE_WITH_CONDENSED_CVS_DECLARING_LANGUAGES,
   SITE_WITH_CVS_DECLARING_NO_LANGUAGES,
   SITE_WITH_A_SKILL_GROUP_FOR_THE_CV_ONLY,
-  SITE_WITH_SKILL_ITEMS_AS_TABLES_WITH_A_DETAIL,
-  SITE_WITH_A_CONDENSED_CV_UNDER_SKILL_ITEMS_AS_TABLES,
-  SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_ALL_LEFT_OUT,
   SITE_WITH_CV_PAGES_DECLARING_SOFT_SKILLS,
   SITE_WITH_CV_PAGES_DECLARING_EMPTY_SOFT_SKILLS,
   TEMPLATE_EXECUTION_ERROR,
@@ -1477,153 +1469,6 @@ test('the French CV, complete and condensed, of a site whose home page declares 
   }
 });
 
-test('on the French and English CV pages of a site whose home page skill group writes skills as tables, a skill shows its name, then its detail after a colon, with a no-break space before the colon in French and no space in English, or its name alone without a detail, condensed = false included, in the order written', async ({
-  page,
-  context,
-}) => {
-  /* tests/fixtures/know-how-with-details (see SITE_WITH_SKILL_ITEMS_AS_TABLES_WITH_A_DETAIL) replaces
-     the French and English home pages with ones whose only skill group writes its items as a table
-     with a name and a detail, a table with a name alone, a table with a name, a detail and
-     condensed = false, then a text. The CV pages are the example site's,
-     exampleSite/content/cv/_index.{fr,en}.md. */
-  const site = SITE_WITH_SKILL_ITEMS_AS_TABLES_WITH_A_DETAIL;
-  const versions = [
-    {
-      address: '/fr/cv/',
-      title: 'Ornementation',
-      names: ['Dorure', 'Brunissage à l’agate', 'Restauration des apprêts', 'Préparation des assiettes'],
-      /* In French, a no-break space (U+00A0) before the colon, a space after it. */
-      bullets: [
-        'Dorure : à la feuille d’or',
-        'Brunissage à l’agate',
-        'Restauration des apprêts : consolidation et retouche',
-        'Préparation des assiettes',
-      ],
-    },
-    {
-      address: '/en/cv/',
-      title: 'Ornamentation',
-      names: ['Gilding', 'Agate burnishing', 'Gesso repair', 'Bole preparation'],
-      /* In English, no space before the colon, a space after it. */
-      bullets: [
-        'Gilding: gold leaf',
-        'Agate burnishing',
-        'Gesso repair: consolidation and retouching',
-        'Bole preparation',
-      ],
-    },
-  ];
-  /* The build succeeds: buildSite throws otherwise. */
-  const siteDirectory = buildSite(site);
-  try {
-    await serveSite(context, site, siteDirectory);
-    for (const version of versions) {
-      const response = await page.goto(`${site.origin}${version.address}`);
-      expect(response?.status(), version.address).toBe(200);
-      const main = page.getByRole('main');
-      await expect(
-        main.getByRole('heading', { name: version.title, exact: true }),
-        `${version.address}: ${version.title}`,
-      ).toBeVisible();
-      /* One list holds the group's skills, one item per skill, each holding exactly its text, in the
-         order written. A regular expression keeps Playwright from turning the no-break space into a
-         plain one before comparing. */
-      const groupList = listsHolding(main, version.names);
-      await expect(groupList, `${version.address}: the list of the group`).toHaveCount(1);
-      await expect(groupList.getByRole('listitem'), `${version.address}: the skill items`).toHaveText(
-        version.bullets.map((bullet) => new RegExp(`^\\s*${literally(bullet)}\\s*$`)),
-      );
-    }
-  } finally {
-    removeDirectory(siteDirectory);
-  }
-});
-
-test('on the French and English condensed CVs of a site whose home page skill groups write skills as tables, a skill shows its name alone, without its detail, a skill with condensed = false is left out, and a group left with no skill to show is not shown at all, neither its title nor its list', async ({
-  page,
-  context,
-}) => {
-  /* tests/fixtures/condensed-cv-with-know-how-as-tables (see
-     SITE_WITH_A_CONDENSED_CV_UNDER_SKILL_ITEMS_AS_TABLES) replaces the French and English home pages
-     with ones whose three skill groups write skills as tables, with or without a detail, some with
-     condensed = false, all those of the middle group, and gives the CV section the `condensed`
-     output format. The CV pages are the example site's, exampleSite/content/cv/_index.{fr,en}.md. */
-  const site = SITE_WITH_A_CONDENSED_CV_UNDER_SKILL_ITEMS_AS_TABLES;
-  const versions = [
-    {
-      address: '/fr/cv/condensed.html',
-      /* The groups shown, each with the skills it shows, in the order written: names alone. */
-      shownGroups: [
-        { title: 'Ornementation', items: ['Dorure', 'Brunissage à l’agate', 'Préparation des assiettes'] },
-        { title: 'Encadrement', items: ['Montage sous verre', 'Mise au cadre'] },
-      ],
-      /* The group whose skills all have condensed = false. */
-      leftOutGroup: 'Conservation préventive',
-      /* Details, skills with condensed = false and their details. */
-      leftOutTexts: [
-        'à la feuille d’or',
-        'Restauration des apprêts',
-        'consolidation et retouche',
-        'Contrôle de l’hygrométrie',
-        'en réserve',
-        'Constat d’état',
-        'verre musée',
-      ],
-    },
-    {
-      address: '/en/cv/condensed.html',
-      shownGroups: [
-        { title: 'Ornamentation', items: ['Gilding', 'Agate burnishing', 'Bole preparation'] },
-        { title: 'Framing', items: ['Glazed mounting', 'Fitting into frames'] },
-      ],
-      leftOutGroup: 'Preventive conservation',
-      leftOutTexts: [
-        'gold leaf',
-        'Gesso repair',
-        'consolidation and retouching',
-        'Humidity control',
-        'in storage',
-        'Condition reporting',
-        'museum glass',
-      ],
-    },
-  ];
-  /* The build succeeds: buildSite throws otherwise. */
-  const siteDirectory = buildSite(site);
-  try {
-    await serveSite(context, site, siteDirectory);
-    for (const version of versions) {
-      const response = await page.goto(`${site.origin}${version.address}`);
-      expect(response?.status(), version.address).toBe(200);
-      const main = page.getByRole('main');
-      for (const group of version.shownGroups) {
-        const label = `${version.address}: ${group.title}`;
-        await expect(main.getByRole('heading', { name: group.title, exact: true }), label).toBeVisible();
-        /* One list holds the group's skills, one item per skill shown, each holding its name alone, in
-           the order written. */
-        const groupList = listsHolding(main, group.items);
-        await expect(groupList, `${label}: the list of the group`).toHaveCount(1);
-        await expect(groupList.getByRole('listitem'), `${label}: the skill items`).toHaveText(group.items);
-      }
-      /* The group left with no skill to show: neither its title nor its list. */
-      await expect(
-        main.getByRole('heading', { name: version.leftOutGroup, exact: true }),
-        `${version.address}: ${version.leftOutGroup}`,
-      ).toHaveCount(0);
-      await expect(main, `${version.address}: not ${version.leftOutGroup}`).not.toContainText(version.leftOutGroup);
-      /* No detail, and no skill with condensed = false, anywhere on the page. */
-      for (const text of version.leftOutTexts) {
-        await expect(main, `${version.address}: not ${text}`).not.toContainText(text);
-      }
-      /* In order: the groups shown, each title followed by its own skills. */
-      const sequence = version.shownGroups.flatMap((group) => [group.title, ...group.items]);
-      await expect(main, version.address).toHaveText(inOrder(sequence));
-    }
-  } finally {
-    removeDirectory(siteDirectory);
-  }
-});
-
 test('the French CV page, /fr/cv/, shows the soft skills the French home page declares as its last skill group, with cvOnly = true, in order, under a heading of their own, after the other skill groups', async ({
   page,
 }) => {
@@ -1933,7 +1778,7 @@ test('the French and English CV pages each have a condensed version, at /fr/cv/c
   }
 });
 
-test('on the French condensed CV of a site whose home page skills declare no covers, a mission’s stack line shows its whole stack, in its own order, as the complete French CV does, and a forfait block’s stack list all its clients’ items, from the most used to the least, whatever the French home page’s hero stack lists', async ({
+test('on the French condensed CV, a mission’s stack line shows its whole stack, in its own order, as the complete French CV does, and a forfait block’s stack list all its clients’ items, from the most used to the least, whatever the French home page’s hero stack lists', async ({
   page,
   context,
 }) => {
@@ -1945,7 +1790,7 @@ test('on the French condensed CV of a site whose home page skills declare no cov
      pages, exampleSite/content/work/<client>.fr.md: 'Bronze doré', 'Laiton', 'Soie' and 'Noyer',
      'Invar', 'Laiton'. The hero stack of exampleSite/content/_index.fr.md lists only some of those
      items, Laiton, Acier, Rubis and Émail: neither Verre, nor 'Bronze doré', 'Soie', 'Noyer' or
-     'Invar'. None of that home page's skills declares covers. The hero stack filters nothing out: the
+     'Invar'. The hero stack filters nothing out: the
      mission's stack line is whole, as on the complete CV, and the block's stack list holds every
      client's item, 'Laiton', used by both clients, first, then the others in the order they first
      appear. */
@@ -2212,71 +2057,6 @@ test('the French and English CV pages, complete and condensed, give their skill 
     }
   } finally {
     removeDirectory(directoryWithoutSkills);
-  }
-});
-
-test('a French condensed CV whose home page skills all have condensed = false, leaving no skill group to show, has no skills heading, not even the hidden one assistive technologies read, while the complete French CV of the same site has it and shows the groups', async ({
-  page,
-  context,
-}) => {
-  /* tests/fixtures/condensed-cv-with-all-know-how-left-out (see
-     SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_ALL_LEFT_OUT) replaces the French home page with one whose
-     two skill groups write all their skills as tables with condensed = false, and gives the CV section
-     the `condensed` output format. The CV pages are the example site's, exampleSite/content/cv/,
-     whose education reaches the CV under the heading “Formation”. */
-  const site = SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_ALL_LEFT_OUT;
-  const educationHeading = 'Formation';
-  const skillsHeading = 'Compétences';
-  const groups = [
-    { title: 'Dorure', items: ['Dorure à la feuille', 'Brunissage à l’agate'] },
-    { title: 'Encadrement', items: ['Montage sous verre'] },
-  ];
-  const siteDirectory = buildSite(site);
-  try {
-    await serveSite(context, site, siteDirectory);
-
-    /* The complete CV: the hidden skills heading, read by assistive technologies, and the groups. */
-    let response = await page.goto(`${site.origin}/fr/cv/`);
-    expect(response?.status(), '/fr/cv/').toBe(200);
-    let main = page.getByRole('main');
-    await expect(
-      main.getByRole('heading', { level: 2, name: skillsHeading, exact: true }),
-      '/fr/cv/: skills heading',
-    ).toHaveCount(1);
-    for (const group of groups) {
-      await expect(
-        main.getByRole('heading', { name: group.title, exact: true }),
-        `/fr/cv/: ${group.title}`,
-      ).toBeVisible();
-      for (const item of group.items) {
-        await expect(main, `/fr/cv/: ${item}`).toContainText(item);
-      }
-    }
-
-    /* The condensed CV: no group to show, so no skills heading with nothing under it, read or shown. */
-    response = await page.goto(`${site.origin}/fr/cv/condensed.html`);
-    expect(response?.status(), '/fr/cv/condensed.html').toBe(200);
-    main = page.getByRole('main');
-    /* The CV page's education does reach the condensed CV: its heading is there. */
-    await expect(
-      main.getByRole('heading', { level: 2, name: educationHeading, exact: true }),
-      '/fr/cv/condensed.html: education heading',
-    ).toHaveCount(1);
-    for (const group of groups) {
-      await expect(
-        main.getByRole('heading', { name: group.title, exact: true }),
-        `/fr/cv/condensed.html: no ${group.title}`,
-      ).toHaveCount(0);
-    }
-    await expect(
-      main.getByRole('heading', { name: skillsHeading, exact: true }),
-      '/fr/cv/condensed.html: no skills heading',
-    ).toHaveCount(0);
-    await expect(main.getByText(skillsHeading, { exact: true }), '/fr/cv/condensed.html: no skills text').toHaveCount(
-      0,
-    );
-  } finally {
-    removeDirectory(siteDirectory);
   }
 });
 
@@ -3100,228 +2880,6 @@ test('on the French condensed CV of a site whose French home page’s hero gives
     /* The mission: one part holds its title, apart from the forfait block, the name and the profile; its
        stack line, the one list within it, holds its whole stack, in its own order. The example site's
        condensed CV asks for no mission highlights. */
-    const missionPart = partsHolding(main, [mission.title], [forfait.title, FRENCH_PROFILE, 'Jean Exemple']).first();
-    await expect(missionPart, 'mission').toBeVisible();
-    await expect(missionPart.getByRole('list'), 'mission').toHaveCount(1);
-    await expect(missionPart.getByRole('list').getByRole('listitem'), 'mission').toHaveText(mission.stack);
-    /* The forfait block: one part holds its title, years, intro and its clients' titles, apart from the
-       mission, the name and the profile; its stack list, apart from the list of its clients, holds every
-       client's stack item, from the most used by the clients to the least. */
-    const forfaitPart = partsHolding(
-      main,
-      [forfait.title, forfait.years, forfait.intro, ...clientTitles],
-      [mission.title, FRENCH_PROFILE, 'Jean Exemple'],
-    ).first();
-    await expect(forfaitPart, 'forfait block').toBeVisible();
-    const stackList = listsApartFrom(forfaitPart, clientTitles);
-    await expect(stackList, 'forfait block').toHaveCount(1);
-    await expect(stackList.getByRole('listitem'), 'forfait block').toHaveText(forfait.stack);
-  } finally {
-    removeDirectory(siteDirectory);
-  }
-});
-
-test('on the French condensed CV of a site whose home page skills declare covers, a mission’s stack line shows, instead of its stack items, the names of the skills that cover them, in the mission’s stack order, each skill once, leaving out the items no skill covers and the skills with condensed = false', async ({
-  page,
-  context,
-}) => {
-  /* SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_STACK gives the CV section the `condensed`
-     output format; the French CV page is still the example site's, exampleSite/content/cv/_index.fr.md,
-     which cites the mission 'work/horloge-astronomique', whose stack the fixture makes 'Laiton', 'Acier',
-     'Verre', 'Émail'. The French home page's hero stack lists those four items, and its skills declare,
-     in this order: 'Émaillage des cadrans', covers = ['Émail']; 'Gravure sur verre', covers = ['Verre'],
-     condensed = false; 'Restauration de mouvements', covers = ['Laiton', 'Verre']. No skill covers
-     'Acier'. 'Restauration de mouvements' comes first, where 'Laiton' stands, and only once;
-     'Émaillage des cadrans' where 'Émail' stands; 'Gravure sur verre' nowhere. */
-  const mission = { title: 'Horloge astronomique de l’atelier', role: 'Horloger principal', years: '2016 – 2018' };
-  const forfaitTitle = 'Restaurations au forfait pour des particuliers';
-  const stackLine = ['Restauration de mouvements', 'Émaillage des cadrans'];
-  const site = SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_STACK;
-  const siteDirectory = buildSite(site);
-  try {
-    await serveSite(context, site, siteDirectory);
-    const response = await page.goto(`${site.origin}/fr/cv/condensed.html`);
-    expect(response?.status()).toBe(200);
-    const main = page.getByRole('main');
-    /* The mission: one part holds its title, role and years, apart from the forfait block, the name and
-       the profile; its stack line, the one list within it (the example site's condensed CV asks for no
-       mission highlights), holds the covering skills' names, and nothing else. */
-    const missionPart = partsHolding(
-      main,
-      [mission.title, mission.role, mission.years],
-      [forfaitTitle, FRENCH_PROFILE, 'Jean Exemple'],
-    ).first();
-    await expect(missionPart, 'mission').toBeVisible();
-    await expect(missionPart.getByRole('list'), 'mission').toHaveCount(1);
-    await expect(missionPart.getByRole('list').getByRole('listitem'), 'mission').toHaveText(stackLine);
-  } finally {
-    removeDirectory(siteDirectory);
-  }
-});
-
-test('on the French condensed CV, a no-break space in a mission’s stack item or in a skill’s covers matches an ordinary space, so that the skill still covers the item', async ({
-  page,
-  context,
-}) => {
-  /* SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_STACK_THROUGH_NO_BREAK_SPACES gives the CV
-     section the `condensed` output format; the French CV page is still the example site's, which cites
-     the mission 'work/horloge-astronomique', whose stack the fixture makes 'Laiton', 'Verre soufflé'
-     (no-break space), 'Émail peint' (ordinary space). The French home page's hero gives no stack, and
-     its skills declare 'Soufflage de globes', covers = ['Verre soufflé'] (ordinary space), then
-     'Peinture sur émail', covers = ['Émail peint'] (no-break space). No skill covers 'Laiton'. Each
-     skill covers its item whatever the space between the words, in both directions. */
-  const mission = { title: 'Horloge astronomique de l’atelier', role: 'Horloger principal', years: '2016 – 2018' };
-  const forfaitTitle = 'Restaurations au forfait pour des particuliers';
-  const stackLine = ['Soufflage de globes', 'Peinture sur émail'];
-  const site = SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_STACK_THROUGH_NO_BREAK_SPACES;
-  const siteDirectory = buildSite(site);
-  try {
-    await serveSite(context, site, siteDirectory);
-    const response = await page.goto(`${site.origin}/fr/cv/condensed.html`);
-    expect(response?.status()).toBe(200);
-    const main = page.getByRole('main');
-    /* The mission: one part holds its title, role and years, apart from the forfait block, the name and
-       the profile; its stack line, the one list within it, holds the covering skills' names, and
-       nothing else. */
-    const missionPart = partsHolding(
-      main,
-      [mission.title, mission.role, mission.years],
-      [forfaitTitle, FRENCH_PROFILE, 'Jean Exemple'],
-    ).first();
-    await expect(missionPart, 'mission').toBeVisible();
-    await expect(missionPart.getByRole('list'), 'mission').toHaveCount(1);
-    await expect(missionPart.getByRole('list').getByRole('listitem'), 'mission').toHaveText(stackLine);
-  } finally {
-    removeDirectory(siteDirectory);
-  }
-});
-
-test('on the French condensed CV, a narrow no-break space in a mission’s stack item or in a skill’s covers matches an ordinary space, as a no-break space does, so that the skill still covers the item', async ({
-  page,
-  context,
-}) => {
-  /* SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_STACK_THROUGH_NARROW_NO_BREAK_SPACES gives the
-     CV section the `condensed` output format; the French CV page is still the example site's, which
-     cites the mission 'work/horloge-astronomique', whose stack the fixture makes 'Laiton', 'Verre
-     soufflé' (narrow no-break space, U+202F), 'Émail peint' (ordinary space). The French home page's
-     hero gives no stack, and its skills declare 'Soufflage de globes', covers = ['Verre soufflé']
-     (ordinary space), then 'Peinture sur émail', covers = ['Émail peint'] (narrow no-break space). No
-     skill covers 'Laiton'. Each skill covers its item whatever the space between the words, in both
-     directions. */
-  const mission = { title: 'Horloge astronomique de l’atelier', role: 'Horloger principal', years: '2016 – 2018' };
-  const forfaitTitle = 'Restaurations au forfait pour des particuliers';
-  const stackLine = ['Soufflage de globes', 'Peinture sur émail'];
-  const site = SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_STACK_THROUGH_NARROW_NO_BREAK_SPACES;
-  const siteDirectory = buildSite(site);
-  try {
-    await serveSite(context, site, siteDirectory);
-    const response = await page.goto(`${site.origin}/fr/cv/condensed.html`);
-    expect(response?.status()).toBe(200);
-    const main = page.getByRole('main');
-    /* The mission: one part holds its title, role and years, apart from the forfait block, the name and
-       the profile; its stack line, the one list within it, holds the covering skills' names, and
-       nothing else. */
-    const missionPart = partsHolding(
-      main,
-      [mission.title, mission.role, mission.years],
-      [forfaitTitle, FRENCH_PROFILE, 'Jean Exemple'],
-    ).first();
-    await expect(missionPart, 'mission').toBeVisible();
-    await expect(missionPart.getByRole('list'), 'mission').toHaveCount(1);
-    await expect(missionPart.getByRole('list').getByRole('listitem'), 'mission').toHaveText(stackLine);
-  } finally {
-    removeDirectory(siteDirectory);
-  }
-});
-
-test('on the French condensed CV of a site whose home page skills declare covers, a forfait block’s stack line shows, instead of its clients’ stack items, the names of the skills that cover them, each once, from the skill used by the most clients to the least, skills used by as many clients in the order they first appear, leaving out the items no skill covers and the skills with condensed = false', async ({
-  page,
-  context,
-}) => {
-  /* SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_FORFAIT_STACK gives the CV section the
-     `condensed` output format; the French CV page is still the example site's,
-     exampleSite/content/cv/_index.fr.md, whose forfait block cites 'work/restauration-pendule', whose
-     stack is 'Bronze doré', 'Laiton', 'Soie', then 'work/regulateur-noyer', whose stack the fixture
-     makes 'Noyer', 'Invar', 'Laiton', 'Acier'. The French home page's hero stack lists every one of
-     those items, and its skills declare, in this order: 'Dorure au
-     mercure', covers = ['Bronze doré']; 'Réglage de précision', covers = ['Invar', 'Acier'];
-     'Ébénisterie', covers = ['Noyer'], condensed = false; 'Montage des suspensions', covers = ['Soie',
-     'Noyer']. No skill covers 'Laiton'. So:
-     - 'Montage des suspensions' is used by both clients, through 'Soie' and 'Noyer': it comes first,
-       though it is not the first to appear;
-     - 'Dorure au mercure' and 'Réglage de précision' are used by one client each, the latter through
-       two of its items, which count once: they follow in the order they first appear, 'Bronze doré'
-       before 'Invar';
-     - 'Ébénisterie' and 'Laiton' show nowhere.
-     Neither the clients' merged stack, nor its skills in order of first appearance or in the order of
-     the most used items, nor skills counted once per covered item give that order. */
-  const forfait = {
-    title: 'Restaurations au forfait pour des particuliers',
-    years: '2019 – 2025',
-    intro:
-      'Pendules de cheminée, régulateurs et montres de poche de famille, restaurés pour leurs propriétaires à un prix fixé d’avance, du démontage complet au réglage final.',
-  };
-  const clientTitles = ['Restauration d’une pendule de cheminée', 'Régulateur de parquet en noyer'];
-  const stackLine = ['Montage des suspensions', 'Dorure au mercure', 'Réglage de précision'];
-  const citedMissionTitle = 'Horloge astronomique de l’atelier';
-  const site = SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_FORFAIT_STACK;
-  const siteDirectory = buildSite(site);
-  try {
-    await serveSite(context, site, siteDirectory);
-    const response = await page.goto(`${site.origin}/fr/cv/condensed.html`);
-    expect(response?.status()).toBe(200);
-    const main = page.getByRole('main');
-    /* The forfait block: one part holds its title, years, intro and its clients' titles, apart from
-       the cited mission, the name and the profile. */
-    const forfaitPart = partsHolding(
-      main,
-      [forfait.title, forfait.years, forfait.intro, ...clientTitles],
-      [citedMissionTitle, FRENCH_PROFILE, 'Jean Exemple'],
-    ).first();
-    await expect(forfaitPart).toBeVisible();
-    /* Its stack line: within the block, the list apart from the list of its clients, holding the
-       covering skills' names, and nothing else. */
-    const stackList = listsApartFrom(forfaitPart, clientTitles);
-    await expect(stackList).toHaveCount(1);
-    await expect(stackList.getByRole('listitem')).toHaveText(stackLine);
-  } finally {
-    removeDirectory(siteDirectory);
-  }
-});
-
-test('on the French condensed CV of a site whose only home page skills that declare covers have condensed = false, a mission’s stack line and a forfait block’s stack list show their stack items, as when no skill declares covers', async ({
-  page,
-  context,
-}) => {
-  /* SITE_WITH_A_CONDENSED_CV_UNDER_ONLY_LEFT_OUT_SKILLS_COVERING_ITS_STACK gives the CV section the
-     `condensed` output format; the French CV page is still the example site's, which cites the mission
-     'work/horloge-astronomique', whose stack is 'Laiton', 'Acier', 'Verre', then a forfait block whose
-     clients are 'work/restauration-pendule' and 'work/regulateur-noyer', whose stacks are 'Bronze doré',
-     'Laiton', 'Soie' and 'Noyer', 'Invar', 'Laiton'. The French home page's hero gives no stack; its only
-     skills that declare covers, 'Gravure sur verre', covers = ['Verre'], and 'Ébénisterie', covers =
-     ['Noyer', 'Laiton'], both have condensed = false: left out of the condensed lists, they cover
-     nothing there, and the stack lines are those of a site whose skills declare no covers — the
-     mission's own items, in its order, and the block's merged items, 'Laiton', used by both clients,
-     first, then the others in the order they first appear. */
-  const mission = { title: 'Horloge astronomique de l’atelier', stack: ['Laiton', 'Acier', 'Verre'] };
-  const forfait = {
-    title: 'Restaurations au forfait pour des particuliers',
-    years: '2019 – 2025',
-    intro:
-      'Pendules de cheminée, régulateurs et montres de poche de famille, restaurés pour leurs propriétaires à un prix fixé d’avance, du démontage complet au réglage final.',
-    stack: ['Laiton', 'Bronze doré', 'Soie', 'Noyer', 'Invar'],
-  };
-  const clientTitles = ['Restauration d’une pendule de cheminée', 'Régulateur de parquet en noyer'];
-  const site = SITE_WITH_A_CONDENSED_CV_UNDER_ONLY_LEFT_OUT_SKILLS_COVERING_ITS_STACK;
-  const siteDirectory = buildSite(site);
-  try {
-    await serveSite(context, site, siteDirectory);
-    const response = await page.goto(`${site.origin}/fr/cv/condensed.html`);
-    expect(response?.status()).toBe(200);
-    const main = page.getByRole('main');
-    /* The mission: one part holds its title, apart from the forfait block, the name and the profile; its
-       stack line, the one list within it (the example site's condensed CV asks for no mission
-       highlights), holds its whole stack, in its own order. */
     const missionPart = partsHolding(main, [mission.title], [forfait.title, FRENCH_PROFILE, 'Jean Exemple']).first();
     await expect(missionPart, 'mission').toBeVisible();
     await expect(missionPart.getByRole('list'), 'mission').toHaveCount(1);

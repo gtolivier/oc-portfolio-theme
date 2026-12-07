@@ -7,7 +7,7 @@ import {
   SITE_WITH_A_LONG_CV,
   SITE_WITH_A_LONG_EDUCATION_ON_THE_CV,
   SITE_WITH_A_MISSION_WITHOUT_HIGHLIGHTS_ON_THE_CV,
-  SITE_WITH_SKILL_GROUPS_WITH_AND_WITHOUT_DETAILS,
+  SITE_WITH_THREE_SKILL_GROUPS_ON_THE_CV,
   buildSite,
   removeDirectory,
   runBuildTestsInOneProjectOnly,
@@ -444,9 +444,9 @@ test('from 600 px wide and printed, the complete CV sets its skill groups in two
   context,
   isMobile,
 }) => {
-  /* tests/fixtures/know-how-with-and-without-details (see SITE_WITH_SKILL_GROUPS_WITH_AND_WITHOUT_DETAILS)
-     gives the French CV, exampleSite/content/cv/_index.fr.md, three skill groups: two whose skills each
-     have a detail, then the soft skills, with cvOnly = true, without any detail. */
+  /* tests/fixtures/know-how-with-and-without-details (see SITE_WITH_THREE_SKILL_GROUPS_ON_THE_CV)
+     gives the French CV, exampleSite/content/cv/_index.fr.md, three skill groups: two groups of
+     skills, then the soft skills, with cvOnly = true. */
   /* On mobile projects, the device's own screen counts as a phone too. */
   const phoneWidths = isMobile ? [page.viewportSize()!.width, 390] : [390];
   const layouts = [
@@ -458,7 +458,7 @@ test('from 600 px wide and printed, the complete CV sets its skill groups in two
       twoColumns: false,
     })),
   ];
-  const site = SITE_WITH_SKILL_GROUPS_WITH_AND_WITHOUT_DETAILS;
+  const site = SITE_WITH_THREE_SKILL_GROUPS_ON_THE_CV;
   const siteDirectory = buildSite(site);
   try {
     await serveSite(context, site, siteDirectory);
@@ -472,58 +472,6 @@ test('from 600 px wide and printed, the complete CV sets its skill groups in two
       /* Two skill groups and the soft skills. */
       expect(groups.length, `${name}: skill groups`).toBe(3);
       misplaced.push(...(twoColumns ? noTwoGroupsSideBySide(name, groups) : groupsNotInOneColumn(name, groups)));
-    }
-    expect(misplaced).toEqual([]);
-  } finally {
-    removeDirectory(siteDirectory);
-  }
-});
-
-/* Outside 'printed CV' too: it measures the layout in the browser, on screen and with print media
-   emulated, without page.pdf. */
-test('from 600 px wide and printed, on the complete CV, a skill group none of whose skills has a detail spans both columns of the skill groups, wider than a group with details, and shows its skills side by side', async ({
-  page,
-  context,
-}) => {
-  /* tests/fixtures/know-how-with-and-without-details (see SITE_WITH_SKILL_GROUPS_WITH_AND_WITHOUT_DETAILS)
-     gives the French CV, exampleSite/content/cv/_index.fr.md, three skill groups: "Mécanique" and
-     "Finitions", whose skills each have a detail, then the soft skills, "Savoir-être", with
-     cvOnly = true, four short skills without any detail. */
-  const withoutDetails = 'Savoir-être';
-  const site = SITE_WITH_SKILL_GROUPS_WITH_AND_WITHOUT_DETAILS;
-  const siteDirectory = buildSite(site);
-  try {
-    await serveSite(context, site, siteDirectory);
-    const misplaced: string[] = [];
-    for (const { name, media, width } of SKILL_GROUPS_IN_TWO_COLUMNS_LAYOUTS) {
-      await page.setViewportSize({ width, height: 1000 });
-      await page.emulateMedia({ media });
-      const response = await page.goto(`${site.origin}/fr/cv/`);
-      expect(response?.status(), name).toBe(200);
-      const main = page.getByRole('main');
-      const groups = await skillGroupsWithTheirItems(main);
-      const boxes = await skillGroupBoxes(main);
-      /* Two skill groups with details and the soft skills. */
-      expect(groups.length, `${name}: skill groups`).toBe(3);
-      const index = groups.findIndex(({ title }) => title.text === withoutDetails);
-      expect(index, `${name}: the group "${withoutDetails}"`).toBeGreaterThanOrEqual(0);
-      const spanning = boxes[index];
-      const withDetails = boxes.filter((_, other) => other !== index);
-      const columnsLeft = Math.min(...withDetails.map((group) => group.left));
-      const columnsRight = Math.max(...withDetails.map((group) => group.right));
-      const where = `${name}: "${withoutDetails}"`;
-      if (Math.abs(spanning.left - columnsLeft) > 1) {
-        misplaced.push(`${where} does not start at the left edge of the left column`);
-      }
-      if (Math.abs(spanning.right - columnsRight) > 1) {
-        misplaced.push(`${where} does not reach the right edge of the right column`);
-      }
-      for (const group of withDetails) {
-        if (spanning.right - spanning.left <= group.right - group.left + 1) {
-          misplaced.push(`${where} is not wider than "${group.text}"`);
-        }
-      }
-      misplaced.push(...itemsSharingNoLine(name, groups[index]));
     }
     expect(misplaced).toEqual([]);
   } finally {
@@ -830,19 +778,6 @@ function itemsSharingNoLine(address: string, { title, items }: SkillGroupBoxes):
     return middle > previous.top && middle < previous.bottom && item.left >= previous.right - 1;
   });
   return sharesALine ? [] : [`${address}, "${title.text}": no two items share a line`];
-}
-
-/* The box each skill group of the CV takes, soft skills included, in the order of
-   skillGroupsWithTheirItems: the block that holds its title (a level 3 heading outside the
-   experiences) and its list, named after its title. */
-async function skillGroupBoxes(main: Locator): Promise<ShownBox[]> {
-  const boxes: ShownBox[] = [];
-  for (const heading of await main.getByRole('heading', { level: 3 }).all()) {
-    if ((await heading.locator('xpath=ancestor::article').count()) > 0) continue;
-    const box = await shownBox(heading.locator('xpath=..'));
-    boxes.push({ ...box, text: shownText(await heading.textContent()) });
-  }
-  return boxes;
 }
 
 /* What is wrong with the place of each item of the group, at the given address, if the items must
