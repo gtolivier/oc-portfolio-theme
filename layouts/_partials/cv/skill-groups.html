@@ -3,8 +3,10 @@
 {{- range .groups }}
 {{- $items := slice }}
 {{- with .items }}{{ range . }}{{ if not (and $condensed (partial "skill-left-out-of-condensed.html" .)) }}{{ $items = $items | append . }}{{ end }}{{ end }}{{ end }}
+{{- $hasDetail := false }}
+{{- range $items }}{{ if and (reflect.IsMap .) .detail }}{{ $hasDetail = true }}{{ end }}{{ end }}
 {{- if or $items (not .items) }}
-<div class="skills">
+<div class="skills{{ if not $hasDetail }} skills-plain{{ end }}">
   <h3>{{ .title }}</h3>
   {{ with $items }}<ul>{{ range . }}{{ $entry := . }}<li>{{ if reflect.IsMap $entry }}{{ if and $entry.detail (not $condensed) }}{{ i18n "skillWithDetail" (dict "Name" $entry.name "Detail" $entry.detail) }}{{ else }}{{ $entry.name }}{{ end }}{{ else }}{{ $entry }}{{ end }}</li>{{ end }}</ul>{{ end }}
 </div>

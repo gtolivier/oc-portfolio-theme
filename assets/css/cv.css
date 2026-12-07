@@ -335,6 +335,18 @@ h1 {
     grid-column: auto;
   }
 
+  /* Beside groups with details, a skill group none of whose skills has a
+     detail spans both columns, its skills side by side. */
+  main:not(.condensed):has(> .skills:not(.skills-plain)) > .skills-plain {
+    grid-column: 1 / -1;
+  }
+
+  main:not(.condensed):has(> .skills:not(.skills-plain)) > .skills-plain > ul {
+    flex-direction: row;
+    flex-wrap: wrap;
+    column-gap: 1.1em;
+  }
+
   /* A part alone of the two takes the whole width of the text. */
   main:not(:has(.languages)) > .entries-heading,
   main:not(:has(.languages)) > .entries,
