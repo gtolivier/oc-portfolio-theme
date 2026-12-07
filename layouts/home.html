@@ -162,14 +162,22 @@
     {{- with $skills }}
     <div class="background-skill-groups">
       {{- range . }}
+      {{- $entries := slice }}
+      {{- with .items }}
+      {{- range . }}
+      {{- if not (and (reflect.IsMap .) (isset . "condensed") (not .condensed)) }}{{ $entries = $entries | append (dict "entry" .) }}{{ end }}
+      {{- end }}
+      {{- end }}
+      {{- if or $entries (not .items) }}
       <div class="background-skills">
         <h3>{{ .title }}</h3>
-        {{- /* background-skills.html leaves only lists and empty values as items. An entry is a text, a list of texts that the CV joins in one bullet, or a table that gives its name: the home page shows each text, or the name, as an item of its own. */}}
-        {{- with .items }}
+        {{- /* background-skills.html leaves only lists and empty values as items. An entry is a text, a list of texts that the CV joins in one bullet, or a table that gives its name: the home page shows each text, or the name, as an item of its own. A table with condensed = false is left out, and so is a group left with no entry to show. */}}
+        {{- with $entries }}
         <ul>
           {{- range . }}
-          {{- $texts := slice . }}
-          {{- if reflect.IsSlice . }}{{ $texts = . }}{{ else if reflect.IsMap . }}{{ $texts = slice .name }}{{ end }}
+          {{- $entry := .entry }}
+          {{- $texts := slice $entry }}
+          {{- if reflect.IsSlice $entry }}{{ $texts = $entry }}{{ else if reflect.IsMap $entry }}{{ $texts = slice $entry.name }}{{ end }}
           {{- range $texts }}
           <li>{{ . }}</li>
           {{- end }}
@@ -177,6 +185,7 @@
         </ul>
         {{- end }}
       </div>
+      {{- end }}
       {{- end }}
     </div>
     {{- end }}
