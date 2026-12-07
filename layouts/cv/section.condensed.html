@@ -6,7 +6,7 @@
     {{ range .Params.experiences }}
       {{ if not .page }}
       {{ $clients := slice }}
-      {{ range .clients }}{{ $reference := . }}{{ with partial "cv/client.html" . }}
+      {{ range .clients }}{{ with partial "cv/client.html" . }}
         {{ $clients = $clients | append . }}
       {{ end }}{{ end }}
       <article class="experience forfait">
