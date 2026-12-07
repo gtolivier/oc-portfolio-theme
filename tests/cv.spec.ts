@@ -31,6 +31,7 @@ import {
   SITE_WITH_A_CONDENSED_CV_OF_FORFAIT_CLIENTS_SHARING_STACK_ITEMS,
   SITE_WITH_A_CONDENSED_CV_UNDER_A_HERO_LISTING_ITS_FORFAIT_STACK,
   SITE_WITH_A_CONDENSED_CV_UNDER_A_HERO_LISTING_PART_OF_ITS_FORFAIT_STACK,
+  SITE_WITH_A_CONDENSED_CV_UNDER_A_HERO_LISTING_NONE_OF_ITS_STACKS,
   SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_NOT_FOUND,
   SITE_WITH_AN_ENGLISH_CV_CITING_A_MISSION_NOT_FOUND,
   SITE_WITH_A_FRENCH_CV_CITING_A_FORFAIT_CLIENT_NOT_FOUND,
@@ -2572,6 +2573,56 @@ test('on the French condensed CV, a forfait block’s stack list shows only the 
     await expect(stackList).toHaveCount(1);
     /* Exactly the items the hero lists, from the most used by the clients to the least. */
     await expect(stackList.getByRole('listitem')).toHaveText(listedStack);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('on the French condensed CV, a mission’s stack line and a forfait block’s stack list none of whose items the French home page’s hero stack lists show no stack list at all, not even an empty one', async ({
+  page,
+  context,
+}) => {
+  /* SITE_WITH_A_CONDENSED_CV_UNDER_A_HERO_LISTING_NONE_OF_ITS_STACKS gives the CV section the
+     `condensed` output format; the French CV page is still the example site's,
+     exampleSite/content/cv/_index.fr.md, which cites the mission 'work/horloge-astronomique', whose
+     stack is 'Laiton', 'Acier', 'Verre', then a forfait block whose clients are
+     'work/restauration-pendule' and 'work/regulateur-noyer', whose stacks come from their pages,
+     exampleSite/content/work/<client>.fr.md. The hero stack of that site's French home page lists
+     'Rubis' and 'Émail grand feu': none of those items. The example site's condensed CV asks for no
+     mission highlights, so the mission holds no list but its stack line. */
+  const mission = { title: 'Horloge astronomique de l’atelier', role: 'Horloger principal', years: '2016 – 2018' };
+  const forfait = {
+    title: 'Restaurations au forfait pour des particuliers',
+    years: '2019 – 2025',
+    intro:
+      'Pendules de cheminée, régulateurs et montres de poche de famille, restaurés pour leurs propriétaires à un prix fixé d’avance, du démontage complet au réglage final.',
+  };
+  const clientTitles = ['Restauration d’une pendule de cheminée', 'Régulateur de parquet en noyer'];
+  const site = SITE_WITH_A_CONDENSED_CV_UNDER_A_HERO_LISTING_NONE_OF_ITS_STACKS;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/condensed.html`);
+    expect(response?.status()).toBe(200);
+    const main = page.getByRole('main');
+    /* The mission: one part holds its title, role and years, apart from the forfait block, the name and
+       the profile; no list within it, empty or not. */
+    const missionPart = partsHolding(
+      main,
+      [mission.title, mission.role, mission.years],
+      [forfait.title, FRENCH_PROFILE, 'Jean Exemple'],
+    ).first();
+    await expect(missionPart, 'mission').toBeVisible();
+    await expect(missionPart.getByRole('list'), 'mission').toHaveCount(0);
+    /* The forfait block: one part holds its title, years, intro and its clients' titles, apart from the
+       mission, the name and the profile; no list within it but the list of its clients. */
+    const forfaitPart = partsHolding(
+      main,
+      [forfait.title, forfait.years, forfait.intro, ...clientTitles],
+      [mission.title, FRENCH_PROFILE, 'Jean Exemple'],
+    ).first();
+    await expect(forfaitPart, 'forfait block').toBeVisible();
+    await expect(listsApartFrom(forfaitPart, clientTitles), 'forfait block').toHaveCount(0);
   } finally {
     removeDirectory(siteDirectory);
   }

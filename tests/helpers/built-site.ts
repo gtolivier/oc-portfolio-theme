@@ -1870,6 +1870,16 @@ export const SITE_WITH_A_CONDENSED_CV_UNDER_A_HERO_LISTING_PART_OF_ITS_FORFAIT_S
   'condensed-cv-under-a-hero-listing-part-of-the-forfait-stack',
 );
 
+/* Like SITE_WITH_A_CONDENSED_CV_UNDER_A_HERO_LISTING_ITS_FORFAIT_STACK, but the French home page of
+   tests/fixtures/condensed-cv-under-a-hero-listing-none-of-its-stacks/content has a hero stack, 'Rubis'
+   and 'Émail grand feu', that lists none of the stack items of the example site's French CV: neither
+   those of its mission 'work/horloge-astronomique', 'Laiton', 'Acier' and 'Verre', nor those of its
+   forfait block's clients, 'work/restauration-pendule' and 'work/regulateur-noyer': 'Bronze doré',
+   'Laiton', 'Soie', 'Noyer' and 'Invar'. */
+export const SITE_WITH_A_CONDENSED_CV_UNDER_A_HERO_LISTING_NONE_OF_ITS_STACKS = testSite(
+  'condensed-cv-under-a-hero-listing-none-of-its-stacks',
+);
+
 /* To tell a forfait block's stack ordered by how many of its clients use each item from one in order
    of first appearance, this site adds three French engagements to the work section, "Carillon de
    salon à huit timbres" (work/carillon-salon, weight 1), "Pendule de voyage à répétition"
