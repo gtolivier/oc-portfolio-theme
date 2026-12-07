@@ -51,7 +51,7 @@ try {
 }
 
 // Builds the site and prints its CVs, reporting each CV that cannot be
-// printed or exceeds its page limit.
+// printed or does not print as it should.
 async function makeCvs(): Promise<void> {
   buildSite();
   const browser = await chromium.launch();
@@ -73,24 +73,34 @@ async function makeCvs(): Promise<void> {
       }
       const { pdf, skillGroups } = await printCv(browser, page);
       writeFileSync(path.join(outputDirectory, file), pdf);
-      const { pageCount, lastPageFill, wrappedGroupTitles } = await measurePdf(pdf, skillGroups);
-      for (const title of wrappedGroupTitles) {
-        console.error(`${file}: the skill group "${title}" does not fit on one printed line`);
-        process.exitCode = 1;
-      }
-      const maxPages = condensed ? MAX_CONDENSED_CV_PAGES : MAX_COMPLETE_CV_PAGES;
-      if (pageCount > maxPages) {
-        console.error(`${file} is printed on ${pageCount} pages, more than the ${maxPages} allowed`);
-        process.exitCode = 1;
-      } else if (!condensed && pageCount > 1 && lastPageFill < MIN_LAST_PAGE_FILL) {
-        console.error(
-          `${file}: the last of its ${pageCount} pages is filled to ${Math.round(lastPageFill * 100)} % of its text area, under the ${MIN_LAST_PAGE_FILL * 100} % required`,
-        );
-        process.exitCode = 1;
-      }
+      reportPrintProblems(file, condensed, await measurePdf(pdf, skillGroups));
     }
   } finally {
     await browser.close();
+  }
+}
+
+// Fails the command, naming the CV file, for each way its PDF does not print as it should: a
+// skill group on more than one line, more pages than allowed, or a complete CV's last page
+// filled too little.
+function reportPrintProblems(
+  file: string,
+  condensed: boolean,
+  { pageCount, lastPageFill, wrappedGroupTitles }: PdfMeasures,
+): void {
+  for (const title of wrappedGroupTitles) {
+    console.error(`${file}: the skill group "${title}" does not fit on one printed line`);
+    process.exitCode = 1;
+  }
+  const maxPages = condensed ? MAX_CONDENSED_CV_PAGES : MAX_COMPLETE_CV_PAGES;
+  if (pageCount > maxPages) {
+    console.error(`${file} is printed on ${pageCount} pages, more than the ${maxPages} allowed`);
+    process.exitCode = 1;
+  } else if (!condensed && pageCount > 1 && lastPageFill < MIN_LAST_PAGE_FILL) {
+    console.error(
+      `${file}: the last of its ${pageCount} pages is filled to ${Math.round(lastPageFill * 100)} % of its text area, under the ${MIN_LAST_PAGE_FILL * 100} % required`,
+    );
+    process.exitCode = 1;
   }
 }
 
@@ -160,10 +170,9 @@ async function printCv(browser: Browser, cvPage: string): Promise<{ pdf: Buffer;
 
 // The page count of a PDF, how far its last page is filled (see measureFill), and the titles of the
 // skill groups whose last word is not on the line of their title.
-async function measurePdf(
-  pdf: Buffer,
-  skillGroups: SkillGroup[],
-): Promise<{ pageCount: number; lastPageFill: number; wrappedGroupTitles: string[] }> {
+type PdfMeasures = { pageCount: number; lastPageFill: number; wrappedGroupTitles: string[] };
+
+async function measurePdf(pdf: Buffer, skillGroups: SkillGroup[]): Promise<PdfMeasures> {
   // pdf.js may take over the buffer it reads: it gets a copy.
   const loading = getDocument({ data: new Uint8Array(pdf) });
   try {

@@ -432,8 +432,8 @@ h1 {
   break-inside: avoid;
 }
 
-/* A page break never leaves a skill group's title alone at the bottom of a
-   page: it stays with the first skill. */
+/* A page break never leaves a skill group's title, or the colon after it,
+   alone at the bottom of a page: they stay with the first skill. */
 .skills > h3,
 .skills > .colon {
   break-after: avoid;
