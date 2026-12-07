@@ -435,10 +435,6 @@ h1 {
     margin-top: 0.15em;
   }
 
-  /* The condensed CV shows each skill group's title on a line of its own, then
-     its items side by side below it, a decorative dot after each but the
-     last, so that a line wrapped never starts with a dot, instead of the ">"
-     marker. */
   .condensed .skills {
     margin-top: 0.45em;
   }
@@ -454,6 +450,10 @@ h1 {
     margin-top: 1em;
   }
 
+  /* The condensed CV shows each skill group's title on a line of its own, then
+     its items side by side below it, a decorative dot after each but the
+     last, so that a line wrapped never starts with a dot, instead of the ">"
+     marker. */
   .condensed .skills > h3 {
     margin: 0;
   }
