@@ -330,6 +330,11 @@ h1 {
     grid-column: 2;
   }
 
+  /* On the complete CV, the skill groups stand in the two columns, two by two. */
+  main:not(.condensed) > .skills {
+    grid-column: auto;
+  }
+
   /* A part alone of the two takes the whole width of the text. */
   main:not(:has(.languages)) > .entries-heading,
   main:not(:has(.languages)) > .entries,
