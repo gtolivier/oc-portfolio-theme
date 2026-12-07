@@ -22,10 +22,6 @@ intro = [
   'Atelier indépendant depuis 2004.',
   'Pendules, régulateurs et montres de poche.',
 ]
-education = [
-  'CFC d’horloger rhabilleur — École d’horlogerie de Porrentruy, 2001',
-  'Brevet de restaurateur de pendules — Lycée Victor-Bérard, Morez, 2003',
-]
 
 # A key figure shows its value; with since in place of value, written
 # YYYY-MM-DD (since = 2009-01-01), it shows the full years elapsed since

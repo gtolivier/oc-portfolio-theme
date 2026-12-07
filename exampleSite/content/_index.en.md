@@ -22,10 +22,6 @@ intro = [
   'Independent workshop since 2004.',
   'Clocks, regulators and pocket watches.',
 ]
-education = [
-  'Federal certificate in watch repair — Porrentruy School of Watchmaking, 2001',
-  'Clock restoration diploma — Lycée Victor-Bérard, Morez, 2003',
-]
 
 [[params.background.skills]]
 title = 'Mechanics'

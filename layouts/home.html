@@ -117,6 +117,7 @@
   {{- $hasBackground := false }}
   {{- $skills := slice }}
   {{- if reflect.IsMap $background }}
+  {{- if isset $background "education" }}{{ errorf "background: the education is no longer read from the home page: move it to the CV page, [params] block, education key (language: %s)" $lang }}{{ end }}
   {{- range slice "stats" "intro" "paragraphs" }}
   {{- if or (index $background .) (partial "is-blank-param.html" (dict "params" $background "key" .)) }}{{ $hasBackground = true }}{{ end }}
   {{- end }}

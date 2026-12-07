@@ -32,7 +32,6 @@
     {{ $skillGroups := slice }}
     {{ $education := slice }}
     {{ with site.Home.Params.background }}
-    {{ $education = partial "background-education.html" . }}
     {{ $skillGroups = partial "background-skills.html" . }}
     {{ end }}
     {{- /* The CV page's own education, when it declares one, takes the place of the home page's: the home page's is still read above, so that its build errors still stop a badly filled background. */}}
