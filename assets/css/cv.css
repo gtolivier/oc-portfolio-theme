@@ -17,6 +17,8 @@
   /* Between the parts the rules separate: the experiences, the education and
      the languages. */
   --cv-part-gap: 1.6em;
+  /* Between skills shown side by side rather than one per line. */
+  --cv-side-by-side-skill-gap: 1.1em;
 }
 
 body {
@@ -344,7 +346,7 @@ h1 {
   main:not(.condensed):has(> .skills:not(.skills-plain)) > .skills-plain > ul {
     flex-direction: row;
     flex-wrap: wrap;
-    column-gap: 1.1em;
+    column-gap: var(--cv-side-by-side-skill-gap);
   }
 
   /* A part alone of the two takes the whole width of the text. */
@@ -451,7 +453,7 @@ h1 {
   .condensed .skills > ul {
     flex-direction: row;
     flex-wrap: wrap;
-    column-gap: 1.1em;
+    column-gap: var(--cv-side-by-side-skill-gap);
   }
 
   .condensed .skills li {
