@@ -985,6 +985,15 @@ export const SITE_WITH_A_SKILL_GROUP_WHOSE_ITEMS_ARE_A_TEXT = testSite('know-how
    language codes, which the error-message assertion looks for. */
 export const SITE_WITH_SKILL_GROUPS_WHOSE_CV_ONLY_IS_NOT_A_BOOLEAN = testSite('trades-flagged-with-yes-and-one');
 
+/* The example site's home pages write no condensed in their skill groups: this site replaces both
+   its French and its English home pages with those of tests/fixtures/staves-marked-with-oui-and-
+   nought/content, without a hero, clients nor projects, whose background declares a fictional
+   cooper's three skill groups, one of which writes its condensed as neither true nor false: the
+   third on the French home page, as a text, 'oui', and the second on the English one, as a number,
+   0. Its folder name avoids the words background, skill, group and condensed, the positions and
+   the language codes, which the error-message assertion looks for. */
+export const SITE_WITH_SKILL_GROUPS_WHOSE_CONDENSED_IS_NOT_A_BOOLEAN = testSite('staves-marked-with-oui-and-nought');
+
 /* The example site's home pages write each skill of a group as a text on its own: this site
    replaces both its French and its English home pages with those of
    tests/fixtures/finishes-in-pairs/content, without a hero, clients nor projects, whose background
