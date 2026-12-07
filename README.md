@@ -282,7 +282,8 @@ readers read but that is not shown. The skill groups are the home page's,
 those with `cvOnly = true` included. The complete CV shows each skill's name
 then its `detail`, and from 600 px and printed sets the groups in two
 columns; beside groups with details, a group none of whose skills has a
-detail spans both columns, its skills side by side. The condensed CV shows
+detail spans both columns, its skills side by side (written after the groups
+with details, it leaves no empty cell beside them). The condensed CV shows
 the names alone, without the skills with `condensed = false`; printed, and
 from 860 px on screen, it shows each skill group's title on a line of its
 own and its items side by side below it. When skills declare `covers`, the
