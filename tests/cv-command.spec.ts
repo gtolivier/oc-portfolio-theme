@@ -473,6 +473,103 @@ test.describe('cv command', { lock: 'exampleSite/cv' }, () => {
     }
   });
 
+  test('npm run cv judges each skill group by its own printed line, on the English CV too: it names a group that wraps even when its last word also shows on its first line, and none that fits even when its title repeats a heading printed before it', async () => {
+    test.setTimeout(TEST_TIMEOUT_IN_MS);
+    /* The skill group of the fixture's English home page too long for one printed line: its last
+       item, 'Go', wraps onto a second line, while its first, 'Django', which holds the same letters,
+       lies on the line of its title. */
+    const wrappingGroup = { title: 'Software', firstItem: 'Django', lastItem: 'Go' };
+    /* The group of that home page that fits on one printed line, titled like the languages heading
+       the English CV prints before the skill groups. */
+    const fittingGroup = { title: 'Languages', lastItem: 'Ancient Greek' };
+    removeDirectory(exampleSiteCvDirectory);
+    try {
+      /* With tests/fixtures/english-cv-with-misleading-skill-groups/content-mount.toml too, which
+         mounts an English home page with these two groups and an English CV page that declares its
+         languages; the French pages stay the example site's. */
+      const result = runCvCommand([
+        'exampleSite',
+        '--config',
+        configurationMountingTheContentOf('english-cv-with-misleading-skill-groups'),
+      ]);
+      expect(result.error, 'the command runs').toBeUndefined();
+      for (const file of ['cv-fr.pdf', 'cv-en.pdf', 'cv-fr-condensed.pdf', 'cv-en-condensed.pdf']) {
+        expect(existsSync(writtenPdf(file)), `exampleSite/cv/${file} exists`).toBe(true);
+      }
+      /* The fixture's premises, on the complete English CV, whose pieces of text are read with the
+         page they lie on: two pieces read as the fitting group's title, the languages heading then
+         the group's own title, on whose line its last item lies; the wrapping group's first item
+         lies on its title's line, and its last item, a word of its own, below it. */
+      const englishPages = await readWrittenPdf('cv-en.pdf');
+      const pieces = englishPages.flatMap((printedPage, page) => printedPage.pieces.map((piece) => ({ page, piece })));
+      type PlacedPiece = (typeof pieces)[number];
+      const onSameLine = (first: PlacedPiece, second: PlacedPiece) =>
+        first.page === second.page && first.piece.top < second.piece.bottom && second.piece.top < first.piece.bottom;
+      const readAs = (text: string) => pieces.filter(({ piece }) => comparable(piece.text) === comparable(text));
+      const fittingTitlePieces = readAs(fittingGroup.title);
+      expect(
+        fittingTitlePieces.length,
+        `cv-en.pdf: pieces read as "${fittingGroup.title}", the languages heading and the group's title`,
+      ).toBeGreaterThanOrEqual(2);
+      const fittingTitlePiece = fittingTitlePieces[fittingTitlePieces.length - 1];
+      expect(
+        pieces.some(
+          (placed) =>
+            comparable(placed.piece.text).includes(comparable(fittingGroup.lastItem)) &&
+            onSameLine(placed, fittingTitlePiece),
+        ),
+        `cv-en.pdf: the last item of "${fittingGroup.title}", on its title's line`,
+      ).toBe(true);
+      const wrappingTitlePiece = readAs(wrappingGroup.title)[0];
+      expect(wrappingTitlePiece, `cv-en.pdf: the title of "${wrappingGroup.title}"`).toBeDefined();
+      expect(
+        pieces.some(
+          (placed) => placed.piece.text.includes(wrappingGroup.firstItem) && onSameLine(placed, wrappingTitlePiece),
+        ),
+        `cv-en.pdf: the first item of "${wrappingGroup.title}", on its title's line`,
+      ).toBe(true);
+      const lastItemAsAWord = new RegExp(`(?<!\\p{L})${wrappingGroup.lastItem}(?!\\p{L})`, 'u');
+      const lastItemPiece = pieces.find(({ piece }) => lastItemAsAWord.test(piece.text));
+      expect(lastItemPiece, `cv-en.pdf: the last item of "${wrappingGroup.title}"`).toBeDefined();
+      expect(
+        lastItemPiece!.page > wrappingTitlePiece.page ||
+          (lastItemPiece!.page === wrappingTitlePiece.page &&
+            lastItemPiece!.piece.top >= wrappingTitlePiece.piece.bottom),
+        `cv-en.pdf: the last item of "${wrappingGroup.title}", below its title's line`,
+      ).toBe(true);
+      /* And nothing else can fail the command: each complete CV prints within three pages, its last
+         filled beyond three quarters if it prints on several, and each condensed CV on one page. */
+      for (const file of ['cv-fr.pdf', 'cv-en.pdf']) {
+        const completePages = await readWrittenPdf(file);
+        expect(completePages.length, `${file}: printed pages, within three`).toBeLessThanOrEqual(3);
+        if (completePages.length > 1) {
+          expect(
+            textAreaFill(completePages[completePages.length - 1]),
+            `${file}: the fill of its last page, beyond three quarters`,
+          ).toBeGreaterThan(3 / 4);
+        }
+      }
+      for (const file of ['cv-fr-condensed.pdf', 'cv-en-condensed.pdf']) {
+        expect((await readWrittenPdf(file)).length, `${file}: printed pages`).toBe(1);
+      }
+      expect(result.status, `exit code; standard error:\n${result.stderr}`).not.toBe(0);
+      /* Some line of the error output names the complete English CV and the wrapping group's title,
+         whatever the wording around them. */
+      const errorLines = result.stderr.split('\n');
+      expect(
+        errorLines.filter((line) => line.includes('cv-en.pdf') && line.includes(wrappingGroup.title)),
+        `error lines naming cv-en.pdf and "${wrappingGroup.title}"; standard error:\n${result.stderr}`,
+      ).not.toEqual([]);
+      /* The group that fits is not at fault: no line of the error output names it, in any case. */
+      expect(
+        errorLines.filter((line) => line.toLocaleLowerCase('en').includes(fittingGroup.title.toLocaleLowerCase('en'))),
+        `error lines naming "${fittingGroup.title}", a group that fits; standard error:\n${result.stderr}`,
+      ).toEqual([]);
+    } finally {
+      removeDirectory(exampleSiteCvDirectory);
+    }
+  });
+
   test('npm run cv fails, naming the condensed CV it cannot print, when the CV page has no condensed version', async () => {
     test.setTimeout(TEST_TIMEOUT_IN_MS);
     /* The fixture's premise: the example site alone, without tests/fixtures/condensed-cv, builds
