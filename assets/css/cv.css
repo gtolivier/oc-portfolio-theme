@@ -195,8 +195,7 @@ h1 {
    alternative text keeps it from assistive technologies. */
 .highlights,
 .parts,
-.entries,
-.skills > ul {
+.entries {
   display: flex;
   flex-direction: column;
   gap: 0.3em;
@@ -206,8 +205,7 @@ h1 {
 
 .highlights > li,
 .parts > li,
-.entries > li,
-.skills li {
+.entries > li {
   display: flex;
   gap: 0.7em;
 }
@@ -394,17 +392,8 @@ h1 {
   margin-top: 0;
 }
 
-@media (min-width: 600px) {
-  .skill-groups {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--cv-column-gap);
-    align-items: start;
-  }
-}
-
 .skills > h3 {
-  margin: 0 0 0.5em;
+  margin: 0;
   font-family: var(--font-mono);
   font-size: 0.85em;
   font-weight: 600;
@@ -413,9 +402,45 @@ h1 {
 }
 
 .skills > ul {
-  gap: 0.1em;
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 0.1em 0.4em;
   margin: 0;
-  font-size: 0.9em;
+  padding-inline-start: 0;
+  font-size: 0.85em;
+  list-style: none;
+}
+
+.skills li::before {
+  content: '>' / '';
+  margin-inline-end: 0.3em;
+  font-family: var(--font-mono);
+  color: var(--color-accent);
+}
+
+/* A skill group stands on one line: its title, its colon, then its items,
+   which wrap under each other only when the line is full. The colon and the
+   commas, which make the group read as one text, show. */
+.skills {
+  display: flex;
+  align-items: baseline;
+}
+
+.skills > .visually-hidden,
+.skills li > .visually-hidden {
+  display: inline;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+}
+
+.skills > .visually-hidden {
+  margin-inline-end: 0.5em;
 }
 
 /* A page break never splits a client entry, a highlight, an education or
@@ -433,13 +458,6 @@ h1 {
 .skills > h3,
 .skills > h3 + .visually-hidden {
   break-after: avoid;
-}
-
-/* The hidden colon after a skill group's title is a block, as the title is:
-   inline, it would ignore its 1px size and set a line of its own between the
-   title and the items. */
-.skills > h3 + .visually-hidden {
-  display: block;
 }
 
 /* A page break never leaves an experience's heading block alone at the bottom
@@ -473,26 +491,6 @@ h1 {
   .experience > .client > .years {
     grid-column: 2;
     grid-row: 1;
-  }
-}
-
-/* On paper, and from 860 px on screen, where the CV shows as an A4 sheet
-   (below), the condensed CV shows each skill group's title on a line of its
-   own, then its items side by side below it, each after its ">" marker.
-   Narrower, they stay one per line under the title. */
-@media print, screen and (min-width: 860px) {
-  .condensed .skills > h3 {
-    margin: 0 0 0.15em;
-  }
-
-  .condensed .skills > ul {
-    flex-direction: row;
-    flex-wrap: wrap;
-    column-gap: var(--cv-side-by-side-skill-gap);
-  }
-
-  .condensed .skills li {
-    gap: 0.4em;
   }
 }
 
