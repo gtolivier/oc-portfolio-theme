@@ -188,7 +188,7 @@ h1 {
   text-wrap: pretty;
 }
 
-/* The highlights, the education and language entries and the skill items are
+/* The highlights, the parts and the education and language entries are
    lists whose marker, ">", is decorative, as on the home page: its empty
    alternative text keeps it from assistive technologies. */
 .highlights,
@@ -210,8 +210,7 @@ h1 {
 
 .highlights > li::before,
 .parts > li::before,
-.entries > li::before,
-.skills li::before {
+.entries > li::before {
   content: '>' / '';
   font-family: var(--font-mono);
   color: var(--color-accent);
@@ -366,18 +365,22 @@ h1 {
   border: 0;
 }
 
-/* A skill group stands on one line: its title, its colon, then its items,
-   which wrap under each other only when the line is full. */
+/* A skill group reads as one line of text: its title, its colon, then its
+   items, separated by commas rather than markers. A group too long for the
+   line wraps as a paragraph does, back to the left edge. */
 .skills {
-  display: flex;
-  align-items: baseline;
   margin-top: var(--cv-part-gap);
+}
+
+.skills > *,
+.skills li {
+  display: inline;
 }
 
 /* The skill groups, one under the other, keep closer together than the
    parts the rules separate. */
 .skills + .skills {
-  margin-top: 0.8em;
+  margin-top: 0.3em;
 }
 
 /* The complete CV's skill groups stand in a block of their own, one under the
@@ -385,7 +388,7 @@ h1 {
 .skill-groups {
   display: flex;
   flex-direction: column;
-  gap: 0.8em;
+  gap: 0.3em;
   margin-top: var(--cv-part-gap);
 }
 
@@ -393,7 +396,8 @@ h1 {
   margin-top: 0;
 }
 
-.skills > h3 {
+.skills > h3,
+.skills > .colon {
   margin: 0;
   font-family: var(--font-mono);
   font-size: 0.85em;
@@ -403,40 +407,19 @@ h1 {
 }
 
 .skills > ul {
-  display: flex;
-  flex: 1 1 0;
-  flex-wrap: wrap;
-  min-width: 0;
-  gap: 0.1em 0.4em;
   margin: 0;
   padding-inline-start: 0;
   font-size: 0.85em;
-  list-style: none;
-}
-
-.skills li::before {
-  margin-inline-end: 0.3em;
-}
-
-.skills > .colon {
-  margin-inline-end: 0.5em;
 }
 
 /* A page break never splits a client entry, a highlight, an education or
-   language entry or a skill. */
+   language entry or a skill group, whose title thus stays with its skills. */
 .client,
 .highlights > li,
 .parts > li,
 .entries > li,
-.skills li {
+.skills {
   break-inside: avoid;
-}
-
-/* A page break never leaves a skill group's title, or the colon after it,
-   alone at the bottom of a page: they stay with the first skill. */
-.skills > h3,
-.skills > .colon {
-  break-after: avoid;
 }
 
 /* A page break never leaves an experience's heading block alone at the bottom
@@ -493,18 +476,18 @@ h1 {
   }
 
   .condensed .skills {
-    margin-top: 0.55em;
+    margin-top: 0.3em;
   }
 
   /* The first group (after the hidden skills heading) keeps the part gap
-     after an experience, and after the education or language entries the
-     same gap as between two groups. */
+     after an experience, and after the education or language entries a gap
+     a little wider than between two groups. */
   .condensed .visually-hidden + .skills {
     margin-top: var(--cv-part-gap);
   }
 
   .condensed .entries + .visually-hidden + .skills {
-    margin-top: 0.55em;
+    margin-top: 0.6em;
   }
 
   /* A page break that splits the profile or a forfait block's intro leaves at
