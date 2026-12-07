@@ -83,6 +83,7 @@ import {
   SITE_WITH_CONDENSED_CVS_DECLARING_LANGUAGES,
   SITE_WITH_CVS_DECLARING_NO_LANGUAGES,
   SITE_WITH_A_SKILL_GROUP_FOR_THE_CV_ONLY,
+  SITE_WITH_A_SKILL_GROUP_LEFT_OUT_OF_THE_CONDENSED_CV,
   SITE_WITH_CV_PAGES_DECLARING_SOFT_SKILLS,
   SITE_WITH_CV_PAGES_DECLARING_EMPTY_SOFT_SKILLS,
   TEMPLATE_EXECUTION_ERROR,
@@ -1463,6 +1464,91 @@ test('the French CV, complete and condensed, of a site whose home page declares 
          followed by its own items, in the order declared. */
       const sequence = skillGroups.flatMap((group) => [group.title, ...group.items]);
       await expect(main, address).toHaveText(inOrder(sequence));
+    }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('the French and English condensed CVs leave out a skill group with condensed = false, its title and its items, while the complete CV of their language shows it at its place among the groups', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/condensed-cv-leaving-out-a-skill-group (see
+     SITE_WITH_A_SKILL_GROUP_LEFT_OUT_OF_THE_CONDENSED_CV) replaces the French and English home pages
+     with ones that declare three skill groups, the one in the middle with condensed = false, and gives
+     the CV section the `condensed` output format. The CV pages are the example site's,
+     exampleSite/content/cv/_index.{fr,en}.md. */
+  const site = SITE_WITH_A_SKILL_GROUP_LEFT_OUT_OF_THE_CONDENSED_CV;
+  const languages = [
+    {
+      complete: '/fr/cv/',
+      condensed: '/fr/cv/condensed.html',
+      skillGroups: [
+        { title: 'Lutherie', items: ['Voûtage des tables', 'Ajustage de l’âme'] },
+        { title: 'Vernissage', items: ['Vernis au tampon', 'Teinture à la garance'] },
+        { title: 'Réglage', items: ['Taille du chevalet', 'Pose des cordes'] },
+      ],
+    },
+    {
+      complete: '/en/cv/',
+      condensed: '/en/cv/condensed.html',
+      skillGroups: [
+        { title: 'Violin making', items: ['Top arching', 'Soundpost fitting'] },
+        { title: 'Varnishing', items: ['French polishing', 'Madder staining'] },
+        { title: 'Set-up', items: ['Bridge cutting', 'Stringing'] },
+      ],
+    },
+  ];
+  /* The build succeeds: buildSite throws otherwise. */
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    for (const { complete, condensed, skillGroups } of languages) {
+      const leftOutGroup = skillGroups[1];
+      const otherGroups = skillGroups.filter((group) => group !== leftOutGroup);
+
+      /* The complete CV shows the group, together, at its place between the groups declared before
+         and after it, each title followed by its own items, in the order declared. */
+      let response = await page.goto(`${site.origin}${complete}`);
+      expect(response?.status(), complete).toBe(200);
+      let main = page.getByRole('main');
+      const groupPart = partsHolding(
+        main,
+        [leftOutGroup.title, ...leftOutGroup.items],
+        [...otherGroups.flatMap((other) => [other.title, ...other.items]), 'Jean Exemple'],
+      );
+      await expect(groupPart.first(), `${complete}: ${leftOutGroup.title}`).toBeVisible();
+      await expect(
+        main.getByRole('heading', { name: leftOutGroup.title, exact: true }),
+        `${complete}: ${leftOutGroup.title}`,
+      ).toBeVisible();
+      for (const item of leftOutGroup.items) {
+        await expect(
+          groupPart.first().getByText(item, { exact: true }),
+          `${complete}: ${leftOutGroup.title}: ${item}`,
+        ).toBeVisible();
+      }
+      await expect(main, complete).toHaveText(inOrder(skillGroups.flatMap((group) => [group.title, ...group.items])));
+
+      /* The condensed CV holds nothing of the group, shown or hidden, and still shows the other groups,
+         in the order declared. */
+      response = await page.goto(`${site.origin}${condensed}`);
+      expect(response?.status(), condensed).toBe(200);
+      main = page.getByRole('main');
+      for (const text of [leftOutGroup.title, ...leftOutGroup.items]) {
+        await expect(page.locator('body').getByText(text, { exact: true }), `${condensed}: ${text}`).toHaveCount(0);
+      }
+      for (const group of otherGroups) {
+        await expect(
+          main.getByRole('heading', { name: group.title, exact: true }),
+          `${condensed}: ${group.title}`,
+        ).toBeVisible();
+        for (const item of group.items) {
+          await expect(main.getByText(item, { exact: true }), `${condensed}: ${group.title}: ${item}`).toBeVisible();
+        }
+      }
+      await expect(main, condensed).toHaveText(inOrder(otherGroups.flatMap((group) => [group.title, ...group.items])));
     }
   } finally {
     removeDirectory(siteDirectory);
