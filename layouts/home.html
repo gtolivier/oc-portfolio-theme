@@ -160,15 +160,11 @@
       {{- range . }}
       <div class="background-skills">
         <h3>{{ .title }}</h3>
-        {{- /* background-skills.html leaves only lists and empty values as items. */}}
+        {{- /* background-skills.html leaves only lists and empty values as items. An entry is a text, or a list of texts that the CV joins in one bullet: the home page shows each text as an item of its own. */}}
         {{- with .items }}
         <ul>
           {{- range . }}
-          {{- if reflect.IsSlice . }}
-          {{- range . }}
-          <li>{{ . }}</li>
-          {{- end }}
-          {{- else }}
+          {{- range cond (reflect.IsSlice .) . (slice .) }}
           <li>{{ . }}</li>
           {{- end }}
           {{- end }}
