@@ -1,3 +1,4 @@
-{{- /* A name, in bold, then its detail after a colon, as nameWithDetail writes it in the page's language, in one span, so that it wraps as one text beside a list item's marker: a skill of the complete CV, or a part of a forfait client. Given as context a dict with the name and the detail. */}}
-{{- $text := i18n "nameWithDetail" (dict "Name" (printf "<strong>%s</strong>" (htmlEscape .name)) "Detail" (htmlEscape .detail)) }}
+{{- /* A name, in bold, then its detail after a colon, as nameWithDetail writes it in the page's language, in one span, so that it wraps as one text beside a list item's marker: a skill of the complete CV, or a part of a forfait client. Given as context a dict with the name and the detail; without a detail, the bold name alone, in the same span. */}}
+{{- $text := printf "<strong>%s</strong>" (htmlEscape .name) }}
+{{- with .detail }}{{ $text = i18n "nameWithDetail" (dict "Name" $text "Detail" (htmlEscape .)) }}{{ end }}
 {{- return safeHTML (printf "<span>%s</span>" $text) }}
