@@ -970,6 +970,17 @@ export const SITE_WITH_SKILLS_WRITTEN_TOGETHER_AS_A_LIST = testSite('finishes-in
    error-message assertion looks for. */
 export const SITE_WITH_SKILL_TABLES_WHOSE_NAME_OR_DETAIL_IS_NOT_A_TEXT = testSite('misfilled-glasswork-entries');
 
+/* The example site's home pages write each skill as a text, or as a table whose name is a text
+   with something in it: this site replaces both its French and its English home pages with those
+   of tests/fixtures/unlabelled-kiln-wares/content, without a hero, clients nor projects, whose
+   background declares a fictional potter's skill groups, one of which writes a skill as a table
+   whose name is blank, after a skill written right: on the French home page, the third group a
+   table whose name is empty, { name = '', detail = 'cuisson réductrice' }; on the English one,
+   the second group a table whose name holds only spaces, { name = '  ' }. Its folder name avoids
+   the words background, skill, group and name, the positions and the language codes, which the
+   error-message assertion looks for. */
+export const SITE_WITH_SKILL_TABLES_WHOSE_NAME_IS_BLANK = testSite('unlabelled-kiln-wares');
+
 /* The example site's home pages write no skill as a table with covers or condensed: this site
    replaces both its French and its English home pages with those of
    tests/fixtures/lathe-tags-awry/content, without a hero, clients nor projects, whose background

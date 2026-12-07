@@ -21,6 +21,7 @@ import {
   SITE_WITH_SKILL_GROUPS_WHOSE_CV_ONLY_IS_NOT_A_BOOLEAN,
   SITE_WITH_SKILLS_WRITTEN_TOGETHER_AS_A_LIST,
   SITE_WITH_SKILL_TABLES_WHOSE_NAME_OR_DETAIL_IS_NOT_A_TEXT,
+  SITE_WITH_SKILL_TABLES_WHOSE_NAME_IS_BLANK,
   SITE_WITH_SKILL_TABLES_WHOSE_COVERS_OR_CONDENSED_IS_MISFILLED,
   SITE_WITH_EDUCATION_AS_A_TEXT,
   SITE_WITH_EDUCATION_AS_A_LIST_OF_TABLES,
@@ -2410,6 +2411,37 @@ test.describe('background content errors: build failure', () => {
       { mistake: 'a table without a name', language: 'fr', position: 2 },
       { mistake: 'a table whose name is a number', language: 'fr', position: 3 },
       { mistake: 'a table whose detail is a list', language: 'en', position: 1 },
+    ];
+    for (const { mistake, language, position } of cases) {
+      expect(
+        skillGroupMessages(build.errors, position, language),
+        `with ${mistake}, a background error message that names skill group ${position} and the language, ${language}, in:\n${build.errors}`,
+      ).not.toEqual([]);
+    }
+    expect(build.errors, 'no template execution error should follow the error messages').not.toMatch(
+      TEMPLATE_EXECUTION_ERROR,
+    );
+  });
+
+  test('a home page with a skill group that writes a skill as a table whose name is empty or holds only spaces makes the site build fail, with an error message per such group that names its position and the home page’s language, for a French home page and an English one, without a template execution error after it', () => {
+    /* tests/fixtures/unlabelled-kiln-wares/content writes, on its French home page, among the items
+       of its third skill group, a table whose name is empty,
+       { name = '', detail = 'cuisson réductrice' }, and on its English one, among the items of its
+       second, a table whose name holds only spaces, { name = '  ' }. Each after a skill written
+       right. A blank name is no more a name than a missing one: rather than an empty bullet, or a
+       detail standing alone, on the home page or the CV, the person building the site must get,
+       for each such group, a background error message that names, on one same line, the skill
+       group's position, counted from 1 as the other skill group messages give it, and the home
+       page's language by its code, as the other background messages do, whatever the rest of the
+       wording, and no Go template execution error that would follow it and bury it in technical
+       jargon. An empty name and a name of spaces only, different positions, and a French home page
+       and an English one, so that rejecting only one of these mistakes, checking only a group's
+       first skill, or a position or a language written in the template, does not pass. */
+    const build = tryToBuildSite(SITE_WITH_SKILL_TABLES_WHOSE_NAME_IS_BLANK);
+    expect(build.succeeded, `the site build should fail, Hugo said:\n${build.errors}`).toBe(false);
+    const cases = [
+      { mistake: 'a table whose name is empty', language: 'fr', position: 3 },
+      { mistake: 'a table whose name holds only spaces', language: 'en', position: 2 },
     ];
     for (const { mistake, language, position } of cases) {
       expect(
