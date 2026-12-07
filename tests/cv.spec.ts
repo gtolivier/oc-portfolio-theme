@@ -30,6 +30,7 @@ import {
   SITE_WITH_A_CONDENSED_CV_OF_THREE_HIGHLIGHTS,
   SITE_WITH_A_CONDENSED_CV_OF_TEN_HIGHLIGHTS,
   SITE_WITH_A_CONDENSED_CV_OF_FORFAIT_CLIENTS_SHARING_STACK_ITEMS,
+  SITE_WITH_CONDENSED_CVS_KEEPING_THE_FIRST_FORFAIT_STACK_ITEMS,
   SITE_WITH_A_CONDENSED_CV_UNDER_A_HERO_LISTING_ITS_FORFAIT_STACK,
   SITE_WITH_A_CONDENSED_CV_UNDER_A_HERO_WITHOUT_STACK,
   SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_NOT_FOUND,
@@ -3092,6 +3093,112 @@ test('the condensed CV lists a forfait block’s stack items from the most used 
     } finally {
       removeDirectory(siteDirectory);
     }
+  }
+});
+
+test('the condensed CV’s forfait stack line keeps only the N items most used by its clients when the CV page gives [params.condensed] stack = N, each language’s CV page its own N, while the complete CV still shows each client’s whole stack', async ({
+  page,
+  context,
+}) => {
+  /* SITE_WITH_CONDENSED_CVS_KEEPING_THE_FIRST_FORFAIT_STACK_ITEMS replaces the French and English CV
+     pages with the example site's plus [params.condensed] stack = 2 in French and stack = 3 in English,
+     two different numbers, so that no constant fits both, and gives the CV section the `condensed`
+     output format. Each forfait block cites 'work/restauration-pendule' then 'work/regulateur-noyer',
+     whose stacks come from their pages, exampleSite/content/work/<client>.{fr,en}.md; the block's whole
+     stack line, from the most used by its clients to the least, would be 'Laiton', 'Bronze doré',
+     'Soie', 'Noyer', 'Invar' in French and 'Brass', 'Gilt bronze', 'Silk', 'Walnut', 'Invar' in
+     English. A CV page without that key keeps them all: the tests above pin that half. */
+  const languages = [
+    {
+      complete: '/fr/cv/',
+      condensed: '/fr/cv/condensed.html',
+      keptCount: 2,
+      missionTitle: 'Horloge astronomique de l’atelier',
+      forfait: {
+        title: 'Restaurations au forfait pour des particuliers',
+        years: '2019 – 2025',
+        intro:
+          'Pendules de cheminée, régulateurs et montres de poche de famille, restaurés pour leurs propriétaires à un prix fixé d’avance, du démontage complet au réglage final.',
+      },
+      clients: [
+        { title: 'Restauration d’une pendule de cheminée', stack: ['Bronze doré', 'Laiton', 'Soie'] },
+        { title: 'Régulateur de parquet en noyer', stack: ['Noyer', 'Invar', 'Laiton'] },
+      ],
+      mergedStack: ['Laiton', 'Bronze doré', 'Soie', 'Noyer', 'Invar'],
+    },
+    {
+      complete: '/en/cv/',
+      condensed: '/en/cv/condensed.html',
+      keptCount: 3,
+      missionTitle: 'The workshop’s astronomical clock',
+      forfait: {
+        title: 'Fixed-price restorations for private owners',
+        years: '2019 – 2025',
+        intro:
+          'Family mantel clocks, regulators and pocket watches, restored for their owners at a price agreed in advance, from full dismantling to final adjustment.',
+      },
+      clients: [
+        { title: 'Restoration of a mantel clock', stack: ['Gilt bronze', 'Brass', 'Silk'] },
+        { title: 'Walnut floor regulator', stack: ['Walnut', 'Invar', 'Brass'] },
+      ],
+      mergedStack: ['Brass', 'Gilt bronze', 'Silk', 'Walnut', 'Invar'],
+    },
+  ];
+  const site = SITE_WITH_CONDENSED_CVS_KEEPING_THE_FIRST_FORFAIT_STACK_ITEMS;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    for (const { complete, condensed, keptCount, missionTitle, forfait, clients, mergedStack } of languages) {
+      const clientTitles = clients.map((client) => client.title);
+      const keptItems = mergedStack.slice(0, keptCount);
+      const leftOutItems = mergedStack.slice(keptCount);
+
+      /* The condensed CV: the forfait block, one part holding its title, years, intro and its clients'
+         titles, apart from the cited mission and the name; its stack line, the list apart from the list
+         of its clients, holds the first N items of the merged line, in that order, and nothing else. */
+      let response = await page.goto(`${site.origin}${condensed}`);
+      expect(response?.status(), condensed).toBe(200);
+      const forfaitPart = partsHolding(
+        page.getByRole('main'),
+        [forfait.title, forfait.years, forfait.intro, ...clientTitles],
+        [missionTitle, 'Jean Exemple'],
+      ).first();
+      await expect(forfaitPart, `${condensed}: forfait block`).toBeVisible();
+      const stackList = listsApartFrom(forfaitPart, clientTitles);
+      await expect(stackList, `${condensed}: stack line`).toHaveCount(1);
+      await expect(stackList.getByRole('listitem'), `${condensed}: stack line`).toHaveText(keptItems);
+      for (const item of leftOutItems) {
+        await expect(stackList.getByText(item, { exact: true }), `${condensed}: ${item}`).toHaveCount(0);
+      }
+
+      /* The complete CV: each client still shows its whole stack, within its own line, apart from the
+         block's intro and the other clients. */
+      response = await page.goto(`${site.origin}${complete}`);
+      expect(response?.status(), complete).toBe(200);
+      const completeForfaitPart = partsHolding(
+        page.getByRole('main'),
+        [forfait.title, forfait.intro],
+        [missionTitle, 'Jean Exemple'],
+      ).first();
+      await expect(completeForfaitPart, `${complete}: forfait block`).toBeVisible();
+      for (const client of clients) {
+        const otherTitles = clientTitles.filter((title) => title !== client.title);
+        const clientPart = partsHolding(
+          completeForfaitPart,
+          [client.title, ...client.stack],
+          [forfait.intro, ...otherTitles],
+        ).first();
+        await expect(clientPart, `${complete}: ${client.title}`).toBeVisible();
+        for (const item of client.stack) {
+          await expect(
+            clientPart.getByText(item, { exact: true }),
+            `${complete}: ${client.title}: ${item}`,
+          ).toBeVisible();
+        }
+      }
+    }
+  } finally {
+    removeDirectory(siteDirectory);
   }
 });
 
