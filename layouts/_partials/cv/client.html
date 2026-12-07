@@ -1,7 +1,10 @@
 {{- /* The client page a forfait block of a CV page cites, the page reference given as context: that page, or else nothing, after raising the build error that names the reference and the language; a page that declares [params.cv] exclude = true, still declares the retired [params.cv] short, or gives no [params.cv] line, raises one too. The complete CV and the condensed one both look it up. */}}
 {{- $client := site.GetPage . }}
 {{- if not $client }}{{ errorf "cv: a forfait block of the CV page cites a client page that cannot be found (language: %s): %q. Possible causes: %s" site.Language.Lang . (partial "page-not-found-causes.html") }}
-{{- else if index $client.Params "cv" "exclude" }}{{ errorf "cv: a forfait block of the CV page cites a client page that declares [params.cv] exclude = true (language: %s): %q" site.Language.Lang . }}
-{{- else if reflect.IsMap (index $client.Params "cv") | and (isset (index $client.Params "cv") "short") }}{{ errorf "cv: a forfait block of the CV page cites a client page that still declares a [params.cv] short, which the theme no longer reads: write a [params.cv] line instead (language: %s): %q" site.Language.Lang . }}
-{{- else if not (index $client.Params "cv" "line") }}{{ errorf "cv: a forfait block of the CV page cites a client page that gives no [params.cv] line (language: %s): %q" site.Language.Lang . }}{{ end }}
+{{- else }}
+  {{- $cv := index $client.Params "cv" }}
+  {{- if index $cv "exclude" }}{{ errorf "cv: a forfait block of the CV page cites a client page that declares [params.cv] exclude = true (language: %s): %q" site.Language.Lang . }}
+  {{- else if and (reflect.IsMap $cv) (isset $cv "short") }}{{ errorf "cv: a forfait block of the CV page cites a client page that still declares a [params.cv] short, which the theme no longer reads: write a [params.cv] line instead (language: %s): %q" site.Language.Lang . }}
+  {{- else if not (index $cv "line") }}{{ errorf "cv: a forfait block of the CV page cites a client page that gives no [params.cv] line (language: %s): %q" site.Language.Lang . }}{{ end }}
+{{- end }}
 {{- return $client }}
