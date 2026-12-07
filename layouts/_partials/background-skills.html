@@ -3,6 +3,7 @@
 {{- $skills := partial "param-list-or-empty.html" (dict "params" . "key" "skills" "error" $notTablesError) }}
 {{- range $index, $group := $skills }}
 {{- if not (reflect.IsMap $group) }}{{ errorf $notTablesError }}{{ $skills = slice }}
-{{- else if and $group.items (not (reflect.IsSlice $group.items)) }}{{ errorf "background: the items of skill group %d must be a list" (add $index 1) }}{{ $skills = slice }}{{ end }}
+{{- else if and $group.items (not (reflect.IsSlice $group.items)) }}{{ errorf "background: the items of skill group %d must be a list" (add $index 1) }}{{ $skills = slice }}
+{{- else if and (isset $group "cvOnly") (ne (printf "%T" $group.cvOnly) "bool") }}{{ errorf "background: the cvOnly of skill group %d must be true or false (language: %s)" (add $index 1) site.Language.Lang }}{{ $skills = slice }}{{ end }}
 {{- end }}
 {{- return $skills }}
