@@ -34,6 +34,7 @@ import {
   SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_STACK,
   SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_STACK_THROUGH_NO_BREAK_SPACES,
   SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_FORFAIT_STACK,
+  SITE_WITH_A_CONDENSED_CV_UNDER_ONLY_LEFT_OUT_SKILLS_COVERING_ITS_STACK,
   SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_NOT_FOUND,
   SITE_WITH_AN_ENGLISH_CV_CITING_A_MISSION_NOT_FOUND,
   SITE_WITH_A_FRENCH_CV_CITING_A_FORFAIT_CLIENT_NOT_FOUND,
@@ -3199,6 +3200,60 @@ test('on the French condensed CV of a site whose home page skills declare covers
     const stackList = listsApartFrom(forfaitPart, clientTitles);
     await expect(stackList).toHaveCount(1);
     await expect(stackList.getByRole('listitem')).toHaveText(stackLine);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('on the French condensed CV of a site whose only home page skills that declare covers have condensed = false, a mission’s stack line and a forfait block’s stack list show their stack items, as when no skill declares covers', async ({
+  page,
+  context,
+}) => {
+  /* SITE_WITH_A_CONDENSED_CV_UNDER_ONLY_LEFT_OUT_SKILLS_COVERING_ITS_STACK gives the CV section the
+     `condensed` output format; the French CV page is still the example site's, which cites the mission
+     'work/horloge-astronomique', whose stack is 'Laiton', 'Acier', 'Verre', then a forfait block whose
+     clients are 'work/restauration-pendule' and 'work/regulateur-noyer', whose stacks are 'Bronze doré',
+     'Laiton', 'Soie' and 'Noyer', 'Invar', 'Laiton'. The French home page's hero gives no stack; its only
+     skills that declare covers, 'Gravure sur verre', covers = ['Verre'], and 'Ébénisterie', covers =
+     ['Noyer', 'Laiton'], both have condensed = false: left out of the condensed lists, they cover
+     nothing there, and the stack lines are those of a site whose skills declare no covers — the
+     mission's own items, in its order, and the block's merged items, 'Laiton', used by both clients,
+     first, then the others in the order they first appear. */
+  const mission = { title: 'Horloge astronomique de l’atelier', stack: ['Laiton', 'Acier', 'Verre'] };
+  const forfait = {
+    title: 'Restaurations au forfait pour des particuliers',
+    years: '2019 – 2025',
+    intro:
+      'Pendules de cheminée, régulateurs et montres de poche de famille, restaurés pour leurs propriétaires à un prix fixé d’avance, du démontage complet au réglage final.',
+    stack: ['Laiton', 'Bronze doré', 'Soie', 'Noyer', 'Invar'],
+  };
+  const clientTitles = ['Restauration d’une pendule de cheminée', 'Régulateur de parquet en noyer'];
+  const site = SITE_WITH_A_CONDENSED_CV_UNDER_ONLY_LEFT_OUT_SKILLS_COVERING_ITS_STACK;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/condensed.html`);
+    expect(response?.status()).toBe(200);
+    const main = page.getByRole('main');
+    /* The mission: one part holds its title, apart from the forfait block, the name and the profile; its
+       stack line, the one list within it (the example site's condensed CV asks for no mission
+       highlights), holds its whole stack, in its own order. */
+    const missionPart = partsHolding(main, [mission.title], [forfait.title, FRENCH_PROFILE, 'Jean Exemple']).first();
+    await expect(missionPart, 'mission').toBeVisible();
+    await expect(missionPart.getByRole('list'), 'mission').toHaveCount(1);
+    await expect(missionPart.getByRole('list').getByRole('listitem'), 'mission').toHaveText(mission.stack);
+    /* The forfait block: one part holds its title, years, intro and its clients' titles, apart from the
+       mission, the name and the profile; its stack list, apart from the list of its clients, holds every
+       client's stack item, from the most used by the clients to the least. */
+    const forfaitPart = partsHolding(
+      main,
+      [forfait.title, forfait.years, forfait.intro, ...clientTitles],
+      [mission.title, FRENCH_PROFILE, 'Jean Exemple'],
+    ).first();
+    await expect(forfaitPart, 'forfait block').toBeVisible();
+    const stackList = listsApartFrom(forfaitPart, clientTitles);
+    await expect(stackList, 'forfait block').toHaveCount(1);
+    await expect(stackList.getByRole('listitem'), 'forfait block').toHaveText(forfait.stack);
   } finally {
     removeDirectory(siteDirectory);
   }
