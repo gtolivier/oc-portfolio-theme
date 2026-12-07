@@ -431,13 +431,27 @@ test('on a screen at least 860 px wide, the condensed CV shows each skill group 
 
 /* Outside 'printed CV' too: it measures the layout in the browser, on screen and with print media
    emulated, without page.pdf. */
-test('on a wide screen and printed, the complete CV shows its skill groups, soft skills included, in a single column: each group below the one before it, at the same left edge', async ({
+test('from 600 px wide and printed, the complete CV sets its skill groups, soft skills included, in two columns, two groups side by side; on a phone, each group below the one before it, at the same left edge', async ({
   page,
+  isMobile,
 }) => {
   /* The French CV, exampleSite/content/cv/_index.fr.md, shows the three skill groups of its home page,
      exampleSite/content/_index.fr.md, the last of them its soft skills, with cvOnly = true. */
+  /* On mobile projects, the device's own screen counts as a phone too. */
+  const phoneWidths = isMobile ? [page.viewportSize()!.width, 390] : [390];
+  const layouts = [
+    /* From the width where the groups move into two columns, before the A4 sheet. */
+    { name: 'screen (600 px)', media: 'screen' as const, width: 600, twoColumns: true },
+    ...WIDE_SCREEN_AND_PRINTED_LAYOUTS.map((layout) => ({ ...layout, twoColumns: true })),
+    ...phoneWidths.map((width) => ({
+      name: `phone (${width} px)`,
+      media: 'screen' as const,
+      width,
+      twoColumns: false,
+    })),
+  ];
   const misplaced: string[] = [];
-  for (const { name, media, width } of WIDE_SCREEN_AND_PRINTED_LAYOUTS) {
+  for (const { name, media, width, twoColumns } of layouts) {
     await page.setViewportSize({ width, height: 1000 });
     await page.emulateMedia({ media });
     const response = await page.goto('/fr/cv/');
@@ -445,7 +459,7 @@ test('on a wide screen and printed, the complete CV shows its skill groups, soft
     const groups = await skillGroupsWithTheirItems(page.getByRole('main'));
     /* Two skill groups and the soft skills. */
     expect(groups.length, `${name}: skill groups`).toBe(3);
-    misplaced.push(...groupsNotInOneColumn(name, groups));
+    misplaced.push(...(twoColumns ? noTwoGroupsSideBySide(name, groups) : groupsNotInOneColumn(name, groups)));
   }
   expect(misplaced).toEqual([]);
 });
@@ -773,6 +787,27 @@ function groupsNotInOneColumn(layout: string, groups: SkillGroupBoxes[]): string
     }
   });
   return misplaced;
+}
+
+/* What is wrong, in the given layout, if the skill groups must stand in two columns: at least two
+   groups side by side, in the same vertical band (their boxes, from the title to the last item,
+   overlapping in height) and one to the left of the other. */
+function noTwoGroupsSideBySide(layout: string, groups: SkillGroupBoxes[]): string[] {
+  const boxes = groups.map(({ title, items }) => ({
+    text: title.text,
+    left: Math.min(title.left, ...items.map((item) => item.left)),
+    top: Math.min(title.top, ...items.map((item) => item.top)),
+    right: Math.max(title.right, ...items.map((item) => item.right)),
+    bottom: Math.max(title.bottom, ...items.map((item) => item.bottom)),
+  }));
+  const sideBySide = boxes.some((group, index) =>
+    boxes.slice(index + 1).some((other) => {
+      const sameBand = group.top < other.bottom - 1 && other.top < group.bottom - 1;
+      const oneLeftOfTheOther = group.right <= other.left + 1 || other.right <= group.left + 1;
+      return sameBand && oneLeftOfTheOther;
+    }),
+  );
+  return sideBySide ? [] : [`${layout}: no two skill groups stand side by side`];
 }
 
 /* A part of the CV made of short entries, the education or the languages: its heading's box, the
