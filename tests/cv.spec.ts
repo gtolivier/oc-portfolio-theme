@@ -891,6 +891,7 @@ test('the French condensed CV and the English CV, complete and condensed, show t
     {
       address: '/fr/cv/condensed.html',
       ...french,
+      stack: ['Laiton', 'Acier'],
       keptHighlights: french.highlights.slice(0, 2),
       otherLanguageIntro: english.intro,
     },
@@ -898,6 +899,7 @@ test('the French condensed CV and the English CV, complete and condensed, show t
     {
       address: '/en/cv/condensed.html',
       ...english,
+      stack: ['Brass', 'Steel'],
       keptHighlights: english.highlights.slice(0, 1),
       otherLanguageIntro: french.intro,
     },
@@ -1563,7 +1565,7 @@ test('the French and English CV pages each have a condensed version, at /fr/cv/c
         title: 'Horloge astronomique de l’atelier',
         role: 'Horloger principal',
         years: '2016 – 2018',
-        stack: ['Laiton', 'Acier', 'Verre'],
+        stack: ['Laiton', 'Acier'],
       },
     },
     {
@@ -1584,7 +1586,7 @@ test('the French and English CV pages each have a condensed version, at /fr/cv/c
         title: 'The workshop’s astronomical clock',
         role: 'Lead clockmaker',
         years: '2016 – 2018',
-        stack: ['Brass', 'Steel', 'Glass'],
+        stack: ['Brass', 'Steel'],
       },
     },
   ];
@@ -1622,6 +1624,47 @@ test('the French and English CV pages each have a condensed version, at /fr/cv/c
       for (const text of [mission.title, mission.role, mission.years, ...mission.stack]) {
         await expect(missionPart.first().getByText(text, { exact: true }), `${version.address}: ${text}`).toBeVisible();
       }
+    }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('on the French condensed CV, a mission’s stack line shows only the items the French home page’s hero stack also lists, in the mission’s own order, while the complete French CV shows the whole stack', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/condensed-cv (see SITE_WITH_A_CONDENSED_CV) gives the CV section the `condensed`
+     output format; the CV pages are still the example site's, exampleSite/content/cv/_index.fr.md, which
+     cites the mission 'work/horloge-astronomique'. Its title and params.stack, Laiton, Acier, Verre, come
+     from exampleSite/content/work/horloge-astronomique/index.fr.md; the hero stack of
+     exampleSite/content/_index.fr.md lists Laiton, Acier, Rubis and Émail, but not Verre. */
+  const missionTitle = 'Horloge astronomique de l’atelier';
+  const forfaitTitle = 'Restaurations au forfait pour des particuliers';
+  const versions = [
+    { address: '/fr/cv/', stack: ['Laiton', 'Acier', 'Verre'] },
+    { address: '/fr/cv/condensed.html', stack: ['Laiton', 'Acier'] },
+  ];
+  const site = SITE_WITH_A_CONDENSED_CV;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    for (const version of versions) {
+      const response = await page.goto(`${site.origin}${version.address}`);
+      expect(response?.status(), version.address).toBe(200);
+      const main = page.getByRole('main');
+      /* The mission: one part of the CV holds its title and the first item of its stack, apart from the
+         forfait block, the name and the profile. */
+      const missionPart = partsHolding(main, [missionTitle, 'Laiton'], [forfaitTitle, FRENCH_PROFILE, 'Jean Exemple']);
+      await expect(missionPart.first(), version.address).toBeVisible();
+      /* Its stack line: the list within that mission that holds the stack's first item, and exactly the
+         expected items, in that order. */
+      const stackLine = missionPart
+        .first()
+        .getByRole('list')
+        .filter({ has: page.getByText('Laiton', { exact: true }) });
+      await expect(stackLine, version.address).toHaveCount(1);
+      await expect(stackLine.getByRole('listitem'), version.address).toHaveText(version.stack);
     }
   } finally {
     removeDirectory(siteDirectory);
