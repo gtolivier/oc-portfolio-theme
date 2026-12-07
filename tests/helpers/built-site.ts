@@ -1976,6 +1976,14 @@ export const SITE_WITH_FORFAIT_CLIENTS_AGAINST_THE_SECTION_ORDER = testSite(
    description. It keeps the example site's French CV, whose forfait block cites that client. */
 export const SITE_WITH_A_FORFAIT_CLIENT_PART_WITHOUT_DESCRIPTION = testSite('forfait-client-part-without-description');
 
+/* A forfait client's part may give its description alone: this site replaces the French
+   'work/restauration-pendule' with a copy of
+   tests/fixtures/forfait-client-part-without-name/content whose three [[params.parts]] are the
+   example site's, but whose second one, "Remplacement du fil de soie et réglage du battement.", has
+   a description and no name. It keeps the example site's French CV, whose forfait block cites that
+   client. */
+export const SITE_WITH_A_FORFAIT_CLIENT_PART_WITHOUT_NAME = testSite('forfait-client-part-without-name');
+
 /* To tell the order of the CV's experiences from a grouping by kind and from the work section's
    order, this site adds two French engagements to the work section, "Carillon du beffroi"
    (work/carillon-beffroi, weight 1) and "Remontoir de l’horloge de la gare" (work/remontoir-gare,

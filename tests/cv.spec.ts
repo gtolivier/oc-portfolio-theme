@@ -4,6 +4,7 @@ import {
   SITE_WITH_A_MISSION_INTRO_ON_THE_CV,
   SITE_WITH_FORFAIT_CLIENTS_AGAINST_THE_SECTION_ORDER,
   SITE_WITH_A_FORFAIT_CLIENT_PART_WITHOUT_DESCRIPTION,
+  SITE_WITH_A_FORFAIT_CLIENT_PART_WITHOUT_NAME,
   SITE_WITH_CV_EXPERIENCES_AGAINST_THE_SECTION_ORDER,
   SITE_WITH_ANOTHER_HERO,
   SITE_WITH_OTHER_CONTACT_DETAILS,
@@ -1183,6 +1184,50 @@ test('on the French CV page, a forfait client’s part that has a name but no de
     expect(response?.status()).toBe(200);
     /* The client: one part of the CV holds its title and its parts' names, apart from the forfait
        block's intro and the other client. */
+    const clientPart = partsHolding(page.getByRole('main'), [title, ...partNames], [intro, otherClientTitle]).first();
+    await expect(clientPart, title).toBeVisible();
+    /* One list holds its parts, one item per part, each holding exactly its text, in the order
+       written. A regular expression keeps Playwright from turning the no-break space into a plain one
+       before comparing. */
+    const partList = listsHolding(clientPart, partNames);
+    await expect(partList, 'the list of the parts').toHaveCount(1);
+    await expect(partList.getByRole('listitem'), 'the part items').toHaveText(
+      parts.map((part) => new RegExp(`^\\s*${literally(part)}\\s*$`)),
+    );
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('on the French CV page, a forfait client’s part that has a description but no name shows its description alone, without a colon, while its other parts still show their name, then their description after a colon', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/forfait-client-part-without-name (see SITE_WITH_A_FORFAIT_CLIENT_PART_WITHOUT_NAME)
+     replaces the French 'work/restauration-pendule' with a copy whose second part, between two that
+     give their name, has a description and no name. The French CV is the example site's,
+     exampleSite/content/cv/_index.fr.md, whose forfait block cites that client next to
+     'work/regulateur-noyer'. */
+  const site = SITE_WITH_A_FORFAIT_CLIENT_PART_WITHOUT_NAME;
+  const intro =
+    'Pendules de cheminée, régulateurs et montres de poche de famille, restaurés pour leurs propriétaires à un prix fixé d’avance, du démontage complet au réglage final.';
+  const title = 'Restauration d’une pendule de cheminée';
+  const otherClientTitle = 'Régulateur de parquet en noyer';
+  const partNames = ['Mouvement à sonnerie', 'Émail du cadran'];
+  /* In French, a no-break space (U+00A0, written   here) before the colon, a space after it;
+     the part without a name, its description alone. */
+  const parts = [
+    'Mouvement à sonnerie : Démontage, nettoyage et huilage des rouages et du barillet.',
+    'Remplacement du fil de soie et réglage du battement.',
+    'Émail du cadran : Reprise des chiffres effacés et du vernis fendillé.',
+  ];
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/`);
+    expect(response?.status()).toBe(200);
+    /* The client: one part of the CV holds its title and its named parts' names, apart from the
+       forfait block's intro and the other client. */
     const clientPart = partsHolding(page.getByRole('main'), [title, ...partNames], [intro, otherClientTitle]).first();
     await expect(clientPart, title).toBeVisible();
     /* One list holds its parts, one item per part, each holding exactly its text, in the order
