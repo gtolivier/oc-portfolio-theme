@@ -14,7 +14,7 @@ other = 'Langues'
 other = 'Compétences'
 
 # French typography puts a no-break space before the colon.
-[skillWithDetail]
+[nameWithDetail]
 other = '{{ .Name }} : {{ .Detail }}'
 
 [experience]

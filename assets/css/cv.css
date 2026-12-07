@@ -242,8 +242,8 @@ h1 {
 
 /* On the condensed CV, a forfait block's clients are a list of one line each,
    set off from the intro by one rule in the accent along the whole list, as
-   the complete CV sets off each client: the client's title, then its short
-   line, after a decorative dash. */
+   the complete CV sets off each client: the client's title, then its CV line,
+   after a decorative dash. */
 .clients {
   margin-top: 0.6em;
   padding: 0.1em 0;
@@ -309,8 +309,9 @@ h1 {
    as wide as the longest language, each on one line; the education takes the
    rest. A language too long wraps in its column, which never gets wider than
    the education: half the text, less half the gap between them. Every other
-   part spans both columns; the dense flow moves the languages up beside the
-   education, rather than below it. */
+   part spans both columns, but the complete CV's skill groups (below); the
+   dense flow moves the languages up beside the education, rather than below
+   it. */
 @media (min-width: 600px) {
   main {
     --cv-column-gap: 1.5em;

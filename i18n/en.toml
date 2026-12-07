@@ -13,7 +13,7 @@ other = 'Languages'
 [skills]
 other = 'Skills'
 
-[skillWithDetail]
+[nameWithDetail]
 other = '{{ .Name }}: {{ .Detail }}'
 
 [experience]

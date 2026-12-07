@@ -1,0 +1,4 @@
+{{- /* The skills, among a skill group's items given as context, that the condensed lists show — the home page's and the condensed CV's: all but those skill-left-out-of-condensed.html leaves out. */}}
+{{- $shown := slice }}
+{{- with . }}{{ range . }}{{ if not (partial "skill-left-out-of-condensed.html" .) }}{{ $shown = $shown | append . }}{{ end }}{{ end }}{{ end }}
+{{- return $shown }}

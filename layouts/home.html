@@ -162,12 +162,7 @@
     {{- with $skills }}
     <div class="background-skill-groups">
       {{- range . }}
-      {{- $shownEntries := slice }}
-      {{- with .items }}
-      {{- range . }}
-      {{- if not (partial "skill-left-out-of-condensed.html" .) }}{{ $shownEntries = $shownEntries | append . }}{{ end }}
-      {{- end }}
-      {{- end }}
+      {{- $shownEntries := partial "condensed-skills.html" .items }}
       {{- if or $shownEntries (not .items) }}
       <div class="background-skills">
         <h3>{{ .title }}</h3>
@@ -175,9 +170,7 @@
         {{- with $shownEntries }}
         <ul>
           {{- range . }}
-          {{- $text := . }}
-          {{- if reflect.IsMap . }}{{ $text = .name }}{{ end }}
-          <li>{{ $text }}</li>
+          <li>{{ partial "skill-name.html" . }}</li>
           {{- end }}
         </ul>
         {{- end }}
