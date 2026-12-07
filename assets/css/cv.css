@@ -294,7 +294,7 @@ h1 {
 
 .entries {
   font-family: var(--font-mono);
-  font-size: 0.85em;
+  font-size: 0.9em;
 }
 
 /* From 600 px, the languages stand on the right of the education, in a column
@@ -441,7 +441,7 @@ h1 {
 @media print {
   main {
     padding: 0;
-    font-size: 10.5pt;
+    font-size: 10pt;
   }
 
   /* The condensed CV, held to one page, sets its lines and the gaps around
@@ -495,6 +495,6 @@ h1 {
     padding: 18mm 17mm;
     background: #fff;
     box-shadow: 0 12px 40px rgb(0 0 0 / 0.35);
-    font-size: 10.5pt;
+    font-size: 10pt;
   }
 }
