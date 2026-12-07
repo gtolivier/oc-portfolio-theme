@@ -85,6 +85,7 @@ import {
   SITE_WITH_A_SKILL_GROUP_FOR_THE_CV_ONLY,
   SITE_WITH_SKILL_ITEMS_AS_TABLES_WITH_A_DETAIL,
   SITE_WITH_A_CONDENSED_CV_UNDER_SKILL_ITEMS_AS_TABLES,
+  SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_ALL_LEFT_OUT,
   SITE_WITH_CV_PAGES_DECLARING_SOFT_SKILLS,
   SITE_WITH_CV_PAGES_DECLARING_EMPTY_SOFT_SKILLS,
   TEMPLATE_EXECUTION_ERROR,
@@ -2117,6 +2118,71 @@ test('the French and English CV pages, complete and condensed, give their skill 
     }
   } finally {
     removeDirectory(directoryWithoutSkills);
+  }
+});
+
+test('a French condensed CV whose home page skills all have condensed = false, leaving no skill group to show, has no skills heading, not even the hidden one assistive technologies read, while the complete French CV of the same site has it and shows the groups', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/condensed-cv-with-all-know-how-left-out (see
+     SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_ALL_LEFT_OUT) replaces the French home page with one whose
+     two skill groups write all their skills as tables with condensed = false, and gives the CV section
+     the `condensed` output format. The CV pages are the example site's, exampleSite/content/cv/,
+     whose education reaches the CV under the heading “Formation”. */
+  const site = SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_ALL_LEFT_OUT;
+  const educationHeading = 'Formation';
+  const skillsHeading = 'Compétences';
+  const groups = [
+    { title: 'Dorure', items: ['Dorure à la feuille', 'Brunissage à l’agate'] },
+    { title: 'Encadrement', items: ['Montage sous verre'] },
+  ];
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+
+    /* The complete CV: the hidden skills heading, read by assistive technologies, and the groups. */
+    let response = await page.goto(`${site.origin}/fr/cv/`);
+    expect(response?.status(), '/fr/cv/').toBe(200);
+    let main = page.getByRole('main');
+    await expect(
+      main.getByRole('heading', { level: 2, name: skillsHeading, exact: true }),
+      '/fr/cv/: skills heading',
+    ).toHaveCount(1);
+    for (const group of groups) {
+      await expect(
+        main.getByRole('heading', { name: group.title, exact: true }),
+        `/fr/cv/: ${group.title}`,
+      ).toBeVisible();
+      for (const item of group.items) {
+        await expect(main, `/fr/cv/: ${item}`).toContainText(item);
+      }
+    }
+
+    /* The condensed CV: no group to show, so no skills heading with nothing under it, read or shown. */
+    response = await page.goto(`${site.origin}/fr/cv/condensed.html`);
+    expect(response?.status(), '/fr/cv/condensed.html').toBe(200);
+    main = page.getByRole('main');
+    /* The CV page's education does reach the condensed CV: its heading is there. */
+    await expect(
+      main.getByRole('heading', { level: 2, name: educationHeading, exact: true }),
+      '/fr/cv/condensed.html: education heading',
+    ).toHaveCount(1);
+    for (const group of groups) {
+      await expect(
+        main.getByRole('heading', { name: group.title, exact: true }),
+        `/fr/cv/condensed.html: no ${group.title}`,
+      ).toHaveCount(0);
+    }
+    await expect(
+      main.getByRole('heading', { name: skillsHeading, exact: true }),
+      '/fr/cv/condensed.html: no skills heading',
+    ).toHaveCount(0);
+    await expect(main.getByText(skillsHeading, { exact: true }), '/fr/cv/condensed.html: no skills text').toHaveCount(
+      0,
+    );
+  } finally {
+    removeDirectory(siteDirectory);
   }
 });
 

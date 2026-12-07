@@ -1143,6 +1143,15 @@ export const SITE_WITH_SKILL_GROUPS_WITH_AND_WITHOUT_DETAILS = testSite('know-ho
    /en/cv/condensed.html. */
 export const SITE_WITH_A_CONDENSED_CV_UNDER_SKILL_ITEMS_AS_TABLES = testSite('condensed-cv-with-know-how-as-tables');
 
+/* Like SITE_WITH_A_CONDENSED_CV_UNDER_SKILL_ITEMS_AS_TABLES, this site replaces the French home page
+   only, with the one of
+   tests/fixtures/condensed-cv-with-all-know-how-left-out/content, whose [params.background] declares
+   only a fictional gilder's two skill groups, "Dorure" and "Encadrement", whose items are all tables
+   with condensed = false: the complete French CV shows both groups, the condensed one has no skill
+   left to show. It gives the CV section the `condensed` output format too (see
+   tests/fixtures/condensed-cv-with-all-know-how-left-out/hugo.toml), at /fr/cv/condensed.html. */
+export const SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_ALL_LEFT_OUT = testSite('condensed-cv-with-all-know-how-left-out');
+
 /* The example site's English home page writes its key figures and skill groups as lists of tables
    and its intro as a list of texts, and leaves the education to the CV page: this site replaces
    that home page with the one of tests/fixtures/english-home-four-slips/content, without a hero,
