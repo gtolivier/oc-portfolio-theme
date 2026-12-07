@@ -32,6 +32,7 @@ import {
   SITE_WITH_BACKGROUND_PARAGRAPHS_AS_EMPTY_VALUES,
   SITE_WITH_SKILL_GROUP_ITEMS_AS_EMPTY_VALUES,
   SITE_WITH_SKILL_GROUP_ITEMS_MIXING_TEXTS_AND_LISTS,
+  SITE_WITH_SKILL_ITEMS_AS_TABLES_WITH_A_NAME,
   SITE_WITH_AN_ENGLISH_HOME_WITH_BACKGROUND_PARTS_NOT_AS_LISTS,
   SITE_WITH_A_KEY_FIGURE_SINCE_A_DATE_BUILT_ON_ITS_ANNIVERSARY,
   SITE_WITH_A_KEY_FIGURE_SINCE_A_DATE_BUILT_THE_DAY_BEFORE_ITS_ANNIVERSARY,
@@ -1860,6 +1861,32 @@ test.describe('home page of another site, with a skill group whose items mix tex
       await expect(section.getByRole('listitem'), 'the skill items, in order').toHaveText(
         SKILL_ITEMS_MIXING_TEXTS_AND_LISTS,
       );
+    } finally {
+      removeDirectory(siteDirectory);
+    }
+  });
+});
+
+/* The names of the only skill group tests/fixtures/named-know-how/content/_index.md declares, in
+   the order written: a watchmaker's items written as a table with a name, as a text, then as a
+   table with a name again. */
+const SKILL_ITEMS_AS_TABLES_WITH_A_NAME = {
+  title: 'Mécanique',
+  items: ['Restauration de mouvements', 'Taillage d’engrenages', 'Réglage de l’échappement'],
+};
+
+test.describe('home page of another site, with skills written as tables with a name', () => {
+  test('on the French home page, a skill written as a table with a name, { name = … }, shows its name as an item of its group, like a skill written as a text, in the order written', async ({
+    page,
+    context,
+  }) => {
+    const siteDirectory = buildSite(SITE_WITH_SKILL_ITEMS_AS_TABLES_WITH_A_NAME);
+    try {
+      await serveSite(context, SITE_WITH_SKILL_ITEMS_AS_TABLES_WITH_A_NAME, siteDirectory);
+      await page.goto(`${SITE_WITH_SKILL_ITEMS_AS_TABLES_WITH_A_NAME.origin}/fr/`);
+      const section = backgroundSection(page);
+      await expect(section).toBeVisible();
+      await expectSkillGroups(section, [SKILL_ITEMS_AS_TABLES_WITH_A_NAME]);
     } finally {
       removeDirectory(siteDirectory);
     }

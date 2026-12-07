@@ -1070,6 +1070,13 @@ export const SITE_WITH_SKILL_GROUP_ITEMS_MIXING_TEXTS_AND_LISTS_IN_BOTH_LANGUAGE
   'grouped-know-how-in-both-languages',
 );
 
+/* The example site's French home page writes each skill group's items as a list of texts: this
+   site replaces that home page with the one of tests/fixtures/named-know-how/content, without a
+   hero, clients nor projects, whose [params.background] declares only a fictional watchmaker's
+   single skill group, "Mécanique", whose items mix tables with a name and a text: a table, a text,
+   then a table, { name = '…' }. */
+export const SITE_WITH_SKILL_ITEMS_AS_TABLES_WITH_A_NAME = testSite('named-know-how');
+
 /* The example site's English home page writes its key figures and skill groups as lists of tables
    and its intro as a list of texts, and leaves the education to the CV page: this site replaces
    that home page with the one of tests/fixtures/english-home-four-slips/content, without a hero,
