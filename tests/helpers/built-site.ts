@@ -824,7 +824,10 @@ export const SITE_WITH_A_SKILLS_ONLY_BACKGROUND = testSite('skills-only-backgrou
    home page with the one of tests/fixtures/skill-group-for-the-cv-only/content, without a hero,
    clients nor projects, whose [params.background] declares only three skill groups, a fictional
    glassblower's: "Verre soufflé", without cvOnly; "Gestion d’atelier", with cvOnly = true, a group
-   that belongs to the CV only; and "Gravure", with cvOnly = false. Each has two items. */
+   that belongs to the CV only; and "Gravure", with cvOnly = false. Each has two items. The CV
+   section also gets the `condensed` output format (see
+   tests/fixtures/skill-group-for-the-cv-only/hugo.toml): the French CV shows at /fr/cv/ and at
+   /fr/cv/condensed.html, both the example site's CV pages. */
 export const SITE_WITH_A_SKILL_GROUP_FOR_THE_CV_ONLY = testSite('skill-group-for-the-cv-only');
 
 /* The example site's French home page declares its background intro as lines of one paragraph:

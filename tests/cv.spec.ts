@@ -80,6 +80,7 @@ import {
   SITE_WITH_CVS_DECLARING_NO_LANGUAGES,
   SITE_WITH_SKILL_GROUP_ITEMS_MIXING_TEXTS_AND_LISTS,
   SITE_WITH_SKILL_GROUP_ITEMS_MIXING_TEXTS_AND_LISTS_IN_BOTH_LANGUAGES,
+  SITE_WITH_A_SKILL_GROUP_FOR_THE_CV_ONLY,
   TEMPLATE_EXECUTION_ERROR,
   type BuildAttempt,
   type BuiltSite,
@@ -1209,6 +1210,58 @@ test('the French CV page, /fr/cv/, shows the skill groups of the French home pag
      items, in the order declared. */
   const sequence = skillGroups.flatMap((group) => [group.title, ...group.items]);
   await expect(main).toHaveText(inOrder(sequence));
+});
+
+test('the French CV, complete and condensed, of a site whose home page declares a skill group with cvOnly = true shows that group, with its title and its items, at its place among the home page’s skill groups', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/skill-group-for-the-cv-only (see SITE_WITH_A_SKILL_GROUP_FOR_THE_CV_ONLY) replaces
+     the French home page with one that declares three skill groups, the one in the middle with
+     cvOnly = true, which the home page leaves out, and gives the CV section the `condensed` output
+     format. The CV pages are the example site's, exampleSite/content/cv/_index.fr.md. */
+  const site = SITE_WITH_A_SKILL_GROUP_FOR_THE_CV_ONLY;
+  const skillGroups = [
+    { title: 'Verre soufflé', items: ['Cueillage à la canne', 'Façonnage à la pince'] },
+    { title: 'Gestion d’atelier', items: ['Devis et facturation', 'Suivi des fournisseurs'] },
+    { title: 'Gravure', items: ['Gravure à la roue', 'Sablage'] },
+  ];
+  const cvOnlyGroup = skillGroups[1];
+  const otherGroups = skillGroups.filter((group) => group !== cvOnlyGroup);
+  /* The build succeeds: buildSite throws otherwise. */
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    for (const address of ['/fr/cv/', '/fr/cv/condensed.html']) {
+      const response = await page.goto(`${site.origin}${address}`);
+      expect(response?.status(), address).toBe(200);
+      const main = page.getByRole('main');
+      /* The CV-only group shows, together: one part of the CV holds its title and all its items, apart
+         from the other groups' titles and items and the name. */
+      const groupPart = partsHolding(
+        main,
+        [cvOnlyGroup.title, ...cvOnlyGroup.items],
+        [...otherGroups.flatMap((other) => [other.title, ...other.items]), 'Jean Exemple'],
+      );
+      await expect(groupPart.first(), `${address}: ${cvOnlyGroup.title}`).toBeVisible();
+      await expect(
+        main.getByRole('heading', { name: cvOnlyGroup.title, exact: true }),
+        `${address}: ${cvOnlyGroup.title}`,
+      ).toBeVisible();
+      for (const item of cvOnlyGroup.items) {
+        await expect(
+          groupPart.first().getByText(item, { exact: true }),
+          `${address}: ${cvOnlyGroup.title}: ${item}`,
+        ).toBeVisible();
+      }
+      /* At its place: between the groups the home page declares before and after it, each title
+         followed by its own items, in the order declared. */
+      const sequence = skillGroups.flatMap((group) => [group.title, ...group.items]);
+      await expect(main, address).toHaveText(inOrder(sequence));
+    }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
 });
 
 test('on the French CV page of a site whose home page skill group mixes texts and lists of texts in its items, the group shows one list item per entry, in order: a text on its own, a list’s texts together in one item, in their order, without brackets', async ({
