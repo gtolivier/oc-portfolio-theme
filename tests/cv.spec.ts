@@ -34,6 +34,7 @@ import {
   SITE_WITH_A_CONDENSED_CV_UNDER_A_HERO_WITHOUT_STACK,
   SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_STACK,
   SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_STACK_THROUGH_NO_BREAK_SPACES,
+  SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_FORFAIT_STACK,
   SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_NOT_FOUND,
   SITE_WITH_AN_ENGLISH_CV_CITING_A_MISSION_NOT_FOUND,
   SITE_WITH_A_FRENCH_CV_CITING_A_FORFAIT_CLIENT_NOT_FOUND,
@@ -2921,6 +2922,61 @@ test('on the French condensed CV, a no-break space in a mission’s stack item o
     await expect(missionPart, 'mission').toBeVisible();
     await expect(missionPart.getByRole('list'), 'mission').toHaveCount(1);
     await expect(missionPart.getByRole('list').getByRole('listitem'), 'mission').toHaveText(stackLine);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('on the French condensed CV of a site whose home page skills declare covers, a forfait block’s stack line shows, instead of its clients’ stack items, the names of the skills that cover them, each once, from the skill used by the most clients to the least, skills used by as many clients in the order they first appear, leaving out the items no skill covers and the skills with condensed = false', async ({
+  page,
+  context,
+}) => {
+  /* SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_FORFAIT_STACK gives the CV section the
+     `condensed` output format; the French CV page is still the example site's,
+     exampleSite/content/cv/_index.fr.md, whose forfait block cites 'work/restauration-pendule', whose
+     stack is 'Bronze doré', 'Laiton', 'Soie', then 'work/regulateur-noyer', whose stack the fixture
+     makes 'Noyer', 'Invar', 'Laiton', 'Acier'. The French home page's hero stack lists every one of
+     those items, so that it filters none out, and its skills declare, in this order: 'Dorure au
+     mercure', covers = ['Bronze doré']; 'Réglage de précision', covers = ['Invar', 'Acier'];
+     'Ébénisterie', covers = ['Noyer'], condensed = false; 'Montage des suspensions', covers = ['Soie',
+     'Noyer']. No skill covers 'Laiton'. So:
+     - 'Montage des suspensions' is used by both clients, through 'Soie' and 'Noyer': it comes first,
+       though it is not the first to appear;
+     - 'Dorure au mercure' and 'Réglage de précision' are used by one client each, the latter through
+       two of its items, which count once: they follow in the order they first appear, 'Bronze doré'
+       before 'Invar';
+     - 'Ébénisterie' and 'Laiton' show nowhere.
+     Neither the clients' merged stack, nor its skills in order of first appearance or in the order of
+     the most used items, nor skills counted once per covered item give that order. */
+  const forfait = {
+    title: 'Restaurations au forfait pour des particuliers',
+    years: '2019 – 2025',
+    intro:
+      'Pendules de cheminée, régulateurs et montres de poche de famille, restaurés pour leurs propriétaires à un prix fixé d’avance, du démontage complet au réglage final.',
+  };
+  const clientTitles = ['Restauration d’une pendule de cheminée', 'Régulateur de parquet en noyer'];
+  const stackLine = ['Montage des suspensions', 'Dorure au mercure', 'Réglage de précision'];
+  const citedMissionTitle = 'Horloge astronomique de l’atelier';
+  const site = SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_FORFAIT_STACK;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/condensed.html`);
+    expect(response?.status()).toBe(200);
+    const main = page.getByRole('main');
+    /* The forfait block: one part holds its title, years, intro and its clients' titles, apart from
+       the cited mission, the name and the profile. */
+    const forfaitPart = partsHolding(
+      main,
+      [forfait.title, forfait.years, forfait.intro, ...clientTitles],
+      [citedMissionTitle, FRENCH_PROFILE, 'Jean Exemple'],
+    ).first();
+    await expect(forfaitPart).toBeVisible();
+    /* Its stack line: within the block, the list apart from the list of its clients, holding the
+       covering skills' names, and nothing else. */
+    const stackList = listsApartFrom(forfaitPart, clientTitles);
+    await expect(stackList).toHaveCount(1);
+    await expect(stackList.getByRole('listitem')).toHaveText(stackLine);
   } finally {
     removeDirectory(siteDirectory);
   }

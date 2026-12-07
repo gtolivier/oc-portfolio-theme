@@ -2010,6 +2010,23 @@ export const SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_STACK_THROUGH_NO
   'condensed-cv-with-skills-covering-the-stack-through-no-break-spaces',
 );
 
+/* The condensed CV shows, on a forfait block's stack line, the names of the home page's skills that
+   cover its clients' stack items: like SITE_WITH_A_CONDENSED_CV, this site gives the CV section the
+   `condensed` output format (see tests/fixtures/condensed-cv-with-skills-covering-the-forfait-stack/hugo.toml).
+   The example site's French CV declares a forfait block whose clients are, in that order,
+   'work/restauration-pendule', whose stack is 'Bronze doré', 'Laiton', 'Soie', and
+   'work/regulateur-noyer', which this site replaces with a copy whose stack is 'Noyer', 'Invar',
+   'Laiton', 'Acier'. It replaces the French home page with the one of
+   tests/fixtures/condensed-cv-with-skills-covering-the-forfait-stack/content, whose hero stack lists
+   every one of those items and whose skill groups declare, in this order: 'Anglage', a text; 'Dorure
+   au mercure', covers = ['Bronze doré']; 'Réglage de précision', covers = ['Invar', 'Acier'];
+   'Ébénisterie', covers = ['Noyer'] and condensed = false; 'Montage des suspensions', covers =
+   ['Soie', 'Noyer']; 'Taillage d’engrenages', a text. No skill covers 'Laiton'. The French CV pages
+   are still the example site's. */
+export const SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_FORFAIT_STACK = testSite(
+  'condensed-cv-with-skills-covering-the-forfait-stack',
+);
+
 /* To tell a forfait block's stack ordered by how many of its clients use each item from one in order
    of first appearance, this site adds three French engagements to the work section, "Carillon de
    salon à huit timbres" (work/carillon-salon, weight 1), "Pendule de voyage à répétition"
