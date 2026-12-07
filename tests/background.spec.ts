@@ -19,6 +19,7 @@ import {
   SITE_WITH_BACKGROUND_SKILLS_AS_A_LIST_OF_TEXTS,
   SITE_WITH_A_SKILL_GROUP_WHOSE_ITEMS_ARE_A_TEXT,
   SITE_WITH_SKILL_GROUPS_WHOSE_CV_ONLY_IS_NOT_A_BOOLEAN,
+  SITE_WITH_SKILLS_WRITTEN_TOGETHER_AS_A_LIST,
   SITE_WITH_EDUCATION_AS_A_TEXT,
   SITE_WITH_EDUCATION_AS_A_LIST_OF_TABLES,
   SITE_WITH_HOME_PAGES_DECLARING_EDUCATION,
@@ -31,7 +32,6 @@ import {
   SITE_WITH_BACKGROUND_PARTS_AS_EMPTY_VALUES,
   SITE_WITH_BACKGROUND_PARAGRAPHS_AS_EMPTY_VALUES,
   SITE_WITH_SKILL_GROUP_ITEMS_AS_EMPTY_VALUES,
-  SITE_WITH_SKILL_GROUP_ITEMS_MIXING_TEXTS_AND_LISTS,
   SITE_WITH_SKILL_ITEMS_AS_TABLES_WITH_A_NAME,
   SITE_WITH_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED,
   SITE_WITH_AN_ENGLISH_HOME_WITH_BACKGROUND_PARTS_NOT_AS_LISTS,
@@ -1834,40 +1834,6 @@ test.describe('home page of another site, with skill groups whose items are empt
   });
 });
 
-/* The texts of the only skill group tests/fixtures/grouped-know-how/content/_index.md declares, in
-   the order written: a watchmaker's items that mix two lists of two texts, which the CV shows
-   together, and a text on its own. */
-const SKILL_ITEMS_MIXING_TEXTS_AND_LISTS = [
-  'Régulation / Réglage',
-  'Spiraux / Balanciers',
-  'Complications / Quantièmes',
-  'Répétitions minutes',
-  'Horloges de marine',
-];
-
-test.describe('home page of another site, with a skill group whose items mix texts and lists of texts', () => {
-  test('on the French home page, a skill group whose items mix texts and lists of texts shows every text as a list item of its own, in one flat list, in the order written, without brackets nor two texts run together', async ({
-    page,
-    context,
-  }) => {
-    const siteDirectory = buildSite(SITE_WITH_SKILL_GROUP_ITEMS_MIXING_TEXTS_AND_LISTS);
-    try {
-      await serveSite(context, SITE_WITH_SKILL_GROUP_ITEMS_MIXING_TEXTS_AND_LISTS, siteDirectory);
-      await page.goto(`${SITE_WITH_SKILL_GROUP_ITEMS_MIXING_TEXTS_AND_LISTS.origin}/fr/`);
-      const section = backgroundSection(page);
-      await expect(section).toBeVisible();
-      /* The home page ignores the grouping: one list, no list nested in an item, and one item per
-         text, each holding that text alone. */
-      await expect(section.getByRole('list'), 'lists of the section').toHaveCount(1);
-      await expect(section.getByRole('listitem'), 'the skill items, in order').toHaveText(
-        SKILL_ITEMS_MIXING_TEXTS_AND_LISTS,
-      );
-    } finally {
-      removeDirectory(siteDirectory);
-    }
-  });
-});
-
 /* The names of the only skill group tests/fixtures/named-know-how/content/_index.md declares, in
    the order written: a watchmaker's items written as a table with a name, as a text, then as a
    table with a name again. */
@@ -2376,6 +2342,43 @@ test.describe('background content errors: build failure', () => {
       expect(
         messages,
         `a background error message that names cvOnly, skill group ${position} and the language, ${language}, in:\n${build.errors}`,
+      ).not.toEqual([]);
+    }
+    expect(build.errors, 'no template execution error should follow the error messages').not.toMatch(
+      TEMPLATE_EXECUTION_ERROR,
+    );
+  });
+
+  test('a home page with a skill group that writes skills together as a list of texts among its items makes the site build fail, with an error message that names the position of that skill group and the home page’s language and says to write each skill as its own text or table, for a French home page and an English one, without a template execution error after it', () => {
+    /* tests/fixtures/finishes-in-pairs/content writes, on its French home page, among the items of
+       its second skill group, two skills together as a list of texts, [['Anglage', 'Perlage'],
+       'Dorure'], the former grouped bullet, and on its English one, among the items of its third,
+       after a text. A skill is now a text or a table of its own: rather than texts quietly shown
+       one by one on the home page and joined in one bullet on the CV, the person building the site
+       must get, for each home page, a background error message that names, on one same line, the
+       skill group's position, counted from 1 as the items message gives it, the home page's
+       language by its code, as the other background messages do, and the two ways to write a skill
+       instead, a text or a table, whatever the rest of the wording, and no Go template execution
+       error that would follow it and bury it in technical jargon. A different position on each
+       home page, the list first or after a text, and a French home page and an English one, so
+       that a position or a language written in the template does not pass. */
+    const build = tryToBuildSite(SITE_WITH_SKILLS_WRITTEN_TOGETHER_AS_A_LIST);
+    expect(build.succeeded, 'the site build should fail').toBe(false);
+    const cases = [
+      { language: 'fr', position: 2 },
+      { language: 'en', position: 3 },
+    ];
+    for (const { language, position } of cases) {
+      const messages = backgroundMessages(build.errors).filter(
+        (line) =>
+          new RegExp(`\\bskill\\s+group\\s+${position}\\b`).test(line) &&
+          new RegExp(languageCodePattern(language), 'u').test(line) &&
+          /\btext\b/.test(line) &&
+          /\btable\b/.test(line),
+      );
+      expect(
+        messages,
+        `a background error message that names skill group ${position}, the language, ${language}, and says to write each skill as a text or a table, in:\n${build.errors}`,
       ).not.toEqual([]);
     }
     expect(build.errors, 'no template execution error should follow the error messages').not.toMatch(

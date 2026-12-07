@@ -81,8 +81,6 @@ import {
   SITE_WITH_A_FRENCH_CV_EDUCATION_AS_TABLES_AND_AN_ENGLISH_ONE_AS_A_TEXT,
   SITE_WITH_CONDENSED_CVS_DECLARING_LANGUAGES,
   SITE_WITH_CVS_DECLARING_NO_LANGUAGES,
-  SITE_WITH_SKILL_GROUP_ITEMS_MIXING_TEXTS_AND_LISTS,
-  SITE_WITH_SKILL_GROUP_ITEMS_MIXING_TEXTS_AND_LISTS_IN_BOTH_LANGUAGES,
   SITE_WITH_A_SKILL_GROUP_FOR_THE_CV_ONLY,
   SITE_WITH_SKILL_ITEMS_AS_TABLES_WITH_A_DETAIL,
   SITE_WITH_A_CONDENSED_CV_UNDER_SKILL_ITEMS_AS_TABLES,
@@ -1265,118 +1263,6 @@ test('the French CV, complete and condensed, of a site whose home page declares 
          followed by its own items, in the order declared. */
       const sequence = skillGroups.flatMap((group) => [group.title, ...group.items]);
       await expect(main, address).toHaveText(inOrder(sequence));
-    }
-  } finally {
-    removeDirectory(siteDirectory);
-  }
-});
-
-test('on the French CV page of a site whose home page skill group mixes texts and lists of texts in its items, the group shows one list item per entry, in order: a text on its own, a list’s texts together in one item, in their order, without brackets', async ({
-  page,
-  context,
-}) => {
-  /* tests/fixtures/grouped-know-how (see SITE_WITH_SKILL_GROUP_ITEMS_MIXING_TEXTS_AND_LISTS) replaces
-     the French home page with one whose only skill group, "Horlogerie", writes its items as two lists
-     of two texts, then one text. The French CV page is the example site's,
-     exampleSite/content/cv/_index.fr.md. */
-  const site = SITE_WITH_SKILL_GROUP_ITEMS_MIXING_TEXTS_AND_LISTS;
-  const entries = [
-    ['Régulation / Réglage', 'Spiraux / Balanciers'],
-    ['Complications / Quantièmes', 'Répétitions minutes'],
-    ['Horloges de marine'],
-  ];
-  /* The build succeeds: buildSite throws otherwise. */
-  const siteDirectory = buildSite(site);
-  try {
-    await serveSite(context, site, siteDirectory);
-    const response = await page.goto(`${site.origin}/fr/cv/`);
-    expect(response?.status()).toBe(200);
-    const main = page.getByRole('main');
-    await expect(main.getByRole('heading', { name: 'Horlogerie', exact: true })).toBeVisible();
-    /* One list holds the group's texts, with one item per entry, in the order written. */
-    const groupList = listsHolding(main, entries.flat());
-    await expect(groupList, 'the list of the group').toHaveCount(1);
-    const bullets = groupList.getByRole('listitem');
-    await expect(bullets, 'one item per entry').toHaveCount(entries.length);
-    for (const [index, texts] of entries.entries()) {
-      const bullet = bullets.nth(index);
-      const label = `item ${index + 1}: ${texts.join(', ')}`;
-      await expect(bullet, label).toBeVisible();
-      /* Its own texts, in their order, whatever separates them. */
-      await expect(bullet, label).toHaveText(inOrder(texts));
-      /* None of the other entries' texts. */
-      for (const otherText of entries.filter((_, otherIndex) => otherIndex !== index).flat()) {
-        await expect(bullet, `${label}: not ${otherText}`).not.toContainText(otherText);
-      }
-      /* No brackets. */
-      await expect(bullet, `${label}: no brackets`).not.toHaveText(/[[\]]/);
-    }
-  } finally {
-    removeDirectory(siteDirectory);
-  }
-});
-
-test('on the English CV page, complete and condensed, and the French condensed CV of a site whose home page skill groups mix texts and lists of texts in their items, the group of that language shows one list item per entry, in order: a text on its own, a list’s texts together in one item, in their order, without brackets', async ({
-  page,
-  context,
-}) => {
-  /* tests/fixtures/grouped-know-how-in-both-languages (see
-     SITE_WITH_SKILL_GROUP_ITEMS_MIXING_TEXTS_AND_LISTS_IN_BOTH_LANGUAGES) replaces the French and English
-     home pages with ones whose only skill group writes its items as two lists of two texts, then one
-     text, each in its own language, and gives the CV section the `condensed` output format. The CV
-     pages are the example site's, exampleSite/content/cv/_index.{fr,en}.md. */
-  const french = {
-    title: 'Horlogerie',
-    entries: [
-      ['Régulation / Réglage', 'Spiraux / Balanciers'],
-      ['Complications / Quantièmes', 'Répétitions minutes'],
-      ['Horloges de marine'],
-    ],
-  };
-  const english = {
-    title: 'Watchmaking',
-    entries: [
-      ['Regulation / Adjustment', 'Hairsprings / Balances'],
-      ['Complications / Calendars', 'Minute repeaters'],
-      ['Marine chronometers'],
-    ],
-  };
-  const versions = [
-    { address: '/en/cv/', ...english },
-    { address: '/en/cv/condensed.html', ...english },
-    { address: '/fr/cv/condensed.html', ...french },
-  ];
-  const site = SITE_WITH_SKILL_GROUP_ITEMS_MIXING_TEXTS_AND_LISTS_IN_BOTH_LANGUAGES;
-  /* The build succeeds: buildSite throws otherwise. */
-  const siteDirectory = buildSite(site);
-  try {
-    await serveSite(context, site, siteDirectory);
-    for (const version of versions) {
-      const response = await page.goto(`${site.origin}${version.address}`);
-      expect(response?.status(), version.address).toBe(200);
-      const main = page.getByRole('main');
-      await expect(
-        main.getByRole('heading', { name: version.title, exact: true }),
-        `${version.address}: ${version.title}`,
-      ).toBeVisible();
-      /* One list holds the group's texts, with one item per entry, in the order written. */
-      const groupList = listsHolding(main, version.entries.flat());
-      await expect(groupList, `${version.address}: the list of the group`).toHaveCount(1);
-      const bullets = groupList.getByRole('listitem');
-      await expect(bullets, `${version.address}: one item per entry`).toHaveCount(version.entries.length);
-      for (const [index, texts] of version.entries.entries()) {
-        const bullet = bullets.nth(index);
-        const label = `${version.address}: item ${index + 1}: ${texts.join(', ')}`;
-        await expect(bullet, label).toBeVisible();
-        /* Its own texts, in their order, whatever separates them. */
-        await expect(bullet, label).toHaveText(inOrder(texts));
-        /* None of the other entries' texts. */
-        for (const otherText of version.entries.filter((_, otherIndex) => otherIndex !== index).flat()) {
-          await expect(bullet, `${label}: not ${otherText}`).not.toContainText(otherText);
-        }
-        /* No brackets. */
-        await expect(bullet, `${label}: no brackets`).not.toHaveText(/[[\]]/);
-      }
     }
   } finally {
     removeDirectory(siteDirectory);
