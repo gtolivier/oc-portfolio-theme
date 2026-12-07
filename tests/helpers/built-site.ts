@@ -1955,13 +1955,6 @@ export const SITE_WITH_FORFAIT_CLIENTS_AGAINST_THE_SECTION_ORDER = testSite(
   'forfait-clients-against-the-section-order',
 );
 
-/* A forfait client's part may give its name alone: this site replaces the French
-   'work/restauration-pendule' with a copy of
-   tests/fixtures/forfait-client-part-without-description/content whose three [[params.parts]] are
-   the example site's, but whose second one, "Suspension du balancier", has a name and no
-   description. It keeps the example site's French CV, whose forfait block cites that client. */
-export const SITE_WITH_A_FORFAIT_CLIENT_PART_WITHOUT_DESCRIPTION = testSite('forfait-client-part-without-description');
-
 /* To tell the order of the CV's experiences from a grouping by kind and from the work section's
    order, this site adds two French engagements to the work section, "Carillon du beffroi"
    (work/carillon-beffroi, weight 1) and "Remontoir de l’horloge de la gare" (work/remontoir-gare,
