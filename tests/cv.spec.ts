@@ -85,6 +85,7 @@ import {
   SITE_WITH_SKILL_GROUP_ITEMS_MIXING_TEXTS_AND_LISTS_IN_BOTH_LANGUAGES,
   SITE_WITH_A_SKILL_GROUP_FOR_THE_CV_ONLY,
   SITE_WITH_SKILL_ITEMS_AS_TABLES_WITH_A_DETAIL,
+  SITE_WITH_A_CONDENSED_CV_UNDER_SKILL_ITEMS_AS_TABLES,
   SITE_WITH_CV_PAGES_DECLARING_SOFT_SKILLS,
   SITE_WITH_CV_PAGES_DECLARING_EMPTY_SOFT_SKILLS,
   TEMPLATE_EXECUTION_ERROR,
@@ -1438,6 +1439,91 @@ test('on the French and English CV pages of a site whose home page skill group w
       await expect(groupList.getByRole('listitem'), `${version.address}: the skill items`).toHaveText(
         version.bullets.map((bullet) => new RegExp(`^\\s*${literally(bullet)}\\s*$`)),
       );
+    }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('on the French and English condensed CVs of a site whose home page skill groups write skills as tables, a skill shows its name alone, without its detail, a skill with condensed = false is left out, and a group left with no skill to show is not shown at all, neither its title nor its list', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/condensed-cv-with-know-how-as-tables (see
+     SITE_WITH_A_CONDENSED_CV_UNDER_SKILL_ITEMS_AS_TABLES) replaces the French and English home pages
+     with ones whose three skill groups write skills as tables, with or without a detail, some with
+     condensed = false, all those of the middle group, and gives the CV section the `condensed`
+     output format. The CV pages are the example site's, exampleSite/content/cv/_index.{fr,en}.md. */
+  const site = SITE_WITH_A_CONDENSED_CV_UNDER_SKILL_ITEMS_AS_TABLES;
+  const versions = [
+    {
+      address: '/fr/cv/condensed.html',
+      /* The groups shown, each with the skills it shows, in the order written: names alone. */
+      shownGroups: [
+        { title: 'Ornementation', items: ['Dorure', 'Brunissage à l’agate', 'Préparation des assiettes'] },
+        { title: 'Encadrement', items: ['Montage sous verre', 'Mise au cadre'] },
+      ],
+      /* The group whose skills all have condensed = false. */
+      leftOutGroup: 'Conservation préventive',
+      /* Details, skills with condensed = false and their details. */
+      leftOutTexts: [
+        'à la feuille d’or',
+        'Restauration des apprêts',
+        'consolidation et retouche',
+        'Contrôle de l’hygrométrie',
+        'en réserve',
+        'Constat d’état',
+        'verre musée',
+      ],
+    },
+    {
+      address: '/en/cv/condensed.html',
+      shownGroups: [
+        { title: 'Ornamentation', items: ['Gilding', 'Agate burnishing', 'Bole preparation'] },
+        { title: 'Framing', items: ['Glazed mounting', 'Fitting into frames'] },
+      ],
+      leftOutGroup: 'Preventive conservation',
+      leftOutTexts: [
+        'gold leaf',
+        'Gesso repair',
+        'consolidation and retouching',
+        'Humidity control',
+        'in storage',
+        'Condition reporting',
+        'museum glass',
+      ],
+    },
+  ];
+  /* The build succeeds: buildSite throws otherwise. */
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    for (const version of versions) {
+      const response = await page.goto(`${site.origin}${version.address}`);
+      expect(response?.status(), version.address).toBe(200);
+      const main = page.getByRole('main');
+      for (const group of version.shownGroups) {
+        const label = `${version.address}: ${group.title}`;
+        await expect(main.getByRole('heading', { name: group.title, exact: true }), label).toBeVisible();
+        /* One list holds the group's skills, one item per skill shown, each holding its name alone, in
+           the order written. */
+        const groupList = listsHolding(main, group.items);
+        await expect(groupList, `${label}: the list of the group`).toHaveCount(1);
+        await expect(groupList.getByRole('listitem'), `${label}: the skill items`).toHaveText(group.items);
+      }
+      /* The group left with no skill to show: neither its title nor its list. */
+      await expect(
+        main.getByRole('heading', { name: version.leftOutGroup, exact: true }),
+        `${version.address}: ${version.leftOutGroup}`,
+      ).toHaveCount(0);
+      await expect(main, `${version.address}: not ${version.leftOutGroup}`).not.toContainText(version.leftOutGroup);
+      /* No detail, and no skill with condensed = false, anywhere on the page. */
+      for (const text of version.leftOutTexts) {
+        await expect(main, `${version.address}: not ${text}`).not.toContainText(text);
+      }
+      /* In order: the groups shown, each title followed by its own skills. */
+      const sequence = version.shownGroups.flatMap((group) => [group.title, ...group.items]);
+      await expect(main, version.address).toHaveText(inOrder(sequence));
     }
   } finally {
     removeDirectory(siteDirectory);

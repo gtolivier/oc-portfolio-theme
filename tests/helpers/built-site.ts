@@ -1094,6 +1094,19 @@ export const SITE_WITH_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED = testSite('know-how-
    are still the example site's. */
 export const SITE_WITH_SKILL_ITEMS_AS_TABLES_WITH_A_DETAIL = testSite('know-how-with-details');
 
+/* The example site's French and English home pages write each skill group's items as a list of
+   texts: this site replaces them with those of tests/fixtures/condensed-cv-with-know-how-as-tables/content,
+   without a hero, clients nor projects, whose [params.background] declares only a fictional gilder's
+   three skill groups, in each language's own words: "Ornementation" ("Ornamentation"), whose items
+   are a table with a name and a detail, a table with a name alone, a table with a name, a detail and
+   condensed = false, then a text; "Conservation préventive" ("Preventive conservation"), whose two
+   items are both tables with condensed = false; and "Encadrement" ("Framing"), a table with a name
+   and a detail, then a text. The CV pages are still the example site's; like
+   SITE_WITH_A_CONDENSED_CV, it gives the CV section the `condensed` output format too (see
+   tests/fixtures/condensed-cv-with-know-how-as-tables/hugo.toml), at /fr/cv/condensed.html and
+   /en/cv/condensed.html. */
+export const SITE_WITH_A_CONDENSED_CV_UNDER_SKILL_ITEMS_AS_TABLES = testSite('condensed-cv-with-know-how-as-tables');
+
 /* The example site's English home page writes its key figures and skill groups as lists of tables
    and its intro as a list of texts, and leaves the education to the CV page: this site replaces
    that home page with the one of tests/fixtures/english-home-four-slips/content, without a hero,
