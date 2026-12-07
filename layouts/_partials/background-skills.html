@@ -6,7 +6,7 @@
 {{- $hasTableSkill := false }}
 {{- if and (reflect.IsMap $group) (reflect.IsSlice $group.items) }}{{ range $group.items }}{{ if reflect.IsSlice . }}{{ $hasListedSkills = true }}{{ else if reflect.IsMap . }}{{ $hasTableSkill = true }}{{ end }}{{ end }}{{ end }}
 {{- if not (reflect.IsMap $group) }}{{ errorf $notTablesError }}{{ $skills = slice }}
-{{- else if $hasListedSkills }}{{ errorf "background: skill group %d writes skills together as a list: write each skill as its own text or table (language: %s)" (add $index 1) site.Language.Lang }}{{ $skills = slice }}
+{{- else if $hasListedSkills }}{{ errorf "background: skill group %d writes skills together as a list: write each skill as its own text, not as a list or a table (language: %s)" (add $index 1) site.Language.Lang }}{{ $skills = slice }}
 {{- else if and $group.items (not (reflect.IsSlice $group.items)) }}{{ errorf "background: the items of skill group %d must be a list" (add $index 1) }}{{ $skills = slice }}
 {{- else if $hasTableSkill }}{{ errorf "background: skill group %d writes a skill as a table: write each skill as a text (language: %s)" (add $index 1) site.Language.Lang }}{{ $skills = slice }}
 {{- else if and (isset $group "cvOnly") (ne (printf "%T" $group.cvOnly) "bool") }}{{ errorf "background: the cvOnly of skill group %d must be true or false (language: %s)" (add $index 1) site.Language.Lang }}{{ $skills = slice }}
