@@ -249,6 +249,12 @@ h1 {
   border-left: 2px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
 }
 
+/* A forfait block without clients shows no rule. */
+.clients:not(:has(> .client)) {
+  padding: 0;
+  border-left: 0;
+}
+
 .clients > .client {
   margin-top: 0;
   border-left: 0;
