@@ -875,6 +875,14 @@ export const SITE_WITH_AN_EMPTY_BACKGROUND = testSite('empty-background');
    shows those groups: the home page has nothing of its background to display. */
 export const SITE_WITH_A_CV_ONLY_SKILLS_BACKGROUND = testSite('cv-only-skills-background');
 
+/* The example site's French home page declares every part of its background: this site replaces
+   that home page with the one of tests/fixtures/non-condensed-skills-background/content, without a
+   hero, clients nor projects, whose [params.background] declares only a fictional gilder's two
+   skill groups, "Restauration de cadres" and "Encadrement", both with condensed = false, two items
+   each; no key figures, intro lines nor paragraphs. The home page does not show those groups: it
+   has nothing of its background to display. */
+export const SITE_WITH_A_NON_CONDENSED_SKILLS_BACKGROUND = testSite('non-condensed-skills-background');
+
 /* The example site's French home page declares a background made of short words: this site
    replaces that home page with the one of tests/fixtures/long-background-words/content, without
    a hero, clients nor projects, whose [params.background] declares only a single skill group,

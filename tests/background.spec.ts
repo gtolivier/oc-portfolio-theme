@@ -10,6 +10,7 @@ import {
   SITE_WITH_A_BACKGROUND_WITHOUT_SKILLS,
   SITE_WITH_AN_EMPTY_BACKGROUND,
   SITE_WITH_A_CV_ONLY_SKILLS_BACKGROUND,
+  SITE_WITH_A_NON_CONDENSED_SKILLS_BACKGROUND,
   SITE_WITH_LONG_BACKGROUND_WORDS,
   SITE_WITH_LONG_INTRO_AND_FIGURE_WORDS,
   SITE_WITH_A_LONG_SKILL_GROUP_TITLE,
@@ -1294,6 +1295,34 @@ test.describe('home page of another site, with a background of skill groups for 
     for (const text of CV_ONLY_SKILL_GROUPS.flatMap((group) => [group.title, ...group.items])) {
       await expect(page.locator('body'), `the CV-only group's "${text}"`).not.toContainText(text);
     }
+  });
+});
+
+test.describe('home page of another site, with a background of skill groups left out of the home page', () => {
+  let siteDirectory: string;
+  test.beforeAll(() => {
+    siteDirectory = buildSite(SITE_WITH_A_NON_CONDENSED_SKILLS_BACKGROUND);
+  });
+  test.afterAll(() => {
+    removeDirectory(siteDirectory);
+  });
+
+  test('a home page whose background declares only skill groups with condensed = false shows no section "Parcours": no such heading, no empty region', async ({
+    page,
+    context,
+  }) => {
+    await serveSite(context, SITE_WITH_A_NON_CONDENSED_SKILLS_BACKGROUND, siteDirectory);
+    await page.goto(`${SITE_WITH_A_NON_CONDENSED_SKILLS_BACKGROUND.origin}/fr/`);
+    /* tests/fixtures/non-condensed-skills-background/content/_index.md declares a params.background
+       of skill groups with condensed = false alone: its text is displayed… */
+    const main = page.getByRole('main');
+    await expect(main.getByText('Accueil fictif d’un doreur dont tous les groupes')).toBeVisible();
+    /* …with no background section, named or not, even empty. */
+    await expect(page.getByRole('region', { name: 'Parcours' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Parcours' })).toHaveCount(0);
+    await expect(page.getByText('Parcours', { exact: true })).toHaveCount(0);
+    await expect(main.getByRole('region')).toHaveCount(0);
+    await expect(main.getByRole('heading')).toHaveCount(0);
   });
 });
 
