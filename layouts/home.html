@@ -115,7 +115,6 @@
   {{- end }}
   {{- $background := .Params.background | default dict }}
   {{- $hasBackground := false }}
-  {{- $skills := slice }}
   {{- $shownGroups := slice }}
   {{- if reflect.IsMap $background }}
   {{- if isset $background "education" }}{{ errorf "background: the education is no longer read from the home page: move it to the CV page, [params] block, education key (language: %s)" $lang }}{{ end }}
@@ -123,7 +122,8 @@
   {{- if or (index $background .) (partial "is-blank-param.html" (dict "params" $background "key" .)) }}{{ $hasBackground = true }}{{ end }}
   {{- end }}
   {{- /* Skill groups with cvOnly = true are for the CV alone: the home page does not show them, and they do not make a background section on their own. Read once on the home page, so that a badly written group raises its build error only once from it. */}}
-  {{- $skills = where (partial "background-skills.html" $background) "cvOnly" "!=" true }}
+  {{- $skills := where (partial "background-skills.html" $background) "cvOnly" "!=" true }}
+  {{- /* background-skills.html leaves only lists and empty values as items. A table with condensed = false is left out, and so is a group left with no entry to show: like a cvOnly group, it does not make a background section on its own. */}}
   {{- range $skills }}
   {{- $shownEntries := partial "condensed-skills.html" .items }}
   {{- if or $shownEntries (not .items) }}{{ $shownGroups = $shownGroups | append (dict "title" .title "entries" $shownEntries) }}{{ end }}
@@ -164,7 +164,7 @@
     {{- range $paragraphs }}
     <p>{{ . }}</p>
     {{- end }}
-    {{- /* background-skills.html leaves only lists and empty values as items. An entry is a text, or a table that gives its name: the home page shows the text, or the name, as an item of its own. A table with condensed = false is left out, and so is a group left with no entry to show. */}}
+    {{- /* An entry is a text, or a table that gives its name: the home page shows the text, or the name, as an item of its own. */}}
     {{- with $shownGroups }}
     <div class="background-skill-groups">
       {{- range . }}
