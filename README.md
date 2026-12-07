@@ -250,7 +250,8 @@ ends with the page's education, under the heading “Formation” or
 “Education”, and its languages, under “Langues” or “Languages” —
 from 600 px and printed, the languages stand in a column on the right of the
 education, as wide as the longest language, each on one line, and the
-education takes the rest of the width — then the skill
+education takes the rest of the width; a language too long wraps in a column
+never wider than the education — then the skill
 groups, one under the other, under a heading of their own (“Compétences” or
 “Skills”) that screen readers read but that is not shown. The skill groups
 are the home page's, those with `cvOnly = true` included: an entry of a

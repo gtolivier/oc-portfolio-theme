@@ -299,13 +299,16 @@ h1 {
 
 /* From 600 px, the languages stand on the right of the education, in a column
    as wide as the longest language, each on one line; the education takes the
-   rest. Every other part spans both columns; the dense flow moves the
-   languages up beside the education, rather than below it. */
+   rest. A language too long wraps in its column, which never gets wider than
+   the education: half the text, less half the gap between them. Every other
+   part spans both columns; the dense flow moves the languages up beside the
+   education, rather than below it. */
 @media (min-width: 600px) {
   main {
-    grid-template-columns: minmax(0, 1fr) fit-content(calc(50% - 0.75em));
+    --cv-column-gap: 1.5em;
+    grid-template-columns: minmax(0, 1fr) fit-content(calc(50% - var(--cv-column-gap) / 2));
     grid-auto-flow: row dense;
-    column-gap: 1.5em;
+    column-gap: var(--cv-column-gap);
   }
 
   main > * {
