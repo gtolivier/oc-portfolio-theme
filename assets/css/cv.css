@@ -250,8 +250,7 @@ h1 {
   text-wrap: pretty;
 }
 
-/* The name of a skill or a part, before its detail. */
-.skills strong,
+/* The name of a part, before its detail. */
 .parts strong {
   font-weight: 600;
 }
@@ -383,8 +382,7 @@ h1 {
 
 /* The complete CV's skill groups stand in a block of their own, one under the
    other. From 600 px, they stand in two columns of the same width, whatever
-   the languages' column; beside groups with details, a skill group none of
-   whose skills has a detail spans both columns, its skills side by side. */
+   the languages' column. */
 .skill-groups {
   display: flex;
   flex-direction: column;
@@ -402,16 +400,6 @@ h1 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: var(--cv-column-gap);
     align-items: start;
-  }
-
-  .skill-groups:has(> .skills:not(.skills-plain)) > .skills-plain {
-    grid-column: 1 / -1;
-  }
-
-  .skill-groups:has(> .skills:not(.skills-plain)) > .skills-plain > ul {
-    flex-direction: row;
-    flex-wrap: wrap;
-    column-gap: var(--cv-side-by-side-skill-gap);
   }
 }
 
