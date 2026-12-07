@@ -10,7 +10,7 @@
         {{ $clients = $clients | append . }}
       {{ end }}{{ end }}
       <article class="experience forfait">
-        {{ partial "cv/forfait-heading.html" (dict "forfait" . "stack" (partial "cv/forfait-stack.html" $clients)) }}
+        {{ partial "cv/forfait-heading.html" (dict "forfait" . "stack" (partial "cv/hero-listed-stack.html" (partial "cv/forfait-stack.html" $clients))) }}
         <ul class="clients">
         {{ range $clients }}
           <li class="client">
