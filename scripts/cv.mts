@@ -24,12 +24,11 @@ const MAX_CONDENSED_CV_PAGES = 1;
 // The share of its text area a complete CV's last page must be filled to, when
 // the CV prints on several pages.
 const MIN_LAST_PAGE_FILL = 0.75;
-// The vertical margin of a printed page (@page in assets/css/cv.css: 18 mm), in points.
-const PAGE_MARGIN_IN_POINTS = (18 / 25.4) * 72;
-// The width of a printed page's text area — A4's 210 mm less the side margins of @page in
-// assets/css/cv.css, 17 mm each — in CSS pixels (96 per inch), rounded down to the whole width a
-// viewport takes: a group that only just fits is judged on a line a fraction of a pixel narrower.
-const PRINTED_TEXT_WIDTH_IN_PX = Math.floor(((210 - 2 * 17) / 25.4) * 96);
+// The width of the A4 page a CV prints on (@page in assets/css/cv.css), 210 mm, in CSS pixels (96
+// per inch).
+const PRINTED_PAGE_WIDTH_IN_PX = (210 / 25.4) * 96;
+// A PDF measures in points, 72 per inch, where CSS lays out 96 pixels.
+const POINTS_PER_CSS_PIXEL = 72 / 96;
 const cvs: { page: string; file: string; condensed: boolean }[] = [
   { page: '/fr/cv/', file: 'cv-fr.pdf', condensed: false },
   { page: '/en/cv/', file: 'cv-en.pdf', condensed: false },
@@ -73,9 +72,9 @@ async function makeCvs(): Promise<void> {
         if (buildsLanguageOf(page)) reportUnbuiltCv(file, page);
         continue;
       }
-      const { pdf, wrappedGroupTitles } = await printCv(browser, page);
+      const { pdf, pageMargins, wrappedGroupTitles } = await printCv(browser, page);
       writeFileSync(path.join(outputDirectory, file), pdf);
-      reportPrintProblems(file, condensed, { ...(await measurePdf(pdf)), wrappedGroupTitles });
+      reportPrintProblems(file, condensed, { ...(await measurePdf(pdf, pageMargins)), wrappedGroupTitles });
     }
   } finally {
     await browser.close();
@@ -136,9 +135,12 @@ function buildSite(): void {
   if (build.status !== 0) throw new CvCommandFailure(build.stderr || String(build.error));
 }
 
-// Prints a CV page of the built site, and finds its skill groups that do not fit on one printed
-// line; fails if the page does not load.
-async function printCv(browser: Browser, cvPage: string): Promise<{ pdf: Buffer; wrappedGroupTitles: string[] }> {
+// Prints a CV page of the built site, reads the margins it prints with, and finds its skill groups
+// that do not fit on one printed line; fails if the page does not load.
+async function printCv(
+  browser: Browser,
+  cvPage: string,
+): Promise<{ pdf: Buffer; pageMargins: PageMargins; wrappedGroupTitles: string[] }> {
   const context = await browser.newContext();
   await context.route(`${origin}/**`, async (route) => {
     const file = builtFileAt(new URL(route.request().url()).pathname);
@@ -156,17 +158,42 @@ async function printCv(browser: Browser, cvPage: string): Promise<{ pdf: Buffer;
     await document.fonts.ready;
   });
   const pdf = await page.pdf({ preferCSSPageSize: true });
-  const wrappedGroupTitles = await findWrappedGroupTitles(page);
+  const pageMargins = await readPageMargins(page);
+  const wrappedGroupTitles = await findWrappedGroupTitles(page, pageMargins);
   await context.close();
-  return { pdf, wrappedGroupTitles };
+  return { pdf, pageMargins, wrappedGroupTitles };
+}
+
+// The margins of a printed page, in CSS pixels.
+type PageMargins = { top: number; right: number; bottom: number; left: number };
+
+// The margins a CV page prints with, read from the @page rule of its stylesheet, their one source.
+async function readPageMargins(page: Page): Promise<PageMargins> {
+  return page.evaluate(() => {
+    const pageRule = [...document.styleSheets]
+      .flatMap((sheet) => [...sheet.cssRules])
+      .find((rule): rule is CSSPageRule => rule instanceof CSSPageRule && rule.selectorText === '');
+    if (!pageRule) throw new Error('The CV page has no @page rule to read its printed margins from');
+    const inPixels = (length: string): number => CSSNumericValue.parse(length).to('px').value;
+    const { marginTop, marginRight, marginBottom, marginLeft } = pageRule.style;
+    return {
+      top: inPixels(marginTop),
+      right: inPixels(marginRight),
+      bottom: inPixels(marginBottom),
+      left: inPixels(marginLeft),
+    };
+  });
 }
 
 // The titles of the skill groups of a CV page that take more than one line once printed. The page
 // is laid out as it prints — in print media, as wide as a printed page's text area — and a group
 // wraps when one of the boxes its text is laid out in lies below the line of its topmost box.
-async function findWrappedGroupTitles(page: Page): Promise<string[]> {
+async function findWrappedGroupTitles(page: Page, pageMargins: PageMargins): Promise<string[]> {
   await page.emulateMedia({ media: 'print' });
-  await page.setViewportSize({ width: PRINTED_TEXT_WIDTH_IN_PX, height: page.viewportSize()!.height });
+  // Rounded down to the whole width a viewport takes: a group that only just fits is judged on a
+  // line a fraction of a pixel narrower.
+  const textWidth = Math.floor(PRINTED_PAGE_WIDTH_IN_PX - pageMargins.left - pageMargins.right);
+  await page.setViewportSize({ width: textWidth, height: page.viewportSize()!.height });
   return page.evaluate(() =>
     [...document.querySelectorAll('.skills')]
       .filter((group) => {
@@ -185,13 +212,13 @@ async function findWrappedGroupTitles(page: Page): Promise<string[]> {
 // The page count of a PDF, and how far its last page is filled (see measureFill).
 type PdfMeasures = { pageCount: number; lastPageFill: number };
 
-async function measurePdf(pdf: Buffer): Promise<PdfMeasures> {
+async function measurePdf(pdf: Buffer, pageMargins: PageMargins): Promise<PdfMeasures> {
   // pdf.js may take over the buffer it reads: it gets a copy.
   const loading = getDocument({ data: new Uint8Array(pdf) });
   try {
     const document = await loading.promise;
     const lastPage = await document.getPage(document.numPages);
-    return { pageCount: document.numPages, lastPageFill: await measureFill(lastPage) };
+    return { pageCount: document.numPages, lastPageFill: await measureFill(lastPage, pageMargins) };
   } finally {
     await loading.destroy();
   }
@@ -199,10 +226,12 @@ async function measurePdf(pdf: Buffer): Promise<PdfMeasures> {
 
 // How far down its text area (the page inside its top and bottom margins) the
 // text of a PDF page reaches, from 0 to 1.
-async function measureFill(page: PDFPageProxy): Promise<number> {
+async function measureFill(page: PDFPageProxy, pageMargins: PageMargins): Promise<number> {
+  const topMargin = pageMargins.top * POINTS_PER_CSS_PIXEL;
+  const bottomMargin = pageMargins.bottom * POINTS_PER_CSS_PIXEL;
   const viewport = page.getViewport({ scale: 1 });
   const content = await page.getTextContent();
-  let textBottom = PAGE_MARGIN_IN_POINTS;
+  let textBottom = topMargin;
   for (const item of content.items) {
     if (!('str' in item) || item.str.trim() === '') continue;
     const style = content.styles[item.fontName];
@@ -210,8 +239,8 @@ async function measureFill(page: PDFPageProxy): Promise<number> {
     const [, bottom] = viewport.convertToViewportPoint(x, y + (style?.descent || 0) * item.height) as [number, number];
     textBottom = Math.max(textBottom, bottom);
   }
-  const textAreaHeight = viewport.height - 2 * PAGE_MARGIN_IN_POINTS;
-  return (textBottom - PAGE_MARGIN_IN_POINTS) / textAreaHeight;
+  const textAreaHeight = viewport.height - topMargin - bottomMargin;
+  return (textBottom - topMargin) / textAreaHeight;
 }
 
 // Whether the site builds the language of a CV page (/<language>/cv/…): it does when that
