@@ -4,6 +4,7 @@ import {
   SITE_WITH_ANOTHER_BACKGROUND,
   SITE_WITH_A_SKILLS_ONLY_BACKGROUND,
   SITE_WITH_A_SKILL_GROUP_FOR_THE_CV_ONLY,
+  SITE_WITH_A_SKILL_GROUP_WITH_CONDENSED_FALSE,
   SITE_WITH_BACKGROUND_PARAGRAPHS,
   SITE_WITH_BACKGROUND_PARAGRAPHS_AND_OTHER_PARTS,
   SITE_WITH_A_BACKGROUND_WITHOUT_SKILLS,
@@ -1515,6 +1516,50 @@ test.describe('home page of another site, with a skill group for the CV only', (
     /* Nothing of the CV-only group anywhere in the page, shown or hidden. */
     for (const text of [CV_ONLY_SKILL_GROUP.title, ...CV_ONLY_SKILL_GROUP.items]) {
       await expect(page.locator('body'), `the CV-only group's "${text}"`).not.toContainText(text);
+    }
+  });
+});
+
+/* What tests/fixtures/skill-group-with-condensed-false/content/_index.md declares for its
+   background: a cabinetmaker's skill groups, the one in the middle with condensed = false, the
+   first without condensed, the last with condensed = true. */
+const HOME_SKILL_GROUPS_AROUND_A_NON_CONDENSED_ONE = [
+  { title: 'Ébénisterie', items: ['Placage en loupe', 'Assemblage à queue d’aronde'] },
+  { title: 'Marqueterie', items: ['Découpe à la scie de marqueteur', 'Ombrage au sable chaud'] },
+];
+const NON_CONDENSED_SKILL_GROUP = {
+  title: 'Dorure à la feuille',
+  items: ['Apprêt au blanc de Meudon', 'Brunissage à la pierre d’agate'],
+};
+
+test.describe('home page of another site, with a skill group whose condensed is false', () => {
+  let siteDirectory: string;
+  test.beforeAll(() => {
+    siteDirectory = buildSite(SITE_WITH_A_SKILL_GROUP_WITH_CONDENSED_FALSE);
+  });
+  test.afterAll(() => {
+    removeDirectory(siteDirectory);
+  });
+
+  test('on the French home page, a skill group with condensed = false is not shown, neither its title nor its items, while the groups without condensed or with condensed = true show in order', async ({
+    page,
+    context,
+  }) => {
+    await serveSite(context, SITE_WITH_A_SKILL_GROUP_WITH_CONDENSED_FALSE, siteDirectory);
+    await page.goto(`${SITE_WITH_A_SKILL_GROUP_WITH_CONDENSED_FALSE.origin}/fr/`);
+    const section = backgroundSection(page);
+    await expect(section).toBeVisible();
+    await expectSkillGroups(section, HOME_SKILL_GROUPS_AROUND_A_NON_CONDENSED_ONE);
+    /* Only the other groups: one level-3 heading and one list per group shown. */
+    await expect(section.getByRole('heading', { level: 3 }), 'group headings of the section').toHaveCount(
+      HOME_SKILL_GROUPS_AROUND_A_NON_CONDENSED_ONE.length,
+    );
+    await expect(section.getByRole('list'), 'lists of the section').toHaveCount(
+      HOME_SKILL_GROUPS_AROUND_A_NON_CONDENSED_ONE.length,
+    );
+    /* Nothing of the group with condensed = false anywhere in the page, shown or hidden. */
+    for (const text of [NON_CONDENSED_SKILL_GROUP.title, ...NON_CONDENSED_SKILL_GROUP.items]) {
+      await expect(page.locator('body'), `the non-condensed group's "${text}"`).not.toContainText(text);
     }
   });
 });

@@ -829,6 +829,13 @@ export const SITE_WITH_A_SKILLS_ONLY_BACKGROUND = testSite('skills-only-backgrou
    /fr/cv/condensed.html, both the example site's CV pages. */
 export const SITE_WITH_A_SKILL_GROUP_FOR_THE_CV_ONLY = testSite('skill-group-for-the-cv-only');
 
+/* The example site's French home page shows every skill group it declares: this site replaces that
+   home page with the one of tests/fixtures/skill-group-with-condensed-false/content, without a
+   hero, clients nor projects, whose [params.background] declares only three skill groups, a
+   fictional cabinetmaker's: "Ébénisterie", without condensed; "Dorure à la feuille", with
+   condensed = false; and "Marqueterie", with condensed = true. Each has two items. */
+export const SITE_WITH_A_SKILL_GROUP_WITH_CONDENSED_FALSE = testSite('skill-group-with-condensed-false');
+
 /* The example site's French home page declares its background intro as lines of one paragraph:
    this site replaces that home page with the one of tests/fixtures/background-paragraphs/content,
    without a hero, clients nor projects, whose [params.background] declares only paragraphs, a
