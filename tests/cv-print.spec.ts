@@ -517,8 +517,8 @@ test('on a wide screen and printed, a CV showing its education without languages
      its education entries, [params] block, education key, under the heading “Formation”.
      tests/fixtures/cv-with-languages-without-education (see
      SITE_WITH_A_CV_DECLARING_LANGUAGES_WITHOUT_EDUCATION) gives the French CV three languages, under
-     the heading “Langues”, and no education entries, nor its home page any. Both CVs show
-     experiences, which take the whole width of the text. */
+     the heading “Langues”, and no education entries. Both CVs show experiences, which take the whole
+     width of the text. */
   const education = {
     heading: 'Formation',
     entries: [

@@ -1738,8 +1738,8 @@ test.describe('home page of another site, with a background told in paragraphs a
     const section = backgroundSection(page);
     await expect(section).toBeVisible();
     /* tests/fixtures/background-paragraphs-with-other-parts/content/_index.md declares two key
-       figures, three paragraphs and six skill groups of eight items each: the left column's parts, top to bottom, are the key
-       figures, then the paragraphs in order. */
+       figures, three paragraphs and six skill groups of eight items each: the left column's parts,
+       top to bottom, are the key figures, then the paragraphs in order. */
     const skillGroups = [
       { title: 'Mouvements', firstItem: 'Pendules comtoises' },
       { title: 'Automates', firstItem: 'Cames' },
@@ -1867,8 +1867,8 @@ test.describe('home page of another site, with a skill group whose items mix tex
 });
 
 /* What tests/fixtures/background-without-skills/content/_index.md declares for its background: a
-   bookbinder's four key figures and two long intro lines, and no skill groups. Every part is wide enough to reach past the
-   middle of the section when it has its full width. */
+   bookbinder's four key figures and two long intro lines, and no skill groups. Every part is wide
+   enough to reach past the middle of the section when it has its full width. */
 const BACKGROUND_WITHOUT_SKILLS = {
   keyFigures: [
     { value: '18', label: 'Ans de reliure à la main' },
@@ -2531,10 +2531,10 @@ test.describe('background content errors: build failure', () => {
 
   test("a home page whose key figures, intro, education or skill groups are not a list makes the site build fail with an error message that names the home page's language, for French home pages and for an English one", () => {
     /* A bilingual site has a home page per language, each with its own background: a message
-       saying the key figures or the skill groups must be written as a list of tables, or that the
-       intro or the education must be a list, that does not say which language's home page is at
-       fault leaves the person building the site to look for it in every
-       content/_index.<language>.md file. The hero, clients and projects messages already name the
+       saying the key figures or the skill groups must be written as a list of tables, that the
+       intro must be a list, or that the education must move to the CV page, that does not say
+       which language's home page is at fault leaves the person building the site to look for it
+       in every content/_index.<language>.md file. The hero, clients and projects messages already name the
        home page's language by its code (fr, en); these must name it too, whatever the rest of the
        wording. The French home pages come from the fixtures of the tests of these messages above:
        key figures and skill groups each written with single brackets, and each as a list of texts,

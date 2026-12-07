@@ -1157,7 +1157,7 @@ test('the French CV page of a site whose French CV page declares no education en
   /* tests/fixtures/cv-with-languages-without-education (see
      SITE_WITH_A_CV_DECLARING_LANGUAGES_WITHOUT_EDUCATION) replaces the French CV page with one that
      declares no education key, and the French home page with one whose [params.background] declares
-     skill groups, "Tournage" and "Émaillage", and no education key either. */
+     skill groups, "Tournage" and "Émaillage". */
   const site = SITE_WITH_A_CV_DECLARING_LANGUAGES_WITHOUT_EDUCATION;
   const skillGroupTitles = ['Tournage', 'Émaillage'];
   const educationHeading = 'Formation';
