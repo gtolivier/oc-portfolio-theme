@@ -24,6 +24,12 @@ const exampleSiteCvDirectory = path.join(themeRoot, 'exampleSite', 'cv');
    reads --config paths from the site's folder. */
 const CONFIGURATION_WITH_A_CONDENSED_CV = 'hugo.toml,../tests/fixtures/condensed-cv/hugo.toml';
 
+/* CONFIGURATION_WITH_A_CONDENSED_CV, plus the content-mount.toml of the given fixture of
+   tests/fixtures, which mounts that fixture's content in front of the example site's. */
+function configurationMountingTheContentOf(fixture: string): string {
+  return `${CONFIGURATION_WITH_A_CONDENSED_CV},../tests/fixtures/${fixture}/content-mount.toml`;
+}
+
 /* The command builds the site and prints it: a few seconds, more on a busy machine. Past this
    delay, it is killed and the test fails. */
 const MAX_COMMAND_DURATION_IN_MS = 90_000;
@@ -31,6 +37,9 @@ const MAX_COMMAND_DURATION_IN_MS = 90_000;
 /* A test runs the command once, plus a plain build or the reading of its PDFs: it gets the
    command's delay and some room for the rest. */
 const TEST_TIMEOUT_IN_MS = MAX_COMMAND_DURATION_IN_MS + 30_000;
+
+/* A test that runs the command twice gets its delay twice, and the same room for the rest. */
+const TWO_RUNS_TEST_TIMEOUT_IN_MS = TEST_TIMEOUT_IN_MS + MAX_COMMAND_DURATION_IN_MS;
 
 /* Runs `npm run cv -- <commandArguments>` from the theme's root and returns its result, whatever
    its exit code. */
@@ -199,8 +208,7 @@ test.describe('cv command', { lock: 'exampleSite/cv' }, () => {
   });
 
   test('npm run cv removes the CV PDFs an earlier run left that it does not print this time', async () => {
-    /* The command runs twice. */
-    test.setTimeout(2 * MAX_COMMAND_DURATION_IN_MS + 30_000);
+    test.setTimeout(TWO_RUNS_TEST_TIMEOUT_IN_MS);
     const englishPdfs = ['cv-en.pdf', 'cv-en-condensed.pdf'];
     removeDirectory(exampleSiteCvDirectory);
     try {
@@ -233,8 +241,7 @@ test.describe('cv command', { lock: 'exampleSite/cv' }, () => {
   });
 
   test('npm run cv accepts a complete CV printed on three pages, and fails, naming the file and its page count, when a complete CV exceeds three pages', async () => {
-    /* The command runs twice. */
-    test.setTimeout(2 * MAX_COMMAND_DURATION_IN_MS + 30_000);
+    test.setTimeout(TWO_RUNS_TEST_TIMEOUT_IN_MS);
     removeDirectory(exampleSiteCvDirectory);
     try {
       /* With tests/fixtures/cv-on-three-pages/content-mount.toml too, which mounts a French CV whose
@@ -243,7 +250,7 @@ test.describe('cv command', { lock: 'exampleSite/cv' }, () => {
       const threePageRun = runCvCommand([
         'exampleSite',
         '--config',
-        `${CONFIGURATION_WITH_A_CONDENSED_CV},../tests/fixtures/cv-on-three-pages/content-mount.toml`,
+        configurationMountingTheContentOf('cv-on-three-pages'),
       ]);
       expect(threePageRun.error, 'the three-page CV run runs').toBeUndefined();
       /* The fixture's premises: the complete CV prints on three pages, the third filled past its
@@ -268,7 +275,7 @@ test.describe('cv command', { lock: 'exampleSite/cv' }, () => {
       const result = runCvCommand([
         'exampleSite',
         '--config',
-        `${CONFIGURATION_WITH_A_CONDENSED_CV},../tests/fixtures/cv-over-three-pages/content-mount.toml`,
+        configurationMountingTheContentOf('cv-over-three-pages'),
       ]);
       expect(result.error, 'the command runs').toBeUndefined();
       /* The command still writes every PDF, the one that is too long included, so that its author
@@ -300,8 +307,7 @@ test.describe('cv command', { lock: 'exampleSite/cv' }, () => {
   });
 
   test('npm run cv fails, naming the file, when the last page of a complete CV printed on several pages is filled less than three quarters of its height, and passes when that last page is filled beyond it', async () => {
-    /* The command runs twice. */
-    test.setTimeout(2 * MAX_COMMAND_DURATION_IN_MS + 30_000);
+    test.setTimeout(TWO_RUNS_TEST_TIMEOUT_IN_MS);
     /* The share of its text area's height a complete CV's last page must be filled to, when the CV
        prints on more than one page. */
     const minLastPageFill = 3 / 4;
@@ -315,7 +321,7 @@ test.describe('cv command', { lock: 'exampleSite/cv' }, () => {
       const result = runCvCommand([
         'exampleSite',
         '--config',
-        `${CONFIGURATION_WITH_A_CONDENSED_CV},../tests/fixtures/cv-with-a-short-last-page/content-mount.toml`,
+        configurationMountingTheContentOf('cv-with-a-short-last-page'),
       ]);
       expect(result.error, 'the command runs').toBeUndefined();
       /* The command still writes every PDF, the one whose last page is too short included, so that
@@ -346,7 +352,7 @@ test.describe('cv command', { lock: 'exampleSite/cv' }, () => {
       const filledRun = runCvCommand([
         'exampleSite',
         '--config',
-        `${CONFIGURATION_WITH_A_CONDENSED_CV},../tests/fixtures/cv-on-three-pages/content-mount.toml`,
+        configurationMountingTheContentOf('cv-on-three-pages'),
       ]);
       expect(filledRun.error, 'the filled CV run runs').toBeUndefined();
       /* The fixture's premises: the complete CV prints on more than one page, its last filled beyond
@@ -374,11 +380,12 @@ test.describe('cv command', { lock: 'exampleSite/cv' }, () => {
     try {
       /* With tests/fixtures/condensed-cv-over-one-page/content-mount.toml too, which mounts a
          French CV whose condensed version keeps every highlight of its missions: it prints on more
-         than one page, while its complete version stays within the two pages allowed. */
+         than one page, while its complete version prints on two pages at most, within the three
+         allowed. */
       const result = runCvCommand([
         'exampleSite',
         '--config',
-        `${CONFIGURATION_WITH_A_CONDENSED_CV},../tests/fixtures/condensed-cv-over-one-page/content-mount.toml`,
+        configurationMountingTheContentOf('condensed-cv-over-one-page'),
       ]);
       expect(result.error, 'the command runs').toBeUndefined();
       for (const file of ['cv-fr.pdf', 'cv-fr-condensed.pdf']) {
@@ -417,7 +424,7 @@ test.describe('cv command', { lock: 'exampleSite/cv' }, () => {
       const result = runCvCommand([
         'exampleSite',
         '--config',
-        `${CONFIGURATION_WITH_A_CONDENSED_CV},../tests/fixtures/cv-with-a-skill-group-over-one-line/content-mount.toml`,
+        configurationMountingTheContentOf('cv-with-a-skill-group-over-one-line'),
       ]);
       expect(result.error, 'the command runs').toBeUndefined();
       /* The command still writes every PDF, so that the CV's author can look at them. */

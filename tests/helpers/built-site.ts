@@ -2016,9 +2016,7 @@ export const SITE_WITH_A_CV_WITHOUT_SKILLS = testSite('cv-without-skills');
    lines, six missions of four to eleven highlights each — the second highlight of
    'work/carillon-cathedrale' long enough to take five printed lines, the eleven of
    'work/horloges-gare' enough to bring the heading of the next mission, 'work/pendules-hotel-de-ville',
-   down to the bottom of a page of the complete CV, too low for its first highlight, the five of
-   'work/atelier-ecole' few enough to bring the title of the first skill group, 'Mécanique', down to
-   the bottom of a later page, too low for its first skill, two lines long — five of them engagements
+   down to the bottom of a page of the complete CV, too low for its first highlight — five of them engagements
    the fixture adds to the work section, 'work/automate-musee', 'work/carillon-cathedrale',
    'work/horloges-gare', 'work/pendules-hotel-de-ville' and 'work/atelier-ecole', the sixth the
    example site's 'work/horloge-astronomique' — and a forfait block of four clients, the example

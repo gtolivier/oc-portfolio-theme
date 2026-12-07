@@ -234,10 +234,8 @@ test.describe('printed CV', () => {
     context,
   }) => {
     /* tests/fixtures/long-cv (see SITE_WITH_A_LONG_CV) gives the French CV, complete and condensed,
-       several printed pages, six skill groups from its home page, the last of them its seven soft
-       skills, with cvOnly = true, and in the
-       complete CV a first skill group, 'Mécanique', whose title comes so low on its page that its
-       first skill, two lines long, does not fit below it. */
+       several printed pages and six skill groups from its home page, the last of them its seven soft
+       skills, with cvOnly = true. */
     const addresses = ['/fr/cv/', '/fr/cv/condensed.html'];
     const site = SITE_WITH_A_LONG_CV;
     const siteDirectory = buildSite(site);
