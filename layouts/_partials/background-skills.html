@@ -1,8 +1,9 @@
-{{- /* The skill groups of the home page's background, the params.background map given as context: the list of groups from param-list-or-empty.html, or else an empty list, after raising the build error that says what is wrong (a group that is not a table, or items that are not a list). The home page and the CV both show them; an entry of a group's items is a text, or a list of texts that the CV shows together, in one bullet, and the home page one by one. */}}
+{{- /* The skill groups of the home page's background, the params.background map given as context: the list of groups from param-list-or-empty.html, or else an empty list, after raising the build error that says what is wrong (a group that is not a table, items that are not a list, or a cvOnly that is not true or false). The CV shows them all, the home page all but those with cvOnly = true, so that every group it returns has a boolean cvOnly or none; an entry of a group's items is a text, or a list of texts that the CV shows together, in one bullet, and the home page one by one. */}}
 {{- $notTablesError := printf "background: the skill groups must be written as a list of tables, [[params.background.skills]], with double brackets (language: %s)" site.Language.Lang }}
 {{- $skills := partial "param-list-or-empty.html" (dict "params" . "key" "skills" "error" $notTablesError) }}
 {{- range $index, $group := $skills }}
 {{- if not (reflect.IsMap $group) }}{{ errorf $notTablesError }}{{ $skills = slice }}
-{{- else if and $group.items (not (reflect.IsSlice $group.items)) }}{{ errorf "background: the items of skill group %d must be a list" (add $index 1) }}{{ $skills = slice }}{{ end }}
+{{- else if and $group.items (not (reflect.IsSlice $group.items)) }}{{ errorf "background: the items of skill group %d must be a list" (add $index 1) }}{{ $skills = slice }}
+{{- else if and (isset $group "cvOnly") (ne (printf "%T" $group.cvOnly) "bool") }}{{ errorf "background: the cvOnly of skill group %d must be true or false (language: %s)" (add $index 1) site.Language.Lang }}{{ $skills = slice }}{{ end }}
 {{- end }}
 {{- return $skills }}

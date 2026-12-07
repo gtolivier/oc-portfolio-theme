@@ -7,10 +7,6 @@ paragraphs = [
   'Chaque restauration est documentée pièce par pièce sur restaurationdespendulescomtoisesetdesautomatesanciens.atelierfictif.exemple, du démontage au réglage final.',
   'Je travaille aujourd’hui pour des musées, des collectionneurs et des particuliers, depuis mon atelier fictif de Morteau.',
 ]
-education = [
-  'Diplôme des métiers d’art en horlogerie — Lycée fictif de Morteau, 2008',
-  'Certificat de restauration des automates — Institut fictif du patrimoine, 2010',
-]
 
 [[params.background.stats]]
 value = '15'
@@ -99,4 +95,4 @@ items = [
 ]
 +++
 
-Accueil fictif d’un parcours raconté en paragraphes, avec des chiffres clés, une formation et des groupes de compétences ; l’un des paragraphes tient une adresse d’un seul tenant plus large qu’un téléphone.
+Accueil fictif d’un parcours raconté en paragraphes, avec des chiffres clés et des groupes de compétences ; l’un des paragraphes tient une adresse d’un seul tenant plus large qu’un téléphone.

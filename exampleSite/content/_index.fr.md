@@ -22,10 +22,6 @@ intro = [
   'Atelier indépendant depuis 2004.',
   'Pendules, régulateurs et montres de poche.',
 ]
-education = [
-  'CFC d’horloger rhabilleur — École d’horlogerie de Porrentruy, 2001',
-  'Brevet de restaurateur de pendules — Lycée Victor-Bérard, Morez, 2003',
-]
 
 # A key figure shows its value; with since in place of value, written
 # YYYY-MM-DD (since = 2009-01-01), it shows the full years elapsed since
@@ -45,6 +41,12 @@ items = ['Restauration de mouvements', 'Taillage d’engrenages']
 [[params.background.skills]]
 title = 'Finitions'
 items = ['Anglage', 'Perlage', 'Dorure à la feuille']
+
+# cvOnly = true: the CV shows this group, the home page does not.
+[[params.background.skills]]
+title = 'Savoir-être'
+cvOnly = true
+items = ['Patience', 'Minutie', 'Sens de l’écoute', 'Goût de la transmission']
 
 [params.contact]
 intro = 'Disponible pour de nouvelles restaurations, à l’atelier ou à domicile. Parlons de votre pendule.'

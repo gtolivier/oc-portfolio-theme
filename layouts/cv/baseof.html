@@ -30,26 +30,19 @@
     {{ partial "cv/report-left-out-engagement.html" . }}
     {{ block "experiences" . }}{{ end }}
     {{ $skillGroups := slice }}
-    {{ $education := slice }}
     {{ with site.Home.Params.background }}
-    {{ $education = partial "background-education.html" . }}
     {{ $skillGroups = partial "background-skills.html" . }}
     {{ end }}
-    {{ with $education }}{{ partial "inline/cv-entries.html" (dict "heading" (i18n "education") "entries" .) }}{{ end }}
+    {{ with partial "inline/cv-education.html" .Params }}{{ partial "inline/cv-entries.html" (dict "heading" (i18n "education") "entries" .) }}{{ end }}
     {{ with .Params.languages }}{{ partial "inline/cv-entries.html" (dict "heading" (i18n "languages") "entries" . "class" "languages") }}{{ end }}
-    {{ if or $skillGroups .Params.softSkills }}<h2 class="visually-hidden">{{ i18n "skills" }}</h2>{{ end }}
+    {{ if $skillGroups }}<h2 class="visually-hidden">{{ i18n "skills" }}</h2>{{ end }}
     {{ range $skillGroups }}
     <div class="skills">
       <h3>{{ .title }}</h3>
       {{ with .items }}<ul>{{ range . }}<li>{{ if reflect.IsSlice . }}{{ delimit . "\u00a0· " }}{{ else }}{{ . }}{{ end }}</li>{{ end }}</ul>{{ end }}
     </div>
     {{ end }}
-    {{ with .Params.softSkills }}
-    <div class="skills soft-skills">
-      <h3>{{ i18n "softSkills" }}</h3>
-      <ul>{{ range . }}<li>{{ . }}</li>{{ end }}</ul>
-    </div>
-    {{ end }}
+    {{ if isset .Params "softskills" }}{{ errorf "cv: the softSkills param of the CV page is no longer read: write them as a skill group of the home page, [[params.background.skills]], with cvOnly = true (language: %s)" site.Language.Lang }}{{ end }}
   </main>
 </body>
 </html>
@@ -57,6 +50,14 @@
 {{- /* Whether a site date param is given: neither omitted, left empty nor null. Not with: a date written 0 or false, which TOML reads as a number or a boolean, is still given, for whole-years-since.html to reject. */}}
 {{- define "_partials/inline/is-given-date.html" }}
   {{- return and (ne . "") (ne . nil) }}
+{{- end }}
+
+{{- /* The education entries of the CV page, its params given as context: the list of texts from text-list-or-empty.html, or else an empty list, after raising the build error that says what is wrong. */}}
+{{- define "_partials/inline/cv-education.html" }}
+  {{- $lang := site.Language.Lang }}
+  {{- $notListError := printf "cv: the education must be a list (language: %s)" $lang }}
+  {{- $entryError := printf "cv: the education entries must be texts (language: %s)" $lang }}
+  {{- return partial "text-list-or-empty.html" (dict "params" . "key" "education" "error" $notListError "entryError" $entryError) }}
 {{- end }}
 
 {{- /* A part of the CV made of short entries, the education or the languages: its heading, then its entries as a list. Context: a dict with the heading's text, the list of entries and, optionally, a class both the heading and the list take, for the styles to place them. */}}

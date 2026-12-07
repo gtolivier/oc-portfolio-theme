@@ -22,10 +22,6 @@ intro = [
   'Independent workshop since 2004.',
   'Clocks, regulators and pocket watches.',
 ]
-education = [
-  'Federal certificate in watch repair — Porrentruy School of Watchmaking, 2001',
-  'Clock restoration diploma — Lycée Victor-Bérard, Morez, 2003',
-]
 
 [[params.background.skills]]
 title = 'Mechanics'
@@ -34,6 +30,12 @@ items = ['Movement restoration', 'Gear cutting']
 [[params.background.skills]]
 title = 'Finishing'
 items = ['Bevelling', 'Circular graining', 'Gold leaf gilding']
+
+# cvOnly = true: the CV shows this group, the home page does not.
+[[params.background.skills]]
+title = 'Soft skills'
+cvOnly = true
+items = ['Steadiness', 'Painstaking care', 'Attentive listening', 'Eagerness to pass on the craft']
 
 # A key figure shows its value; with since in place of value, written
 # YYYY-MM-DD (since = 2009-01-01), it shows the full years elapsed since

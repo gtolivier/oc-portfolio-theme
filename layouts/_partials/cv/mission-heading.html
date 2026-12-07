@@ -1,7 +1,7 @@
-{{- /* A mission's heading, given as context the mission page a CV page cites (mission) and the intro the CV page's entry writes for it, if any (intro): its title, role, years, stack and intro. The complete CV and the condensed one both show it. */}}
+{{- /* A mission's heading, given as context the mission page a CV page cites (mission), the stack items its stack line shows (stack) and the intro the CV page's entry writes for it, if any (intro): its title, role, years, stack line and intro. The complete CV and the condensed one both show it. */}}
 {{- $mission := .mission }}
 <h2>{{ $mission.Title }}</h2>
 <p class="role">{{ $mission.Params.role }}</p>
 <p class="years">{{ $mission.Params.years }}</p>
-{{ partial "cv/stack.html" $mission.Params.stack }}
+{{ partial "cv/stack.html" .stack }}
 {{ with .intro }}<p class="intro">{{ . }}</p>{{ end }}

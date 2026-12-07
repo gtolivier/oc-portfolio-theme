@@ -5,7 +5,10 @@ outputs = ['html', 'condensed']
 [params]
 profile = 'Horloger rhabilleur indépendant, formé dans le Jura. Depuis vingt ans, je restaure et entretiens pendules, régulateurs, horloges d’édifice et montres de poche, à l’atelier comme sur place.'
 contact = ['Exempleville-sur-Doubs (Jura)']
-softSkills = ['Patience', 'Minutie', 'Sens de l’écoute', 'Goût de la transmission']
+education = [
+  'CFC d’horloger rhabilleur — École d’horlogerie de Porrentruy, 2001',
+  'Brevet de restaurateur de pendules — Lycée Victor-Bérard, Morez, 2003',
+]
 
 [params.condensed]
 highlights = 20

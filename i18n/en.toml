@@ -13,9 +13,6 @@ other = 'Languages'
 [skills]
 other = 'Skills'
 
-[softSkills]
-other = 'Soft skills'
-
 [experience]
 one = '{{ .Count }} year of experience'
 other = '{{ .Count }} years of experience'

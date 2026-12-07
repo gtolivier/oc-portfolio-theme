@@ -21,12 +21,6 @@ intro = [
   'Atelier indépendant depuis 2004.',
   'Pendules, régulateurs, carillons et montres de poche.',
 ]
-education = [
-  'CFC d’horloger rhabilleur — École d’horlogerie de Porrentruy, 2001',
-  'Brevet de restaurateur de pendules — Lycée Victor-Bérard, Morez, 2003',
-  'Certificat d’horloger d’édifice — Conservatoire des Clochers, Exempleville, 2009',
-  'Formation à la conservation préventive des objets mécaniques — Institut Exemple du Patrimoine, 2015',
-]
 
 [[params.background.stats]]
 value = '20+'
@@ -61,6 +55,19 @@ items = ['Constats d’état', 'Dossiers de restauration', 'Conservation préven
 [[params.background.skills]]
 title = 'Transmission'
 items = ['Formation d’apprentis', 'Fiches de travaux pratiques', 'Visites et conférences']
+
+[[params.background.skills]]
+title = 'Savoir-être'
+cvOnly = true
+items = [
+  'Patience',
+  'Minutie',
+  'Sens de l’écoute',
+  'Goût de la transmission',
+  'Calme sur les chantiers en hauteur',
+  'Rigueur dans les relevés',
+  'Curiosité pour les mécanismes oubliés',
+]
 
 [params.contact]
 intro = 'Disponible pour de nouvelles restaurations, à l’atelier ou sur place. Parlons de votre pendule.'

@@ -5,14 +5,11 @@ outputs = ['html', 'condensed']
 [params]
 profile = 'Horloger rhabilleur indépendant, formé dans le Jura. Depuis vingt ans, je restaure, entretiens et remets en marche pendules, régulateurs, carillons, horloges d’édifice et montres de poche, à l’atelier comme sur place, pour des musées, des collectivités, des maisons d’horlogerie et des particuliers. J’aime les mécanismes qu’on croyait perdus et les équipes à qui l’on apprend à les faire vivre.'
 contact = ['Exempleville-sur-Doubs (Jura)', 'Disponible pour des missions longues, à l’atelier ou sur place']
-softSkills = [
-  'Patience',
-  'Minutie',
-  'Sens de l’écoute',
-  'Goût de la transmission',
-  'Calme sur les chantiers en hauteur',
-  'Rigueur dans les relevés',
-  'Curiosité pour les mécanismes oubliés',
+education = [
+  'CFC d’horloger rhabilleur — École d’horlogerie de Porrentruy, 2001',
+  'Brevet de restaurateur de pendules — Lycée Victor-Bérard, Morez, 2003',
+  'Certificat d’horloger d’édifice — Conservatoire des Clochers, Exempleville, 2009',
+  'Formation à la conservation préventive des objets mécaniques — Institut Exemple du Patrimoine, 2015',
 ]
 
 [params.condensed]
