@@ -20,6 +20,7 @@ import {
   SITE_WITH_A_SKILL_GROUP_WHOSE_ITEMS_ARE_A_TEXT,
   SITE_WITH_SKILL_GROUPS_WHOSE_CV_ONLY_IS_NOT_A_BOOLEAN,
   SITE_WITH_SKILLS_WRITTEN_TOGETHER_AS_A_LIST,
+  SITE_WITH_SKILL_TABLES_WHOSE_NAME_OR_DETAIL_IS_NOT_A_TEXT,
   SITE_WITH_EDUCATION_AS_A_TEXT,
   SITE_WITH_EDUCATION_AS_A_LIST_OF_TABLES,
   SITE_WITH_HOME_PAGES_DECLARING_EDUCATION,
@@ -2379,6 +2380,44 @@ test.describe('background content errors: build failure', () => {
       expect(
         messages,
         `a background error message that names skill group ${position}, the language, ${language}, and says to write each skill as a text or a table, in:\n${build.errors}`,
+      ).not.toEqual([]);
+    }
+    expect(build.errors, 'no template execution error should follow the error messages').not.toMatch(
+      TEMPLATE_EXECUTION_ERROR,
+    );
+  });
+
+  test('a home page with a skill group that writes a skill as a table without a name, or whose name or detail is not a text, makes the site build fail, with an error message per such group that names its position and the home page’s language, for a French home page and an English one, without a template execution error after it', () => {
+    /* tests/fixtures/misfilled-glasswork-entries/content writes, on its French home page, among the
+       items of its second skill group, a table without a name, { detail = 'motifs floraux' }, and
+       among those of its third, a table whose name is a number, { name = 3 }; on its English one,
+       among the items of its first, a table whose detail is a list,
+       { name = 'Blowpipe work', detail = ['hollow ware'] }. Each after a skill written right. Rather
+       than an empty bullet, a bare number or a list's raw printout on the home page or the CV, the
+       person building the site must get, for each such group, a background error message that
+       names, on one same line, the skill group's position, counted from 1 as the other skill group
+       messages give it, and the home page's language by its code, as the other background messages
+       do, whatever the rest of the wording, and no Go template execution error that would follow
+       it and bury it in technical jargon. A missing name, a name and a detail that are not texts,
+       different positions, and a French home page and an English one, so that rejecting only one of
+       these mistakes, checking only a group's first skill, or a position or a language written in
+       the template, does not pass. */
+    const build = tryToBuildSite(SITE_WITH_SKILL_TABLES_WHOSE_NAME_OR_DETAIL_IS_NOT_A_TEXT);
+    expect(build.succeeded, `the site build should fail, Hugo said:\n${build.errors}`).toBe(false);
+    const cases = [
+      { mistake: 'a table without a name', language: 'fr', position: 2 },
+      { mistake: 'a table whose name is a number', language: 'fr', position: 3 },
+      { mistake: 'a table whose detail is a list', language: 'en', position: 1 },
+    ];
+    for (const { mistake, language, position } of cases) {
+      const messages = backgroundMessages(build.errors).filter(
+        (line) =>
+          new RegExp(`\\bskill\\s+group\\s+${position}\\b`).test(line) &&
+          new RegExp(languageCodePattern(language), 'u').test(line),
+      );
+      expect(
+        messages,
+        `with ${mistake}, a background error message that names skill group ${position} and the language, ${language}, in:\n${build.errors}`,
       ).not.toEqual([]);
     }
     expect(build.errors, 'no template execution error should follow the error messages').not.toMatch(

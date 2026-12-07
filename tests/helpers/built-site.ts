@@ -958,6 +958,18 @@ export const SITE_WITH_SKILL_GROUPS_WHOSE_CV_ONLY_IS_NOT_A_BOOLEAN = testSite('t
    the positions and the language codes, which the error-message assertion looks for. */
 export const SITE_WITH_SKILLS_WRITTEN_TOGETHER_AS_A_LIST = testSite('finishes-in-pairs');
 
+/* The example site's home pages write each skill as a text, or as a table whose name and detail
+   are texts: this site replaces both its French and its English home pages with those of
+   tests/fixtures/misfilled-glasswork-entries/content, without a hero, clients nor projects, whose
+   background declares a fictional glassmaker's skill groups, some of which write a skill as a
+   badly filled table, after a skill written right: on the French home page, the second group a
+   table without a name, { detail = 'motifs floraux' }, and the third a table whose name is a
+   number, { name = 3 }; on the English one, the first group a table whose detail is a list,
+   { name = 'Blowpipe work', detail = ['hollow ware'] }. Its folder name avoids the words
+   background, skill, group, name and detail, the positions and the language codes, which the
+   error-message assertion looks for. */
+export const SITE_WITH_SKILL_TABLES_WHOSE_NAME_OR_DETAIL_IS_NOT_A_TEXT = testSite('misfilled-glasswork-entries');
+
 /* The education belongs to the CV page's [params], not to the home page's background: this site
    replaces the example site's French home page with the one of tests/fixtures/diploma-as-text/content,
    without a hero, clients nor projects, whose background still declares a fictional luthier's only
