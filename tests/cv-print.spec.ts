@@ -381,6 +381,53 @@ test('printed, the condensed CV shows each skill group, soft skills included, it
   }
 });
 
+/* Outside 'printed CV' too: it measures the layout in the browser, on screen, without page.pdf. */
+test('on a screen at least 860 px wide, the condensed CV shows each skill group as printed, its items side by side on the line below its title; on a phone, it keeps them under the title, one per line', async ({
+  page,
+  context,
+  isMobile,
+}) => {
+  /* tests/fixtures/condensed-cv (see SITE_WITH_A_CONDENSED_CV) gives the example site's CV pages,
+     exampleSite/content/cv/_index.{fr,en}.md, their condensed version too. Each CV shows the three
+     skill groups of its home page, exampleSite/content/_index.{fr,en}.md, the last of them its soft
+     skills, with cvOnly = true: short items, which fit side by side on a line of the A4 sheet. */
+  const addresses = ['/fr/cv/condensed.html', '/en/cv/condensed.html'];
+  /* On mobile projects, the device's own screen counts as a phone too. */
+  const phoneWidths = isMobile ? [page.viewportSize()!.width, 390] : [390];
+  const layouts = [
+    /* On screen, wide enough for the A4 sheet: from 860 px, and well beyond. */
+    { name: 'screen (860 px)', width: 860, sideBySide: true },
+    { name: 'screen (1280 px)', width: 1280, sideBySide: true },
+    ...phoneWidths.map((width) => ({ name: `phone (${width} px)`, width, sideBySide: false })),
+  ];
+  await page.emulateMedia({ media: 'screen' });
+  const site = SITE_WITH_A_CONDENSED_CV;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const misplaced: string[] = [];
+    for (const { name, width, sideBySide } of layouts) {
+      await page.setViewportSize({ width, height: 1000 });
+      for (const address of addresses) {
+        const where = `${name}, ${address}`;
+        const response = await page.goto(`${site.origin}${address}`);
+        expect(response?.status(), where).toBe(200);
+        const groups = await skillGroupsWithTheirItems(page.getByRole('main'));
+        /* Two skill groups and the soft skills. */
+        expect(groups.length, `${where}: skill groups`).toBe(3);
+        const misplacedItems = sideBySide ? itemsNotSideBySideBelowTheirTitle : itemsNotUnderOneAnother;
+        for (const { title, items } of groups) {
+          expect(items.length, `${where}, "${title.text}": items`).toBeGreaterThan(1);
+          misplaced.push(...misplacedItems(where, { title, items }));
+        }
+      }
+    }
+    expect(misplaced).toEqual([]);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
 /* Outside 'printed CV' too: it measures the layout in the browser, on screen and with print media
    emulated, without page.pdf. */
 test('on a wide screen and printed, the complete CV shows its skill groups, soft skills included, in a single column: each group below the one before it, at the same left edge', async ({
