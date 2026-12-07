@@ -3,5 +3,7 @@
 <h2>{{ $mission.Title }}</h2>
 <p class="role">{{ $mission.Params.role }}</p>
 <p class="years">{{ $mission.Params.years }}</p>
-{{ partial "cv/stack.html" $mission.Params.stack }}
+{{ $stack := $mission.Params.stack }}
+{{ with .heroStackOnly }}{{ $kept := slice }}{{ $hero := slice }}{{ with site.Home.Params.hero }}{{ with .stack }}{{ $hero = . }}{{ end }}{{ end }}{{ range $stack }}{{ if in $hero . }}{{ $kept = $kept | append . }}{{ end }}{{ end }}{{ $stack = $kept }}{{ end }}
+{{ partial "cv/stack.html" $stack }}
 {{ with .intro }}<p class="intro">{{ . }}</p>{{ end }}
