@@ -86,6 +86,7 @@ import {
   SITE_WITH_A_SKILL_GROUP_FOR_THE_CV_ONLY,
   SITE_WITH_A_SKILL_GROUP_LEFT_OUT_OF_THE_CONDENSED_CV,
   SITE_WITH_EVERY_SKILL_GROUP_LEFT_OUT_OF_THE_CONDENSED_CV,
+  SITE_WITH_CV_SKILL_GROUPS_WITHOUT_ITEMS,
   SITE_WITH_CV_PAGES_DECLARING_SOFT_SKILLS,
   SITE_WITH_CV_PAGES_DECLARING_EMPTY_SOFT_SKILLS,
   TEMPLATE_EXECUTION_ERROR,
@@ -1489,6 +1490,71 @@ test('on the French and English CVs, complete and condensed, each skill group re
       }
     }
     /* No-break spaces written as   in this file, shown by their code point in the report, so that it tells them from spaces. */
+    const shown = (texts: string[]) => texts.map((text) => text.replace(/ /g, '\\u00a0'));
+    expect(shown(read)).toEqual(shown(expected));
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('on the CVs, complete and condensed, a skill group with no items shows its title without a colon after it, while the groups with items next to it keep their colon', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/cv-skill-groups-without-items (see SITE_WITH_CV_SKILL_GROUPS_WITHOUT_ITEMS) replaces
+     the French and English home pages with ones that declare four skill groups, the second with
+     items = [], the third without an items key, and gives the CV section the `condensed` output
+     format. A group with no items keeps its title on the CVs; a colon after it would announce items
+     that never come. The text checked is the one the page holds, as a reader copies it or an
+     applicant tracking system reads it. */
+  const languages = [
+    {
+      addresses: ['/fr/cv/', '/fr/cv/condensed.html'],
+      /* French typography: a no-break space, U+00A0, before the colon. */
+      colon: ' :',
+      skillGroups: [
+        { title: 'Tissage', items: ['Haute lice', 'Basse lice'] },
+        { title: 'Teinture', items: [] },
+        { title: 'Restauration', items: [] },
+        { title: 'Cartons', items: ['Mise au carreau', 'Report du dessin', 'Choix des laines'] },
+      ],
+    },
+    {
+      addresses: ['/en/cv/', '/en/cv/condensed.html'],
+      colon: ':',
+      skillGroups: [
+        { title: 'Weaving', items: ['High-warp', 'Low-warp'] },
+        { title: 'Dyeing', items: [] },
+        { title: 'Restoration', items: [] },
+        { title: 'Cartoons', items: ['Squaring up', 'Tracing the design', 'Choosing the wools'] },
+      ],
+    },
+  ];
+  const site = SITE_WITH_CV_SKILL_GROUPS_WITHOUT_ITEMS;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const expected: string[] = [];
+    const read: string[] = [];
+    for (const { addresses, colon, skillGroups } of languages) {
+      for (const address of addresses) {
+        const response = await page.goto(`${site.origin}${address}`);
+        expect(response?.status(), address).toBe(200);
+        const main = page.getByRole('main');
+        for (const group of skillGroups) {
+          /* The group's part: its title, still a level-3 heading, and its items, if any. */
+          const part = skillGroupPart(main, group);
+          await expect(part, `${address}: ${group.title}`).toBeVisible();
+          expected.push(
+            group.items.length === 0
+              ? `${address}: ${group.title}`
+              : `${address}: ${group.title}${colon} ${group.items.join(', ')}`,
+          );
+          read.push(`${address}: ${textAsRead(await part.textContent())}`);
+        }
+      }
+    }
+    /* No-break spaces shown by their code point in the report, so that it tells them from spaces. */
     const shown = (texts: string[]) => texts.map((text) => text.replace(/ /g, '\\u00a0'));
     expect(shown(read)).toEqual(shown(expected));
   } finally {

@@ -858,6 +858,17 @@ export const SITE_WITH_EVERY_SKILL_GROUP_LEFT_OUT_OF_THE_CONDENSED_CV = testSite
   'condensed-cv-leaving-out-every-skill-group',
 );
 
+/* The example site's home pages give every skill group items: this site replaces the French and
+   English home pages with those of tests/fixtures/cv-skill-groups-without-items/content, without a
+   hero, clients nor projects, whose [params.background] declares only four skill groups, a
+   fictional tapestry weaver's: in French "Tissage", of two items; "Teinture", with items = [];
+   "Restauration", without an items key; and "Cartons", of three items; in English "Weaving",
+   "Dyeing", "Restoration" and "Cartoons", the same way. No soft skills. The CV section also gets the
+   `condensed` output format (see tests/fixtures/cv-skill-groups-without-items/hugo.toml): the CV of
+   each language shows at /<lang>/cv/ and at /<lang>/cv/condensed.html, both the example site's CV
+   pages. */
+export const SITE_WITH_CV_SKILL_GROUPS_WITHOUT_ITEMS = testSite('cv-skill-groups-without-items');
+
 /* The example site's French home page declares its background intro as lines of one paragraph:
    this site replaces that home page with the one of tests/fixtures/background-paragraphs/content,
    without a hero, clients nor projects, whose [params.background] declares only paragraphs, a
