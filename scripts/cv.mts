@@ -21,6 +21,11 @@ const origin = 'http://cv.invalid';
 const outputDirectory = path.join(site, 'cv');
 const MAX_COMPLETE_CV_PAGES = 3;
 const MAX_CONDENSED_CV_PAGES = 1;
+// The share of its text area a complete CV's last page must be filled to, when
+// the CV prints on several pages.
+const MIN_LAST_PAGE_FILL = 0.75;
+// The vertical margin of a printed page (@page in assets/css/cv.css: 18 mm), in points.
+const PAGE_MARGIN_IN_POINTS = (18 / 25.4) * 72;
 const cvs: { page: string; file: string; condensed: boolean }[] = [
   { page: '/fr/cv/', file: 'cv-fr.pdf', condensed: false },
   { page: '/en/cv/', file: 'cv-en.pdf', condensed: false },
@@ -66,10 +71,15 @@ async function makeCvs(): Promise<void> {
       }
       const pdf = await printCv(browser, page);
       writeFileSync(path.join(outputDirectory, file), pdf);
-      const pageCount = await countPdfPages(pdf);
+      const { pageCount, lastPageFill } = await measurePdf(pdf);
       const maxPages = condensed ? MAX_CONDENSED_CV_PAGES : MAX_COMPLETE_CV_PAGES;
       if (pageCount > maxPages) {
         console.error(`${file} is printed on ${pageCount} pages, more than the ${maxPages} allowed`);
+        process.exitCode = 1;
+      } else if (!condensed && pageCount > 1 && lastPageFill < MIN_LAST_PAGE_FILL) {
+        console.error(
+          `${file}: the last of its ${pageCount} pages is filled to ${Math.round(lastPageFill * 100)} % of its text area, under the ${MIN_LAST_PAGE_FILL * 100} % required`,
+        );
         process.exitCode = 1;
       }
     }
@@ -131,11 +141,32 @@ async function printCv(browser: Browser, cvPage: string): Promise<Buffer> {
   return pdf;
 }
 
-async function countPdfPages(pdf: Buffer): Promise<number> {
+// The page count of a PDF, and how far down its text area (the page inside its
+// top and bottom margins) the text of its last page reaches, from 0 to 1.
+async function measurePdf(pdf: Buffer): Promise<{ pageCount: number; lastPageFill: number }> {
   // pdf.js may take over the buffer it reads: it gets a copy.
   const loading = getDocument({ data: new Uint8Array(pdf) });
   try {
-    return (await loading.promise).numPages;
+    const document = await loading.promise;
+    const page = await document.getPage(document.numPages);
+    const viewport = page.getViewport({ scale: 1 });
+    const content = await page.getTextContent();
+    let textBottom = PAGE_MARGIN_IN_POINTS;
+    for (const item of content.items) {
+      if (!('str' in item) || item.str.trim() === '') continue;
+      const style = content.styles[item.fontName];
+      const [, , , , x, y] = item.transform as number[];
+      const [, bottom] = viewport.convertToViewportPoint(x, y + (style?.descent || 0) * item.height) as [
+        number,
+        number,
+      ];
+      textBottom = Math.max(textBottom, bottom);
+    }
+    const textAreaHeight = viewport.height - 2 * PAGE_MARGIN_IN_POINTS;
+    return {
+      pageCount: document.numPages,
+      lastPageFill: (textBottom - PAGE_MARGIN_IN_POINTS) / textAreaHeight,
+    };
   } finally {
     await loading.destroy();
   }
