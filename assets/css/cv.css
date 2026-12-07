@@ -416,6 +416,34 @@ h1 {
   }
 }
 
+/* The condensed CV shows each skill group's title on a line of its own, then
+   its items side by side below it, a decorative dot after each but the
+   last, so that a line wrapped never starts with a dot, instead of the ">"
+   marker: on paper, and on a screen wide enough for the A4 sheet. */
+@media print, screen and (min-width: 860px) {
+  .condensed .skills > h3 {
+    margin: 0;
+  }
+
+  .condensed .skills > ul {
+    flex-direction: row;
+    flex-wrap: wrap;
+    column-gap: 0.4em;
+  }
+
+  .condensed .skills li {
+    gap: 0.4em;
+  }
+
+  .condensed .skills li::before {
+    content: none;
+  }
+
+  .condensed .skills li:not(:last-child)::after {
+    content: '·' / '';
+  }
+}
+
 /* On paper, the page's margins (@page, above) frame the text as the sheet's
    padding does on screen, at the sheet's text size. */
 @media print {
@@ -448,32 +476,6 @@ h1 {
 
   .condensed .entries + .visually-hidden + .skills {
     margin-top: 1em;
-  }
-
-  /* The condensed CV shows each skill group's title on a line of its own, then
-     its items side by side below it, a decorative dot after each but the
-     last, so that a line wrapped never starts with a dot, instead of the ">"
-     marker. */
-  .condensed .skills > h3 {
-    margin: 0;
-  }
-
-  .condensed .skills > ul {
-    flex-direction: row;
-    flex-wrap: wrap;
-    column-gap: 0.4em;
-  }
-
-  .condensed .skills li {
-    gap: 0.4em;
-  }
-
-  .condensed .skills li::before {
-    content: none;
-  }
-
-  .condensed .skills li:not(:last-child)::after {
-    content: '·' / '';
   }
 
   /* A page break that splits the profile or a forfait block's intro leaves at
