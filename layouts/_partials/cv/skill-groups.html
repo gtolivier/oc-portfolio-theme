@@ -5,8 +5,8 @@
 {{ if not $condensed }}<div class="skill-groups">{{ end }}
 {{- range . }}
 <div class="skills">
-  <h3>{{ .title }}</h3>
-  {{ with .items }}<ul>{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
+  <h3>{{ .title }}</h3><span class="visually-hidden">{{ i18n "skillGroupColon" }}</span>
+  {{ with .items }}{{ $count := len . }}<ul>{{ range $i, $item := . }}<li>{{ $item }}{{ if lt (add $i 1) $count }}<span class="visually-hidden">,</span>{{ end }}</li> {{ end }}</ul>{{ end }}
 </div>
 {{- end }}
 {{ if not $condensed }}</div>{{ end }}
