@@ -35,6 +35,12 @@ items = ['Movement restoration', 'Gear cutting']
 title = 'Finishing'
 items = ['Bevelling', 'Circular graining', 'Gold leaf gilding']
 
+# cvOnly = true: the CV shows this group, the home page does not.
+[[params.background.skills]]
+title = 'Soft skills'
+cvOnly = true
+items = ['Steadiness', 'Painstaking care', 'Attentive listening', 'Eagerness to pass on the craft']
+
 # A key figure shows its value; with since in place of value, written
 # YYYY-MM-DD (since = 2009-01-01), it shows the full years elapsed since
 # that date, counted when the site is built.

@@ -46,6 +46,12 @@ items = ['Restauration de mouvements', 'Taillage d’engrenages']
 title = 'Finitions'
 items = ['Anglage', 'Perlage', 'Dorure à la feuille']
 
+# cvOnly = true: the CV shows this group, the home page does not.
+[[params.background.skills]]
+title = 'Savoir-être'
+cvOnly = true
+items = ['Patience', 'Minutie', 'Sens de l’écoute', 'Goût de la transmission']
+
 [params.contact]
 intro = 'Disponible pour de nouvelles restaurations, à l’atelier ou à domicile. Parlons de votre pendule.'
 
