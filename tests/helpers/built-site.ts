@@ -1011,6 +1011,13 @@ export const SITE_WITH_BACKGROUND_PARAGRAPHS_AS_EMPTY_VALUES = testSite('blank-s
    left out, items = '' and items = false. */
 export const SITE_WITH_SKILL_GROUP_ITEMS_AS_EMPTY_VALUES = testSite('blank-know-how');
 
+/* The example site's French home page writes each skill group's items as a list of texts: this
+   site replaces that home page with the one of tests/fixtures/grouped-know-how/content, without a
+   hero, clients nor projects, whose [params.background] declares only a fictional watchmaker's
+   single skill group, "Horlogerie", whose items mix lists of texts and a text: two lists of two
+   texts, then one text, five texts in all. A list groups texts the CV shows together. */
+export const SITE_WITH_SKILL_GROUP_ITEMS_MIXING_TEXTS_AND_LISTS = testSite('grouped-know-how');
+
 /* The example site's English home page writes its key figures and skill groups as lists of tables
    and its intro and education as lists of texts: this site replaces that home page with the one of
    tests/fixtures/english-home-four-slips/content, without a hero, clients nor projects, whose
