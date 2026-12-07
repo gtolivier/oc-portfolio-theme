@@ -1018,6 +1018,18 @@ export const SITE_WITH_SKILL_GROUP_ITEMS_AS_EMPTY_VALUES = testSite('blank-know-
    texts, then one text, five texts in all. A list groups texts the CV shows together. */
 export const SITE_WITH_SKILL_GROUP_ITEMS_MIXING_TEXTS_AND_LISTS = testSite('grouped-know-how');
 
+/* The same in both languages and both versions of the CV: this site replaces the French and English
+   home pages with those of tests/fixtures/grouped-know-how-in-both-languages/content, without a hero,
+   clients nor projects, whose [params.background] declares only a single skill group, "Horlogerie"
+   in French and "Watchmaking" in English, whose items are two lists of two texts, then one text, in
+   each language's own words. The CV pages are still the example site's; like
+   SITE_WITH_A_CONDENSED_CV, it gives the CV section the `condensed` output format too (see
+   tests/fixtures/grouped-know-how-in-both-languages/hugo.toml), at /fr/cv/condensed.html and
+   /en/cv/condensed.html. */
+export const SITE_WITH_SKILL_GROUP_ITEMS_MIXING_TEXTS_AND_LISTS_IN_BOTH_LANGUAGES = testSite(
+  'grouped-know-how-in-both-languages',
+);
+
 /* The example site's English home page writes its key figures and skill groups as lists of tables
    and its intro and education as lists of texts: this site replaces that home page with the one of
    tests/fixtures/english-home-four-slips/content, without a hero, clients nor projects, whose
