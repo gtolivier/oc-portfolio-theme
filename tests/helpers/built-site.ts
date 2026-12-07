@@ -2567,7 +2567,7 @@ export const SITE_WITH_CV_PAGES_DECLARING_THEIR_OWN_EDUCATION = testSite('cv-wit
    with a single education entry each, badly written: the French CV writes it as a single text,
    'CAP d’horlogerie — Lycée fictif de Morteau, 1999', rather than a list; the English CV as a
    list of tables, [[params.education]], with a diploma and a school field, rather than of texts.
-   The home pages are still the example site's, whose education is well written. Its folder name
+   The home pages are still the example site's, which declare no education. Its folder name
    avoids the words cv, education, list and text and the language codes, which the error-message
    assertion looks for. */
 export const SITE_WITH_A_FRENCH_CV_EDUCATION_AS_A_TEXT_AND_AN_ENGLISH_ONE_AS_TABLES = testSite(
