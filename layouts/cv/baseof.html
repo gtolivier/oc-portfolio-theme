@@ -39,7 +39,7 @@
     {{ range $skillGroups }}
     <div class="skills">
       <h3>{{ .title }}</h3>
-      {{ with .items }}<ul>{{ range . }}<li>{{ if reflect.IsSlice . }}{{ delimit . "\u00a0· " }}{{ else }}{{ . }}{{ end }}</li>{{ end }}</ul>{{ end }}
+      {{ with .items }}<ul>{{ range . }}<li>{{ if reflect.IsSlice . }}{{ delimit . "\u00a0· " }}{{ else if reflect.IsMap . }}{{ .name }}{{ with .detail }}{{ if eq site.Language.Lang "fr" }}&nbsp;{{ end }}: {{ . }}{{ end }}{{ else }}{{ . }}{{ end }}</li>{{ end }}</ul>{{ end }}
     </div>
     {{ end }}
     {{ if isset .Params "softskills" }}{{ errorf "cv: the softSkills param of the CV page is no longer read: write them as a skill group of the home page, [[params.background.skills]], with cvOnly = true (language: %s)" site.Language.Lang }}{{ end }}
