@@ -303,7 +303,7 @@ h1 {
    languages up beside the education, rather than below it. */
 @media (min-width: 600px) {
   main {
-    grid-template-columns: minmax(0, 1fr) max-content;
+    grid-template-columns: minmax(0, 1fr) fit-content(calc(50% - 0.75em));
     grid-auto-flow: row dense;
     column-gap: 1.5em;
   }
