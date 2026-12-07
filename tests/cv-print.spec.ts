@@ -341,7 +341,7 @@ test.describe('printed CV', () => {
 
 /* Outside 'printed CV': it emulates print media and measures the layout in the browser, without
    page.pdf, so like any layout test it runs in every project. */
-test('printed, the condensed CV shows each skill group, soft skills included, on one line, its items side by side to the right of its title, while the complete CV keeps them under the title, one per line', async ({
+test('printed, the condensed CV shows each skill group, soft skills included, its title on a line of its own and its items side by side on the line below, from the title’s left edge, while the complete CV keeps them under the title, one per line', async ({
   page,
   context,
 }) => {
@@ -369,7 +369,7 @@ test('printed, the condensed CV shows each skill group, soft skills included, on
       const groups = await skillGroupsWithTheirItems(page.getByRole('main'));
       /* Two skill groups and the soft skills. */
       expect(groups.length, `${address}: skill groups`).toBe(3);
-      const misplacedItems = condensed ? itemsOffTheirTitlesLine : itemsNotUnderOneAnother;
+      const misplacedItems = condensed ? itemsNotSideBySideBelowTheirTitle : itemsNotUnderOneAnother;
       for (const { title, items } of groups) {
         expect(items.length, `${address}, "${title.text}": items`).toBeGreaterThan(1);
         misplaced.push(...misplacedItems(address, { title, items }));
@@ -586,18 +586,25 @@ async function skillGroupsWithTheirItems(main: Locator): Promise<SkillGroupBoxes
   return groups;
 }
 
-/* What is wrong with the place of each item of the group, at the given address, if the items must
-   stand on the title's line: the item's middle within the title's height, and to the right of the
-   title or of the item before it. */
-function itemsOffTheirTitlesLine(address: string, { title, items }: SkillGroupBoxes): string[] {
+/* What is wrong with the place of the group's items, at the given address, if they must stand side
+   by side on the lines below the title, which keeps a line of its own: the first item below the
+   title, starting at the title's left edge (within 2 px), and at least two items sharing a line,
+   an item whose middle lies within the height of the item before it, to its right. */
+function itemsNotSideBySideBelowTheirTitle(address: string, { title, items }: SkillGroupBoxes): string[] {
   const misplaced: string[] = [];
-  items.forEach((item, index) => {
-    const previous = index === 0 ? title : items[index - 1];
-    const where = `${address}, "${title.text}": "${item.text}"`;
+  const [first] = items;
+  const where = `${address}, "${title.text}"`;
+  if (first.top < title.bottom - 1) misplaced.push(`${where}: "${first.text}" is not below the title`);
+  if (Math.abs(first.left - title.left) > 2) {
+    misplaced.push(`${where}: "${first.text}" does not start at the title's left edge`);
+  }
+  const sharesALine = items.some((item, index) => {
+    if (index === 0) return false;
+    const previous = items[index - 1];
     const middle = (item.top + item.bottom) / 2;
-    if (middle < title.top || middle > title.bottom) misplaced.push(`${where} is off the title's line`);
-    if (item.left < previous.right - 1) misplaced.push(`${where} is not to the right of "${previous.text}"`);
+    return middle > previous.top && middle < previous.bottom && item.left >= previous.right - 1;
   });
+  if (!sharesALine) misplaced.push(`${where}: no two items share a line`);
   return misplaced;
 }
 
