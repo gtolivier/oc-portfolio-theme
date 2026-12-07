@@ -1,0 +1,2 @@
+{{- /* The items a page's stack line shows on the condensed CV, the page given as context: the items of its stack the home page's hero stack lists (see cv/hero-listed-stack.html), replaced by the names of the skills that cover them (see cv/covering-skills.html). A mission's stack line shows them, and a forfait block's ranks them across its clients (see cv/forfait-stack.html). */}}
+{{- return partial "cv/covering-skills.html" (partial "cv/hero-listed-stack.html" (.Params.stack | default slice)) }}

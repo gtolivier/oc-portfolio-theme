@@ -1,7 +1,7 @@
-{{- /* The stack of a forfait block, the pages of its clients given as context, in the CV page's order: their stack items, each once, from the most used by the clients to the least; items used by as many clients keep the order they first appear in. The condensed CV shows, in the block's heading, its items the home page's hero stack lists (see cv/hero-listed-stack.html). */}}
+{{- /* The stack line of a forfait block on the condensed CV, the pages of its clients given as context, in the CV page's order: the items each client's condensed stack line would show (see cv/condensed-stack.html), each once, from the most used by the clients to the least; items used by as many clients keep the order they first appear in. */}}
 {{- $clientUses := slice }}
 {{- range . }}
-  {{- with .Params.stack }}{{ $clientUses = $clientUses | append (uniq .) }}{{ end }}
+  {{- with partial "cv/condensed-stack.html" . }}{{ $clientUses = $clientUses | append (uniq .) }}{{ end }}
 {{- end }}
 {{- $itemCounts := slice }}
 {{- range uniq $clientUses }}
