@@ -435,6 +435,9 @@ h1 {
   break-after: avoid;
 }
 
+/* The hidden colon after a skill group's title is a block, as the title is:
+   inline, it would ignore its 1px size and set a line of its own between the
+   title and the items. */
 .skills > h3 + .visually-hidden {
   display: block;
 }
