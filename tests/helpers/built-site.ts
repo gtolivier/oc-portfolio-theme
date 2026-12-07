@@ -1085,6 +1085,15 @@ export const SITE_WITH_SKILL_ITEMS_AS_TABLES_WITH_A_NAME = testSite('named-know-
    "Encadrement", a single text. */
 export const SITE_WITH_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED = testSite('know-how-left-out-of-the-condensed');
 
+/* The example site's French and English home pages write each skill group's items as a list of
+   texts: this site replaces them with those of tests/fixtures/know-how-with-details/content, without
+   a hero, clients nor projects, whose [params.background] declares only a fictional gilder's single
+   skill group, "Ornementation" in French and "Ornamentation" in English, whose items are, in each
+   language's own words, a table with a name and a detail, { name = '…', detail = '…' }, a table
+   with a name alone, a table with a name, a detail and condensed = false, then a text. The CV pages
+   are still the example site's. */
+export const SITE_WITH_SKILL_ITEMS_AS_TABLES_WITH_A_DETAIL = testSite('know-how-with-details');
+
 /* The example site's English home page writes its key figures and skill groups as lists of tables
    and its intro as a list of texts, and leaves the education to the CV page: this site replaces
    that home page with the one of tests/fixtures/english-home-four-slips/content, without a hero,

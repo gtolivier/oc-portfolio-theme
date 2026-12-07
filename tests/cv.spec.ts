@@ -84,6 +84,7 @@ import {
   SITE_WITH_SKILL_GROUP_ITEMS_MIXING_TEXTS_AND_LISTS,
   SITE_WITH_SKILL_GROUP_ITEMS_MIXING_TEXTS_AND_LISTS_IN_BOTH_LANGUAGES,
   SITE_WITH_A_SKILL_GROUP_FOR_THE_CV_ONLY,
+  SITE_WITH_SKILL_ITEMS_AS_TABLES_WITH_A_DETAIL,
   SITE_WITH_CV_PAGES_DECLARING_SOFT_SKILLS,
   SITE_WITH_CV_PAGES_DECLARING_EMPTY_SOFT_SKILLS,
   TEMPLATE_EXECUTION_ERROR,
@@ -1375,6 +1376,68 @@ test('on the English CV page, complete and condensed, and the French condensed C
         /* No brackets. */
         await expect(bullet, `${label}: no brackets`).not.toHaveText(/[[\]]/);
       }
+    }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('on the French and English CV pages of a site whose home page skill group writes skills as tables, a skill shows its name, then its detail after a colon, with a no-break space before the colon in French and no space in English, or its name alone without a detail, condensed = false included, in the order written', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/know-how-with-details (see SITE_WITH_SKILL_ITEMS_AS_TABLES_WITH_A_DETAIL) replaces
+     the French and English home pages with ones whose only skill group writes its items as a table
+     with a name and a detail, a table with a name alone, a table with a name, a detail and
+     condensed = false, then a text. The CV pages are the example site's,
+     exampleSite/content/cv/_index.{fr,en}.md. */
+  const site = SITE_WITH_SKILL_ITEMS_AS_TABLES_WITH_A_DETAIL;
+  const versions = [
+    {
+      address: '/fr/cv/',
+      title: 'Ornementation',
+      names: ['Dorure', 'Brunissage à l’agate', 'Restauration des apprêts', 'Préparation des assiettes'],
+      /* In French, a no-break space (U+00A0) before the colon, a space after it. */
+      bullets: [
+        'Dorure : à la feuille d’or',
+        'Brunissage à l’agate',
+        'Restauration des apprêts : consolidation et retouche',
+        'Préparation des assiettes',
+      ],
+    },
+    {
+      address: '/en/cv/',
+      title: 'Ornamentation',
+      names: ['Gilding', 'Agate burnishing', 'Gesso repair', 'Bole preparation'],
+      /* In English, no space before the colon, a space after it. */
+      bullets: [
+        'Gilding: gold leaf',
+        'Agate burnishing',
+        'Gesso repair: consolidation and retouching',
+        'Bole preparation',
+      ],
+    },
+  ];
+  /* The build succeeds: buildSite throws otherwise. */
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    for (const version of versions) {
+      const response = await page.goto(`${site.origin}${version.address}`);
+      expect(response?.status(), version.address).toBe(200);
+      const main = page.getByRole('main');
+      await expect(
+        main.getByRole('heading', { name: version.title, exact: true }),
+        `${version.address}: ${version.title}`,
+      ).toBeVisible();
+      /* One list holds the group's skills, one item per skill, each holding exactly its text, in the
+         order written. A regular expression keeps Playwright from turning the no-break space into a
+         plain one before comparing. */
+      const groupList = listsHolding(main, version.names);
+      await expect(groupList, `${version.address}: the list of the group`).toHaveCount(1);
+      await expect(groupList.getByRole('listitem'), `${version.address}: the skill items`).toHaveText(
+        version.bullets.map((bullet) => new RegExp(`^\\s*${literally(bullet)}\\s*$`)),
+      );
     }
   } finally {
     removeDirectory(siteDirectory);
