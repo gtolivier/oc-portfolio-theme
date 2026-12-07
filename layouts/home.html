@@ -168,7 +168,9 @@
         {{- with .items }}
         <ul>
           {{- range . }}
-          {{- range cond (reflect.IsSlice .) . (slice .) }}
+          {{- $texts := slice . }}
+          {{- if reflect.IsSlice . }}{{ $texts = . }}{{ else if reflect.IsMap . }}{{ $texts = slice .name }}{{ end }}
+          {{- range $texts }}
           <li>{{ . }}</li>
           {{- end }}
           {{- end }}
