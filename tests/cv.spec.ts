@@ -2629,13 +2629,9 @@ test('the condensed CV shows a forfait block with its title, years and intro, th
      'work/horloge-astronomique', a forfait block whose title, years and intro are written in the CV page
      itself and whose clients are 'work/restauration-pendule' and 'work/regulateur-noyer'; each client's
      title, params.cv.line and params.stack come from its page, exampleSite/content/work/<client>.fr.md,
-     and the complete CV shows them all, as the condensed CV shows its params.cv.line. Each client's
-     short line, the params.cv.short key of that same page, written next to params.cv.line, is not
-     shown:
-     - exampleSite/content/work/restauration-pendule.fr.md:
-         short = 'Pendule Empire en bronze doré remise en marche.'
-     - exampleSite/content/work/regulateur-noyer.fr.md:
-         short = 'Caisse de régulateur en noyer sculptée, balancier réglé.' */
+     and the complete CV shows them all, as the condensed CV shows its params.cv.line. The short
+     line each client page used to give, in a params.cv.short key the theme no longer reads, shows
+     nowhere. */
   const forfait = {
     title: 'Restaurations au forfait pour des particuliers',
     years: '2019 – 2025',
@@ -2705,7 +2701,7 @@ test('a site whose condensed CV cites a forfait client page without a [params.cv
      the `condensed` output format, and give, the first, the French 'work/regulateur-noyer', the
      second, the English 'work/restauration-pendule' a [params.cv] line but no short line; the example
      site's CV pages, kept as they are, cite both as forfait clients, the French one second and the
-     English one first among their clients, next to a client that gives both. The condensed CV shows
+     English one first among their clients, next to another client. The condensed CV shows
      a client's line, not its short line: a client page without a short line has nothing missing
      and lets the site build. Each client's title and line come from its page,
      exampleSite/content/work/<client>.{fr,en}.md, or the fixture's copy of it. Both languages and
@@ -3049,7 +3045,7 @@ test('on the French condensed CV of a site whose home page skills declare covers
      exampleSite/content/cv/_index.fr.md, whose forfait block cites 'work/restauration-pendule', whose
      stack is 'Bronze doré', 'Laiton', 'Soie', then 'work/regulateur-noyer', whose stack the fixture
      makes 'Noyer', 'Invar', 'Laiton', 'Acier'. The French home page's hero stack lists every one of
-     those items, so that it filters none out, and its skills declare, in this order: 'Dorure au
+     those items, and its skills declare, in this order: 'Dorure au
      mercure', covers = ['Bronze doré']; 'Réglage de précision', covers = ['Invar', 'Acier'];
      'Ébénisterie', covers = ['Noyer'], condensed = false; 'Montage des suspensions', covers = ['Soie',
      'Noyer']. No skill covers 'Laiton'. So:

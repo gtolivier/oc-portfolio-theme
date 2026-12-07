@@ -33,6 +33,13 @@ const WIDE_SCREEN_AND_PRINTED_LAYOUTS = [
   { name: 'printed', media: 'print' as const, width: PRINTED_TEXT_WIDTH },
 ];
 
+/* The layouts where the complete CV sets its skill groups in two columns. */
+const SKILL_GROUPS_IN_TWO_COLUMNS_LAYOUTS = [
+  /* From the width where the groups move into two columns, before the A4 sheet. */
+  { name: 'screen (600 px)', media: 'screen' as const, width: 600 },
+  ...WIDE_SCREEN_AND_PRINTED_LAYOUTS,
+];
+
 /* The CV printed the way its PDFs are made: by Chromium, through page.pdf, with preferCSSPageSize,
    so that the size the page asks for (CSS @page size) wins over Playwright's default paper format,
    Letter. Playwright's margins are left at their default. Like the command, it waits for the web
@@ -443,9 +450,7 @@ test('from 600 px wide and printed, the complete CV sets its skill groups in two
   /* On mobile projects, the device's own screen counts as a phone too. */
   const phoneWidths = isMobile ? [page.viewportSize()!.width, 390] : [390];
   const layouts = [
-    /* From the width where the groups move into two columns, before the A4 sheet. */
-    { name: 'screen (600 px)', media: 'screen' as const, width: 600, twoColumns: true },
-    ...WIDE_SCREEN_AND_PRINTED_LAYOUTS.map((layout) => ({ ...layout, twoColumns: true })),
+    ...SKILL_GROUPS_IN_TWO_COLUMNS_LAYOUTS.map((layout) => ({ ...layout, twoColumns: true })),
     ...phoneWidths.map((width) => ({
       name: `phone (${width} px)`,
       media: 'screen' as const,
@@ -485,17 +490,12 @@ test('from 600 px wide and printed, on the complete CV, a skill group none of wh
      "Finitions", whose skills each have a detail, then the soft skills, "Savoir-être", with
      cvOnly = true, four short skills without any detail. */
   const withoutDetails = 'Savoir-être';
-  const layouts = [
-    /* From the width where the groups move into two columns, before the A4 sheet. */
-    { name: 'screen (600 px)', media: 'screen' as const, width: 600 },
-    ...WIDE_SCREEN_AND_PRINTED_LAYOUTS,
-  ];
   const site = SITE_WITH_SKILL_GROUPS_WITH_AND_WITHOUT_DETAILS;
   const siteDirectory = buildSite(site);
   try {
     await serveSite(context, site, siteDirectory);
     const misplaced: string[] = [];
-    for (const { name, media, width } of layouts) {
+    for (const { name, media, width } of SKILL_GROUPS_IN_TWO_COLUMNS_LAYOUTS) {
       await page.setViewportSize({ width, height: 1000 });
       await page.emulateMedia({ media });
       const response = await page.goto(`${site.origin}/fr/cv/`);

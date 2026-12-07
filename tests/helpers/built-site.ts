@@ -1952,9 +1952,7 @@ export const SITE_WITH_CV_EXPERIENCES_AGAINST_THE_SECTION_ORDER = testSite('cv-e
    at /fr/cv/condensed.html and /en/cv/condensed.html. */
 export const SITE_WITH_A_CONDENSED_CV = testSite('condensed-cv');
 
-/* The condensed CV shows, within a forfait block, only the clients' stack items the home page's hero
-   stack lists: like SITE_WITH_A_CONDENSED_CV, this site gives the CV section the `condensed` output
-   format (see tests/fixtures/condensed-cv-under-a-hero-listing-the-forfait-stack/hugo.toml), and it
+/* Like SITE_WITH_A_CONDENSED_CV, this site gives the CV section the `condensed` output format (see tests/fixtures/condensed-cv-under-a-hero-listing-the-forfait-stack/hugo.toml), and it
    replaces the French home page with the one of
    tests/fixtures/condensed-cv-under-a-hero-listing-the-forfait-stack/content, without background,
    clients nor projects, whose hero stack lists every stack item of the example site's forfait block's
@@ -1992,7 +1990,7 @@ export const SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_STACK = testSite
    cites, with a copy whose stack is 'Laiton', 'Verre soufflé' with a no-break space, and 'Émail peint'
    with an ordinary space. Its French home page, in
    tests/fixtures/condensed-cv-with-skills-covering-the-stack-through-no-break-spaces/content, has a
-   hero without stack, so that no stack item is filtered out, and one skill group declaring, in this
+   hero without stack, and one skill group declaring, in this
    order: 'Anglage', a text; 'Soufflage de globes', covers = ['Verre soufflé'] with an ordinary space;
    'Peinture sur émail', covers = ['Émail peint'] with a no-break space. No skill covers 'Laiton'. The
    French CV pages are still the example site's. */
@@ -2249,15 +2247,13 @@ export const SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_LINE = test
   'english-cv-citing-a-forfait-client-without-line',
 );
 
-/* Each forfait client page of the example site's French CV gives a short line next to its line:
-   this site gives the CV section, in both languages, the theme's `condensed` output format (see
+/* This site gives the CV section, in both languages, the theme's `condensed` output format (see
    tests/fixtures/condensed-cv-citing-a-forfait-client-without-short-line/hugo.toml, the same as
    tests/fixtures/condensed-cv/hugo.toml), and replaces the French 'work/regulateur-noyer' with a
    copy of tests/fixtures/condensed-cv-citing-a-forfait-client-without-short-line/content whose
    [params.cv] table gives its line but no short line. It keeps the example site's French CV, whose
-   forfait block cites 'work/restauration-pendule', which gives its short line, then
-   'work/regulateur-noyer'. Every page it cites exists, once, none is excluded, and each forfait
-   client gives its line. */
+   forfait block cites 'work/restauration-pendule', then 'work/regulateur-noyer'. Every page it
+   cites exists, once, none is excluded, and each forfait client gives its line. */
 export const SITE_WITH_A_FRENCH_CONDENSED_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_SHORT_LINE = testSite(
   'condensed-cv-citing-a-forfait-client-without-short-line',
 );
@@ -2266,8 +2262,8 @@ export const SITE_WITH_A_FRENCH_CONDENSED_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_SHO
    replaces the English 'work/restauration-pendule' with a copy of
    tests/fixtures/english-condensed-cv-citing-a-forfait-client-without-short-line/content whose
    [params.cv] table gives its line but no short line. It keeps the example site's English CV, whose
-   forfait block cites 'work/restauration-pendule' first, then 'work/regulateur-noyer', which gives
-   both. Every page it cites exists, once, none is excluded, and each forfait client gives its line. */
+   forfait block cites 'work/restauration-pendule' first, then 'work/regulateur-noyer'. Every page
+   it cites exists, once, none is excluded, and each forfait client gives its line. */
 export const SITE_WITH_AN_ENGLISH_CONDENSED_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_SHORT_LINE = testSite(
   'english-condensed-cv-citing-a-forfait-client-without-short-line',
 );
@@ -2282,6 +2278,7 @@ export const SITE_WITH_AN_ENGLISH_CONDENSED_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_S
    short and line, the language codes and the cited pages' names, which the error-message
    assertion looks for. */
 export const SITE_WITH_FORFAIT_CLIENTS_STILL_DECLARING_A_SHORT_LINE = testSite('clients-keeping-a-retired-summary');
+
 /* The example site's French CV cites each of its French engagement pages: this site keeps that CV,
    which cites 'work/horloge-astronomique' as a mission and 'work/restauration-pendule', then the
    project 'work/regulateur-noyer', as forfait clients, and leaves out the project

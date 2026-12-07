@@ -2160,6 +2160,16 @@ function backgroundMessages(errors: string): string[] {
   return errors.split('\n').filter((line) => /\bbackground:/.test(line));
 }
 
+/* The background error messages that name, on one same line, the skill group at the given position,
+   counted from 1, and the language of the given code. */
+function skillGroupMessages(errors: string, position: number, language: string): string[] {
+  return backgroundMessages(errors).filter(
+    (line) =>
+      new RegExp(`\\bskill\\s+group\\s+${position}\\b`).test(line) &&
+      new RegExp(languageCodePattern(language), 'u').test(line),
+  );
+}
+
 test.describe('background content errors: build failure', () => {
   runBuildTestsInOneProjectOnly();
 
@@ -2335,12 +2345,7 @@ test.describe('background content errors: build failure', () => {
       { language: 'en', position: 3 },
     ];
     for (const { language, position } of cases) {
-      const messages = backgroundMessages(build.errors).filter(
-        (line) =>
-          /\bcvOnly\b/.test(line) &&
-          new RegExp(`\\bskill\\s+group\\s+${position}\\b`).test(line) &&
-          new RegExp(languageCodePattern(language), 'u').test(line),
-      );
+      const messages = skillGroupMessages(build.errors, position, language).filter((line) => /\bcvOnly\b/.test(line));
       expect(
         messages,
         `a background error message that names cvOnly, skill group ${position} and the language, ${language}, in:\n${build.errors}`,
@@ -2371,12 +2376,8 @@ test.describe('background content errors: build failure', () => {
       { language: 'en', position: 3 },
     ];
     for (const { language, position } of cases) {
-      const messages = backgroundMessages(build.errors).filter(
-        (line) =>
-          new RegExp(`\\bskill\\s+group\\s+${position}\\b`).test(line) &&
-          new RegExp(languageCodePattern(language), 'u').test(line) &&
-          /\btext\b/.test(line) &&
-          /\btable\b/.test(line),
+      const messages = skillGroupMessages(build.errors, position, language).filter(
+        (line) => /\btext\b/.test(line) && /\btable\b/.test(line),
       );
       expect(
         messages,
@@ -2411,13 +2412,8 @@ test.describe('background content errors: build failure', () => {
       { mistake: 'a table whose detail is a list', language: 'en', position: 1 },
     ];
     for (const { mistake, language, position } of cases) {
-      const messages = backgroundMessages(build.errors).filter(
-        (line) =>
-          new RegExp(`\\bskill\\s+group\\s+${position}\\b`).test(line) &&
-          new RegExp(languageCodePattern(language), 'u').test(line),
-      );
       expect(
-        messages,
+        skillGroupMessages(build.errors, position, language),
         `with ${mistake}, a background error message that names skill group ${position} and the language, ${language}, in:\n${build.errors}`,
       ).not.toEqual([]);
     }
@@ -2446,12 +2442,6 @@ test.describe('background content errors: build failure', () => {
        messages and bury them in technical jargon. */
     const build = tryToBuildSite(SITE_WITH_SKILL_TABLES_WHOSE_COVERS_OR_CONDENSED_IS_MISFILLED);
     expect(build.succeeded, `the site build should fail, Hugo said:\n${build.errors}`).toBe(false);
-    const messagesNaming = (language: string, position: number) =>
-      backgroundMessages(build.errors).filter(
-        (line) =>
-          new RegExp(`\\bskill\\s+group\\s+${position}\\b`).test(line) &&
-          new RegExp(languageCodePattern(language), 'u').test(line),
-      );
     const cases = [
       { mistake: 'a covers that is a text', language: 'fr', position: 2 },
       { mistake: 'a condensed that is a text', language: 'fr', position: 3 },
@@ -2459,13 +2449,13 @@ test.describe('background content errors: build failure', () => {
     ];
     for (const { mistake, language, position } of cases) {
       expect(
-        messagesNaming(language, position),
+        skillGroupMessages(build.errors, position, language),
         `with ${mistake}, a background error message that names skill group ${position} and the language, ${language}, in:\n${build.errors}`,
       ).not.toEqual([]);
     }
     for (const language of ['fr', 'en']) {
       expect(
-        messagesNaming(language, 1),
+        skillGroupMessages(build.errors, 1, language),
         `no background error message should name skill group 1, filled right, and the language, ${language}`,
       ).toEqual([]);
     }
