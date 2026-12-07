@@ -1956,25 +1956,6 @@ export const SITE_WITH_A_CONDENSED_CV_UNDER_A_HERO_LISTING_ITS_FORFAIT_STACK = t
 );
 
 /* Like SITE_WITH_A_CONDENSED_CV_UNDER_A_HERO_LISTING_ITS_FORFAIT_STACK, but the French home page of
-   tests/fixtures/condensed-cv-under-a-hero-listing-part-of-the-forfait-stack/content has a hero stack
-   that lists only part of the example site's forfait block's clients' stack items, 'Invar', 'Laiton'
-   and 'Soie', in that order, plus 'Rubis', which no client uses; it leaves out 'Bronze doré' and
-   'Noyer'. */
-export const SITE_WITH_A_CONDENSED_CV_UNDER_A_HERO_LISTING_PART_OF_ITS_FORFAIT_STACK = testSite(
-  'condensed-cv-under-a-hero-listing-part-of-the-forfait-stack',
-);
-
-/* Like SITE_WITH_A_CONDENSED_CV_UNDER_A_HERO_LISTING_ITS_FORFAIT_STACK, but the French home page of
-   tests/fixtures/condensed-cv-under-a-hero-listing-none-of-its-stacks/content has a hero stack, 'Rubis'
-   and 'Émail grand feu', that lists none of the stack items of the example site's French CV: neither
-   those of its mission 'work/horloge-astronomique', 'Laiton', 'Acier' and 'Verre', nor those of its
-   forfait block's clients, 'work/restauration-pendule' and 'work/regulateur-noyer': 'Bronze doré',
-   'Laiton', 'Soie', 'Noyer' and 'Invar'. */
-export const SITE_WITH_A_CONDENSED_CV_UNDER_A_HERO_LISTING_NONE_OF_ITS_STACKS = testSite(
-  'condensed-cv-under-a-hero-listing-none-of-its-stacks',
-);
-
-/* Like SITE_WITH_A_CONDENSED_CV_UNDER_A_HERO_LISTING_ITS_FORFAIT_STACK, but the French home page of
    tests/fixtures/condensed-cv-under-a-hero-without-stack/content has a hero that gives a title and
    leaves out the stack key: no stack at all. */
 export const SITE_WITH_A_CONDENSED_CV_UNDER_A_HERO_WITHOUT_STACK = testSite('condensed-cv-under-a-hero-without-stack');
