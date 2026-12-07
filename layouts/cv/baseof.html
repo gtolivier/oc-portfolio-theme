@@ -41,7 +41,7 @@
     {{ range $skillGroups }}
     <div class="skills">
       <h3>{{ .title }}</h3>
-      {{ with .items }}<ul>{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
+      {{ with .items }}<ul>{{ range . }}<li>{{ if reflect.IsSlice . }}{{ delimit . " / " }}{{ else }}{{ . }}{{ end }}</li>{{ end }}</ul>{{ end }}
     </div>
     {{ end }}
     {{ with .Params.softSkills }}
