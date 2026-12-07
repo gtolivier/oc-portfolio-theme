@@ -2238,6 +2238,13 @@ export const SITE_WITH_AN_ENGLISH_ENGAGEMENT_OF_ANOTHER_SECTION_LEFT_OFF_THE_CV 
    group, cvOnly and true and the language codes, which the error-message assertion looks for. */
 export const SITE_WITH_CV_PAGES_DECLARING_SOFT_SKILLS = testSite('cv-listing-its-qualities-itself');
 
+/* The same CV pages, whose soft skills are left empty rather than listed: this site replaces the
+   French and English CVs with those of tests/fixtures/cv-with-its-qualities-left-blank/content,
+   the French CV page declaring params.softSkills as an empty list, [], and the English one as an
+   empty text, ''. The home pages are still the example site's. Its folder name avoids the same
+   words. */
+export const SITE_WITH_CV_PAGES_DECLARING_EMPTY_SOFT_SKILLS = testSite('cv-with-its-qualities-left-blank');
+
 /* The example site's e-mail address is 'jean@example.org' and its phone number '+33 1 99 00 12 34':
    this site declares others in its params, 'camille@example.net' and '+33 1 99 00 56 78' (see
    tests/fixtures/other-cv-contact/hugo.toml); its CV pages are still the example site's. */

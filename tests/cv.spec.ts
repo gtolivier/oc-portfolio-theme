@@ -85,6 +85,7 @@ import {
   SITE_WITH_SKILL_GROUP_ITEMS_MIXING_TEXTS_AND_LISTS_IN_BOTH_LANGUAGES,
   SITE_WITH_A_SKILL_GROUP_FOR_THE_CV_ONLY,
   SITE_WITH_CV_PAGES_DECLARING_SOFT_SKILLS,
+  SITE_WITH_CV_PAGES_DECLARING_EMPTY_SOFT_SKILLS,
   TEMPLATE_EXECUTION_ERROR,
   type BuildAttempt,
   type BuiltSite,
@@ -3685,6 +3686,39 @@ test.describe('CV content errors: build failure', () => {
       expect(
         messages,
         `error messages that name softSkills, a skill group with cvOnly = true and the CV page's language, ${language}, in:\n${build.errors}`,
+      ).not.toEqual([]);
+    }
+  });
+
+  test('a CV page that declares softSkills empty, as an empty list or an empty text, makes the site build fail with the same error message as one that lists them, for a French and for an English CV', () => {
+    /* tests/fixtures/cv-with-its-qualities-left-blank/content (see
+       SITE_WITH_CV_PAGES_DECLARING_EMPTY_SOFT_SKILLS) replaces the French CV page with one whose
+       params.softSkills is an empty list, [], and the English CV page with one whose
+       params.softSkills is an empty text, ''. A key left empty still means its author has not moved
+       to the new model, a home page skill group with cvOnly = true: rather than a build that
+       silently succeeds, they must get, for each CV page, the failure a CV page listing its soft
+       skills gets (see the test above), whose message names, on one same line, softSkills, a skill
+       group (or [[params.background.skills]]) with cvOnly = true, and the CV page's language, by
+       its code (fr, en). Both languages, each with a different empty value, so that handling only
+       one of them, or a message naming a language written in the template, does not pass. */
+    const build = tryToBuildSite(SITE_WITH_CV_PAGES_DECLARING_EMPTY_SOFT_SKILLS);
+    expect(build.succeeded, 'with CV pages declaring an empty softSkills, the site build should fail').toBe(false);
+    for (const { language, value } of [
+      { language: 'fr', value: '[]' },
+      { language: 'en', value: "''" },
+    ]) {
+      const messages = build.errors
+        .split('\n')
+        .filter(
+          (line) =>
+            /\bsoftSkills\b/.test(line) &&
+            /\bcvOnly\s*=\s*true\b/.test(line) &&
+            /\bskill\s+group|\bbackground\.skills\b/i.test(line) &&
+            new RegExp(languageCodePattern(language), 'u').test(line),
+        );
+      expect(
+        messages,
+        `with softSkills = ${value} on the CV page in ${language}, error messages that name softSkills, a skill group with cvOnly = true and the CV page's language, ${language}, in:\n${build.errors}`,
       ).not.toEqual([]);
     }
   });
