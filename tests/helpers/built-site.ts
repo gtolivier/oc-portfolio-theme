@@ -2562,6 +2562,15 @@ export const SITE_WITH_A_CV_DECLARING_LANGUAGES = testSite('cv-with-languages');
    the English CV are still the example site's, and the CV section keeps its HTML output alone. */
 export const SITE_WITH_A_CV_DECLARING_SHORT_LANGUAGES = testSite('cv-with-short-languages');
 
+/* A CV's language may be too long to fit beside its education: this site replaces the French CV with
+   the one of tests/fixtures/cv-with-a-long-language/content, the example site's with three languages in
+   its params.languages, 'Français — langue maternelle', 'Allemand — notions' and 'Anglais — courant,
+   certifié C1 (TOEIC 945), trois ans de mission à Londres auprès de clients anglophones', the last one
+   wider on one line than the text of a wide screen or of the printed page, and the example site's
+   education entries in its params.education. The home pages and the English CV are still the example
+   site's, and the CV section keeps its HTML output alone. */
+export const SITE_WITH_A_CV_DECLARING_A_LONG_LANGUAGE = testSite('cv-with-a-long-language');
+
 /* The CV shows the education its own CV page declares: this site replaces the French and English CVs
    with those of tests/fixtures/cv-with-its-own-education/content, the example site's with three
    education entries of their own in their params.education, none of them the example site's, in an

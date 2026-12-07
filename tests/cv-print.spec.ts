@@ -1,6 +1,7 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import {
   SITE_WITH_A_CONDENSED_CV,
+  SITE_WITH_A_CV_DECLARING_A_LONG_LANGUAGE,
   SITE_WITH_A_CV_DECLARING_LANGUAGES_WITHOUT_EDUCATION,
   SITE_WITH_A_CV_DECLARING_SHORT_LANGUAGES,
   SITE_WITH_A_LONG_CV,
@@ -502,6 +503,93 @@ test('on a wide screen and printed, a CV showing education and languages sets th
           ? languagesNotBesideEducation(name, educationPart, languagesPart)
           : languagesNotBelowEducation(name, educationPart, languagesPart)),
       );
+    }
+    expect(misplaced).toEqual([]);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+/* Outside 'printed CV' too: it measures the layout in the browser, on screen and with print media
+   emulated, without page.pdf. */
+test('on a wide screen and printed, a language too long to fit beside the education wraps within its column, to the right of the education and never wider than it, and the page does not overflow horizontally', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/cv-with-a-long-language (see SITE_WITH_A_CV_DECLARING_A_LONG_LANGUAGE) replaces the
+     French CV page with the example site's plus three languages, the last one wider on one line than
+     the text, under the heading “Langues”; its education entries are the example site's, under the
+     heading “Formation”. */
+  const education = {
+    heading: 'Formation',
+    entries: [
+      'CFC d’horloger rhabilleur — École d’horlogerie de Porrentruy, 2001',
+      'Brevet de restaurateur de pendules — Lycée Victor-Bérard, Morez, 2003',
+    ],
+  };
+  const longLanguage =
+    'Anglais — courant, certifié C1 (TOEIC 945), trois ans de mission à Londres auprès de clients anglophones';
+  const languages = {
+    heading: 'Langues',
+    entries: ['Français — langue maternelle', 'Allemand — notions', longLanguage],
+  };
+  const site = SITE_WITH_A_CV_DECLARING_A_LONG_LANGUAGE;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const misplaced: string[] = [];
+    const layouts = [
+      /* Just past the width where the languages move beside the education, before the A4 sheet. */
+      { name: 'wide screen (640 px)', media: 'screen' as const, width: 640 },
+      ...WIDE_SCREEN_AND_PRINTED_LAYOUTS,
+    ];
+    for (const { name, media, width } of layouts) {
+      await page.setViewportSize({ width, height: 1000 });
+      await page.emulateMedia({ media });
+      const response = await page.goto(`${site.origin}/fr/cv/`);
+      expect(response?.status(), name).toBe(200);
+      const main = page.getByRole('main');
+      const educationPart = await entriesPartBoxes(main, education, name);
+      const languagesPart = await entriesPartBoxes(main, languages, name);
+
+      const { pageWidth, viewportWidth } = await page.evaluate(() => ({
+        pageWidth: document.documentElement.scrollWidth,
+        viewportWidth: document.documentElement.clientWidth,
+      }));
+      if (pageWidth > viewportWidth) {
+        misplaced.push(`${name}: the page is ${pageWidth} px wide, wider than the ${viewportWidth} px viewport`);
+      }
+      /* The text's box: main's, less its padding and border (the A4 sheet's margins on a wide screen). */
+      const text = await main.evaluate((element) => {
+        const box = element.getBoundingClientRect();
+        const style = getComputedStyle(element);
+        return {
+          left: box.left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft),
+          right: box.right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight),
+        };
+      });
+      const languagesRight = Math.max(languagesPart.column.right, ...languagesPart.entries.map(({ right }) => right));
+      if (languagesRight > text.right + 1) {
+        misplaced.push(`${name}: the languages run past the right edge of the text`);
+      }
+      if (languagesPart.column.left < educationPart.column.right - 1) {
+        misplaced.push(`${name}: the languages column is not to the right of the education column`);
+      }
+      const languagesWidth = languagesPart.column.right - languagesPart.column.left;
+      const educationWidth = educationPart.column.right - educationPart.column.left;
+      if (languagesWidth > educationWidth + 1) {
+        misplaced.push(
+          `${name}: the languages column (${Math.round(languagesWidth)} px) is wider than the education column (${Math.round(educationWidth)} px)`,
+        );
+      }
+      const oneLine = languagesPart.entries.reduce((shortest, entry) =>
+        entry.text.length < shortest.text.length ? entry : shortest,
+      );
+      const long = languagesPart.entries.find((entry) => entry.text === longLanguage);
+      expect(long, `${name}: the language "${longLanguage}"`).toBeDefined();
+      if (long!.bottom - long!.top < 1.5 * (oneLine.bottom - oneLine.top)) {
+        misplaced.push(`${name}: the language "${longLanguage}" is on one line`);
+      }
     }
     expect(misplaced).toEqual([]);
   } finally {
