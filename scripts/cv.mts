@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { chromium, type Browser } from '@playwright/test';
 // The legacy build of pdf.js is the one meant for Node.
-import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { getDocument, type PDFPageProxy } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 const [siteArgument, ...hugoOptions] = process.argv.slice(2);
 if (!siteArgument) {
@@ -141,35 +141,34 @@ async function printCv(browser: Browser, cvPage: string): Promise<Buffer> {
   return pdf;
 }
 
-// The page count of a PDF, and how far down its text area (the page inside its
-// top and bottom margins) the text of its last page reaches, from 0 to 1.
+// The page count of a PDF, and how far its last page is filled (see measureFill).
 async function measurePdf(pdf: Buffer): Promise<{ pageCount: number; lastPageFill: number }> {
   // pdf.js may take over the buffer it reads: it gets a copy.
   const loading = getDocument({ data: new Uint8Array(pdf) });
   try {
     const document = await loading.promise;
-    const page = await document.getPage(document.numPages);
-    const viewport = page.getViewport({ scale: 1 });
-    const content = await page.getTextContent();
-    let textBottom = PAGE_MARGIN_IN_POINTS;
-    for (const item of content.items) {
-      if (!('str' in item) || item.str.trim() === '') continue;
-      const style = content.styles[item.fontName];
-      const [, , , , x, y] = item.transform as number[];
-      const [, bottom] = viewport.convertToViewportPoint(x, y + (style?.descent || 0) * item.height) as [
-        number,
-        number,
-      ];
-      textBottom = Math.max(textBottom, bottom);
-    }
-    const textAreaHeight = viewport.height - 2 * PAGE_MARGIN_IN_POINTS;
-    return {
-      pageCount: document.numPages,
-      lastPageFill: (textBottom - PAGE_MARGIN_IN_POINTS) / textAreaHeight,
-    };
+    const lastPage = await document.getPage(document.numPages);
+    return { pageCount: document.numPages, lastPageFill: await measureFill(lastPage) };
   } finally {
     await loading.destroy();
   }
+}
+
+// How far down its text area (the page inside its top and bottom margins) the
+// text of a PDF page reaches, from 0 to 1.
+async function measureFill(page: PDFPageProxy): Promise<number> {
+  const viewport = page.getViewport({ scale: 1 });
+  const content = await page.getTextContent();
+  let textBottom = PAGE_MARGIN_IN_POINTS;
+  for (const item of content.items) {
+    if (!('str' in item) || item.str.trim() === '') continue;
+    const style = content.styles[item.fontName];
+    const [, , , , x, y] = item.transform as number[];
+    const [, bottom] = viewport.convertToViewportPoint(x, y + (style?.descent || 0) * item.height) as [number, number];
+    textBottom = Math.max(textBottom, bottom);
+  }
+  const textAreaHeight = viewport.height - 2 * PAGE_MARGIN_IN_POINTS;
+  return (textBottom - PAGE_MARGIN_IN_POINTS) / textAreaHeight;
 }
 
 // Whether the site builds the language of a CV page (/<language>/cv/…): it does when that
