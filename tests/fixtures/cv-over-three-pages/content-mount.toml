@@ -1,0 +1,36 @@
+# Configuration added to exampleSite/hugo.toml by the tests that run
+# `npm run cv` on the example site with this fixture's content: the content
+# of tests/fixtures/cv-on-three-pages (see its content-mount.toml), with the
+# mission 'work/pendules-hotel-de-ville' replaced by this fixture's, of
+# sixteen highlights instead of seven. The first mount wins for a page with
+# the same path. The complete French CV prints on more than three pages; its
+# condensed version, which shows none of the mission's highlights, is the
+# same as that of tests/fixtures/cv-on-three-pages and still fits on one
+# page. Source paths are read from the example site's folder.
+[[module.mounts]]
+  source = '../tests/fixtures/cv-over-three-pages/content'
+  target = 'content'
+
+[[module.mounts]]
+  source = '../tests/fixtures/cv-on-three-pages/content'
+  target = 'content'
+
+[[module.mounts]]
+  source = '../tests/fixtures/long-cv/content/work/automate-musee.md'
+  target = 'content/work/automate-musee.md'
+
+[[module.mounts]]
+  source = '../tests/fixtures/long-cv/content/work/carillon-cathedrale.md'
+  target = 'content/work/carillon-cathedrale.md'
+
+[[module.mounts]]
+  source = '../tests/fixtures/long-cv/content/work/cartel-vernis.md'
+  target = 'content/work/cartel-vernis.md'
+
+[[module.mounts]]
+  source = '../tests/fixtures/long-cv/content/work/horloges-gare.md'
+  target = 'content/work/horloges-gare.md'
+
+[[module.mounts]]
+  source = 'content'
+  target = 'content'

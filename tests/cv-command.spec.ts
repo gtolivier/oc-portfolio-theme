@@ -220,17 +220,43 @@ test.describe('cv command', { lock: 'exampleSite/cv' }, () => {
     }
   });
 
-  test('npm run cv fails, naming the file and its page count, when a complete CV exceeds two pages', async () => {
-    test.setTimeout(TEST_TIMEOUT_IN_MS);
+  test('npm run cv accepts a complete CV printed on three pages, and fails, naming the file and its page count, when a complete CV exceeds three pages', async () => {
+    /* The command runs twice. */
+    test.setTimeout(2 * MAX_COMMAND_DURATION_IN_MS + 30_000);
     removeDirectory(exampleSiteCvDirectory);
     try {
-      /* With tests/fixtures/long-cv/content-mount.toml too, which mounts the content of
-         tests/fixtures/long-cv (see SITE_WITH_A_LONG_CV) in front of the example site's: its
-         complete French CV prints on more than two pages. */
+      /* With tests/fixtures/cv-on-three-pages/content-mount.toml too, which mounts a French CV whose
+         complete version fills three pages, as a real three-page CV would, and whose condensed
+         version fits on one. */
+      const threePageRun = runCvCommand([
+        'exampleSite',
+        '--config',
+        `${CONFIGURATION_WITH_A_CONDENSED_CV},../tests/fixtures/cv-on-three-pages/content-mount.toml`,
+      ]);
+      expect(threePageRun.error, 'the three-page CV run runs').toBeUndefined();
+      /* The fixture's premises: the complete CV prints on three pages, the third filled past its
+         middle rather than holding a few lines, and the condensed CV on one page. */
+      const threePages = await readWrittenPdf('cv-fr.pdf');
+      expect(threePages.length, 'cv-fr.pdf: printed pages, three with this fixture').toBe(3);
+      const thirdPage = threePages[2];
+      const thirdPageTextBottom = Math.max(...thirdPage.pieces.map(({ bottom }) => bottom));
+      expect(thirdPageTextBottom, 'cv-fr.pdf: the bottom of the third page’s text, past its middle').toBeGreaterThan(
+        thirdPage.height / 2,
+      );
+      expect((await readWrittenPdf('cv-fr-condensed.pdf')).length, 'cv-fr-condensed.pdf: printed pages').toBe(1);
+      expect(
+        threePageRun.status,
+        `exit code, with cv-fr.pdf printed on three pages; standard error:\n${threePageRun.stderr}`,
+      ).toBe(0);
+
+      removeDirectory(exampleSiteCvDirectory);
+      /* With tests/fixtures/cv-over-three-pages/content-mount.toml instead, which gives the same CV a
+         mission with more highlights: its complete version prints on more than three pages, while
+         its condensed version, which shows none of them, still fits on one. */
       const result = runCvCommand([
         'exampleSite',
         '--config',
-        `${CONFIGURATION_WITH_A_CONDENSED_CV},../tests/fixtures/long-cv/content-mount.toml`,
+        `${CONFIGURATION_WITH_A_CONDENSED_CV},../tests/fixtures/cv-over-three-pages/content-mount.toml`,
       ]);
       expect(result.error, 'the command runs').toBeUndefined();
       /* The command still writes every PDF, the one that is too long included, so that its author
@@ -238,8 +264,10 @@ test.describe('cv command', { lock: 'exampleSite/cv' }, () => {
       for (const file of ['cv-fr.pdf', 'cv-en.pdf', 'cv-fr-condensed.pdf', 'cv-en-condensed.pdf']) {
         expect(existsSync(writtenPdf(file)), `exampleSite/cv/${file} exists`).toBe(true);
       }
+      /* The fixture's premises: only the complete CV is too long. */
       const pageCount = (await readWrittenPdf('cv-fr.pdf')).length;
-      expect(pageCount, 'cv-fr.pdf: printed pages, more than two with this fixture').toBeGreaterThan(2);
+      expect(pageCount, 'cv-fr.pdf: printed pages, more than three with this fixture').toBeGreaterThan(3);
+      expect((await readWrittenPdf('cv-fr-condensed.pdf')).length, 'cv-fr-condensed.pdf: printed pages').toBe(1);
       expect(
         result.status,
         `exit code, with cv-fr.pdf printed on ${pageCount} pages; standard error:\n${result.stderr}`,
