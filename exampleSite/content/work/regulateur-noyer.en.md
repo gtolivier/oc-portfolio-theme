@@ -11,6 +11,5 @@ description = 'A regulator with a compensated pendulum, housed in a hand-carved 
   contactIntro = 'A regulator case to restore or to carve? The workshop works the walnut as well as the movement.'
 
 [params.cv]
-  short = 'Walnut regulator case carved, pendulum adjusted.'
   line = 'Carved a solid walnut regulator case and adjusted its compensated pendulum for a family.'
 +++

@@ -11,7 +11,6 @@ description = 'Remise en marche d’une pendule Empire en bronze doré : mouveme
   stack = ['Bronze doré', 'Laiton', 'Soie']
 
 [params.cv]
-  short = 'Pendule Empire en bronze doré remise en marche.'
   line = 'Remis en marche une pendule Empire en bronze doré, de la sonnerie à la suspension du balancier.'
 
 [[params.parts]]
