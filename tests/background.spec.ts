@@ -38,6 +38,7 @@ import {
   SITE_WITH_SKILL_ITEMS_AS_TABLES_WITH_A_NAME,
   SITE_WITH_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED,
   SITE_WITH_ALL_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED,
+  SITE_WITH_ONLY_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED,
   SITE_WITH_AN_ENGLISH_HOME_WITH_BACKGROUND_PARTS_NOT_AS_LISTS,
   SITE_WITH_A_KEY_FIGURE_SINCE_A_DATE_BUILT_ON_ITS_ANNIVERSARY,
   SITE_WITH_A_KEY_FIGURE_SINCE_A_DATE_BUILT_THE_DAY_BEFORE_ITS_ANNIVERSARY,
@@ -1934,6 +1935,30 @@ test.describe('home page of another site, whose skill groups all hold only table
           .soft(box.right, `right edge of ${name} against the right edge of the section heading (${heading.right} px)`)
           .toBeGreaterThanOrEqual(heading.right - 1);
       }
+    } finally {
+      removeDirectory(siteDirectory);
+    }
+  });
+
+  test('a home page whose background declares no key figures, intro nor paragraphs, and only skill groups whose every skill is a table with condensed = false, shows no section "Parcours": no such heading, no empty region', async ({
+    page,
+    context,
+  }) => {
+    const siteDirectory = buildSite(SITE_WITH_ONLY_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED);
+    try {
+      await serveSite(context, SITE_WITH_ONLY_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED, siteDirectory);
+      await page.goto(`${SITE_WITH_ONLY_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED.origin}/fr/`);
+      /* tests/fixtures/background-of-know-how-all-left-out/content/_index.md declares a
+         params.background of skill groups alone, every skill a table with condensed = false: its
+         text is displayed… */
+      const main = page.getByRole('main');
+      await expect(main.getByText('Accueil fictif d’une doreuse dont le parcours n’a que')).toBeVisible();
+      /* …with no background section, named or not, even empty. */
+      await expect(page.getByRole('region', { name: 'Parcours' })).toHaveCount(0);
+      await expect(page.getByRole('heading', { name: 'Parcours' })).toHaveCount(0);
+      await expect(page.getByText('Parcours', { exact: true })).toHaveCount(0);
+      await expect(main.getByRole('region')).toHaveCount(0);
+      await expect(main.getByRole('heading')).toHaveCount(0);
     } finally {
       removeDirectory(siteDirectory);
     }

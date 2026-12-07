@@ -1119,6 +1119,13 @@ export const SITE_WITH_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED = testSite('know-how-
    group left to show. */
 export const SITE_WITH_ALL_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED = testSite('background-with-all-know-how-left-out');
 
+/* Same as SITE_WITH_ALL_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED, with the home page of
+   tests/fixtures/background-of-know-how-all-left-out/content, whose [params.background] declares
+   only a fictional gilder's two skill groups, "Dorure" and "Encadrement", whose items are all
+   tables with condensed = false; no key figures, intro lines nor paragraphs. The home page has
+   nothing of its background to display. */
+export const SITE_WITH_ONLY_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED = testSite('background-of-know-how-all-left-out');
+
 /* The example site's French and English home pages write each skill group's items as a list of
    texts: this site replaces them with those of tests/fixtures/know-how-with-details/content, without
    a hero, clients nor projects, whose [params.background] declares only a fictional gilder's single
