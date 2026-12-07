@@ -7,7 +7,7 @@
         <div class="client">
           <h3>{{ .Title }}</h3>
           {{ with .Params.years }}<p class="years">{{ . }}</p>{{ end }}
-          {{ with .Params.parts }}<ul class="parts">{{ range . }}<li>{{ partial "cv/name-with-detail.html" (dict "name" .name "detail" .description) }}</li>{{ end }}</ul>
+          {{ with .Params.parts }}<ul class="parts">{{ range . }}<li>{{ if .description }}{{ partial "cv/name-with-detail.html" (dict "name" .name "detail" .description) }}{{ else }}<span><strong>{{ .name }}</strong></span>{{ end }}</li>{{ end }}</ul>
           {{ else }}{{ with .Params.cv }}{{ with .line }}<p class="line">{{ . }}</p>{{ end }}{{ end }}{{ end }}
           {{ partial "cv/stack.html" .Params.stack }}
         </div>
