@@ -1880,6 +1880,11 @@ export const SITE_WITH_A_CONDENSED_CV_UNDER_A_HERO_LISTING_NONE_OF_ITS_STACKS = 
   'condensed-cv-under-a-hero-listing-none-of-its-stacks',
 );
 
+/* Like SITE_WITH_A_CONDENSED_CV_UNDER_A_HERO_LISTING_ITS_FORFAIT_STACK, but the French home page of
+   tests/fixtures/condensed-cv-under-a-hero-without-stack/content has a hero that gives a title and
+   leaves out the stack key: no stack at all. */
+export const SITE_WITH_A_CONDENSED_CV_UNDER_A_HERO_WITHOUT_STACK = testSite('condensed-cv-under-a-hero-without-stack');
+
 /* To tell a forfait block's stack ordered by how many of its clients use each item from one in order
    of first appearance, this site adds three French engagements to the work section, "Carillon de
    salon à huit timbres" (work/carillon-salon, weight 1), "Pendule de voyage à répétition"
