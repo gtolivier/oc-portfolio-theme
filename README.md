@@ -249,7 +249,8 @@ number, the e-mail address and the website of the site configuration. It
 ends with the page's education, under the heading “Formation” or
 “Education”, and its languages, under “Langues” or “Languages” —
 from 600 px and printed, the languages stand in a column on the right of the
-education, which takes about two thirds of the width — then the skill
+education, as wide as the longest language, each on one line, and the
+education takes the rest of the width — then the skill
 groups, one under the other, under a heading of their own (“Compétences” or
 “Skills”) that screen readers read but that is not shown. The skill groups
 are the home page's, those with `cvOnly = true` included: an entry of a

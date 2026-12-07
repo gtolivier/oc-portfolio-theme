@@ -298,8 +298,9 @@ h1 {
 }
 
 /* From 600 px, the languages stand on the right of the education, in a column
-   as wide as its longest language; the education takes the rest. Every other part spans both columns; the dense flow
-   moves the languages up beside the education, rather than below it. */
+   as wide as the longest language, each on one line; the education takes the
+   rest. Every other part spans both columns; the dense flow moves the
+   languages up beside the education, rather than below it. */
 @media (min-width: 600px) {
   main {
     grid-template-columns: minmax(0, 1fr) max-content;
