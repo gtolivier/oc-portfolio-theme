@@ -74,6 +74,7 @@ import {
   SITE_WITH_A_CV_DECLARING_LANGUAGES,
   SITE_WITH_CONDENSED_CVS_DECLARING_LANGUAGES,
   SITE_WITH_CVS_DECLARING_NO_LANGUAGES,
+  SITE_WITH_SKILL_GROUP_ITEMS_MIXING_TEXTS_AND_LISTS,
   TEMPLATE_EXECUTION_ERROR,
   type BuildAttempt,
   type BuiltSite,
@@ -1201,6 +1202,51 @@ test('the French CV page, /fr/cv/, shows the skill groups of the French home pag
      items, in the order declared. */
   const sequence = skillGroups.flatMap((group) => [group.title, ...group.items]);
   await expect(main).toHaveText(inOrder(sequence));
+});
+
+test('on the French CV page of a site whose home page skill group mixes texts and lists of texts in its items, the group shows one list item per entry, in order: a text on its own, a list’s texts together in one item, in their order, without brackets', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/grouped-know-how (see SITE_WITH_SKILL_GROUP_ITEMS_MIXING_TEXTS_AND_LISTS) replaces
+     the French home page with one whose only skill group, "Horlogerie", writes its items as two lists
+     of two texts, then one text. The French CV page is the example site's,
+     exampleSite/content/cv/_index.fr.md. */
+  const site = SITE_WITH_SKILL_GROUP_ITEMS_MIXING_TEXTS_AND_LISTS;
+  const entries = [
+    ['Régulation / Réglage', 'Spiraux / Balanciers'],
+    ['Complications / Quantièmes', 'Répétitions minutes'],
+    ['Horloges de marine'],
+  ];
+  /* The build succeeds: buildSite throws otherwise. */
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/`);
+    expect(response?.status()).toBe(200);
+    const main = page.getByRole('main');
+    await expect(main.getByRole('heading', { name: 'Horlogerie', exact: true })).toBeVisible();
+    /* One list holds the group's texts, with one item per entry, in the order written. */
+    const groupList = listsHolding(main, entries.flat());
+    await expect(groupList, 'the list of the group').toHaveCount(1);
+    const bullets = groupList.getByRole('listitem');
+    await expect(bullets, 'one item per entry').toHaveCount(entries.length);
+    for (const [index, texts] of entries.entries()) {
+      const bullet = bullets.nth(index);
+      const label = `item ${index + 1}: ${texts.join(', ')}`;
+      await expect(bullet, label).toBeVisible();
+      /* Its own texts, in their order, whatever separates them. */
+      await expect(bullet, label).toHaveText(inOrder(texts));
+      /* None of the other entries' texts. */
+      for (const otherText of entries.filter((_, otherIndex) => otherIndex !== index).flat()) {
+        await expect(bullet, `${label}: not ${otherText}`).not.toContainText(otherText);
+      }
+      /* No brackets. */
+      await expect(bullet, `${label}: no brackets`).not.toHaveText(/[[\]]/);
+    }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
 });
 
 test('the French CV page, /fr/cv/, shows the soft skills its front matter declares, in order, under a heading of their own, after the skill groups', async ({
