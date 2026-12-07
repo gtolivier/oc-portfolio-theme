@@ -3,11 +3,12 @@
 {{- with site.Home.Params.background }}{{ range partial "background-skills.html" . }}{{ range .items }}{{ if and (reflect.IsMap .) .covers (not (partial "skill-left-out-of-condensed.html" .)) }}{{ $skills = $skills | append . }}{{ end }}{{ end }}{{ end }}{{ end }}
 {{- if not $skills }}{{ return . }}{{ end }}
 {{- $nbsp := printf "%c" 160 }}
+{{- $narrowNbsp := printf "%c" 8239 }}
 {{- $skillsWithOrdinarySpaces := slice }}
-{{- range $skills }}{{ $covers := slice }}{{ range .covers }}{{ $covers = $covers | append (replace . $nbsp " ") }}{{ end }}{{ $skillsWithOrdinarySpaces = $skillsWithOrdinarySpaces | append (merge . (dict "covers" $covers)) }}{{ end }}
+{{- range $skills }}{{ $covers := slice }}{{ range .covers }}{{ $covers = $covers | append (replace (replace . $nbsp " ") $narrowNbsp " ") }}{{ end }}{{ $skillsWithOrdinarySpaces = $skillsWithOrdinarySpaces | append (merge . (dict "covers" $covers)) }}{{ end }}
 {{- $names := slice }}
 {{- range . }}
-  {{- $item := replace . $nbsp " " }}
+  {{- $item := replace (replace . $nbsp " ") $narrowNbsp " " }}
   {{- range $skillsWithOrdinarySpaces }}{{ if in .covers $item }}{{ if not (in $names .name) }}{{ $names = $names | append .name }}{{ end }}{{ break }}{{ end }}{{ end }}
 {{- end }}
 {{- return $names }}
