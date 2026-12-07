@@ -1118,13 +1118,6 @@ export const SITE_WITH_BACKGROUND_PARAGRAPHS_AS_EMPTY_VALUES = testSite('blank-s
    left out, items = '' and items = false. */
 export const SITE_WITH_SKILL_GROUP_ITEMS_AS_EMPTY_VALUES = testSite('blank-know-how');
 
-/* This site replaces the example site's French home page with the one of
-   tests/fixtures/know-how-with-and-without-details/content, without a hero, clients nor projects,
-   whose [params.background] declares only a fictional watchmaker's three skill groups: "Mécanique"
-   and "Finitions", of two texts each, then "Savoir-être", with cvOnly = true, of four short texts.
-   The CV pages are still the example site's. */
-export const SITE_WITH_THREE_SKILL_GROUPS_ON_THE_CV = testSite('know-how-with-and-without-details');
-
 /* The example site's English home page writes its key figures and skill groups as lists of tables
    and its intro as a list of texts, and leaves the education to the CV page: this site replaces
    that home page with the one of tests/fixtures/english-home-four-slips/content, without a hero,

@@ -7,7 +7,6 @@ import {
   SITE_WITH_A_LONG_CV,
   SITE_WITH_A_LONG_EDUCATION_ON_THE_CV,
   SITE_WITH_A_MISSION_WITHOUT_HIGHLIGHTS_ON_THE_CV,
-  SITE_WITH_THREE_SKILL_GROUPS_ON_THE_CV,
   buildSite,
   removeDirectory,
   runBuildTestsInOneProjectOnly,
@@ -31,13 +30,6 @@ const WIDE_SCREEN_AND_PRINTED_LAYOUTS = [
   { name: 'wide screen', media: 'screen' as const, width: 1280 },
   /* Printed as on paper: the print styles, on a page as wide as the text of the printed A4 page. */
   { name: 'printed', media: 'print' as const, width: PRINTED_TEXT_WIDTH },
-];
-
-/* The layouts where the complete CV sets its skill groups in two columns. */
-const SKILL_GROUPS_IN_TWO_COLUMNS_LAYOUTS = [
-  /* From the width where the groups move into two columns, before the A4 sheet. */
-  { name: 'screen (600 px)', media: 'screen' as const, width: 600 },
-  ...WIDE_SCREEN_AND_PRINTED_LAYOUTS,
 ];
 
 /* The CV printed the way its PDFs are made: by Chromium, through page.pdf, with preferCSSPageSize,
@@ -348,139 +340,8 @@ test.describe('printed CV', () => {
   });
 });
 
-/* Outside 'printed CV': it emulates print media and measures the layout in the browser, without
-   page.pdf, so like any layout test it runs in every project. */
-test('printed, the condensed CV shows each skill group, soft skills included, its title on a line of its own and its items side by side on the line below, from the title’s left edge, while the complete CV keeps them under the title, one per line', async ({
-  page,
-  context,
-}) => {
-  /* tests/fixtures/condensed-cv (see SITE_WITH_A_CONDENSED_CV) gives the example site's CV pages,
-     exampleSite/content/cv/_index.{fr,en}.md, their condensed version too. Each CV shows the three
-     skill groups of its home page, exampleSite/content/_index.{fr,en}.md, the last of them its soft
-     skills, with cvOnly = true: short items, which fit side by side on a printed line. */
-  const versions = [
-    { address: '/fr/cv/', condensed: false },
-    { address: '/en/cv/', condensed: false },
-    { address: '/fr/cv/condensed.html', condensed: true },
-    { address: '/en/cv/condensed.html', condensed: true },
-  ];
-  /* Printed as on paper: the print styles, on a page as wide as the text of the printed A4 page. */
-  await page.setViewportSize({ width: PRINTED_TEXT_WIDTH, height: 1000 });
-  await page.emulateMedia({ media: 'print' });
-  const site = SITE_WITH_A_CONDENSED_CV;
-  const siteDirectory = buildSite(site);
-  try {
-    await serveSite(context, site, siteDirectory);
-    const misplaced: string[] = [];
-    for (const { address, condensed } of versions) {
-      const response = await page.goto(`${site.origin}${address}`);
-      expect(response?.status(), address).toBe(200);
-      const groups = await skillGroupsWithTheirItems(page.getByRole('main'));
-      /* Two skill groups and the soft skills. */
-      expect(groups.length, `${address}: skill groups`).toBe(3);
-      const misplacedItems = condensed ? itemsNotSideBySideBelowTheirTitle : itemsNotUnderOneAnother;
-      for (const { title, items } of groups) {
-        expect(items.length, `${address}, "${title.text}": items`).toBeGreaterThan(1);
-        misplaced.push(...misplacedItems(address, { title, items }));
-      }
-    }
-    expect(misplaced).toEqual([]);
-  } finally {
-    removeDirectory(siteDirectory);
-  }
-});
-
-/* Outside 'printed CV' too: it measures the layout in the browser, on screen, without page.pdf. */
-test('on a screen at least 860 px wide, the condensed CV shows each skill group as printed, its items side by side on the line below its title; on a phone, it keeps them under the title, one per line', async ({
-  page,
-  context,
-  isMobile,
-}) => {
-  /* tests/fixtures/condensed-cv (see SITE_WITH_A_CONDENSED_CV) gives the example site's CV pages,
-     exampleSite/content/cv/_index.{fr,en}.md, their condensed version too. Each CV shows the three
-     skill groups of its home page, exampleSite/content/_index.{fr,en}.md, the last of them its soft
-     skills, with cvOnly = true: short items, which fit side by side on a line of the A4 sheet. */
-  const addresses = ['/fr/cv/condensed.html', '/en/cv/condensed.html'];
-  /* On mobile projects, the device's own screen counts as a phone too. */
-  const phoneWidths = isMobile ? [page.viewportSize()!.width, 390] : [390];
-  const layouts = [
-    /* On screen, wide enough for the A4 sheet: from 860 px, and well beyond. */
-    { name: 'screen (860 px)', width: 860, sideBySide: true },
-    { name: 'screen (1280 px)', width: 1280, sideBySide: true },
-    ...phoneWidths.map((width) => ({ name: `phone (${width} px)`, width, sideBySide: false })),
-  ];
-  await page.emulateMedia({ media: 'screen' });
-  const site = SITE_WITH_A_CONDENSED_CV;
-  const siteDirectory = buildSite(site);
-  try {
-    await serveSite(context, site, siteDirectory);
-    const misplaced: string[] = [];
-    for (const { name, width, sideBySide } of layouts) {
-      await page.setViewportSize({ width, height: 1000 });
-      for (const address of addresses) {
-        const where = `${name}, ${address}`;
-        const response = await page.goto(`${site.origin}${address}`);
-        expect(response?.status(), where).toBe(200);
-        const groups = await skillGroupsWithTheirItems(page.getByRole('main'));
-        /* Two skill groups and the soft skills. */
-        expect(groups.length, `${where}: skill groups`).toBe(3);
-        const misplacedItems = sideBySide ? itemsNotSideBySideBelowTheirTitle : itemsNotUnderOneAnother;
-        for (const { title, items } of groups) {
-          expect(items.length, `${where}, "${title.text}": items`).toBeGreaterThan(1);
-          misplaced.push(...misplacedItems(where, { title, items }));
-        }
-      }
-    }
-    expect(misplaced).toEqual([]);
-  } finally {
-    removeDirectory(siteDirectory);
-  }
-});
-
-/* Outside 'printed CV' too: it measures the layout in the browser, on screen and with print media
-   emulated, without page.pdf. */
-test('from 600 px wide and printed, the complete CV sets its skill groups in two columns, two groups side by side; on a phone, each group below the one before it, at the same left edge', async ({
-  page,
-  context,
-  isMobile,
-}) => {
-  /* tests/fixtures/know-how-with-and-without-details (see SITE_WITH_THREE_SKILL_GROUPS_ON_THE_CV)
-     gives the French CV, exampleSite/content/cv/_index.fr.md, three skill groups: two groups of
-     skills, then the soft skills, with cvOnly = true. */
-  /* On mobile projects, the device's own screen counts as a phone too. */
-  const phoneWidths = isMobile ? [page.viewportSize()!.width, 390] : [390];
-  const layouts = [
-    ...SKILL_GROUPS_IN_TWO_COLUMNS_LAYOUTS.map((layout) => ({ ...layout, twoColumns: true })),
-    ...phoneWidths.map((width) => ({
-      name: `phone (${width} px)`,
-      media: 'screen' as const,
-      width,
-      twoColumns: false,
-    })),
-  ];
-  const site = SITE_WITH_THREE_SKILL_GROUPS_ON_THE_CV;
-  const siteDirectory = buildSite(site);
-  try {
-    await serveSite(context, site, siteDirectory);
-    const misplaced: string[] = [];
-    for (const { name, media, width, twoColumns } of layouts) {
-      await page.setViewportSize({ width, height: 1000 });
-      await page.emulateMedia({ media });
-      const response = await page.goto(`${site.origin}/fr/cv/`);
-      expect(response?.status(), name).toBe(200);
-      const groups = await skillGroupsWithTheirItems(page.getByRole('main'));
-      /* Two skill groups and the soft skills. */
-      expect(groups.length, `${name}: skill groups`).toBe(3);
-      misplaced.push(...(twoColumns ? noTwoGroupsSideBySide(name, groups) : groupsNotInOneColumn(name, groups)));
-    }
-    expect(misplaced).toEqual([]);
-  } finally {
-    removeDirectory(siteDirectory);
-  }
-});
-
-/* Outside 'printed CV' too: it measures the layout in the browser, on screen and with print media
-   emulated, without page.pdf. */
+/* Outside 'printed CV': it measures the layout in the browser, on screen and with print media
+   emulated, without page.pdf, so like any layout test it runs in every project. */
 test('on a wide screen and printed, a CV showing education and languages sets the languages in a column to the right of the education, side by side, their headings level, the languages column as wide as its longest language, each language on one line, and the education taking the rest of the width, where an entry too long for two thirds of it fits on one line; on a phone, the languages come below the education, at the same left edge', async ({
   page,
   context,
@@ -702,15 +563,29 @@ async function headingsWithTheirLastBlock(main: Locator): Promise<{ heading: str
 }
 
 /* Each skill group of the CV, soft skills included, as the text of its title (a level 3 heading
-   outside the experiences, whose client headings are level 3 too) and the text of its first item. */
+   outside the experiences, whose client headings are level 3 too) and the text of its first item:
+   in the text the group shows (the smallest part of the CV holding more than its title), what
+   follows the title and the punctuation after it, up to the end of its line or the comma that
+   separates it from the next item. */
 async function skillGroupsWithTheirFirstSkill(main: Locator): Promise<{ title: string; firstSkill: string }[]> {
   const groups: { title: string; firstSkill: string }[] = [];
   for (const heading of await main.getByRole('heading', { level: 3 }).all()) {
     if ((await heading.locator('xpath=ancestor::article').count()) > 0) continue;
-    groups.push({
-      title: shownText(await heading.textContent()),
-      firstSkill: shownText(await heading.locator('xpath=..').getByRole('listitem').first().textContent()),
+    const afterTitle = await heading.evaluate((title: HTMLElement) => {
+      const titleText = (title.textContent ?? '').trim();
+      let group = title.parentElement;
+      while (group && (group.textContent ?? '').trim() === titleText) group = group.parentElement;
+      const groupText = group?.innerText ?? '';
+      const titleShown = title.innerText;
+      return groupText.slice(groupText.indexOf(titleShown) + titleShown.length);
     });
+    const title = shownText(await heading.textContent());
+    const firstSkill = afterTitle
+      .replace(/^[\s:]+/, '')
+      .split(/[,\n]/)[0]
+      .trim();
+    expect(firstSkill, `the first skill of "${title}"`).not.toBe('');
+    groups.push({ title, firstSkill });
   }
   return groups;
 }
@@ -729,106 +604,6 @@ async function shownBox(element: Locator): Promise<ShownBox> {
   expect(box, `the box of "${await element.textContent()}"`).not.toBeNull();
   const { x, y, width, height } = box!;
   return { text: shownText(await element.textContent()), left: x, top: y, right: x + width, bottom: y + height };
-}
-
-/* A skill group as its title and its items, in order, each with its box. */
-interface SkillGroupBoxes {
-  title: ShownBox;
-  items: ShownBox[];
-}
-
-/* Each skill group of the CV, soft skills included, as its title (a level 3 heading outside the
-   experiences, whose client headings are level 3 too) and its items, in order, each with its box. */
-async function skillGroupsWithTheirItems(main: Locator): Promise<SkillGroupBoxes[]> {
-  const groups: SkillGroupBoxes[] = [];
-  for (const heading of await main.getByRole('heading', { level: 3 }).all()) {
-    if ((await heading.locator('xpath=ancestor::article').count()) > 0) continue;
-    const items: ShownBox[] = [];
-    for (const item of await heading.locator('xpath=..').getByRole('listitem').all()) {
-      items.push(await shownBox(item));
-    }
-    groups.push({ title: await shownBox(heading), items });
-  }
-  return groups;
-}
-
-/* What is wrong with the place of the group's items, at the given address, if they must stand side
-   by side on the lines below the title, which keeps a line of its own: the first item below the
-   title, starting at the title's left edge (within 2 px), and at least two items sharing a line,
-   an item whose middle lies within the height of the item before it, to its right. */
-function itemsNotSideBySideBelowTheirTitle(address: string, { title, items }: SkillGroupBoxes): string[] {
-  const misplaced: string[] = [];
-  const [first] = items;
-  const where = `${address}, "${title.text}"`;
-  if (first.top < title.bottom - 1) misplaced.push(`${where}: "${first.text}" is not below the title`);
-  if (Math.abs(first.left - title.left) > 2) {
-    misplaced.push(`${where}: "${first.text}" does not start at the title's left edge`);
-  }
-  misplaced.push(...itemsSharingNoLine(address, { title, items }));
-  return misplaced;
-}
-
-/* What is wrong with the group's items, at the given address, if at least two of them must share a
-   line: an item whose middle lies within the height of the item before it, to its right. */
-function itemsSharingNoLine(address: string, { title, items }: SkillGroupBoxes): string[] {
-  const sharesALine = items.some((item, index) => {
-    if (index === 0) return false;
-    const previous = items[index - 1];
-    const middle = (item.top + item.bottom) / 2;
-    return middle > previous.top && middle < previous.bottom && item.left >= previous.right - 1;
-  });
-  return sharesALine ? [] : [`${address}, "${title.text}": no two items share a line`];
-}
-
-/* What is wrong with the place of each item of the group, at the given address, if the items must
-   stand under the title, one per line: each under the title, or under the item before it. */
-function itemsNotUnderOneAnother(address: string, { title, items }: SkillGroupBoxes): string[] {
-  const misplaced: string[] = [];
-  items.forEach((item, index) => {
-    const previous = index === 0 ? title : items[index - 1];
-    const where = `${address}, "${title.text}": "${item.text}"`;
-    if (item.top < previous.bottom - 1) misplaced.push(`${where} is not under "${previous.text}"`);
-  });
-  return misplaced;
-}
-
-/* What is wrong with the place of each skill group, in the given layout, if the groups must stand
-   in a single column: each group's title below the whole group before it (its title and its items),
-   at the left edge of the first group's title. */
-function groupsNotInOneColumn(layout: string, groups: SkillGroupBoxes[]): string[] {
-  const misplaced: string[] = [];
-  groups.forEach(({ title }, index) => {
-    if (index === 0) return;
-    const previous = groups[index - 1];
-    const previousBottom = Math.max(previous.title.bottom, ...previous.items.map((item) => item.bottom));
-    const where = `${layout}: "${title.text}"`;
-    if (title.top < previousBottom - 1) misplaced.push(`${where} is not below the group "${previous.title.text}"`);
-    if (Math.abs(title.left - groups[0].title.left) > 1) {
-      misplaced.push(`${where} does not start at the left edge of "${groups[0].title.text}"`);
-    }
-  });
-  return misplaced;
-}
-
-/* What is wrong, in the given layout, if the skill groups must stand in two columns: at least two
-   groups side by side, in the same vertical band (their boxes, from the title to the last item,
-   overlapping in height) and one to the left of the other. */
-function noTwoGroupsSideBySide(layout: string, groups: SkillGroupBoxes[]): string[] {
-  const boxes = groups.map(({ title, items }) => ({
-    text: title.text,
-    left: Math.min(title.left, ...items.map((item) => item.left)),
-    top: Math.min(title.top, ...items.map((item) => item.top)),
-    right: Math.max(title.right, ...items.map((item) => item.right)),
-    bottom: Math.max(title.bottom, ...items.map((item) => item.bottom)),
-  }));
-  const sideBySide = boxes.some((group, index) =>
-    boxes.slice(index + 1).some((other) => {
-      const sameBand = group.top < other.bottom - 1 && other.top < group.bottom - 1;
-      const oneLeftOfTheOther = group.right <= other.left + 1 || other.right <= group.left + 1;
-      return sameBand && oneLeftOfTheOther;
-    }),
-  );
-  return sideBySide ? [] : [`${layout}: no two skill groups stand side by side`];
 }
 
 /* A part of the CV made of short entries, the education or the languages: its heading's box, the

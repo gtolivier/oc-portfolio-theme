@@ -126,6 +126,20 @@ function partsHolding(scope: Locator, holding: string[], apartFrom: string[] = [
   return parts;
 }
 
+/* The part of the CV, within scope, that holds the skill group whose title and items are given: the
+   smallest element holding its title, a level-3 heading, and every one of its items. */
+function skillGroupPart(scope: Locator, { title, items }: { title: string; items: string[] }): Locator {
+  const heading = scope.page().getByRole('heading', { level: 3, name: title, exact: true });
+  return partsHolding(scope, items).filter({ has: heading }).last();
+}
+
+/* A text as a reader gets it, copied or read from the page: its runs of spaces, tabs and line
+   breaks, which the page's source places freely, as one space, none at either end. No-break spaces,
+   which the text holds on purpose, stay as they are. */
+function textAsRead(text: string | null): string {
+  return (text ?? '').replace(/[ \t\n\r\f]+/g, ' ').trim();
+}
+
 /* The lists within scope that hold every one of the given texts. */
 function listsHolding(scope: Locator, texts: string[]): Locator {
   return texts.reduce((lists, text) => lists.filter({ hasText: text }), scope.getByRole('list'));
@@ -1410,13 +1424,75 @@ test('the French CV page, /fr/cv/, shows the skill groups of the French home pag
     await expect(groupPart.first(), group.title).toBeVisible();
     await expect(groupPart.first().getByText(group.title, { exact: true }), group.title).toBeVisible();
     for (const item of group.items) {
-      await expect(groupPart.first().getByText(item, { exact: true }), `${group.title}: ${item}`).toBeVisible();
+      await expect(groupPart.first(), `${group.title}: ${item}`).toContainText(item);
     }
   }
   /* In order: the groups in the order the home page declares them, each title followed by its own
      items, in the order declared. */
   const sequence = skillGroups.flatMap((group) => [group.title, ...group.items]);
   await expect(main).toHaveText(inOrder(sequence));
+});
+
+test('on the French and English CVs, complete and condensed, each skill group reads as one text: its title, a colon (after a no-break space in French, none in English), then its items in order, separated by commas', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/condensed-cv (see SITE_WITH_A_CONDENSED_CV) gives the example site's CV pages,
+     exampleSite/content/cv/_index.{fr,en}.md, their condensed version too. Each CV shows the three
+     skill groups of its home page, exampleSite/content/_index.{fr,en}.md, the last of them its soft
+     skills, with cvOnly = true. The text checked is the one the page holds, as a reader copies it or
+     an applicant tracking system reads it: the colon and the commas must be part of it, not drawn by
+     the styles alone. */
+  const languages = [
+    {
+      addresses: ['/fr/cv/', '/fr/cv/condensed.html'],
+      /* French typography: a no-break space, U+00A0, before the colon. */
+      colon: ' :',
+      skillGroups: [
+        { title: 'Mécanique', items: ['Restauration de mouvements', 'Taillage d’engrenages'] },
+        { title: 'Finitions', items: ['Anglage', 'Perlage', 'Dorure à la feuille'] },
+        { title: 'Savoir-être', items: ['Patience', 'Minutie', 'Sens de l’écoute', 'Goût de la transmission'] },
+      ],
+    },
+    {
+      addresses: ['/en/cv/', '/en/cv/condensed.html'],
+      colon: ':',
+      skillGroups: [
+        { title: 'Mechanics', items: ['Movement restoration', 'Gear cutting'] },
+        { title: 'Finishing', items: ['Bevelling', 'Circular graining', 'Gold leaf gilding'] },
+        {
+          title: 'Soft skills',
+          items: ['Steadiness', 'Painstaking care', 'Attentive listening', 'Eagerness to pass on the craft'],
+        },
+      ],
+    },
+  ];
+  const site = SITE_WITH_A_CONDENSED_CV;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const expected: string[] = [];
+    const read: string[] = [];
+    for (const { addresses, colon, skillGroups } of languages) {
+      for (const address of addresses) {
+        const response = await page.goto(`${site.origin}${address}`);
+        expect(response?.status(), address).toBe(200);
+        const main = page.getByRole('main');
+        for (const group of skillGroups) {
+          /* The group's part: its title, still a level-3 heading, and its items. */
+          const part = skillGroupPart(main, group);
+          await expect(part, `${address}: ${group.title}`).toBeVisible();
+          expected.push(`${address}: ${group.title}${colon} ${group.items.join(', ')}`);
+          read.push(`${address}: ${textAsRead(await part.textContent())}`);
+        }
+      }
+    }
+    /* No-break spaces written as   in this file, shown by their code point in the report, so that it tells them from spaces. */
+    const shown = (texts: string[]) => texts.map((text) => text.replace(/ /g, '\\u00a0'));
+    expect(shown(read)).toEqual(shown(expected));
+  } finally {
+    removeDirectory(siteDirectory);
+  }
 });
 
 test('the French CV, complete and condensed, of a site whose home page declares a skill group with cvOnly = true shows that group, with its title and its items, at its place among the home page’s skill groups', async ({
@@ -1456,10 +1532,7 @@ test('the French CV, complete and condensed, of a site whose home page declares 
         `${address}: ${cvOnlyGroup.title}`,
       ).toBeVisible();
       for (const item of cvOnlyGroup.items) {
-        await expect(
-          groupPart.first().getByText(item, { exact: true }),
-          `${address}: ${cvOnlyGroup.title}: ${item}`,
-        ).toBeVisible();
+        await expect(groupPart.first(), `${address}: ${cvOnlyGroup.title}: ${item}`).toContainText(item);
       }
       /* At its place: between the groups the home page declares before and after it, each title
          followed by its own items, in the order declared. */
@@ -1525,10 +1598,7 @@ test('the French and English condensed CVs leave out a skill group with condense
         `${complete}: ${leftOutGroup.title}`,
       ).toBeVisible();
       for (const item of leftOutGroup.items) {
-        await expect(
-          groupPart.first().getByText(item, { exact: true }),
-          `${complete}: ${leftOutGroup.title}: ${item}`,
-        ).toBeVisible();
+        await expect(groupPart.first(), `${complete}: ${leftOutGroup.title}: ${item}`).toContainText(item);
       }
       await expect(main, complete).toHaveText(inOrder(skillGroups.flatMap((group) => [group.title, ...group.items])));
 
@@ -1537,16 +1607,22 @@ test('the French and English condensed CVs leave out a skill group with condense
       response = await page.goto(`${site.origin}${condensed}`);
       expect(response?.status(), condensed).toBe(200);
       main = page.getByRole('main');
-      for (const text of [leftOutGroup.title, ...leftOutGroup.items]) {
-        await expect(page.locator('body').getByText(text, { exact: true }), `${condensed}: ${text}`).toHaveCount(0);
+      await expect(
+        page.locator('body').getByText(leftOutGroup.title, { exact: true }),
+        `${condensed}: ${leftOutGroup.title}`,
+      ).toHaveCount(0);
+      for (const item of leftOutGroup.items) {
+        await expect(page.locator('body'), `${condensed}: ${item}`).not.toContainText(item);
       }
       for (const group of otherGroups) {
         await expect(
           main.getByRole('heading', { name: group.title, exact: true }),
           `${condensed}: ${group.title}`,
         ).toBeVisible();
+        const part = skillGroupPart(main, group);
+        await expect(part, `${condensed}: ${group.title}`).toBeVisible();
         for (const item of group.items) {
-          await expect(main.getByText(item, { exact: true }), `${condensed}: ${group.title}: ${item}`).toBeVisible();
+          await expect(part, `${condensed}: ${group.title}: ${item}`).toContainText(item);
         }
       }
       await expect(main, condensed).toHaveText(inOrder(otherGroups.flatMap((group) => [group.title, ...group.items])));
@@ -1589,8 +1665,10 @@ test('a French condensed CV whose every skill group has condensed = false has no
         main.getByRole('heading', { name: group.title, exact: true }),
         `/fr/cv/: ${group.title}`,
       ).toBeVisible();
+      const part = skillGroupPart(main, group);
+      await expect(part, `/fr/cv/: ${group.title}`).toBeVisible();
       for (const item of group.items) {
-        await expect(main.getByText(item, { exact: true }), `/fr/cv/: ${group.title}: ${item}`).toBeVisible();
+        await expect(part, `/fr/cv/: ${group.title}: ${item}`).toContainText(item);
       }
     }
 
@@ -1607,10 +1685,14 @@ test('a French condensed CV whose every skill group has condensed = false has no
       page.locator('body').getByText(skillsHeading, { exact: true }),
       '/fr/cv/condensed.html: no skills text',
     ).toHaveCount(0);
-    for (const text of skillGroups.flatMap((group) => [group.title, ...group.items])) {
-      await expect(page.locator('body').getByText(text, { exact: true }), `/fr/cv/condensed.html: ${text}`).toHaveCount(
-        0,
-      );
+    for (const group of skillGroups) {
+      await expect(
+        page.locator('body').getByText(group.title, { exact: true }),
+        `/fr/cv/condensed.html: ${group.title}`,
+      ).toHaveCount(0);
+      for (const item of group.items) {
+        await expect(page.locator('body'), `/fr/cv/condensed.html: ${item}`).not.toContainText(item);
+      }
     }
   } finally {
     removeDirectory(siteDirectory);
@@ -1642,7 +1724,7 @@ test('the French CV page, /fr/cv/, shows the soft skills the French home page de
   );
   await expect(softSkillsPart.first()).toBeVisible();
   for (const softSkill of softSkills) {
-    await expect(softSkillsPart.first().getByText(softSkill, { exact: true }), softSkill).toBeVisible();
+    await expect(softSkillsPart.first(), softSkill).toContainText(softSkill);
   }
   /* In order: the skill groups, then the heading, then the soft skills in the order declared. */
   const lastSkillGroup = skillGroups[skillGroups.length - 1];
@@ -1779,8 +1861,13 @@ test('the English CV page, /en/cv/, shows the English texts: its own profile, co
     await expect(main.getByText(entry, { exact: true }), entry).toBeVisible();
   }
   const sequence = skillGroups.flatMap((group) => [group.title, ...group.items]);
-  for (const text of sequence) {
-    await expect(main.getByText(text, { exact: true }), text).toBeVisible();
+  for (const group of skillGroups) {
+    await expect(main.getByText(group.title, { exact: true }), group.title).toBeVisible();
+    const part = skillGroupPart(main, group);
+    await expect(part, group.title).toBeVisible();
+    for (const item of group.items) {
+      await expect(part, `${group.title}: ${item}`).toContainText(item);
+    }
   }
   await expect(main).toHaveText(inOrder(sequence));
 
@@ -1820,7 +1907,7 @@ test('the English CV page, /en/cv/, shows the soft skills the English home page 
   );
   await expect(softSkillsPart.first()).toBeVisible();
   for (const softSkill of softSkills) {
-    await expect(softSkillsPart.first().getByText(softSkill, { exact: true }), softSkill).toBeVisible();
+    await expect(softSkillsPart.first(), softSkill).toContainText(softSkill);
   }
   /* In order: the skill groups, then the heading, then the soft skills in the order declared. */
   const lastSkillGroup = skillGroups[skillGroups.length - 1];
@@ -1901,11 +1988,18 @@ test('the French and English CV pages each have a condensed version, at /fr/cv/c
         version.profile,
         ...version.contactLines,
         ...version.educationEntries,
-        ...version.skillGroups.flatMap((group) => [group.title, ...group.items]),
+        ...version.skillGroups.map((group) => group.title),
       ];
       await expect(body.getByText('Jean Exemple').first(), `${version.address}: name`).toBeVisible();
       for (const text of texts) {
         await expect(body.getByText(text, { exact: true }), `${version.address}: ${text}`).toBeVisible();
+      }
+      for (const group of version.skillGroups) {
+        const part = skillGroupPart(body, group);
+        await expect(part, `${version.address}: ${group.title}`).toBeVisible();
+        for (const item of group.items) {
+          await expect(part, `${version.address}: ${group.title}: ${item}`).toContainText(item);
+        }
       }
 
       /* The mission, together: one part holds its title, role, years and stack, apart from the name and
@@ -2418,6 +2512,7 @@ test('built on the anniversary of the author’s career start, the French and En
       age: '47 ans',
       contactLines: ['Exempleville-sur-Doubs (Jura)'],
       lastSkillGroup: { title: 'Finitions', items: ['Anglage', 'Perlage', 'Dorure à la feuille'] },
+      softSkillsTitle: 'Savoir-être',
       softSkills: ['Patience', 'Minutie', 'Sens de l’écoute', 'Goût de la transmission'],
     },
     {
@@ -2427,6 +2522,7 @@ test('built on the anniversary of the author’s career start, the French and En
       age: '47 years old',
       contactLines: ['Exempleville-sur-Doubs (Jura, France)'],
       lastSkillGroup: { title: 'Finishing', items: ['Bevelling', 'Circular graining', 'Gold leaf gilding'] },
+      softSkillsTitle: 'Soft skills',
       softSkills: ['Steadiness', 'Painstaking care', 'Attentive listening', 'Eagerness to pass on the craft'],
     },
   ];
@@ -2462,8 +2558,10 @@ test('built on the anniversary of the author’s career start, the French and En
       await expect(emailLink, `${version.address}: e-mail`).toHaveAttribute('href', `mailto:${email}`);
 
       /* The soft skills, in the order declared, after the skill groups. */
+      const softSkillsPart = skillGroupPart(body, { title: version.softSkillsTitle, items: version.softSkills });
+      await expect(softSkillsPart, `${version.address}: soft skills`).toBeVisible();
       for (const softSkill of version.softSkills) {
-        await expect(body.getByText(softSkill, { exact: true }), `${version.address}: ${softSkill}`).toBeVisible();
+        await expect(softSkillsPart, `${version.address}: ${softSkill}`).toContainText(softSkill);
       }
       await expect(body, `${version.address}: soft skills`).toHaveText(
         inOrder([version.lastSkillGroup.title, ...version.lastSkillGroup.items, ...version.softSkills]),
