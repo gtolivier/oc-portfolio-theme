@@ -77,6 +77,8 @@ import {
   SITE_WITH_A_CV_DECLARING_LANGUAGES,
   SITE_WITH_A_CV_DECLARING_LANGUAGES_WITHOUT_EDUCATION,
   SITE_WITH_CV_PAGES_DECLARING_THEIR_OWN_EDUCATION,
+  SITE_WITH_A_FRENCH_CV_EDUCATION_AS_A_TEXT_AND_AN_ENGLISH_ONE_AS_TABLES,
+  SITE_WITH_A_FRENCH_CV_EDUCATION_AS_TABLES_AND_AN_ENGLISH_ONE_AS_A_TEXT,
   SITE_WITH_CONDENSED_CVS_DECLARING_LANGUAGES,
   SITE_WITH_CVS_DECLARING_NO_LANGUAGES,
   SITE_WITH_SKILL_GROUP_ITEMS_MIXING_TEXTS_AND_LISTS,
@@ -3684,6 +3686,62 @@ test.describe('CV content errors: build failure', () => {
         messages,
         `error messages that name softSkills, a skill group with cvOnly = true and the CV page's language, ${language}, in:\n${build.errors}`,
       ).not.toEqual([]);
+    }
+  });
+
+  test('a CV page whose education is written as a text rather than a list, or whose education entries are written as tables rather than texts, makes the site build fail with an error message that says so, from the CV, and names the CV page’s language, without a template execution error after it, for a French and for an English CV', () => {
+    /* tests/fixtures/diplomas-as-prose-in-french-and-tables-in-english/content (see
+       SITE_WITH_A_FRENCH_CV_EDUCATION_AS_A_TEXT_AND_AN_ENGLISH_ONE_AS_TABLES) replaces the French CV
+       page with one whose params.education is a single text rather than a list, and the English CV
+       page with one whose params.education is a list of tables, [[params.education]], rather than
+       of texts; tests/fixtures/diplomas-as-tables-in-french-and-prose-in-english/content (see
+       SITE_WITH_A_FRENCH_CV_EDUCATION_AS_TABLES_AND_AN_ENGLISH_ONE_AS_A_TEXT) makes the same
+       mistakes the other way round. The CV would show anything but the entries: rather than that,
+       the person building the site must get, for each CV page, a failure whose message says, on
+       one same line, that it comes from the CV ("cv:", not "background:", since the home page's
+       background is well written), that the education must be a list, or that its entries must be
+       texts, and the CV page's language, by its code (fr, en), as the other CV content errors do,
+       whatever the rest of the wording; and no Go template execution error that would follow it and
+       bury it in technical jargon. Each mistake in both languages, so that a message naming a
+       language written in the template does not pass. */
+    const mustBeAList = { problem: 'the education must be a list', pattern: /\bcv:.*\beducation\b.*\blist\b/ };
+    const mustBeTexts = {
+      problem: 'the education entries must be texts',
+      pattern: /\bcv:.*\beducation\b.*\btexts?\b/,
+    };
+    const cases = [
+      {
+        name: 'a French CV education written as a text and an English one as tables',
+        site: SITE_WITH_A_FRENCH_CV_EDUCATION_AS_A_TEXT_AND_AN_ENGLISH_ONE_AS_TABLES,
+        errors: [
+          { ...mustBeAList, language: 'fr' },
+          { ...mustBeTexts, language: 'en' },
+        ],
+      },
+      {
+        name: 'a French CV education written as tables and an English one as a text',
+        site: SITE_WITH_A_FRENCH_CV_EDUCATION_AS_TABLES_AND_AN_ENGLISH_ONE_AS_A_TEXT,
+        errors: [
+          { ...mustBeTexts, language: 'fr' },
+          { ...mustBeAList, language: 'en' },
+        ],
+      },
+    ];
+    for (const { name, site, errors } of cases) {
+      const build = tryToBuildSite(site);
+      expect(build.succeeded, `with ${name}, the site build should fail`).toBe(false);
+      for (const { problem, pattern, language } of errors) {
+        const messages = build.errors
+          .split('\n')
+          .filter((line) => pattern.test(line) && new RegExp(languageCodePattern(language), 'u').test(line));
+        expect(
+          messages,
+          `with ${name}, error messages from the CV that say ${problem} and name the CV page's language, ${language}, in:\n${build.errors}`,
+        ).not.toEqual([]);
+      }
+      expect(build.errors, `with ${name}, no template execution error should follow the error messages`).not.toMatch(
+        TEMPLATE_EXECUTION_ERROR,
+      );
     }
   });
 });

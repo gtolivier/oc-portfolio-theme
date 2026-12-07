@@ -2543,6 +2543,29 @@ export const SITE_WITH_A_CV_DECLARING_LANGUAGES = testSite('cv-with-languages');
    /en/cv/condensed.html. */
 export const SITE_WITH_CV_PAGES_DECLARING_THEIR_OWN_EDUCATION = testSite('cv-with-its-own-education');
 
+/* A CV page writes its params.education as a list of texts, one per entry: this site replaces the
+   French and English CVs with those of
+   tests/fixtures/diplomas-as-prose-in-french-and-tables-in-english/content, the example site's
+   with a single education entry each, badly written: the French CV writes it as a single text,
+   'CAP d’horlogerie — Lycée fictif de Morteau, 1999', rather than a list; the English CV as a
+   list of tables, [[params.education]], with a diploma and a school field, rather than of texts.
+   The home pages are still the example site's, whose education is well written. Its folder name
+   avoids the words cv, education, list and text and the language codes, which the error-message
+   assertion looks for. */
+export const SITE_WITH_A_FRENCH_CV_EDUCATION_AS_A_TEXT_AND_AN_ENGLISH_ONE_AS_TABLES = testSite(
+  'diplomas-as-prose-in-french-and-tables-in-english',
+);
+
+/* The same mistakes the other way round: this site replaces the French and English CVs with those
+   of tests/fixtures/diplomas-as-tables-in-french-and-prose-in-english/content, whose French CV
+   writes its only education entry as a list of tables, [[params.education]], with a diploma and a
+   school field, and whose English CV writes it as a single text, 'Watchmaking vocational
+   certificate — Fictional Morteau Vocational School, 1999'. The home pages are still the example
+   site's. Its folder name avoids the same words. */
+export const SITE_WITH_A_FRENCH_CV_EDUCATION_AS_TABLES_AND_AN_ENGLISH_ONE_AS_A_TEXT = testSite(
+  'diplomas-as-tables-in-french-and-prose-in-english',
+);
+
 /* The same for both languages and both versions of the CV: this site replaces the French and English CVs
    with those of tests/fixtures/condensed-cv-with-languages/content, the example site's with languages of
    their own in their params.languages, in an order no sorting gives: in French, 'Français — langue
