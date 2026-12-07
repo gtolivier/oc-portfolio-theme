@@ -14,7 +14,6 @@ import {
   SITE_WITH_A_PHONE_NUMBER_SPACED_WITH_OTHER_UNICODE_SPACES,
   SITE_WITH_A_PHONE_NUMBER_WRITTEN_WITH_ITS_TRUNK_PREFIX,
   SITE_WITHOUT_PERSONAL_DETAILS,
-  SITE_WITH_A_SKILLS_ONLY_BACKGROUND,
   SITE_WITH_BIRTH_AND_CAREER_START_DATES_LEFT_NULL_IN_YAML,
   SITE_BUILT_ON_THE_AUTHORS_BIRTHDAY,
   SITE_BUILT_THE_DAY_BEFORE_THE_AUTHORS_BIRTHDAY,
@@ -76,6 +75,8 @@ import {
   SITE_WITH_A_BIRTH_DATE_GIVEN_AS_ZERO,
   SITE_WITH_A_CAREER_START_DATE_GIVEN_AS_FALSE,
   SITE_WITH_A_CV_DECLARING_LANGUAGES,
+  SITE_WITH_A_CV_DECLARING_LANGUAGES_WITHOUT_EDUCATION,
+  SITE_WITH_CV_PAGES_DECLARING_THEIR_OWN_EDUCATION,
   SITE_WITH_CONDENSED_CVS_DECLARING_LANGUAGES,
   SITE_WITH_CVS_DECLARING_NO_LANGUAGES,
   SITE_WITH_SKILL_GROUP_ITEMS_MIXING_TEXTS_AND_LISTS,
@@ -1109,12 +1110,11 @@ test('the French CV page, /fr/cv/, shows all its experiences, missions and forfa
   }
 });
 
-test('the French CV page, /fr/cv/, shows the education entries of the French home page’s background, in the order the home page declares them', async ({
+test('the French CV page, /fr/cv/, shows the education entries the French CV page declares, in the order declared', async ({
   page,
 }) => {
-  /* The CV declares no education of its own: the entries come from the front matter of
-     exampleSite/content/_index.fr.md, [params.background] block, education key, in the order declared
-     there, the list the home page's section "Parcours" already shows. */
+  /* The entries come from the front matter of exampleSite/content/cv/_index.fr.md, [params] block,
+     education key, in the order declared there. */
   const educationEntries = [
     'CFC d’horloger rhabilleur — École d’horlogerie de Porrentruy, 2001',
     'Brevet de restaurateur de pendules — Lycée Victor-Bérard, Morez, 2003',
@@ -1129,11 +1129,11 @@ test('the French CV page, /fr/cv/, shows the education entries of the French hom
   await expect(main).toHaveText(inOrder(educationEntries));
 });
 
-test('the French CV page, /fr/cv/, shows a heading “Formation” right before the education entries of the French home page’s background', async ({
+test('the French CV page, /fr/cv/, shows a heading “Formation” right before the education entries the French CV page declares', async ({
   page,
 }) => {
-  /* The entries come from the front matter of exampleSite/content/_index.fr.md, [params.background]
-     block, education key, in the order declared there. */
+  /* The entries come from the front matter of exampleSite/content/cv/_index.fr.md, [params] block,
+     education key, in the order declared there. */
   const educationEntries = [
     'CFC d’horloger rhabilleur — École d’horlogerie de Porrentruy, 2001',
     'Brevet de restaurateur de pendules — Lycée Victor-Bérard, Morez, 2003',
@@ -1148,14 +1148,15 @@ test('the French CV page, /fr/cv/, shows a heading “Formation” right before 
   await expect(main).toHaveText(new RegExp([educationHeading, ...educationEntries].map(literally).join('\\s*')));
 });
 
-test('the French CV page of a site whose home page background declares no education entries shows no education heading, though it shows that background’s skill groups', async ({
+test('the French CV page of a site whose French CV page declares no education entries shows no education heading, though it shows the home page background’s skill groups', async ({
   page,
   context,
 }) => {
-  /* tests/fixtures/skills-only-background (see SITE_WITH_A_SKILLS_ONLY_BACKGROUND) replaces the French
-     home page with one whose [params.background] declares only skill groups, no education key. The
-     French CV page is the example site's, exampleSite/content/cv/_index.fr.md. */
-  const site = SITE_WITH_A_SKILLS_ONLY_BACKGROUND;
+  /* tests/fixtures/cv-with-languages-without-education (see
+     SITE_WITH_A_CV_DECLARING_LANGUAGES_WITHOUT_EDUCATION) replaces the French CV page with one that
+     declares no education key, and the French home page with one whose [params.background] declares
+     skill groups, "Tournage" and "Émaillage", and no education key either. */
+  const site = SITE_WITH_A_CV_DECLARING_LANGUAGES_WITHOUT_EDUCATION;
   const skillGroupTitles = ['Tournage', 'Émaillage'];
   const educationHeading = 'Formation';
   /* The build succeeds: buildSite throws otherwise. */
@@ -1425,13 +1426,13 @@ test('the French CV page, /fr/cv/, is a document of its own, made to be printed:
   await expect(page.locator('script'), 'theme script').toHaveCount(0);
 });
 
-test('the English CV page, /en/cv/, shows the English texts: its own profile and contact lines, the English pages it cites and the English home page’s hero title, education and skills, none of the French ones', async ({
+test('the English CV page, /en/cv/, shows the English texts: its own profile, contact lines and education, the English pages it cites and the English home page’s hero title and skills, none of the French ones', async ({
   page,
 }) => {
-  /* The profile and contact lines come from exampleSite/content/cv/_index.en.md; the mission
-     'work/horloge-astronomique' from exampleSite/content/work/horloge-astronomique/index.en.md; the
-     forfait block's title, years and intro from the English CV page itself, its clients from
-     exampleSite/content/work/<client>.en.md; the hero title, education and skills from
+  /* The profile, contact lines and education come from exampleSite/content/cv/_index.en.md; the
+     mission 'work/horloge-astronomique' from exampleSite/content/work/horloge-astronomique/index.en.md;
+     the forfait block's title, years and intro from the English CV page itself, its clients from
+     exampleSite/content/work/<client>.en.md; the hero title and skills from
      exampleSite/content/_index.en.md. */
   const englishProfile =
     'Independent watch and clock repairer, trained in the Jura. For twenty years, I have restored and serviced clocks, regulators and pocket watches, at the workshop as well as in their owners’ homes.';
@@ -1536,7 +1537,7 @@ test('the English CV page, /en/cv/, shows the English texts: its own profile and
     }
   }
 
-  /* The English home page's education and skills. */
+  /* The English CV page's education and the English home page's skills. */
   for (const entry of educationEntries) {
     await expect(main.getByText(entry, { exact: true }), entry).toBeVisible();
   }
@@ -1602,8 +1603,8 @@ test('the French and English CV pages each have a condensed version, at /fr/cv/c
   /* tests/fixtures/condensed-cv (see SITE_WITH_A_CONDENSED_CV) gives the CV section the `condensed`
      output format; the CV pages themselves are still the example site's,
      exampleSite/content/cv/_index.{fr,en}.md. Per language: the name comes from params.author in
-     exampleSite/hugo.toml; the hero title, education and skills from exampleSite/content/_index.<lang>.md;
-     the profile and contact lines from the CV page; the mission 'work/horloge-astronomique' from
+     exampleSite/hugo.toml; the hero title and skills from exampleSite/content/_index.<lang>.md; the
+     profile, contact lines and education from the CV page; the mission 'work/horloge-astronomique' from
      exampleSite/content/work/horloge-astronomique/index.<lang>.md. */
   const versions = [
     {
@@ -1729,12 +1730,12 @@ test('on the French condensed CV, a mission’s stack line shows only the items 
   }
 });
 
-test('the English CV page shows a heading “Education” right before the education entries of the English home page’s background, and the French and English condensed CVs show the heading of their language right before their education entries', async ({
+test('the English CV page shows a heading “Education” right before the education entries the English CV page declares, and the French and English condensed CVs show the heading of their language right before their education entries', async ({
   page,
   context,
 }) => {
-  /* The entries come from the front matter of exampleSite/content/_index.<lang>.md, [params.background]
-     block, education key, in the order declared there. tests/fixtures/condensed-cv (see
+  /* The entries come from the front matter of exampleSite/content/cv/_index.<lang>.md, [params] block,
+     education key, in the order declared there. tests/fixtures/condensed-cv (see
      SITE_WITH_A_CONDENSED_CV) gives the CV section the `condensed` output format; the complete English
      CV is built there too, from exampleSite/content/cv/_index.en.md. */
   const frenchEducationEntries = [
@@ -1767,6 +1768,79 @@ test('the English CV page shows a heading “Education” right before the educa
       await expect(main, `${version.address}: heading right before the entries`).toHaveText(
         new RegExp([version.heading, ...version.educationEntries].map(literally).join('\\s*')),
       );
+    }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('the French and English CVs, complete and condensed, show the education entries their own CV page declares, all of them and only them, in the order declared, as a list right after a level-2 heading “Formation” or “Education”, not the home page’s', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/cv-with-its-own-education (see SITE_WITH_CV_PAGES_DECLARING_THEIR_OWN_EDUCATION) gives
+     the CV section the `condensed` output format and replaces the French and English CV pages with ones
+     whose params.education declares three entries of their own, in an order no sorting gives. The home
+     pages are the example site's, exampleSite/content/_index.{fr,en}.md: whatever education their
+     background may declare is not the CV's. */
+  const french = {
+    heading: 'Formation',
+    entries: [
+      'Diplôme de restaurateur d’automates — Conservatoire Exemple des Automates, Sainte-Croix, 2006',
+      'CAP d’horlogerie — Lycée fictif de Morteau, 1999',
+      'Certificat d’émailleur sur cadrans — Atelier-école Exemple de Genève, 2012',
+    ],
+    homePageEntries: [
+      'CFC d’horloger rhabilleur — École d’horlogerie de Porrentruy, 2001',
+      'Brevet de restaurateur de pendules — Lycée Victor-Bérard, Morez, 2003',
+    ],
+  };
+  const english = {
+    heading: 'Education',
+    entries: [
+      'Automaton restoration diploma — Example Automaton Conservatory, Sainte-Croix, 2006',
+      'Watchmaking vocational certificate — Fictional Morteau Vocational School, 1999',
+      'Dial enamelling certificate — Example Workshop School of Geneva, 2012',
+    ],
+    homePageEntries: [
+      'Federal certificate in watch repair — Porrentruy School of Watchmaking, 2001',
+      'Clock restoration diploma — Lycée Victor-Bérard, Morez, 2003',
+    ],
+  };
+  const versions = [
+    { address: '/fr/cv/', ...french },
+    { address: '/fr/cv/condensed.html', ...french },
+    { address: '/en/cv/', ...english },
+    { address: '/en/cv/condensed.html', ...english },
+  ];
+  const site = SITE_WITH_CV_PAGES_DECLARING_THEIR_OWN_EDUCATION;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    for (const version of versions) {
+      const response = await page.goto(`${site.origin}${version.address}`);
+      expect(response?.status(), version.address).toBe(200);
+      const main = page.getByRole('main');
+      /* A real level-2 heading, which shows in the CV's outline. */
+      await expect(
+        main.getByRole('heading', { level: 2, name: version.heading, exact: true }),
+        `${version.address}: heading`,
+      ).toBeVisible();
+      /* Complete: one list holds the CV page's entries, one item each, in the order declared, and nothing
+         else. */
+      const educationList = listsHolding(main, version.entries);
+      await expect(educationList, `${version.address}: education list`).toHaveCount(1);
+      await expect(educationList.getByRole('listitem'), `${version.address}: education entries`).toHaveText(
+        version.entries,
+      );
+      /* Right after the heading: the heading introduces the entries, with nothing in between. */
+      await expect(main, `${version.address}: heading right before the entries`).toHaveText(
+        new RegExp([version.heading, ...version.entries].map(literally).join('\\s*')),
+      );
+      /* Not the home page's education, shown or hidden. */
+      for (const entry of version.homePageEntries) {
+        await expect(main.getByText(entry, { exact: true }), `${version.address}: no ${entry}`).toHaveCount(0);
+      }
     }
   } finally {
     removeDirectory(siteDirectory);
@@ -1845,7 +1919,8 @@ test('the French and English CV pages, complete and condensed, give their skill 
   }
 
   /* tests/fixtures/cv-without-skills (see SITE_WITH_A_CV_WITHOUT_SKILLS) gives the French CV, complete
-     and condensed, education entries but neither skill groups nor soft skills. */
+     and condensed, education entries, declared by its CV page, but neither skill groups nor soft
+     skills. */
   const siteWithoutSkills = SITE_WITH_A_CV_WITHOUT_SKILLS;
   const directoryWithoutSkills = buildSite(siteWithoutSkills);
   try {
@@ -1854,7 +1929,7 @@ test('the French and English CV pages, complete and condensed, give their skill 
       const response = await page.goto(`${siteWithoutSkills.origin}${address}`);
       expect(response?.status(), address).toBe(200);
       const main = page.getByRole('main');
-      /* The background does reach the CV: its education heading is there. */
+      /* The CV page's education does reach the CV: its heading is there. */
       await expect(
         main.getByRole('heading', { level: 2, name: french.educationHeading, exact: true }),
         `${address}: education heading`,
@@ -1877,9 +1952,10 @@ test('a French CV page that declares languages shows them, in the order declared
 }) => {
   /* tests/fixtures/cv-with-languages (see SITE_WITH_A_CV_DECLARING_LANGUAGES) replaces the French CV page
      with the example site's plus a params.languages list, in an order no sorting gives. The education
-     entries come from the example site's French home page, exampleSite/content/_index.fr.md,
-     [params.background] block, education key, under the heading “Formation”; the skill groups from its
-     [[params.background.skills]], under the hidden heading “Compétences”. */
+     entries come from that CV page, [params] block, education key, the same as the example site's,
+     under the heading “Formation”; the skill groups from the example site's French home page,
+     exampleSite/content/_index.fr.md, [[params.background.skills]], under the hidden heading
+     “Compétences”. */
   const languages = ['Français — langue maternelle', 'Allemand — notions', 'Anglais — courant'];
   const languagesHeading = 'Langues';
   const educationHeading = 'Formation';
@@ -1930,9 +2006,9 @@ test('the English CV, complete and condensed, and the French condensed CV show t
   /* tests/fixtures/condensed-cv-with-languages (see SITE_WITH_CONDENSED_CVS_DECLARING_LANGUAGES) gives the
      CV section the `condensed` output format and replaces the French and English CV pages with the example
      site's plus a params.languages list of their own, different in each language, in an order no sorting
-     gives. The education entries come from the example site's home pages, exampleSite/content/_index.{fr,en}.md,
-     [params.background] block, education key; the skill groups from their [[params.background.skills]],
-     under the hidden skills heading. */
+     gives. The education entries come from those CV pages, [params] block, education key, the same as the
+     example site's; the skill groups from the example site's home pages, exampleSite/content/_index.{fr,en}.md,
+     [[params.background.skills]], under the hidden skills heading. */
   const french = {
     languages: ['Français — langue maternelle', 'Allemand — notions', 'Anglais — courant'],
     languagesHeading: 'Langues',
@@ -2016,8 +2092,8 @@ test('a CV page that declares no languages, the key left out or an empty list, s
   /* tests/fixtures/cv-with-empty-languages (see SITE_WITH_CVS_DECLARING_NO_LANGUAGES) gives the CV section the
      `condensed` output format and replaces the French CV page with the example site's plus `languages = []`;
      the English CV page is the example site's, exampleSite/content/cv/_index.en.md, which leaves the key out.
-     The education entries come from the example site's home pages, exampleSite/content/_index.{fr,en}.md,
-     [params.background] block, education key. */
+     The education entries come from the CV pages, [params] block, education key: the French one's, the
+     same as the example site's, and exampleSite/content/cv/_index.en.md. */
   const french = { languagesHeading: 'Langues', educationHeading: 'Formation' };
   const english = { languagesHeading: 'Languages', educationHeading: 'Education' };
   const versions = [
@@ -2034,7 +2110,7 @@ test('a CV page that declares no languages, the key left out or an empty list, s
       const response = await page.goto(`${site.origin}${version.address}`);
       expect(response?.status(), version.address).toBe(200);
       const main = page.getByRole('main');
-      /* The background does reach the CV: its education heading is there. */
+      /* The CV page's education does reach the CV: its heading is there. */
       await expect(
         main.getByRole('heading', { level: 2, name: version.educationHeading, exact: true }),
         `${version.address}: education heading`,

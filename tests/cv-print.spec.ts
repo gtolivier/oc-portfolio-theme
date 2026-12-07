@@ -157,7 +157,8 @@ test.describe('printed CV', () => {
     context,
   }) => {
     /* tests/fixtures/cv-with-long-education (see SITE_WITH_A_LONG_EDUCATION_ON_THE_CV) gives the
-       French CV, complete and condensed, ten education entries of four to seven printed lines each,
+       French CV, complete and condensed, through its CV page, ten education entries of four to seven
+       printed lines each,
        which run across the end of the first printed page: in the complete CV, the fourth entry
        comes to the bottom of that page; in the condensed one, the fifth. */
     const addresses = ['/fr/cv/', '/fr/cv/condensed.html'];
@@ -409,9 +410,9 @@ test('on a wide screen and printed, a CV showing education and languages sets th
   isMobile,
 }) => {
   /* tests/fixtures/cv-with-languages (see SITE_WITH_A_CV_DECLARING_LANGUAGES) replaces the French CV page
-     with the example site's plus three languages; its education entries come from the example site's
-     French home page, exampleSite/content/_index.fr.md, [params.background] block, education key, under
-     the heading “Formation”, and the languages come under the heading “Langues”. */
+     with the example site's plus three languages; its education entries come from that CV page,
+     [params] block, education key, the same as the example site's, under the heading “Formation”, and
+     the languages come under the heading “Langues”. */
   const education = {
     heading: 'Formation',
     entries: [
@@ -465,12 +466,12 @@ test('on a wide screen and printed, a CV showing its education without languages
   page,
   context,
 }) => {
-  /* The French CV of the example site, exampleSite/content/cv/_index.fr.md, declares no languages; its
-     education entries come from the example site's French home page, exampleSite/content/_index.fr.md,
-     under the heading “Formation”. tests/fixtures/cv-with-languages-without-education (see
+  /* The French CV of the example site, exampleSite/content/cv/_index.fr.md, declares no languages and
+     its education entries, [params] block, education key, under the heading “Formation”.
+     tests/fixtures/cv-with-languages-without-education (see
      SITE_WITH_A_CV_DECLARING_LANGUAGES_WITHOUT_EDUCATION) gives the French CV three languages, under
-     the heading “Langues”, and its home page no education entries. Both CVs show experiences, which
-     take the whole width of the text. */
+     the heading “Langues”, and no education entries, nor its home page any. Both CVs show
+     experiences, which take the whole width of the text. */
   const education = {
     heading: 'Formation',
     entries: [
