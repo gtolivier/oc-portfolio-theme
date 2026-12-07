@@ -9,6 +9,7 @@ import {
   SITE_WITH_A_BACKGROUND_WITHOUT_SKILLS,
   SITE_WITH_AN_EMPTY_BACKGROUND,
   SITE_WITH_AN_EDUCATION_ONLY_BACKGROUND,
+  SITE_WITH_A_CV_ONLY_SKILLS_BACKGROUND,
   SITE_WITH_LONG_BACKGROUND_WORDS,
   SITE_WITH_LONG_INTRO_AND_FIGURE_WORDS,
   SITE_WITH_A_LONG_SKILL_GROUP_TITLE,
@@ -1307,6 +1308,45 @@ test.describe('home page of another site, with a background of education entries
     /* …and none of the education entries in its text, shown or hidden. */
     for (const entry of EDUCATION_ONLY_ENTRIES) {
       await expect(page.locator('body'), `the education entry "${entry}"`).not.toContainText(entry);
+    }
+  });
+});
+
+/* The skill groups tests/fixtures/cv-only-skills-background/content/_index.md declares, all with
+   cvOnly = true, the only part of its background. */
+const CV_ONLY_SKILL_GROUPS = [
+  { title: 'Comptabilité d’atelier', items: ['Tenue des comptes', 'Déclarations trimestrielles'] },
+  { title: 'Formation continue', items: ['Stage de dorure à la feuille', 'Certificat de sécurité des machines'] },
+];
+
+test.describe('home page of another site, with a background of skill groups for the CV only', () => {
+  let siteDirectory: string;
+  test.beforeAll(() => {
+    siteDirectory = buildSite(SITE_WITH_A_CV_ONLY_SKILLS_BACKGROUND);
+  });
+  test.afterAll(() => {
+    removeDirectory(siteDirectory);
+  });
+
+  test('a home page whose background declares only skill groups with cvOnly = true, which only the CV shows, shows no section "Parcours": no such heading, no empty region, and none of the groups’ titles or items', async ({
+    page,
+    context,
+  }) => {
+    await serveSite(context, SITE_WITH_A_CV_ONLY_SKILLS_BACKGROUND, siteDirectory);
+    await page.goto(`${SITE_WITH_A_CV_ONLY_SKILLS_BACKGROUND.origin}/fr/`);
+    /* tests/fixtures/cv-only-skills-background/content/_index.md declares a params.background of
+       CV-only skill groups alone: its text is displayed… */
+    const main = page.getByRole('main');
+    await expect(main.getByText('Accueil fictif d’un ébéniste dont tous les groupes')).toBeVisible();
+    /* …with no background section, named or not, even empty… */
+    await expect(page.getByRole('region', { name: 'Parcours' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Parcours' })).toHaveCount(0);
+    await expect(page.getByText('Parcours', { exact: true })).toHaveCount(0);
+    await expect(main.getByRole('region')).toHaveCount(0);
+    await expect(main.getByRole('heading')).toHaveCount(0);
+    /* …and nothing of the CV-only groups in its text, shown or hidden. */
+    for (const text of CV_ONLY_SKILL_GROUPS.flatMap((group) => [group.title, ...group.items])) {
+      await expect(page.locator('body'), `the CV-only group's "${text}"`).not.toContainText(text);
     }
   });
 });

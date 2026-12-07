@@ -869,6 +869,14 @@ export const SITE_WITH_AN_EMPTY_BACKGROUND = testSite('empty-background');
    shows education entries: the home page has nothing of its background to display. */
 export const SITE_WITH_AN_EDUCATION_ONLY_BACKGROUND = testSite('education-only-background');
 
+/* The example site's French home page declares every part of its background: this site replaces
+   that home page with the one of tests/fixtures/cv-only-skills-background/content, without a
+   hero, clients nor projects, whose [params.background] declares only a fictional cabinetmaker's
+   two skill groups, "Comptabilité d’atelier" and "Formation continue", both with cvOnly = true,
+   two items each; no key figures, intro lines, paragraphs nor education entries. The CV alone
+   shows those groups: the home page has nothing of its background to display. */
+export const SITE_WITH_A_CV_ONLY_SKILLS_BACKGROUND = testSite('cv-only-skills-background');
+
 /* The example site's French home page declares a background made of short words: this site
    replaces that home page with the one of tests/fixtures/long-background-words/content, without
    a hero, clients nor projects, whose [params.background] declares only a single skill group,
