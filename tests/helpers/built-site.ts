@@ -1849,6 +1849,27 @@ export const SITE_WITH_CV_EXPERIENCES_AGAINST_THE_SECTION_ORDER = testSite('cv-e
    at /fr/cv/condensed.html and /en/cv/condensed.html. */
 export const SITE_WITH_A_CONDENSED_CV = testSite('condensed-cv');
 
+/* The condensed CV shows, within a forfait block, only the clients' stack items the home page's hero
+   stack lists: like SITE_WITH_A_CONDENSED_CV, this site gives the CV section the `condensed` output
+   format (see tests/fixtures/condensed-cv-under-a-hero-listing-the-forfait-stack/hugo.toml), and it
+   replaces the French home page with the one of
+   tests/fixtures/condensed-cv-under-a-hero-listing-the-forfait-stack/content, without background,
+   clients nor projects, whose hero stack lists every stack item of the example site's forfait block's
+   clients, 'work/restauration-pendule' and 'work/regulateur-noyer': 'Soie', 'Invar', 'Laiton',
+   'Noyer', 'Bronze doré'. The French CV pages are still the example site's. */
+export const SITE_WITH_A_CONDENSED_CV_UNDER_A_HERO_LISTING_ITS_FORFAIT_STACK = testSite(
+  'condensed-cv-under-a-hero-listing-the-forfait-stack',
+);
+
+/* Like SITE_WITH_A_CONDENSED_CV_UNDER_A_HERO_LISTING_ITS_FORFAIT_STACK, but the French home page of
+   tests/fixtures/condensed-cv-under-a-hero-listing-part-of-the-forfait-stack/content has a hero stack
+   that lists only part of the example site's forfait block's clients' stack items, 'Invar', 'Laiton'
+   and 'Soie', in that order, plus 'Rubis', which no client uses; it leaves out 'Bronze doré' and
+   'Noyer'. */
+export const SITE_WITH_A_CONDENSED_CV_UNDER_A_HERO_LISTING_PART_OF_ITS_FORFAIT_STACK = testSite(
+  'condensed-cv-under-a-hero-listing-part-of-the-forfait-stack',
+);
+
 /* To tell a forfait block's stack ordered by how many of its clients use each item from one in order
    of first appearance, this site adds three French engagements to the work section, "Carillon de
    salon à huit timbres" (work/carillon-salon, weight 1), "Pendule de voyage à répétition"
@@ -1863,7 +1884,8 @@ export const SITE_WITH_A_CONDENSED_CV = testSite('condensed-cv');
    - pendule-de-voyage: ['Bronze', 'Laiton', 'Verre biseauté'];
    - carillon-salon: ['Verre biseauté', 'Laiton', 'Vernis Martin', 'Acier trempé'].
    The French engagement 'work/restauration-pendule', which that CV does not cite, is replaced with a
-   copy that declares [params.cv] exclude = true. */
+   copy that declares [params.cv] exclude = true. The French home page is replaced too, with one
+   without background, clients nor projects, whose hero stack lists every one of those items. */
 export const SITE_WITH_A_CONDENSED_CV_OF_FORFAIT_CLIENTS_SHARING_STACK_ITEMS = testSite(
   'condensed-cv-of-forfait-clients-sharing-stack-items',
 );
