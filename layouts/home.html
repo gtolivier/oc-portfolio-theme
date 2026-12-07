@@ -159,17 +159,18 @@
     {{- range $paragraphs }}
     <p>{{ . }}</p>
     {{- end }}
-    {{- $hasShownGroup := false }}
-    {{- range $skills }}{{ if or (partial "condensed-skills.html" .items) (not .items) }}{{ $hasShownGroup = true }}{{ end }}{{ end }}
-    {{- if $hasShownGroup }}
+    {{- /* background-skills.html leaves only lists and empty values as items. An entry is a text, or a table that gives its name: the home page shows the text, or the name, as an item of its own. A table with condensed = false is left out, and so is a group left with no entry to show. */}}
+    {{- $shownGroups := slice }}
+    {{- range $skills }}
+    {{- $shownEntries := partial "condensed-skills.html" .items }}
+    {{- if or $shownEntries (not .items) }}{{ $shownGroups = $shownGroups | append (dict "title" .title "entries" $shownEntries) }}{{ end }}
+    {{- end }}
+    {{- with $shownGroups }}
     <div class="background-skill-groups">
-      {{- range $skills }}
-      {{- $shownEntries := partial "condensed-skills.html" .items }}
-      {{- if or $shownEntries (not .items) }}
+      {{- range . }}
       <div class="background-skills">
         <h3>{{ .title }}</h3>
-        {{- /* background-skills.html leaves only lists and empty values as items. An entry is a text, or a table that gives its name: the home page shows the text, or the name, as an item of its own. A table with condensed = false is left out, and so is a group left with no entry to show. */}}
-        {{- with $shownEntries }}
+        {{- with .entries }}
         <ul>
           {{- range . }}
           <li>{{ partial "skill-name.html" . }}</li>
@@ -177,7 +178,6 @@
         </ul>
         {{- end }}
       </div>
-      {{- end }}
       {{- end }}
     </div>
     {{- end }}
