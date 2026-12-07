@@ -115,12 +115,14 @@
   {{- end }}
   {{- $background := .Params.background | default dict }}
   {{- $hasBackground := false }}
+  {{- $skills := slice }}
   {{- if reflect.IsMap $background }}
   {{- range slice "stats" "intro" "paragraphs" }}
   {{- if or (index $background .) (partial "is-blank-param.html" (dict "params" $background "key" .)) }}{{ $hasBackground = true }}{{ end }}
   {{- end }}
-  {{- /* Skill groups with cvOnly = true are for the CV alone: they do not make a background section on their own. */}}
-  {{- if or (where (partial "background-skills.html" $background) "cvOnly" "!=" true) (partial "is-blank-param.html" (dict "params" $background "key" "skills")) }}{{ $hasBackground = true }}{{ end }}
+  {{- /* Skill groups with cvOnly = true are for the CV alone: the home page does not show them, and they do not make a background section on their own. Read once, here, so that a badly written group raises its build error once. */}}
+  {{- $skills = where (partial "background-skills.html" $background) "cvOnly" "!=" true }}
+  {{- if or $skills (partial "is-blank-param.html" (dict "params" $background "key" "skills")) }}{{ $hasBackground = true }}{{ end }}
   {{- end }}
   {{- if $hasBackground }}
   <section class="background" aria-labelledby="background-heading">
@@ -156,7 +158,6 @@
     {{- range $paragraphs }}
     <p>{{ . }}</p>
     {{- end }}
-    {{- $skills := where (partial "background-skills.html" $background) "cvOnly" "!=" true }}
     {{- with $skills }}
     <div class="background-skill-groups">
       {{- range . }}
