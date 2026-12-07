@@ -33,7 +33,7 @@
     {{ with site.Home.Params.background }}
     {{ $skillGroups = partial "background-skills.html" . }}
     {{ end }}
-    {{ with partial "text-list-or-empty.html" (dict "params" .Params "key" "education" "error" (printf "cv: the education must be a list (language: %s)" site.Language.Lang) "entryError" (printf "cv: the education entries must be texts (language: %s)" site.Language.Lang)) }}{{ partial "inline/cv-entries.html" (dict "heading" (i18n "education") "entries" .) }}{{ end }}
+    {{ with partial "inline/cv-education.html" .Params }}{{ partial "inline/cv-entries.html" (dict "heading" (i18n "education") "entries" .) }}{{ end }}
     {{ with .Params.languages }}{{ partial "inline/cv-entries.html" (dict "heading" (i18n "languages") "entries" . "class" "languages") }}{{ end }}
     {{ if $skillGroups }}<h2 class="visually-hidden">{{ i18n "skills" }}</h2>{{ end }}
     {{ range $skillGroups }}
@@ -50,6 +50,14 @@
 {{- /* Whether a site date param is given: neither omitted, left empty nor null. Not with: a date written 0 or false, which TOML reads as a number or a boolean, is still given, for whole-years-since.html to reject. */}}
 {{- define "_partials/inline/is-given-date.html" }}
   {{- return and (ne . "") (ne . nil) }}
+{{- end }}
+
+{{- /* The education entries of the CV page, its params given as context: the list of texts from text-list-or-empty.html, or else an empty list, after raising the build error that says what is wrong. */}}
+{{- define "_partials/inline/cv-education.html" }}
+  {{- $lang := site.Language.Lang }}
+  {{- $notListError := printf "cv: the education must be a list (language: %s)" $lang }}
+  {{- $entryError := printf "cv: the education entries must be texts (language: %s)" $lang }}
+  {{- return partial "text-list-or-empty.html" (dict "params" . "key" "education" "error" $notListError "entryError" $entryError) }}
 {{- end }}
 
 {{- /* A part of the CV made of short entries, the education or the languages: its heading, then its entries as a list. Context: a dict with the heading's text, the list of entries and, optionally, a class both the heading and the list take, for the styles to place them. */}}
