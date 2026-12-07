@@ -2,7 +2,7 @@
 {{- $condensed := .condensed }}
 {{- range .groups }}
 {{- $items := slice }}
-{{- with .items }}{{ range . }}{{ if not (and $condensed (reflect.IsMap .) (isset . "condensed") (not .condensed)) }}{{ $items = $items | append . }}{{ end }}{{ end }}{{ end }}
+{{- with .items }}{{ range . }}{{ if not (and $condensed (partial "skill-left-out-of-condensed.html" .)) }}{{ $items = $items | append . }}{{ end }}{{ end }}{{ end }}
 {{- if or $items (not .items) }}
 <div class="skills">
   <h3>{{ .title }}</h3>

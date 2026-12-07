@@ -5,6 +5,6 @@
 {{- $names := slice }}
 {{- range . }}
   {{- $item := . }}
-  {{- range $skills }}{{ if and (in .covers $item) (or (not (isset . "condensed")) .condensed) }}{{ if not (in $names .name) }}{{ $names = $names | append .name }}{{ end }}{{ break }}{{ end }}{{ end }}
+  {{- range $skills }}{{ if and (in .covers $item) (not (partial "skill-left-out-of-condensed.html" .)) }}{{ if not (in $names .name) }}{{ $names = $names | append .name }}{{ end }}{{ break }}{{ end }}{{ end }}
 {{- end }}
 {{- return $names }}

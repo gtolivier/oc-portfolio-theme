@@ -165,7 +165,7 @@
       {{- $shownEntries := slice }}
       {{- with .items }}
       {{- range . }}
-      {{- if not (and (reflect.IsMap .) (isset . "condensed") (not .condensed)) }}{{ $shownEntries = $shownEntries | append . }}{{ end }}
+      {{- if not (partial "skill-left-out-of-condensed.html" .) }}{{ $shownEntries = $shownEntries | append . }}{{ end }}
       {{- end }}
       {{- end }}
       {{- if or $shownEntries (not .items) }}
