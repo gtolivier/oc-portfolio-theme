@@ -1,5 +1,5 @@
 {{ define "main-class" }} class="condensed"{{ end }}
-{{ define "skill-groups" }}{{ partial "cv/skill-groups.html" (dict "groups" .groups "condensed" true) }}{{ end }}
+{{ define "skill-groups" }}{{ $shown := slice }}{{ range .groups }}{{ if or (not .items) (partial "condensed-skills.html" .items) }}{{ $shown = $shown | append . }}{{ end }}{{ end }}{{ if $shown }}<h2 class="visually-hidden">{{ i18n "skills" }}</h2>{{ end }}{{ partial "cv/skill-groups.html" (dict "groups" .groups "condensed" true) }}{{ end }}
 {{ define "experiences" }}
     {{ $condensedHighlights := 0 }}
     {{ with .Params.condensed }}{{ with .highlights }}{{ $condensedHighlights = . }}{{ end }}{{ end }}
