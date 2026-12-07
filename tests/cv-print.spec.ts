@@ -266,18 +266,17 @@ test.describe('printed CV', () => {
     }
   });
 
-  test('on the CVs, complete and condensed, printed and on screen at any width, a skill group’s items start on its title’s line, right of the title, and the groups stand one under the other at the same left edge', async ({
+  test('on the printed CVs, complete and condensed, each skill group is one line of the printed text: its title, its colon, then its items separated by commas', async ({
     page,
     context,
   }) => {
     /* tests/fixtures/condensed-cv (see SITE_WITH_A_CONDENSED_CV) gives the example site's CV pages,
        exampleSite/content/cv/_index.{fr,en}.md, their condensed version too. Each CV shows the three
        skill groups of its home page, exampleSite/content/_index.{fr,en}.md, the last of them its soft
-       skills, with cvOnly = true; each group is short enough to fit on one line, printed and on a wide
-       screen. On screen, the layout is measured in the browser; printed, in the PDF the CV prints to,
-       whose text must show the punctuation the group reads with, not only hold it hidden. Printing
-       needs page.pdf, which Chromium alone has: the whole test runs in one project, the screen widths
-       set by the test itself. */
+       skills, with cvOnly = true; each group is short enough to fit on one printed line. The layout is
+       read in the PDF the CV prints to, whose text must show the punctuation the group reads with, not
+       only hold it hidden. The same groups on screen are measured by the test of the same layout
+       outside 'printed CV', which runs in every project. */
     const languages = [
       {
         addresses: ['/fr/cv/', '/fr/cv/condensed.html'],
@@ -301,8 +300,6 @@ test.describe('printed CV', () => {
         ],
       },
     ];
-    /* A phone and a wide screen, where the complete CV shows as an A4 sheet. */
-    const screenWidths = [390, 1280];
     const site = SITE_WITH_A_CONDENSED_CV;
     const siteDirectory = buildSite(site);
     try {
@@ -310,18 +307,6 @@ test.describe('printed CV', () => {
       const misplaced: string[] = [];
       for (const { addresses, colon, skillGroups } of languages) {
         for (const address of addresses) {
-          for (const width of screenWidths) {
-            const layout = `${address}, screen (${width} px)`;
-            await page.setViewportSize({ width, height: 1000 });
-            await page.emulateMedia({ media: 'screen' });
-            const response = await page.goto(`${site.origin}${address}`);
-            expect(response?.status(), layout).toBe(200);
-            const groups: SkillGroupBoxes[] = [];
-            for (const group of skillGroups) {
-              groups.push(await skillGroupBoxes(page.getByRole('main'), group, layout));
-            }
-            misplaced.push(...skillGroupsNotOneLineEach(layout, groups));
-          }
           /* Printed: each group is one line of the printed text, alone on it: its title, its colon,
              then its items separated by commas. A colon or a comma hidden by the styles is not
              printed: the line must show them. */
@@ -415,7 +400,68 @@ test.describe('printed CV', () => {
   });
 });
 
-/* Outside 'printed CV': it measures the layout in the browser, on screen and with print media
+/* Outside 'printed CV': it measures the layout in the browser, on screen, without page.pdf, so like
+   any layout test it runs in every project. */
+test('on the CVs, complete and condensed, on screen at a phone width and a wide one, a skill group’s items start on its title’s line, right of the title, and the groups stand one under the other at the same left edge', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/condensed-cv (see SITE_WITH_A_CONDENSED_CV) gives the example site's CV pages,
+     exampleSite/content/cv/_index.{fr,en}.md, their condensed version too. Each CV shows the three
+     skill groups of its home page, exampleSite/content/_index.{fr,en}.md, the last of them its soft
+     skills, with cvOnly = true; each group is short enough to fit on one line on a wide screen. The
+     printed groups are checked in the PDF by the test of the same layout in 'printed CV'. */
+  const languages = [
+    {
+      addresses: ['/fr/cv/', '/fr/cv/condensed.html'],
+      skillGroups: [
+        { title: 'Mécanique', items: ['Restauration de mouvements', 'Taillage d’engrenages'] },
+        { title: 'Finitions', items: ['Anglage', 'Perlage', 'Dorure à la feuille'] },
+        { title: 'Savoir-être', items: ['Patience', 'Minutie', 'Sens de l’écoute', 'Goût de la transmission'] },
+      ],
+    },
+    {
+      addresses: ['/en/cv/', '/en/cv/condensed.html'],
+      skillGroups: [
+        { title: 'Mechanics', items: ['Movement restoration', 'Gear cutting'] },
+        { title: 'Finishing', items: ['Bevelling', 'Circular graining', 'Gold leaf gilding'] },
+        {
+          title: 'Soft skills',
+          items: ['Steadiness', 'Painstaking care', 'Attentive listening', 'Eagerness to pass on the craft'],
+        },
+      ],
+    },
+  ];
+  /* A phone and a wide screen, where the complete CV shows as an A4 sheet. */
+  const screenWidths = [390, 1280];
+  const site = SITE_WITH_A_CONDENSED_CV;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const misplaced: string[] = [];
+    for (const { addresses, skillGroups } of languages) {
+      for (const address of addresses) {
+        for (const width of screenWidths) {
+          const layout = `${address}, screen (${width} px)`;
+          await page.setViewportSize({ width, height: 1000 });
+          await page.emulateMedia({ media: 'screen' });
+          const response = await page.goto(`${site.origin}${address}`);
+          expect(response?.status(), layout).toBe(200);
+          const groups: SkillGroupBoxes[] = [];
+          for (const group of skillGroups) {
+            groups.push(await skillGroupBoxes(page.getByRole('main'), group, layout));
+          }
+          misplaced.push(...skillGroupsNotOneLineEach(layout, groups));
+        }
+      }
+    }
+    expect(misplaced).toEqual([]);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+/* Outside 'printed CV' too: it measures the layout in the browser, on screen and with print media
    emulated, without page.pdf, so like any layout test it runs in every project. */
 test('on a wide screen and printed, a CV showing education and languages sets the languages in a column to the right of the education, side by side, their headings level, the languages column as wide as its longest language, each language on one line, and the education taking the rest of the width, where an entry too long for two thirds of it fits on one line; on a phone, the languages come below the education, at the same left edge', async ({
   page,
