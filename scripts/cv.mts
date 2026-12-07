@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { chromium, type Browser } from '@playwright/test';
 // The legacy build of pdf.js is the one meant for Node.
-import { getDocument, type PDFPageProxy } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { getDocument, type PDFDocumentProxy, type PDFPageProxy } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 const [siteArgument, ...hugoOptions] = process.argv.slice(2);
 if (!siteArgument) {
@@ -26,6 +26,8 @@ const MAX_CONDENSED_CV_PAGES = 1;
 const MIN_LAST_PAGE_FILL = 0.75;
 // The vertical margin of a printed page (@page in assets/css/cv.css: 18 mm), in points.
 const PAGE_MARGIN_IN_POINTS = (18 / 25.4) * 72;
+// Two pieces of text whose baselines are closer than this, in points, lie on the same printed line.
+const SAME_LINE_TOLERANCE_IN_POINTS = 1;
 const cvs: { page: string; file: string; condensed: boolean }[] = [
   { page: '/fr/cv/', file: 'cv-fr.pdf', condensed: false },
   { page: '/en/cv/', file: 'cv-en.pdf', condensed: false },
@@ -167,29 +169,53 @@ async function measurePdf(
   try {
     const document = await loading.promise;
     const lastPage = await document.getPage(document.numPages);
-    const wrappedGroupTitles: string[] = [];
-    const lines: { str: string; page: number; y: number }[] = [];
-    for (let number = 1; number <= document.numPages; number++) {
-      const content = await (await document.getPage(number)).getTextContent();
-      for (const item of content.items) {
-        if ('str' in item) lines.push({ str: item.str, page: number, y: (item.transform as number[])[5] });
-      }
-    }
-    for (const { title, lastWord } of skillGroups) {
-      const titleItem = lines.find(({ str }) => sameText(str.trim().slice(0, title.length), title));
-      if (!titleItem) continue;
-      const onTitleLine = lines.some(
-        ({ str, page, y }) =>
-          str.toLocaleLowerCase().includes(lastWord.toLocaleLowerCase()) &&
-          page === titleItem.page &&
-          Math.abs(y - titleItem.y) < 1,
-      );
-      if (!onTitleLine) wrappedGroupTitles.push(title);
-    }
-    return { pageCount: document.numPages, lastPageFill: await measureFill(lastPage), wrappedGroupTitles };
+    return {
+      pageCount: document.numPages,
+      lastPageFill: await measureFill(lastPage),
+      wrappedGroupTitles: findWrappedGroupTitles(await readPrintedTexts(document), skillGroups),
+    };
   } finally {
     await loading.destroy();
   }
+}
+
+// A piece of text of a printed PDF, as pdf.js reports it (often a line or part of a line): the
+// page it lies on, and the height of its baseline on that page.
+type PrintedText = { text: string; page: number; baseline: number };
+
+// The pieces of text of a PDF, page after page, in reading order.
+async function readPrintedTexts(document: PDFDocumentProxy): Promise<PrintedText[]> {
+  const texts: PrintedText[] = [];
+  for (let number = 1; number <= document.numPages; number++) {
+    const content = await (await document.getPage(number)).getTextContent();
+    for (const item of content.items) {
+      if ('str' in item) texts.push({ text: item.str, page: number, baseline: (item.transform as number[])[5] });
+    }
+  }
+  return texts;
+}
+
+// The titles of the skill groups whose last word is not printed on the line of their title. A
+// group's title is a piece of text of its own, printed after the previous group's: it is looked
+// for from there, whole, so that an earlier text that starts with the same letters (a highlight,
+// a client's name) is not taken for it.
+function findWrappedGroupTitles(texts: PrintedText[], skillGroups: SkillGroup[]): string[] {
+  const wrappedGroupTitles: string[] = [];
+  let searchStart = 0;
+  for (const { title, lastWord } of skillGroups) {
+    const titleIndex = texts.findIndex((piece, index) => index >= searchStart && sameText(piece.text.trim(), title));
+    if (titleIndex === -1) continue;
+    searchStart = titleIndex + 1;
+    const titleText = texts[titleIndex];
+    const isOnTitleLine = texts.some(
+      ({ text, page, baseline }) =>
+        text.toLocaleLowerCase().includes(lastWord.toLocaleLowerCase()) &&
+        page === titleText.page &&
+        Math.abs(baseline - titleText.baseline) < SAME_LINE_TOLERANCE_IN_POINTS,
+    );
+    if (!isOnTitleLine) wrappedGroupTitles.push(title);
+  }
+  return wrappedGroupTitles;
 }
 
 // Whether two texts are the same but for their case: the CV prints some titles in capitals.
