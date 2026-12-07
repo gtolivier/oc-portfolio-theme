@@ -121,7 +121,7 @@
   {{- range slice "stats" "intro" "paragraphs" }}
   {{- if or (index $background .) (partial "is-blank-param.html" (dict "params" $background "key" .)) }}{{ $hasBackground = true }}{{ end }}
   {{- end }}
-  {{- /* Skill groups with cvOnly = true are for the CV alone: the home page does not show them, and they do not make a background section on their own. Read once on the home page, so that a badly written group raises its build error only once from it. */}}
+  {{- /* Skill groups with cvOnly = true, and those with condensed = false, are left to the CV: the home page does not show them, and they do not make a background section on their own. Read once on the home page, so that a badly written group raises its build error only once from it. */}}
   {{- $shownGroups = where (where (partial "background-skills.html" $background) "cvOnly" "!=" true) "condensed" "!=" false }}
   {{- if or $shownGroups (partial "is-blank-param.html" (dict "params" $background "key" "skills")) }}{{ $hasBackground = true }}{{ end }}
   {{- end }}
