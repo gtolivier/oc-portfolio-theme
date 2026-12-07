@@ -239,27 +239,23 @@ h1 {
 }
 
 /* On the condensed CV, a forfait block's clients are a list of one line each,
-   marked ">" as the highlights are: the client's title, then its short line,
-   after a decorative dash. */
+   set off from the intro by one rule in the accent along the whole list, as
+   the complete CV sets off each client: the client's title, then its short
+   line, after a decorative dash. */
 .clients {
   margin-top: 0.6em;
-  padding: 0;
+  padding: 0.1em 0;
   list-style: none;
+  border-left: 2px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
 }
 
 .clients > .client {
-  position: relative;
-  margin-top: 0.3em;
-  padding-left: 1.3em;
+  margin-top: 0;
   border-left: 0;
 }
 
-.clients > .client::before {
-  content: '>' / '';
-  position: absolute;
-  left: 0;
-  font-family: var(--font-mono);
-  color: var(--color-accent);
+.clients > .client + .client {
+  margin-top: 0.3em;
 }
 
 .clients > .client > * {
@@ -418,30 +414,21 @@ h1 {
 
 /* On paper, and from 860 px on screen, where the CV shows as an A4 sheet
    (below), the condensed CV shows each skill group's title on a line of its
-   own, then its items side by side below it, without the ">" marker: a
-   decorative dot follows each but the last, so that a line wrapped never
-   starts with a dot. Narrower, they stay one per line under the title. */
+   own, then its items side by side below it, each after its ">" marker.
+   Narrower, they stay one per line under the title. */
 @media print, screen and (min-width: 860px) {
   .condensed .skills > h3 {
-    margin: 0;
+    margin: 0 0 0.15em;
   }
 
   .condensed .skills > ul {
     flex-direction: row;
     flex-wrap: wrap;
-    column-gap: 0.4em;
+    column-gap: 1.1em;
   }
 
   .condensed .skills li {
     gap: 0.4em;
-  }
-
-  .condensed .skills li::before {
-    content: none;
-  }
-
-  .condensed .skills li:not(:last-child)::after {
-    content: '·' / '';
   }
 }
 
@@ -460,23 +447,23 @@ h1 {
     line-height: 1.4;
   }
 
-  .condensed .clients > .client {
+  .condensed .clients > .client + .client {
     margin-top: 0.15em;
   }
 
   .condensed .skills {
-    margin-top: 0.45em;
+    margin-top: 0.55em;
   }
 
   /* The first group (after the hidden skills heading) keeps the part gap
-     after an experience, and a smaller one after the education or language
-     entries. */
+     after an experience, and after the education or language entries the
+     same gap as between two groups. */
   .condensed .visually-hidden + .skills {
     margin-top: var(--cv-part-gap);
   }
 
   .condensed .entries + .visually-hidden + .skills {
-    margin-top: 1em;
+    margin-top: 0.55em;
   }
 
   /* A page break that splits the profile or a forfait block's intro leaves at
