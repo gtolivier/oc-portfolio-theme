@@ -1994,6 +1994,22 @@ export const SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_STACK = testSite
   'condensed-cv-with-skills-covering-the-stack',
 );
 
+/* Like SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_STACK, but its mission and skills write
+   their multi-word names with no-break spaces (U+00A0) in some places and ordinary spaces in others,
+   as writers of French content often do. The site gives the CV section the `condensed` output format
+   (see tests/fixtures/condensed-cv-with-skills-covering-the-stack-through-no-break-spaces/hugo.toml)
+   and replaces the French mission 'work/horloge-astronomique', which the example site's French CV
+   cites, with a copy whose stack is 'Laiton', 'Verre soufflé' with a no-break space, and 'Émail peint'
+   with an ordinary space. Its French home page, in
+   tests/fixtures/condensed-cv-with-skills-covering-the-stack-through-no-break-spaces/content, has a
+   hero without stack, so that no stack item is filtered out, and one skill group declaring, in this
+   order: 'Anglage', a text; 'Soufflage de globes', covers = ['Verre soufflé'] with an ordinary space;
+   'Peinture sur émail', covers = ['Émail peint'] with a no-break space. No skill covers 'Laiton'. The
+   French CV pages are still the example site's. */
+export const SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_STACK_THROUGH_NO_BREAK_SPACES = testSite(
+  'condensed-cv-with-skills-covering-the-stack-through-no-break-spaces',
+);
+
 /* To tell a forfait block's stack ordered by how many of its clients use each item from one in order
    of first appearance, this site adds three French engagements to the work section, "Carillon de
    salon à huit timbres" (work/carillon-salon, weight 1), "Pendule de voyage à répétition"
