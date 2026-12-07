@@ -13,5 +13,4 @@ weight = 3
 
 [params.cv]
   line = 'Repris la laque fendue d’un cartel en vernis Martin et révisé sa sonnerie à râteau.'
-  short = 'Cartel en vernis Martin relaqué, sonnerie révisée.'
 +++

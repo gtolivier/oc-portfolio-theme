@@ -11,6 +11,5 @@ description = 'Régulateur à balancier compensé, logé dans une caisse en noye
   contactIntro = 'Une caisse de régulateur à restaurer ou à sculpter ? L’atelier travaille le noyer comme le mouvement.'
 
 [params.cv]
-  short = 'Caisse de régulateur en noyer sculptée, balancier réglé.'
   line = 'Sculpté une caisse de régulateur en noyer massif et réglé son balancier compensé pour une famille.'
 +++

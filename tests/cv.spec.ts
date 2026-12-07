@@ -52,6 +52,7 @@ import {
   SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_LINE,
   SITE_WITH_A_FRENCH_CONDENSED_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_SHORT_LINE,
   SITE_WITH_AN_ENGLISH_CONDENSED_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_SHORT_LINE,
+  SITE_WITH_FORFAIT_CLIENTS_STILL_DECLARING_A_SHORT_LINE,
   SITE_WITH_A_FRENCH_ENGAGEMENT_LEFT_OFF_THE_CV,
   SITE_WITH_AN_ENGLISH_ENGAGEMENT_LEFT_OFF_THE_CV,
   SITE_WITH_A_FRENCH_ENGAGEMENT_OF_ANOTHER_SECTION_LEFT_OFF_THE_CV,
@@ -3402,6 +3403,40 @@ test.describe('CV content errors: build failure', () => {
     ];
     for (const buildErrorCase of cases) {
       expectBuildToFailNamingPageAndLanguage(buildErrorCase, "the CV page's language");
+    }
+  });
+
+  test('a client page cited by a forfait block of a CV page that still declares a [params.cv] short line makes the site build fail with an error message that names that page and the CV page’s language and says to write a [params.cv] line instead, for a French and for an English CV', () => {
+    /* tests/fixtures/clients-keeping-a-retired-summary/content (see
+       SITE_WITH_FORFAIT_CLIENTS_STILL_DECLARING_A_SHORT_LINE) gives the French
+       'work/regulateur-noyer' and the English 'work/restauration-pendule' a [params.cv] short line
+       next to their line; the example site's CV pages, kept as they are, cite both as forfait
+       clients, the French one second and the English one first. The condensed CV now shows a
+       client's line, and the theme no longer reads its short line: rather than a key silently
+       ignored, the person building the site must get, for each such client page, a failure whose
+       message names, on one same line, the client page, the CV page's language, by its code (fr,
+       en), short, and what to write instead, [params.cv] line, whatever the rest of the wording.
+       Both languages and two places among the clients, so that a message naming a language written
+       in the template, or a check limited to the first or last client, does not pass. */
+    const build = tryToBuildSite(SITE_WITH_FORFAIT_CLIENTS_STILL_DECLARING_A_SHORT_LINE);
+    expect(build.succeeded, 'with forfait client pages declaring a short line, the site build should fail').toBe(false);
+    for (const { page, language } of [
+      { page: 'work/regulateur-noyer', language: 'fr' },
+      { page: 'work/restauration-pendule', language: 'en' },
+    ]) {
+      const messages = build.errors
+        .split('\n')
+        .filter(
+          (line) =>
+            line.includes(page) &&
+            new RegExp(languageCodePattern(language), 'u').test(line) &&
+            /\bshort\b/.test(line) &&
+            /\[params\.cv\]\s*line\b|\bparams\.cv\.line\b/.test(line),
+        );
+      expect(
+        messages,
+        `error messages that name ${page}, short, [params.cv] line and the CV page's language, ${language}, in:\n${build.errors}`,
+      ).not.toEqual([]);
     }
   });
 
