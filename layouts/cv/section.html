@@ -6,7 +6,9 @@
         {{ range .clients }}{{ with partial "cv/client.html" . }}
         <div class="client">
           <h3>{{ .Title }}</h3>
-          {{ with .Params.cv }}{{ with .line }}<p class="line">{{ . }}</p>{{ end }}{{ end }}
+          {{ with .Params.years }}<p class="years">{{ . }}</p>{{ end }}
+          {{ with .Params.parts }}<ul class="parts">{{ range . }}<li>{{ i18n "skillWithDetail" (dict "Name" .name "Detail" .description) }}</li>{{ end }}</ul>
+          {{ else }}{{ with .Params.cv }}{{ with .line }}<p class="line">{{ . }}</p>{{ end }}{{ end }}{{ end }}
           {{ partial "cv/stack.html" .Params.stack }}
         </div>
         {{ end }}{{ end }}
