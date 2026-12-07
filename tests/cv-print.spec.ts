@@ -232,7 +232,8 @@ test.describe('printed CV', () => {
     context,
   }) => {
     /* tests/fixtures/long-cv (see SITE_WITH_A_LONG_CV) gives the French CV, complete and condensed,
-       several printed pages, five skill groups from its home page and seven soft skills, and in the
+       several printed pages, six skill groups from its home page, the last of them its seven soft
+       skills, with cvOnly = true, and in the
        complete CV a first skill group, 'Mécanique', whose title comes so low on its page that its
        first skill, two lines long, does not fit below it. */
     const addresses = ['/fr/cv/', '/fr/cv/condensed.html'];
@@ -344,9 +345,9 @@ test('printed, the condensed CV shows each skill group, soft skills included, on
   context,
 }) => {
   /* tests/fixtures/condensed-cv (see SITE_WITH_A_CONDENSED_CV) gives the example site's CV pages,
-     exampleSite/content/cv/_index.{fr,en}.md, their condensed version too. Each CV shows the two
-     skill groups of its home page, exampleSite/content/_index.{fr,en}.md, then its soft skills:
-     short items, which fit side by side on a printed line. */
+     exampleSite/content/cv/_index.{fr,en}.md, their condensed version too. Each CV shows the three
+     skill groups of its home page, exampleSite/content/_index.{fr,en}.md, the last of them its soft
+     skills, with cvOnly = true: short items, which fit side by side on a printed line. */
   const versions = [
     { address: '/fr/cv/', condensed: false },
     { address: '/en/cv/', condensed: false },
@@ -384,8 +385,8 @@ test('printed, the condensed CV shows each skill group, soft skills included, on
 test('on a wide screen and printed, the complete CV shows its skill groups, soft skills included, in a single column: each group below the one before it, at the same left edge', async ({
   page,
 }) => {
-  /* The French CV, exampleSite/content/cv/_index.fr.md, shows the two skill groups of its home page,
-     exampleSite/content/_index.fr.md, then its soft skills. */
+  /* The French CV, exampleSite/content/cv/_index.fr.md, shows the three skill groups of its home page,
+     exampleSite/content/_index.fr.md, the last of them its soft skills, with cvOnly = true. */
   const misplaced: string[] = [];
   for (const { name, media, width } of WIDE_SCREEN_AND_PRINTED_LAYOUTS) {
     await page.setViewportSize({ width, height: 1000 });

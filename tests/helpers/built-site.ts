@@ -1932,12 +1932,11 @@ export const SITE_WITH_A_CONDENSED_CV_OF_FORFAIT_CLIENTS_SHARING_STACK_ITEMS = t
   'condensed-cv-of-forfait-clients-sharing-stack-items',
 );
 
-/* The example site's French CV shows skill groups, from its home page's background, and soft skills,
-   from its own front matter: this site replaces both pages with those of
+/* The example site's French CV shows skill groups, from its home page's background, the soft skills
+   among them, as its last group, with cvOnly = true: this site replaces both pages with those of
    tests/fixtures/cv-without-skills/content, a French home page, without a hero, clients nor
    projects, whose [params.background] declares only a fictional upholsterer's two education entries,
-   no skill groups, and a French CV page that declares no params.softSkills, otherwise the example
-   site's. Like SITE_WITH_A_CONDENSED_CV, it gives the CV section the `condensed` output format too
+   no skill groups, soft skills included, and a French CV page, the example site's. Like SITE_WITH_A_CONDENSED_CV, it gives the CV section the `condensed` output format too
    (see tests/fixtures/cv-without-skills/hugo.toml): that French CV shows neither skill groups nor
    soft skills, at /fr/cv/ nor at /fr/cv/condensed.html. */
 export const SITE_WITH_A_CV_WITHOUT_SKILLS = testSite('cv-without-skills');
@@ -1945,7 +1944,7 @@ export const SITE_WITH_A_CV_WITHOUT_SKILLS = testSite('cv-without-skills');
 /* The example site's CV fits on one printed page: this site gives the French CV several, to print
    the edges where one page ends and the next begins. It replaces the French CV with the one of
    tests/fixtures/long-cv/content, longer in every part: a longer profile, two contact
-   lines, seven soft skills, six missions of four to eleven highlights each — the second highlight of
+   lines, six missions of four to eleven highlights each — the second highlight of
    'work/carillon-cathedrale' long enough to take five printed lines, the eleven of
    'work/horloges-gare' enough to bring the heading of the next mission, 'work/pendules-hotel-de-ville',
    down to the bottom of a page of the complete CV, too low for its first highlight, the five of
@@ -1956,7 +1955,8 @@ export const SITE_WITH_A_CV_WITHOUT_SKILLS = testSite('cv-without-skills');
    example site's 'work/horloge-astronomique' — and a forfait block of four clients, the example
    site's 'work/restauration-pendule' and 'work/regulateur-noyer' and the fixture's
    'work/cartel-vernis' and 'work/pendule-voyage'. It also replaces the French home page, whose
-   education and skill groups the CV shows, with one of four degrees and five skill groups. The CV
+   education and skill groups the CV shows, with one of four degrees and six skill groups: five the
+   home page shows too, then the soft skills, 'Savoir-être', seven of them, with cvOnly = true. The CV
    asks for the condensed version too, at /fr/cv/condensed.html, with two highlights per mission. The
    English pages are the example site's. */
 export const SITE_WITH_A_LONG_CV = testSite('long-cv');
@@ -2213,6 +2213,16 @@ export const SITE_WITH_AN_ENGLISH_ENGAGEMENT_OF_ANOTHER_SECTION_LEFT_OFF_THE_CV 
   'english-cv-leaving-out-an-engagement-of-another-section',
 );
 
+/* The soft skills are a skill group of the home page's background, with cvOnly = true, which only
+   the CV shows: this site replaces the French and English CVs with those of
+   tests/fixtures/cv-listing-its-qualities-itself/content, the example site's CV pages still
+   declaring their soft skills in their front matter, in a params.softSkills list: in French,
+   'Patience', 'Minutie', 'Sens de l’écoute' and 'Goût de la transmission'; in English,
+   'Steadiness', 'Painstaking care', 'Attentive listening' and 'Eagerness to pass on the craft'. The
+   home pages are still the example site's. Its folder name avoids the words softSkills, skill,
+   group, cvOnly and true and the language codes, which the error-message assertion looks for. */
+export const SITE_WITH_CV_PAGES_DECLARING_SOFT_SKILLS = testSite('cv-listing-its-qualities-itself');
+
 /* The example site's e-mail address is 'jean@example.org' and its phone number '+33 1 99 00 12 34':
    this site declares others in its params, 'camille@example.net' and '+33 1 99 00 56 78' (see
    tests/fixtures/other-cv-contact/hugo.toml); its CV pages are still the example site's. */
@@ -2261,10 +2271,12 @@ export const SITE_WITH_A_PHONE_NUMBER_SPACED_WITH_OTHER_UNICODE_SPACES = testSit
 export const SITE_WITH_A_PHONE_NUMBER_WRITTEN_WITH_ITS_TRUNK_PREFIX = testSite('cv-phone-with-trunk-prefix');
 
 /* The example site declares an e-mail address, a phone number, a website, a birth date and a career
-   start, and its French CV soft skills: this site leaves those five params unfilled, empty texts (see
-   tests/fixtures/cv-without-personal-details/hugo.toml), and replaces the French CV with the one of
-   tests/fixtures/cv-without-personal-details/content, the example site's without its softSkills
-   list. */
+   start, and soft skills, the last skill group of its French home page, with cvOnly = true: this site
+   leaves those five params unfilled, empty texts (see
+   tests/fixtures/cv-without-personal-details/hugo.toml), and replaces the French home page and CV with
+   those of tests/fixtures/cv-without-personal-details/content: the example site's home page with only
+   its first two skill groups, 'Mécanique' and 'Finitions', without the soft skills, and the example
+   site's CV page. */
 export const SITE_WITHOUT_PERSONAL_DETAILS = testSite('cv-without-personal-details');
 
 /* The example site declares a birth date and a career start: this site's YAML configuration leaves
@@ -2539,7 +2551,7 @@ export const SITE_WITH_CVS_DECLARING_NO_LANGUAGES = testSite('cv-with-empty-lang
    entries: this site does the reverse. It replaces the French home page with the one of
    tests/fixtures/cv-with-languages-without-education/content, without a hero, clients nor projects,
    whose [params.background] declares only skill groups, a fictional potter's, "Tournage" and
-   "Émaillage", and no education entries; and the French CV with the example site's plus three
+   "Émaillage", then the soft skills, "Savoir-être", with cvOnly = true, and no education entries; and the French CV with the example site's plus three
    languages in its params.languages, 'Français — langue maternelle', 'Allemand — notions' and
    'Anglais — courant', as SITE_WITH_A_CV_DECLARING_LANGUAGES does. The French CV thus shows languages
    and no education. The English pages are still the example site's. */

@@ -62,6 +62,19 @@ items = ['Constats d’état', 'Dossiers de restauration', 'Conservation préven
 title = 'Transmission'
 items = ['Formation d’apprentis', 'Fiches de travaux pratiques', 'Visites et conférences']
 
+[[params.background.skills]]
+title = 'Savoir-être'
+cvOnly = true
+items = [
+  'Patience',
+  'Minutie',
+  'Sens de l’écoute',
+  'Goût de la transmission',
+  'Calme sur les chantiers en hauteur',
+  'Rigueur dans les relevés',
+  'Curiosité pour les mécanismes oubliés',
+]
+
 [params.contact]
 intro = 'Disponible pour de nouvelles restaurations, à l’atelier ou sur place. Parlons de votre pendule.'
 

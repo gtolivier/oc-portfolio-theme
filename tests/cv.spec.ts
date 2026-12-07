@@ -81,6 +81,7 @@ import {
   SITE_WITH_SKILL_GROUP_ITEMS_MIXING_TEXTS_AND_LISTS,
   SITE_WITH_SKILL_GROUP_ITEMS_MIXING_TEXTS_AND_LISTS_IN_BOTH_LANGUAGES,
   SITE_WITH_A_SKILL_GROUP_FOR_THE_CV_ONLY,
+  SITE_WITH_CV_PAGES_DECLARING_SOFT_SKILLS,
   TEMPLATE_EXECUTION_ERROR,
   type BuildAttempt,
   type BuiltSite,
@@ -618,10 +619,10 @@ test('the French CV page of a site that declares no e-mail address, phone number
   context,
 }) => {
   /* tests/fixtures/cv-without-personal-details (see SITE_WITHOUT_PERSONAL_DETAILS) leaves params.email,
-     params.phone, params.website, params.birthDate and params.careerStartDate unfilled, and gives the French CV the
-     example site's front matter without its softSkills list. The hero title comes from [params.hero]
-     in exampleSite/content/_index.fr.md, the free contact lines from params.contact, the skill groups
-     from the home page's [[params.background.skills]]. */
+     params.phone, params.website, params.birthDate and params.careerStartDate unfilled, and gives the French
+     home page the example site's front matter without its soft skills, the skill group with cvOnly = true.
+     The hero title comes from that home page's [params.hero], the free contact lines from params.contact
+     in the CV page's front matter, the skill groups from the home page's [[params.background.skills]]. */
   const site = SITE_WITHOUT_PERSONAL_DETAILS;
   const contactLines = ['Exempleville-sur-Doubs (Jura)'];
   const lastSkillGroup = { title: 'Finitions', items: ['Anglage', 'Perlage', 'Dorure à la feuille'] };
@@ -1376,12 +1377,12 @@ test('on the English CV page, complete and condensed, and the French condensed C
   }
 });
 
-test('the French CV page, /fr/cv/, shows the soft skills its front matter declares, in order, under a heading of their own, after the skill groups', async ({
+test('the French CV page, /fr/cv/, shows the soft skills the French home page declares as its last skill group, with cvOnly = true, in order, under a heading of their own, after the other skill groups', async ({
   page,
 }) => {
-  /* The soft skills come from the front matter of exampleSite/content/cv/_index.fr.md, which
-     declares them in its params.softSkills list, in this order. The skill groups come from
-     exampleSite/content/_index.fr.md, [[params.background.skills]], in the order declared there. */
+  /* The soft skills come from exampleSite/content/_index.fr.md, which declares them as its last
+     [[params.background.skills]] group, with cvOnly = true, titled 'Savoir-être', in this order. The
+     other skill groups come from the same home page, in the order declared there. */
   const softSkills = ['Patience', 'Minutie', 'Sens de l’écoute', 'Goût de la transmission'];
   const skillGroups = [
     { title: 'Mécanique', items: ['Restauration de mouvements', 'Taillage d’engrenages'] },
@@ -1551,13 +1552,13 @@ test('the English CV page, /en/cv/, shows the English texts: its own profile and
   }
 });
 
-test('the English CV page, /en/cv/, shows the soft skills its own front matter declares, in order, under a heading of their own, after the skill groups, and none of the French CV’s soft skills nor its heading', async ({
+test('the English CV page, /en/cv/, shows the soft skills the English home page declares as its last skill group, with cvOnly = true, in order, under a heading of their own, after the other skill groups, and none of the French CV’s soft skills nor its heading', async ({
   page,
 }) => {
-  /* The soft skills come from the front matter of exampleSite/content/cv/_index.en.md, which
-     declares them in its params.softSkills list, in this order; the French ones from
-     exampleSite/content/cv/_index.fr.md, params.softSkills. The skill groups come from
-     exampleSite/content/_index.en.md, [[params.background.skills]], in the order declared there. */
+  /* The soft skills come from exampleSite/content/_index.en.md, which declares them as its last
+     [[params.background.skills]] group, with cvOnly = true, titled 'Soft skills', in this order; the
+     French ones from the same group of exampleSite/content/_index.fr.md, titled 'Savoir-être'. The
+     other skill groups come from the English home page, in the order declared there. */
   const softSkills = ['Steadiness', 'Painstaking care', 'Attentive listening', 'Eagerness to pass on the craft'];
   const frenchSoftSkills = ['Patience', 'Minutie', 'Sens de l’écoute', 'Goût de la transmission'];
   const skillGroups = [
@@ -1779,8 +1780,7 @@ test('the French and English CV pages, complete and condensed, give their skill 
   /* tests/fixtures/condensed-cv (see SITE_WITH_A_CONDENSED_CV) gives the CV section the `condensed`
      output format; the CV pages themselves are the example site's. The skill group titles come from
      exampleSite/content/_index.<lang>.md, [[params.background.skills]], in the order declared there;
-     the soft skills from params.softSkills in exampleSite/content/cv/_index.<lang>.md, under their
-     own heading. */
+     the soft skills from the last of those groups, with cvOnly = true, under their own heading. */
   const french = {
     educationHeading: 'Formation',
     skillsHeading: 'Compétences',
@@ -2067,8 +2067,9 @@ test('built on the anniversary of the author’s career start, the French and En
      built on 2027-09-01: 23 years after the author's career start (params.careerStartDate =
      2004-09-01 in exampleSite/hugo.toml), when the author, born on 1980-03-15 (params.birthDate), is
      47. The phone number and e-mail address come from params.phone and params.email there; the hero
-     title and skill groups from exampleSite/content/_index.<lang>.md; the free contact lines and soft
-     skills from params.contact and params.softSkills in exampleSite/content/cv/_index.<lang>.md. */
+     title and skill groups from exampleSite/content/_index.<lang>.md, the soft skills as the last of
+     those groups, with cvOnly = true; the free contact lines from params.contact in
+     exampleSite/content/cv/_index.<lang>.md. */
   const phone = '+33 1 99 00 12 34';
   const email = 'jean@example.org';
   const versions = [
@@ -3578,6 +3579,35 @@ test.describe('CV content errors: build failure', () => {
         build.errors,
         `with ${name} given as ${value}, no template execution error should follow the error message`,
       ).not.toMatch(TEMPLATE_EXECUTION_ERROR);
+    }
+  });
+
+  test('a CV page that still declares softSkills makes the site build fail with an error message that says to write them as a home page skill group with cvOnly = true, naming the CV page’s language, for a French and for an English CV', () => {
+    /* tests/fixtures/cv-listing-its-qualities-itself/content (see
+       SITE_WITH_CV_PAGES_DECLARING_SOFT_SKILLS) replaces the French and English CV pages with ones
+       that still declare their soft skills in their front matter's params.softSkills list, where the
+       theme now reads them from a skill group of the home page's background, with cvOnly = true.
+       Rather than a CV that silently drops them, the person building the site must get, for each CV
+       page, a failure whose message names, on one same line, softSkills, what to write instead — a
+       skill group (or [[params.background.skills]]) with cvOnly = true — and the CV page's language,
+       by its code (fr, en), as the other CV content errors do, whatever the rest of the wording. Both
+       languages, so that a message naming a language written in the template does not pass. */
+    const build = tryToBuildSite(SITE_WITH_CV_PAGES_DECLARING_SOFT_SKILLS);
+    expect(build.succeeded, 'with CV pages declaring softSkills, the site build should fail').toBe(false);
+    for (const language of ['fr', 'en']) {
+      const messages = build.errors
+        .split('\n')
+        .filter(
+          (line) =>
+            /\bsoftSkills\b/.test(line) &&
+            /\bcvOnly\s*=\s*true\b/.test(line) &&
+            /\bskill\s+group|\bbackground\.skills\b/i.test(line) &&
+            new RegExp(languageCodePattern(language), 'u').test(line),
+        );
+      expect(
+        messages,
+        `error messages that name softSkills, a skill group with cvOnly = true and the CV page's language, ${language}, in:\n${build.errors}`,
+      ).not.toEqual([]);
     }
   });
 });
