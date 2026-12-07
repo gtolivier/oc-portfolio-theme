@@ -1979,6 +1979,21 @@ export const SITE_WITH_A_CONDENSED_CV_UNDER_A_HERO_LISTING_NONE_OF_ITS_STACKS = 
    leaves out the stack key: no stack at all. */
 export const SITE_WITH_A_CONDENSED_CV_UNDER_A_HERO_WITHOUT_STACK = testSite('condensed-cv-under-a-hero-without-stack');
 
+/* The condensed CV shows, on a mission's stack line, the names of the home page's skills that cover
+   its stack items: like SITE_WITH_A_CONDENSED_CV, this site gives the CV section the `condensed`
+   output format (see tests/fixtures/condensed-cv-with-skills-covering-the-stack/hugo.toml). It
+   replaces the French mission 'work/horloge-astronomique', which the example site's French CV cites,
+   with a copy whose stack is 'Laiton', 'Acier', 'Verre', 'Émail', and the French home page with the
+   one of tests/fixtures/condensed-cv-with-skills-covering-the-stack/content, whose hero stack lists
+   those four items and whose skill groups declare, in this order: 'Anglage', a text; 'Émaillage des
+   cadrans', covers = ['Émail']; 'Gravure sur verre', covers = ['Verre'] and condensed = false;
+   'Restauration de mouvements', with a detail, covers = ['Laiton', 'Verre']; 'Taillage
+   d’engrenages', a text. No skill covers 'Acier'. The French CV pages are still the example
+   site's. */
+export const SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_STACK = testSite(
+  'condensed-cv-with-skills-covering-the-stack',
+);
+
 /* To tell a forfait block's stack ordered by how many of its clients use each item from one in order
    of first appearance, this site adds three French engagements to the work section, "Carillon de
    salon à huit timbres" (work/carillon-salon, weight 1), "Pendule de voyage à répétition"

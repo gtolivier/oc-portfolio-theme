@@ -32,6 +32,7 @@ import {
   SITE_WITH_A_CONDENSED_CV_UNDER_A_HERO_LISTING_PART_OF_ITS_FORFAIT_STACK,
   SITE_WITH_A_CONDENSED_CV_UNDER_A_HERO_LISTING_NONE_OF_ITS_STACKS,
   SITE_WITH_A_CONDENSED_CV_UNDER_A_HERO_WITHOUT_STACK,
+  SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_STACK,
   SITE_WITH_A_FRENCH_CV_CITING_A_MISSION_NOT_FOUND,
   SITE_WITH_AN_ENGLISH_CV_CITING_A_MISSION_NOT_FOUND,
   SITE_WITH_A_FRENCH_CV_CITING_A_FORFAIT_CLIENT_NOT_FOUND,
@@ -2844,6 +2845,44 @@ test('on the French condensed CV of a site whose French home page’s hero gives
     const stackList = listsApartFrom(forfaitPart, clientTitles);
     await expect(stackList, 'forfait block').toHaveCount(1);
     await expect(stackList.getByRole('listitem'), 'forfait block').toHaveText(forfait.stack);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('on the French condensed CV of a site whose home page skills declare covers, a mission’s stack line shows, instead of its stack items, the names of the skills that cover them, in the mission’s stack order, each skill once, leaving out the items no skill covers and the skills with condensed = false', async ({
+  page,
+  context,
+}) => {
+  /* SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_STACK gives the CV section the `condensed`
+     output format; the French CV page is still the example site's, exampleSite/content/cv/_index.fr.md,
+     which cites the mission 'work/horloge-astronomique', whose stack the fixture makes 'Laiton', 'Acier',
+     'Verre', 'Émail'. The French home page's hero stack lists those four items, and its skills declare,
+     in this order: 'Émaillage des cadrans', covers = ['Émail']; 'Gravure sur verre', covers = ['Verre'],
+     condensed = false; 'Restauration de mouvements', covers = ['Laiton', 'Verre']. No skill covers
+     'Acier'. 'Restauration de mouvements' comes first, where 'Laiton' stands, and only once;
+     'Émaillage des cadrans' where 'Émail' stands; 'Gravure sur verre' nowhere. */
+  const mission = { title: 'Horloge astronomique de l’atelier', role: 'Horloger principal', years: '2016 – 2018' };
+  const forfaitTitle = 'Restaurations au forfait pour des particuliers';
+  const stackLine = ['Restauration de mouvements', 'Émaillage des cadrans'];
+  const site = SITE_WITH_A_CONDENSED_CV_UNDER_SKILLS_COVERING_ITS_STACK;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/cv/condensed.html`);
+    expect(response?.status()).toBe(200);
+    const main = page.getByRole('main');
+    /* The mission: one part holds its title, role and years, apart from the forfait block, the name and
+       the profile; its stack line, the one list within it (the example site's condensed CV asks for no
+       mission highlights), holds the covering skills' names, and nothing else. */
+    const missionPart = partsHolding(
+      main,
+      [mission.title, mission.role, mission.years],
+      [forfaitTitle, FRENCH_PROFILE, 'Jean Exemple'],
+    ).first();
+    await expect(missionPart, 'mission').toBeVisible();
+    await expect(missionPart.getByRole('list'), 'mission').toHaveCount(1);
+    await expect(missionPart.getByRole('list').getByRole('listitem'), 'mission').toHaveText(stackLine);
   } finally {
     removeDirectory(siteDirectory);
   }
