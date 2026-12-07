@@ -400,6 +400,72 @@ test.describe('cv command', { lock: 'exampleSite/cv' }, () => {
     }
   });
 
+  test('npm run cv fails, naming the file and the group’s title, when a skill group of a printed CV, complete or condensed, does not fit on one line, and names none of the groups that fit', async () => {
+    test.setTimeout(TEST_TIMEOUT_IN_MS);
+    /* The skill group of the fixture's French home page too long for one printed line: its last
+       item, a single word, tells where it ends. */
+    const longGroup = { title: 'Outillage', lastItem: 'Vibrographe' };
+    /* The groups of that home page that fit on one printed line each. */
+    const fittingGroupTitles = ['Mécanique', 'Finitions', 'Savoir-être'];
+    /* The French CVs, complete and condensed: both show the long group. */
+    const concernedFiles = ['cv-fr.pdf', 'cv-fr-condensed.pdf'];
+    removeDirectory(exampleSiteCvDirectory);
+    try {
+      /* With tests/fixtures/cv-with-a-skill-group-over-one-line/content-mount.toml too, which mounts
+         a French home page whose skill group 'Outillage' has too many items for one printed line,
+         next to groups that fit. */
+      const result = runCvCommand([
+        'exampleSite',
+        '--config',
+        `${CONFIGURATION_WITH_A_CONDENSED_CV},../tests/fixtures/cv-with-a-skill-group-over-one-line/content-mount.toml`,
+      ]);
+      expect(result.error, 'the command runs').toBeUndefined();
+      /* The command still writes every PDF, so that the CV's author can look at them. */
+      for (const file of ['cv-fr.pdf', 'cv-en.pdf', 'cv-fr-condensed.pdf', 'cv-en-condensed.pdf']) {
+        expect(existsSync(writtenPdf(file)), `exampleSite/cv/${file} exists`).toBe(true);
+      }
+      /* The fixture's premises: on each French CV, the long group's last item lies below its title's
+         line; the complete CV prints on one page or fills its last one beyond three quarters, and the
+         condensed CV prints on one page, so that the long group is the only reason to fail. */
+      for (const file of concernedFiles) {
+        const pieces = (await readWrittenPdf(file)).flatMap((printedPage) => printedPage.pieces);
+        const titlePiece = pieces.find(({ text }) => comparable(text) === comparable(longGroup.title));
+        const lastItemPiece = pieces.find(({ text }) => comparable(text).includes(comparable(longGroup.lastItem)));
+        expect(titlePiece, `${file}: the title of the long group`).toBeDefined();
+        expect(lastItemPiece, `${file}: the last item of the long group`).toBeDefined();
+        expect(
+          lastItemPiece!.top,
+          `${file}: the top of the long group's last item, below its title's line`,
+        ).toBeGreaterThanOrEqual(titlePiece!.bottom);
+      }
+      const completePages = await readWrittenPdf('cv-fr.pdf');
+      expect(completePages.length, 'cv-fr.pdf: printed pages, within three').toBeLessThanOrEqual(3);
+      if (completePages.length > 1) {
+        expect(
+          textAreaFill(completePages[completePages.length - 1]),
+          'cv-fr.pdf: the fill of its last page, beyond three quarters',
+        ).toBeGreaterThan(3 / 4);
+      }
+      expect((await readWrittenPdf('cv-fr-condensed.pdf')).length, 'cv-fr-condensed.pdf: printed pages').toBe(1);
+      expect(result.status, `exit code; standard error:\n${result.stderr}`).not.toBe(0);
+      /* For each French CV, some line of the error output names the file and the long group's title,
+         whatever the wording around them. */
+      const errorLines = result.stderr.split('\n');
+      for (const file of concernedFiles) {
+        expect(
+          errorLines.filter((line) => line.includes(file) && line.includes(longGroup.title)),
+          `error lines naming ${file} and "${longGroup.title}"; standard error:\n${result.stderr}`,
+        ).not.toEqual([]);
+      }
+      /* The groups that fit are not at fault: the error output names none of them. */
+      for (const title of fittingGroupTitles) {
+        expect(result.stderr, `the error output names "${title}", a group that fits`).not.toContain(title);
+      }
+    } finally {
+      removeDirectory(exampleSiteCvDirectory);
+    }
+  });
+
   test('npm run cv fails, naming the condensed CV it cannot print, when the CV page has no condensed version', async () => {
     test.setTimeout(TEST_TIMEOUT_IN_MS);
     /* The fixture's premise: the example site alone, without tests/fixtures/condensed-cv, builds
