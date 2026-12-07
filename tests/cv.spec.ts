@@ -52,7 +52,6 @@ import {
   SITE_WITH_AN_ENGLISH_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_LINE,
   SITE_WITH_A_FRENCH_CONDENSED_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_SHORT_LINE,
   SITE_WITH_AN_ENGLISH_CONDENSED_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_SHORT_LINE,
-  SITE_WITHOUT_A_CONDENSED_CV_CITING_FORFAIT_CLIENTS_WITHOUT_SHORT_LINES,
   SITE_WITH_A_FRENCH_ENGAGEMENT_LEFT_OFF_THE_CV,
   SITE_WITH_AN_ENGLISH_ENGAGEMENT_LEFT_OFF_THE_CV,
   SITE_WITH_A_FRENCH_ENGAGEMENT_OF_ANOTHER_SECTION_LEFT_OFF_THE_CV,
@@ -2619,7 +2618,7 @@ test('the condensed CV shows as many first highlights of the mission as its CV p
   }
 });
 
-test('the condensed CV shows a forfait block with its title, years and intro, then each of its clients as an item of a list, with its title and its CV short line, in the order the CV page declares them, without their CV lines', async ({
+test('the condensed CV shows a forfait block with its title, years and intro, then each of its clients as an item of a list, with its title and its CV line, in the order the CV page declares them, without their short lines', async ({
   page,
   context,
 }) => {
@@ -2629,8 +2628,9 @@ test('the condensed CV shows a forfait block with its title, years and intro, th
      'work/horloge-astronomique', a forfait block whose title, years and intro are written in the CV page
      itself and whose clients are 'work/restauration-pendule' and 'work/regulateur-noyer'; each client's
      title, params.cv.line and params.stack come from its page, exampleSite/content/work/<client>.fr.md,
-     and the complete CV shows them all. Each client's short line is the params.cv.short key of that
-     same page, a one-line summary written next to params.cv.line:
+     and the complete CV shows them all, as the condensed CV shows its params.cv.line. Each client's
+     short line, the params.cv.short key of that same page, written next to params.cv.line, is not
+     shown:
      - exampleSite/content/work/restauration-pendule.fr.md:
          short = 'Pendule Empire en bronze doré remise en marche.'
      - exampleSite/content/work/regulateur-noyer.fr.md:
@@ -2676,7 +2676,7 @@ test('the condensed CV shows a forfait block with its title, years and intro, th
     }
     /* The intro, then the clients in the CV page's order. */
     await expect(forfaitPart.first()).toHaveText(inOrder([forfait.intro, ...clients.map((client) => client.title)]));
-    /* One list item per client, in the CV page's order, each holding that client's title and short
+    /* One list item per client, in the CV page's order, each holding that client's title and CV
        line: the items of the list that holds the clients. */
     const clientList = forfaitPart.first().getByRole('list').filter({ hasText: clients[0].title });
     const clientItems = clientList.getByRole('listitem');
@@ -2684,14 +2684,90 @@ test('the condensed CV shows a forfait block with its title, years and intro, th
     for (const [index, client] of clients.entries()) {
       const item = clientItems.nth(index);
       await expect(item.getByText(client.title, { exact: true }), client.title).toBeVisible();
-      await expect(item.getByText(client.short, { exact: true }), client.short).toBeVisible();
+      await expect(item.getByText(client.line, { exact: true }), client.line).toBeVisible();
     }
-    /* Their titles and short lines, not their CV lines: none of those anywhere, visible or not. */
+    /* Their titles and CV lines, not their short lines: none of those anywhere, visible or not. */
     for (const client of clients) {
-      await expect(body.getByText(client.line), client.line).toHaveCount(0);
+      await expect(body.getByText(client.short), client.short).toHaveCount(0);
     }
   } finally {
     removeDirectory(siteDirectory);
+  }
+});
+
+test('a site whose condensed CV cites a forfait client page without a [params.cv] short line builds, and its French and English condensed CVs show that client, as the others, as an item of the forfait block’s client list, with its title, then its CV line', async ({
+  page,
+  context,
+}) => {
+  /* SITE_WITH_A_FRENCH_CONDENSED_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_SHORT_LINE and
+     SITE_WITH_AN_ENGLISH_CONDENSED_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_SHORT_LINE give the CV section
+     the `condensed` output format, and give, the first, the French 'work/regulateur-noyer', the
+     second, the English 'work/restauration-pendule' a [params.cv] line but no short line; the example
+     site's CV pages, kept as they are, cite both as forfait clients, the French one second and the
+     English one first among their clients, next to a client that gives both. The condensed CV shows
+     a client's line, not its short line: a client page without a short line has nothing missing
+     and lets the site build. Each client's title and line come from its page,
+     exampleSite/content/work/<client>.{fr,en}.md, or the fixture's copy of it. Both languages and
+     two places among the clients, so that a page of one language only, or a check limited to the
+     first or last client, does not pass. */
+  const cases = [
+    {
+      site: SITE_WITH_A_FRENCH_CONDENSED_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_SHORT_LINE,
+      address: '/fr/cv/condensed.html',
+      clients: [
+        {
+          title: 'Restauration d’une pendule de cheminée',
+          line: 'Remis en marche une pendule Empire en bronze doré, de la sonnerie à la suspension du balancier.',
+        },
+        {
+          title: 'Régulateur de parquet en noyer',
+          line: 'Sculpté une caisse de régulateur en noyer massif et réglé son balancier compensé pour une famille.',
+        },
+      ],
+    },
+    {
+      site: SITE_WITH_AN_ENGLISH_CONDENSED_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_SHORT_LINE,
+      address: '/en/cv/condensed.html',
+      clients: [
+        {
+          title: 'Restoration of a mantel clock',
+          line: 'Brought an Empire gilt-bronze clock back to life, from the striking train to the pendulum suspension.',
+        },
+        {
+          title: 'Walnut floor regulator',
+          line: 'Carved a solid walnut regulator case and adjusted its compensated pendulum for a family.',
+        },
+      ],
+    },
+  ];
+  for (const { site, address, clients } of cases) {
+    const attempt = tryToBuildSite(site);
+    expect(
+      attempt.succeeded,
+      `${site.fixture}: a client page without a short line should let the site build, but:\n${attempt.errors}`,
+    ).toBe(true);
+    const siteDirectory = buildSite(site);
+    try {
+      await serveSite(context, site, siteDirectory);
+      const response = await page.goto(`${site.origin}${address}`);
+      expect(response?.status(), address).toBe(200);
+      /* The innermost list holding both clients' titles: the forfait block's client list. */
+      const clientList = listsHolding(
+        page.locator('body'),
+        clients.map((client) => client.title),
+      ).last();
+      const clientItems = clientList.getByRole('listitem');
+      await expect(clientItems, address).toHaveText(clients.map((client) => new RegExp(literally(client.title))));
+      for (const [index, client] of clients.entries()) {
+        const item = clientItems.nth(index);
+        await expect(item.getByText(client.title, { exact: true }), `${address}: ${client.title}`).toBeVisible();
+        await expect(item.getByText(client.line, { exact: true }), `${address}: ${client.line}`).toBeVisible();
+        /* The title, then the line. */
+        await expect(item, `${address}: ${client.title}`).toHaveText(inOrder([client.title, client.line]));
+      }
+    } finally {
+      removeDirectory(siteDirectory);
+    }
   }
 });
 
@@ -3327,49 +3403,6 @@ test.describe('CV content errors: build failure', () => {
     for (const buildErrorCase of cases) {
       expectBuildToFailNamingPageAndLanguage(buildErrorCase, "the CV page's language");
     }
-  });
-
-  test('a condensed CV whose forfait block cites a client page without a [params.cv] short line makes the site build fail with an error message that names that page and the CV page’s language, for a French and for an English CV, while the same site without a condensed CV builds', () => {
-    /* SITE_WITH_A_FRENCH_CONDENSED_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_SHORT_LINE and
-       SITE_WITH_AN_ENGLISH_CONDENSED_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_SHORT_LINE give the CV
-       section the `condensed` output format, and give, the first, the French 'work/regulateur-noyer',
-       the second, the English 'work/restauration-pendule' a [params.cv] line but no short line; the
-       example site's CV pages, kept as they are, cite both as forfait clients, the French one second
-       and the English one first among their clients, next to a client that gives its short line.
-       Every page they cite exists, once, none is excluded and each client gives its line, so the
-       missing short line alone can make the build fail. Rather than a condensed CV silently showing a
-       client without its summary, the person building the site must get a failure whose message
-       names, on one same line, the client page and the CV page's language, by its code (fr, en), as
-       for a client without a line (see the test above). Both languages and two places among the
-       clients, so that a message naming a language written in the template, or a check limited to
-       the first or last client, does not pass.
-       The short line is only shown by the condensed CV: SITE_WITHOUT_A_CONDENSED_CV_CITING_FORFAIT_CLIENTS_WITHOUT_SHORT_LINES
-       gives the same two client pages without a short line, but keeps the example site's
-       configuration, whose CV pages have no condensed version, and must still build. */
-    const cases = [
-      {
-        name: 'a French condensed CV citing, second, a client page without a short line',
-        site: SITE_WITH_A_FRENCH_CONDENSED_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_SHORT_LINE,
-        page: 'work/regulateur-noyer',
-        language: 'fr',
-      },
-      {
-        name: 'an English condensed CV citing, first, a client page without a short line',
-        site: SITE_WITH_AN_ENGLISH_CONDENSED_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_SHORT_LINE,
-        page: 'work/restauration-pendule',
-        language: 'en',
-      },
-    ];
-    for (const buildErrorCase of cases) {
-      expectBuildToFailNamingPageAndLanguage(buildErrorCase, "the CV page's language");
-    }
-    const buildWithoutCondensedCv = tryToBuildSite(
-      SITE_WITHOUT_A_CONDENSED_CV_CITING_FORFAIT_CLIENTS_WITHOUT_SHORT_LINES,
-    );
-    expect(
-      buildWithoutCondensedCv.succeeded,
-      `without a condensed CV, client pages without a short line should let the site build, but:\n${buildWithoutCondensedCv.errors}`,
-    ).toBe(true);
   });
 
   test('an engagement page that the CV page neither cites nor excludes makes the site build fail with an error message that names that page and the language, while the cited engagements, the excluded ones and the project pages are not named, for a French and for an English CV', () => {
