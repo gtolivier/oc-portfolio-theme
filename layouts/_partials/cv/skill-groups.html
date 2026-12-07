@@ -1,12 +1,12 @@
-{{- /* The skill groups of a CV, given as context a dict with the groups it shows, among those from background-skills.html (groups) and whether it is the condensed CV (condensed): when there is a group, a skills heading for screen readers, then each group with its title and its list. A colon after the title and commas between the items make each group read as one text, as a reader copies it or an applicant tracking system reads it. The complete CV's groups stand in a block of their own; the condensed CV's follow the heading, which its print styles rely on. */}}
+{{- /* The skill groups of a CV, given as context a dict with the groups it shows, among those from background-skills.html (groups) and whether it is the condensed CV (condensed): when there is a group, a skills heading for screen readers, then each group with its title and its list. A colon after the title and commas between the items make each group read as one text, as a reader copies it or an applicant tracking system reads it; a group without items shows its title alone, with no colon announcing nothing. The complete CV's groups stand in a block of their own; the condensed CV's follow the heading, which its print styles rely on. */}}
 {{- $condensed := .condensed }}
 {{- with .groups }}
 <h2 class="visually-hidden">{{ i18n "skills" }}</h2>
 {{ if not $condensed }}<div class="skill-groups">{{ end }}
 {{- range . }}
 <div class="skills">
-  <h3>{{ .title }}</h3>{{ if .items }}<span class="colon">{{ i18n "skillGroupColon" }}</span>{{ end }}
-  {{ with .items }}{{ $count := len . }}<ul>{{ range $i, $item := . }}<li>{{ $item }}{{ if lt (add $i 1) $count }},{{ end }}</li> {{ end }}</ul>{{ end }}
+  <h3>{{ .title }}</h3>{{ with .items }}<span class="colon">{{ i18n "skillGroupColon" }}</span>
+  {{ $count := len . }}<ul>{{ range $i, $item := . }}<li>{{ $item }}{{ if lt (add $i 1) $count }},{{ end }}</li> {{ end }}</ul>{{ end }}
 </div>
 {{- end }}
 {{ if not $condensed }}</div>{{ end }}
