@@ -194,6 +194,7 @@ h1 {
    lists whose marker, ">", is decorative, as on the home page: its empty
    alternative text keeps it from assistive technologies. */
 .highlights,
+.parts,
 .entries,
 .skills > ul {
   display: flex;
@@ -204,6 +205,7 @@ h1 {
 }
 
 .highlights > li,
+.parts > li,
 .entries > li,
 .skills li {
   display: flex;
@@ -211,6 +213,7 @@ h1 {
 }
 
 .highlights > li::before,
+.parts > li::before,
 .entries > li::before,
 .skills li::before {
   content: '>' / '';
@@ -238,6 +241,19 @@ h1 {
 
 .client > .line {
   margin-top: 0.2em;
+}
+
+/* A forfait client's parts read as an experience's highlights, closer to the
+   client's title. */
+.parts {
+  margin-top: 0.3em;
+  text-wrap: pretty;
+}
+
+/* The name of a skill or a part, before its detail. */
+.skills strong,
+.parts strong {
+  font-weight: 600;
 }
 
 /* On the condensed CV, a forfait block's clients are a list of one line each,
@@ -309,7 +325,7 @@ h1 {
    as wide as the longest language, each on one line; the education takes the
    rest. A language too long wraps in its column, which never gets wider than
    the education: half the text, less half the gap between them. Every other
-   part spans both columns, but the complete CV's skill groups (below); the
+   part spans both columns; the
    dense flow moves the languages up beside the education, rather than below
    it. */
 @media (min-width: 600px) {
@@ -331,23 +347,6 @@ h1 {
 
   main > .languages {
     grid-column: 2;
-  }
-
-  /* On the complete CV, the skill groups stand in the two columns, two by two. */
-  main:not(.condensed) > .skills {
-    grid-column: auto;
-  }
-
-  /* Beside groups with details, a skill group none of whose skills has a
-     detail spans both columns, its skills side by side. */
-  main:not(.condensed):has(> .skills:not(.skills-plain)) > .skills-plain {
-    grid-column: 1 / -1;
-  }
-
-  main:not(.condensed):has(> .skills:not(.skills-plain)) > .skills-plain > ul {
-    flex-direction: row;
-    flex-wrap: wrap;
-    column-gap: var(--cv-side-by-side-skill-gap);
   }
 
   /* A part alone of the two takes the whole width of the text. */
@@ -383,6 +382,40 @@ h1 {
   margin-top: 0.8em;
 }
 
+/* The complete CV's skill groups stand in a block of their own, one under the
+   other. From 600 px, they stand in two columns of the same width, whatever
+   the languages' column; beside groups with details, a skill group none of
+   whose skills has a detail spans both columns, its skills side by side. */
+.skill-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8em;
+  margin-top: var(--cv-part-gap);
+}
+
+.skill-groups > .skills {
+  margin-top: 0;
+}
+
+@media (min-width: 600px) {
+  .skill-groups {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--cv-column-gap);
+    align-items: start;
+  }
+
+  .skill-groups:has(> .skills:not(.skills-plain)) > .skills-plain {
+    grid-column: 1 / -1;
+  }
+
+  .skill-groups:has(> .skills:not(.skills-plain)) > .skills-plain > ul {
+    flex-direction: row;
+    flex-wrap: wrap;
+    column-gap: var(--cv-side-by-side-skill-gap);
+  }
+}
+
 .skills > h3 {
   margin: 0 0 0.5em;
   font-family: var(--font-mono);
@@ -402,6 +435,7 @@ h1 {
    language entry or a skill. */
 .client,
 .highlights > li,
+.parts > li,
 .entries > li,
 .skills li {
   break-inside: avoid;
@@ -419,24 +453,29 @@ h1 {
   break-after: avoid;
 }
 
-/* From 600 px, an experience's years sit on the right of its title. */
+/* From 600 px, an experience's years sit on the right of its title, and a
+   forfait client's on the right of its own. */
 @media (min-width: 600px) {
-  .experience {
+  .experience,
+  .experience > .client {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     column-gap: 1.5em;
     align-items: baseline;
   }
 
-  .experience > * {
+  .experience > *,
+  .experience > .client > * {
     grid-column: 1 / -1;
   }
 
-  .experience > h2 {
+  .experience > h2,
+  .experience > .client > h3 {
     grid-column: 1;
   }
 
-  .experience > .years {
+  .experience > .years,
+  .experience > .client > .years {
     grid-column: 2;
     grid-row: 1;
   }

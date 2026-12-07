@@ -8,7 +8,7 @@
 {{- if or $items (not .items) }}
 <div class="skills{{ if not $hasDetail }} skills-plain{{ end }}">
   <h3>{{ .title }}</h3>
-  {{ with $items }}<ul>{{ range . }}<li>{{ if and (reflect.IsMap .) .detail (not $condensed) }}{{ i18n "nameWithDetail" (dict "Name" .name "Detail" .detail) }}{{ else }}{{ partial "skill-name.html" . }}{{ end }}</li>{{ end }}</ul>{{ end }}
+  {{ with $items }}<ul>{{ range . }}<li>{{ if and (reflect.IsMap .) .detail (not $condensed) }}{{ partial "cv/name-with-detail.html" (dict "name" .name "detail" .detail) }}{{ else }}{{ partial "skill-name.html" . }}{{ end }}</li>{{ end }}</ul>{{ end }}
 </div>
 {{- end }}
 {{- end }}
