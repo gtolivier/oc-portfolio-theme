@@ -175,8 +175,9 @@ A skill is a text, its name, or a table:
 Write each skill as its own text or table: a list of texts among the items
 makes the build fail, and so does a table without a text `name`, with a
 `detail` that is not a text, a `covers` that is not a list of texts or a
-`condensed` that is neither `true` nor `false`. A group left with no skill
-to show on the home page or the condensed CV is not shown there.
+`condensed` that is neither `true` nor `false`. A group that has skills,
+all with `condensed = false`, is not shown on the home page or the condensed
+CV; a group with no items keeps its title there.
 
 ```toml
 [[params.background.skills]]
@@ -287,7 +288,8 @@ from 860 px on screen, it shows each skill group's title on a line of its
 own and its items side by side below it. When skills declare `covers`, the
 condensed CV's stack lines show, in place of the stack items, the names of
 the skills that cover them, in the stack's order, each once (an item covered
-by several skills goes to the first of them); an item no skill covers is
+by several skills goes to the first of them that `condensed = false` does
+not leave out); an item no skill covers is
 left out. Without any `covers`, they show the stack items as the complete CV
 does. Each fixed-price block shows one stack line made of its clients':
 each item once, the items most of its clients use first, items used by as
