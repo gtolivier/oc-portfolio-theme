@@ -136,8 +136,7 @@ parameters of the home page, the work entries (facts, stack, links) and the
 CV's citations: badly filled (a text where a list is expected, a missing
 field, a reference to a page that does not exist), they make the build fail
 with a message that says what is wrong and where. Others are not checked:
-the CV's `profile`, `contact`, `softSkills`, `languages` and
-`[[params.hardSkills]]` (but for the number of items of a group), a mission
+the CV's `profile`, `contact`, `softSkills` and `languages`, a mission
 entry's `intro`, a fixed-price block's `title`, `years` and `intro`,
 `[[params.parts]]` and the highlights. A wrong type there may fail with a raw
 template error or show as it is. A missing `profile`, `contact`,
@@ -158,7 +157,7 @@ elsewhere, a missing value may leave an empty element.
 | `[params.background] intro`      | A list of lines, shown as one paragraph with line breaks.                                                                                                                                               |
 | `[params.background] paragraphs` | A list of paragraphs.                                                                                                                                                                                   |
 | `[params.background] education`  | A list of degrees, shown on the CV only, and checked only when the CV page of that language is built.                                                                                                   |
-| `[params.background] skills`     | Skill groups, as `[[params.background.skills]]` tables with `title` and `items` (a list); also shown on the CV.                                                                                         |
+| `[params.background] skills`     | Skill groups, as `[[params.background.skills]]` tables with `title` and `items` (a list of texts, any of which may be a list of texts that the CV shows together as one item); also shown on the CV.    |
 | `[params.contact] intro`         | The text above the contact form. Without it, the site has no contact section.                                                                                                                           |
 | `[params.contact] sent`          | Replaces the default message shown once the form is sent.                                                                                                                                               |
 
@@ -249,8 +248,9 @@ from 600 px and printed, the languages stand in a column on the right of the
 education, which takes about two thirds of the width — then the skill
 groups, one under the other, and the page's soft skills, the skills under a
 heading of their own (“Compétences” or “Skills”) that screen readers read
-but that is not shown. The skill groups are the page's own
-`[[params.hardSkills]]`, or else the home page's. Printed, the condensed CV
+but that is not shown. The skill groups are the home page's: an entry of a
+group's `items` that is itself a list of texts shows as one item, its texts
+joined, where the home page shows them one by one. Printed, the condensed CV
 shows each skill group, soft skills included, on one line, and each
 fixed-price block shows one stack line made of its clients' stacks: each
 item once, the items most of its clients use first, items used by as many
@@ -263,7 +263,6 @@ clients in the order they first appear.
 | `[params] profile`              | The profile paragraph.                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `[params] contact`              | A list of free contact lines, such as a city or an availability, shown after the age and before the phone number, the e-mail address and the website.                                                                                                                                                                                                                                                                                                              |
 | `[params] softSkills`           | A list of soft skills, shown after the skill groups under the heading “Soft skills”.                                                                                                                                                                                                                                                                                                                                                                               |
-| `[[params.hardSkills]]`         | The CV's own skill groups, each with a `title` and at most three `items` (more make the build fail), shown instead of the home page's. Left out, the CV shows the home page's groups, whatever their number of items.                                                                                                                                                                                                                                              |
 | `[params] languages`            | A list of languages, each a text such as “English — fluent”, shown beside the education.                                                                                                                                                                                                                                                                                                                                                                           |
 | `[[params.experiences]]`        | The experiences, in order. A mission: `page`, the reference of an engagement entry, shown with its role, years, stack and `[params.cv] highlights`, and optionally `intro`, a paragraph of context shown between the stack and the highlights. A fixed-price block: `title`, `years`, `intro` and `clients`, a list of entry references, each shown with its `[params.cv] line` and stack (on the condensed CV, its title and `[params.cv] short`, one line each). |
 | `[params.condensed] highlights` | How many highlights of each mission the condensed CV keeps. Left out, it keeps none.                                                                                                                                                                                                                                                                                                                                                                               |
@@ -281,10 +280,6 @@ profile = 'What I do, for whom.'
 contact = ['City']
 softSkills = ['Listening', 'Rigour']
 languages = ['French — native', 'English — fluent']
-
-[[params.hardSkills]]
-title = 'Backend'
-items = ['Python / Django', 'PostgreSQL']
 
 [params.condensed]
 highlights = 2
