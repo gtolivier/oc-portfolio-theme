@@ -1,4 +1,4 @@
-{{- /* The items of a stack, given as context, that the home page's hero stack also lists, in the given stack's order; none when the hero gives no stack. The condensed CV shows them on a mission's stack line. */}}
+{{- /* The items of a stack, given as context, that the home page's hero stack also lists, in the given stack's order; none when the hero gives no stack. The condensed CV shows them on a mission's stack line and on a forfait block's. */}}
 {{- $heroStack := slice }}
 {{- with site.Home.Params.hero }}{{ with .stack }}{{ $heroStack = . }}{{ end }}{{ end }}
 {{- $listed := slice }}
