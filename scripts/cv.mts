@@ -19,7 +19,7 @@ if (!siteArgument) {
 const site = path.resolve(siteArgument);
 const origin = 'http://cv.invalid';
 const outputDirectory = path.join(site, 'cv');
-const MAX_COMPLETE_CV_PAGES = 2;
+const MAX_COMPLETE_CV_PAGES = 3;
 const MAX_CONDENSED_CV_PAGES = 1;
 const cvs: { page: string; file: string; condensed: boolean }[] = [
   { page: '/fr/cv/', file: 'cv-fr.pdf', condensed: false },
