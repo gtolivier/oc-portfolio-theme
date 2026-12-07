@@ -6,9 +6,6 @@ intro = [
   'Formée à la lutherie dans les Vosges.',
   'Atelier de quartier depuis 2010.',
 ]
-education = [
-  'Diplôme des métiers d’art en lutherie — École de lutherie fictive de Mirecourt, 2009',
-]
 
 [[params.background.stats]]
 value = '15'

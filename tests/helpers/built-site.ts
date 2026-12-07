@@ -809,7 +809,7 @@ export const SITE_WITH_AN_ENGLISH_HOME_WITH_A_TAGLINE_AND_BUTTONS_NOT_AS_LISTS =
    home page with the one of tests/fixtures/other-background/content, without a hero, clients nor
    projects, which declares a fictional luthier's background, with other numbers of entries than
    the example site's: three key figures ("15" "Ans d’établi", "120+" "Violons montés", "8"
-   "Apprentis formés"), two intro lines, a single education entry and three skill groups
+   "Apprentis formés"), two intro lines and three skill groups
    ("Facture", "Vernis", "Réglages") of two, one and three items. */
 export const SITE_WITH_ANOTHER_BACKGROUND = testSite('other-background');
 
@@ -842,7 +842,7 @@ export const SITE_WITH_BACKGROUND_PARAGRAPHS = testSite('background-paragraphs')
    this site replaces that home page with the one of
    tests/fixtures/background-paragraphs-with-other-parts/content, without a hero, clients nor
    projects, whose [params.background] declares a fictional clockmaker's two key figures, three
-   paragraphs, two education entries and six skill groups of eight items each, "Mouvements" first,
+   paragraphs and six skill groups of eight items each, "Mouvements" first,
    and no intro lines. Its second paragraph holds a web address, a single word, without a hyphen
    nor a space, wider than a phone. Its skill groups make a right column far taller than the
    left one on a wide window. */
@@ -851,23 +851,16 @@ export const SITE_WITH_BACKGROUND_PARAGRAPHS_AND_OTHER_PARTS = testSite('backgro
 /* The example site's French home page declares every part of its background: this site replaces
    that home page with the one of tests/fixtures/background-without-skills/content, without a hero,
    clients nor projects, whose [params.background] declares a fictional bookbinder's four key
-   figures, two long intro lines and two long education entries, and no skill groups. */
+   figures and two long intro lines, and no skill groups. */
 export const SITE_WITH_A_BACKGROUND_WITHOUT_SKILLS = testSite('background-without-skills');
 
 /* The example site's French home page declares every part of its background: this site replaces
    that home page with the one of tests/fixtures/empty-background/content, without a hero, clients
-   nor projects, whose [params.background] declares its key figures, intro lines, education
-   entries and skill groups as empty lists, stats = [], intro = [], education = [], skills = [],
+   nor projects, whose [params.background] declares its key figures, intro lines and skill groups
+   as empty lists, stats = [], intro = [], skills = [],
    and one key the theme does not know, expositions, holding a single fictional entry: nothing the
    theme displays. */
 export const SITE_WITH_AN_EMPTY_BACKGROUND = testSite('empty-background');
-
-/* The example site's French home page declares every part of its background: this site replaces
-   that home page with the one of tests/fixtures/education-only-background/content, without a
-   hero, clients nor projects, whose [params.background] declares only a fictional upholsterer's
-   two education entries; no key figures, intro lines, paragraphs nor skill groups. The CV alone
-   shows education entries: the home page has nothing of its background to display. */
-export const SITE_WITH_AN_EDUCATION_ONLY_BACKGROUND = testSite('education-only-background');
 
 /* The example site's French home page declares every part of its background: this site replaces
    that home page with the one of tests/fixtures/cv-only-skills-background/content, without a
@@ -881,7 +874,7 @@ export const SITE_WITH_A_CV_ONLY_SKILLS_BACKGROUND = testSite('cv-only-skills-ba
    replaces that home page with the one of tests/fixtures/long-background-words/content, without
    a hero, clients nor projects, whose [params.background] declares only a single skill group,
    "Adresses", whose single item is a web address, a single word, without a hyphen nor a space,
-   wider than a phone, and a single education entry, which only the CV shows. */
+   wider than a phone. */
 export const SITE_WITH_LONG_BACKGROUND_WORDS = testSite('long-background-words');
 
 /* The example site's French home page declares a background made of short words: this site
@@ -957,21 +950,42 @@ export const SITE_WITH_A_SKILL_GROUP_WHOSE_ITEMS_ARE_A_TEXT = testSite('know-how
    language codes, which the error-message assertion looks for. */
 export const SITE_WITH_SKILL_GROUPS_WHOSE_CV_ONLY_IS_NOT_A_BOOLEAN = testSite('trades-flagged-with-yes-and-one');
 
-/* The example site's French home page writes its education entries as a list of texts: this site
-   replaces that home page with the one of tests/fixtures/diploma-as-text/content, without a hero,
-   clients nor projects, whose background declares a fictional luthier's only education entry as a
-   single text, 'CAP de luthier — École nationale de lutherie, Mirecourt, 2008', rather than a
-   list. Its folder name avoids the words background, education and list, which the error-message
-   assertion looks for. */
+/* The education belongs to the CV page's [params], not to the home page's background: this site
+   replaces the example site's French home page with the one of tests/fixtures/diploma-as-text/content,
+   without a hero, clients nor projects, whose background still declares a fictional luthier's only
+   education entry, and as a single text, 'CAP de luthier — École nationale de lutherie, Mirecourt,
+   2008', rather than a list. Its folder name avoids the words background, education, list, move
+   and cv, which the error-message assertions look for. */
 export const SITE_WITH_EDUCATION_AS_A_TEXT = testSite('diploma-as-text');
 
-/* The example site's French home page writes its education entries as a list of texts: this site
-   replaces that home page with the one of tests/fixtures/diploma-tables/content, without a hero,
-   clients nor projects, whose background declares a fictional stonemason's only education entry
-   as a list of tables, [[params.background.education]], with a diploma and a school field, rather
-   than as a list of texts. Its folder name avoids the words background, education and text, which
-   the error-message assertion looks for. */
+/* The education belongs to the CV page's [params], not to the home page's background: this site
+   replaces the example site's French home page with the one of tests/fixtures/diploma-tables/content,
+   without a hero, clients nor projects, whose background still declares a fictional stonemason's
+   only education entry, and as a list of tables, [[params.background.education]], with a diploma
+   and a school field, rather than as a list of texts. Its folder name avoids the words background,
+   education, text, move and cv, which the error-message assertions look for. */
 export const SITE_WITH_EDUCATION_AS_A_LIST_OF_TABLES = testSite('diploma-tables');
+
+/* The education belongs to the CV page's [params], not to the home page's background: this site
+   replaces the example site's French and English home pages with those of
+   tests/fixtures/diplomas-left-on-the-landing-pages/content, without a hero, clients nor projects,
+   whose background declares a fictional gilder's intro line and, well written as a list of texts,
+   her two education entries, in French on the French home page and in English on the English one.
+   The CV pages are still the example site's. Its folder name avoids the words background,
+   education, move and cv and the language codes, which the error-message assertions look for. */
+export const SITE_WITH_HOME_PAGES_DECLARING_EDUCATION = testSite('diplomas-left-on-the-landing-pages');
+
+/* Same as SITE_WITH_HOME_PAGES_DECLARING_EDUCATION, on a site without a CV: this site replaces the
+   example site's French home page with the one of
+   tests/fixtures/diplomas-left-on-a-landing-page-with-no-resume/content, without a hero, clients
+   nor projects, whose background declares a fictional framer's intro line and, well written as a
+   list of texts, his only education entry; and keeps the CV section, in every language, from being
+   rendered or listed (see its hugo.toml), so that the site builds no CV page. Its folder name avoids
+   the words background, education, move and cv and the language codes, which the error-message
+   assertions look for. */
+export const SITE_WITHOUT_CV_WITH_A_HOME_PAGE_DECLARING_EDUCATION = testSite(
+  'diplomas-left-on-a-landing-page-with-no-resume',
+);
 
 /* The example site's French home page writes its background intro as a list of texts, one per
    line: this site replaces that home page with the one of tests/fixtures/preamble-as-text/content,
@@ -1937,8 +1951,7 @@ export const SITE_WITH_A_CONDENSED_CV_OF_FORFAIT_CLIENTS_SHARING_STACK_ITEMS = t
    tests/fixtures/cv-without-skills/content, a French home page, without a hero, clients nor
    projects, whose [params.background] declares no skill groups, soft skills included, and a French
    CV page, the example site's with a fictional upholsterer's two education entries in its
-   params.education; until the home page's education is refused, that home page declares them too.
-   Like SITE_WITH_A_CONDENSED_CV, it gives the CV section the `condensed` output format too
+   params.education. Like SITE_WITH_A_CONDENSED_CV, it gives the CV section the `condensed` output format too
    (see tests/fixtures/cv-without-skills/hugo.toml): that French CV shows neither skill groups nor
    soft skills, at /fr/cv/ nor at /fr/cv/condensed.html. */
 export const SITE_WITH_A_CV_WITHOUT_SKILLS = testSite('cv-without-skills');
@@ -1958,8 +1971,8 @@ export const SITE_WITH_A_CV_WITHOUT_SKILLS = testSite('cv-without-skills');
    site's 'work/restauration-pendule' and 'work/regulateur-noyer' and the fixture's
    'work/cartel-vernis' and 'work/pendule-voyage', and four degrees in its params.education. It also
    replaces the French home page, whose skill groups the CV shows, with one of six skill groups: five
-   the home page shows too, then the soft skills, 'Savoir-être', seven of them, with cvOnly = true;
-   until the home page's education is refused, that home page declares the four degrees too. The CV
+   the home page shows too, then the soft skills, 'Savoir-être', seven of them, with cvOnly = true,
+   and no education. The CV
    asks for the condensed version too, at /fr/cv/condensed.html, with two highlights per mission. The
    English pages are the example site's. */
 export const SITE_WITH_A_LONG_CV = testSite('long-cv');
@@ -1980,8 +1993,8 @@ export const SITE_WITH_A_MISSION_WITHOUT_HIGHLIGHTS_ON_THE_CV = testSite('cv-wit
    end of the first printed page of the CV: in the complete CV, the fourth entry comes to the bottom
    of that page; in the condensed one, the fifth, the longest. That CV asks for the condensed version
    too, at /fr/cv/condensed.html, with two highlights per mission, and otherwise cites what the
-   example site's French CV does. Until the home page's education is refused, the fixture's French
-   home page declares the same ten entries. The English pages are the example site's. */
+   example site's French CV does. The fixture's French home page declares a title alone: no hero,
+   clients, projects nor background. The English pages are the example site's. */
 export const SITE_WITH_A_LONG_EDUCATION_ON_THE_CV = testSite('cv-with-long-education');
 
 /* The example site's CV pages declare no [params.condensed]: this site replaces the French CV with the
@@ -2279,8 +2292,7 @@ export const SITE_WITH_A_PHONE_NUMBER_WRITTEN_WITH_ITS_TRUNK_PREFIX = testSite('
    tests/fixtures/cv-without-personal-details/hugo.toml), and replaces the French home page and CV with
    those of tests/fixtures/cv-without-personal-details/content: the example site's home page with only
    its first two skill groups, 'Mécanique' and 'Finitions', without the soft skills, and the example
-   site's CV page, with the example site's two education entries in its params.education. Until
-   the home page's education is refused, that home page keeps them too. */
+   site's CV page, with the example site's two education entries in its params.education. */
 export const SITE_WITHOUT_PERSONAL_DETAILS = testSite('cv-without-personal-details');
 
 /* The example site declares a birth date and a career start: this site's YAML configuration leaves

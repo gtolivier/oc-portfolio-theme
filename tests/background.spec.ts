@@ -8,7 +8,6 @@ import {
   SITE_WITH_BACKGROUND_PARAGRAPHS_AND_OTHER_PARTS,
   SITE_WITH_A_BACKGROUND_WITHOUT_SKILLS,
   SITE_WITH_AN_EMPTY_BACKGROUND,
-  SITE_WITH_AN_EDUCATION_ONLY_BACKGROUND,
   SITE_WITH_A_CV_ONLY_SKILLS_BACKGROUND,
   SITE_WITH_LONG_BACKGROUND_WORDS,
   SITE_WITH_LONG_INTRO_AND_FIGURE_WORDS,
@@ -22,6 +21,8 @@ import {
   SITE_WITH_SKILL_GROUPS_WHOSE_CV_ONLY_IS_NOT_A_BOOLEAN,
   SITE_WITH_EDUCATION_AS_A_TEXT,
   SITE_WITH_EDUCATION_AS_A_LIST_OF_TABLES,
+  SITE_WITH_HOME_PAGES_DECLARING_EDUCATION,
+  SITE_WITHOUT_CV_WITH_A_HOME_PAGE_DECLARING_EDUCATION,
   SITE_WITH_A_BACKGROUND_INTRO_AS_A_TEXT,
   SITE_WITH_A_BACKGROUND_INTRO_AS_A_LIST_OF_TABLES,
   SITE_WITH_BACKGROUND_PARAGRAPHS_AS_A_TEXT,
@@ -933,25 +934,6 @@ test('on the French home page, the section "Parcours" shows the intro lines the 
   await expectIntroLines(section, INTRO_LINES);
 });
 
-/* The education entries the example site's French home page declares (exampleSite/content/_index.fr.md,
-   [params.background] block, education key: a list of strings, one per entry). The CV shows them;
-   the home page does not. */
-const EDUCATION_ENTRIES = [
-  'CFC d’horloger rhabilleur — École d’horlogerie de Porrentruy, 2001',
-  'Brevet de restaurateur de pendules — Lycée Victor-Bérard, Morez, 2003',
-];
-
-test('on the French home page, the section "Parcours" is shown, since the home page declares other background parts, but holds none of the education entries the home page declares in its text, shown or hidden', async ({
-  page,
-}) => {
-  await page.goto('/fr/');
-  const section = backgroundSection(page);
-  await expect(section).toBeVisible();
-  for (const entry of EDUCATION_ENTRIES) {
-    await expect(section, `the education entry "${entry}"`).not.toContainText(entry);
-  }
-});
-
 /* The skill groups the example site's French home page declares (exampleSite/content/_index.fr.md,
    [[params.background.skills]], each with a title and an items list of strings), in the order its
    front matter lists them. The groups have different numbers of items, so that items moved from
@@ -1255,7 +1237,7 @@ test.describe('home page of another site, with a background that declares nothin
     removeDirectory(siteDirectory);
   });
 
-  test('a home page whose background declares neither key figures, intro nor skill groups (empty lists, or only keys the theme does not know), and no education entries, which only the CV shows, shows no section "Parcours": no such heading, no empty region', async ({
+  test('a home page whose background declares neither key figures, intro nor skill groups (empty lists, or only keys the theme does not know) shows no section "Parcours": no such heading, no empty region', async ({
     page,
     context,
   }) => {
@@ -1271,45 +1253,6 @@ test.describe('home page of another site, with a background that declares nothin
     await expect(page.getByText('Parcours', { exact: true })).toHaveCount(0);
     await expect(main.getByRole('region')).toHaveCount(0);
     await expect(main.getByRole('heading')).toHaveCount(0);
-  });
-});
-
-/* The education entries tests/fixtures/education-only-background/content/_index.md declares, the
-   only part of its background. */
-const EDUCATION_ONLY_ENTRIES = [
-  'CAP de tapissier d’ameublement — Lycée fictif des métiers du siège, Besançon, 2008',
-  'Brevet des métiers d’art de garnisseur — Atelier-école fictif de Lons-le-Saunier, 2011',
-];
-
-test.describe('home page of another site, with a background of education entries only', () => {
-  let siteDirectory: string;
-  test.beforeAll(() => {
-    siteDirectory = buildSite(SITE_WITH_AN_EDUCATION_ONLY_BACKGROUND);
-  });
-  test.afterAll(() => {
-    removeDirectory(siteDirectory);
-  });
-
-  test('a home page whose background declares only education entries, which only the CV shows, shows no section "Parcours": no such heading, no empty region, and none of the entries', async ({
-    page,
-    context,
-  }) => {
-    await serveSite(context, SITE_WITH_AN_EDUCATION_ONLY_BACKGROUND, siteDirectory);
-    await page.goto(`${SITE_WITH_AN_EDUCATION_ONLY_BACKGROUND.origin}/fr/`);
-    /* tests/fixtures/education-only-background/content/_index.md declares a params.background of
-       education entries alone: its text is displayed… */
-    const main = page.getByRole('main');
-    await expect(main.getByText('Accueil fictif d’un parcours réduit aux formations')).toBeVisible();
-    /* …with no background section, named or not, even empty… */
-    await expect(page.getByRole('region', { name: 'Parcours' })).toHaveCount(0);
-    await expect(page.getByRole('heading', { name: 'Parcours' })).toHaveCount(0);
-    await expect(page.getByText('Parcours', { exact: true })).toHaveCount(0);
-    await expect(main.getByRole('region')).toHaveCount(0);
-    await expect(main.getByRole('heading')).toHaveCount(0);
-    /* …and none of the education entries in its text, shown or hidden. */
-    for (const entry of EDUCATION_ONLY_ENTRIES) {
-      await expect(page.locator('body'), `the education entry "${entry}"`).not.toContainText(entry);
-    }
   });
 });
 
@@ -1753,7 +1696,7 @@ test.describe('home page of another site, with a background told in paragraphs a
     removeDirectory(siteDirectory);
   });
 
-  test('on a phone, in the section "Parcours" of a home page whose background declares paragraphs along with key figures, education entries and skill groups, the paragraphs end above the first skill group, in the same column, and the page does not scroll horizontally, even when a paragraph holds a word wider than the screen', async ({
+  test('on a phone, in the section "Parcours" of a home page whose background declares paragraphs along with key figures and skill groups, the paragraphs end above the first skill group, in the same column, and the page does not scroll horizontally, even when a paragraph holds a word wider than the screen', async ({
     page,
     context,
   }) => {
@@ -1784,7 +1727,7 @@ test.describe('home page of another site, with a background told in paragraphs a
     expect.soft(pageWidth, 'width of the page content').toBeLessThanOrEqual(PHONE.width);
   });
 
-  test('on a wide window, in the section "Parcours" of a home page whose background declares paragraphs along with key figures, education entries and skill groups, the paragraphs sit in the left column with the key figures, left of every skill group, and the left column’s parts follow each other with the same space between any two of them, however tall the skill groups', async ({
+  test('on a wide window, in the section "Parcours" of a home page whose background declares paragraphs along with key figures and skill groups, the paragraphs sit in the left column with the key figures, left of every skill group, and the left column’s parts follow each other with the same space between any two of them, however tall the skill groups', async ({
     page,
     context,
   }) => {
@@ -1795,8 +1738,7 @@ test.describe('home page of another site, with a background told in paragraphs a
     const section = backgroundSection(page);
     await expect(section).toBeVisible();
     /* tests/fixtures/background-paragraphs-with-other-parts/content/_index.md declares two key
-       figures, three paragraphs, two education entries, which the home page does not show, and six
-       skill groups of eight items each: the left column's parts, top to bottom, are the key
+       figures, three paragraphs and six skill groups of eight items each: the left column's parts, top to bottom, are the key
        figures, then the paragraphs in order. */
     const skillGroups = [
       { title: 'Mouvements', firstItem: 'Pendules comtoises' },
@@ -1925,8 +1867,7 @@ test.describe('home page of another site, with a skill group whose items mix tex
 });
 
 /* What tests/fixtures/background-without-skills/content/_index.md declares for its background: a
-   bookbinder's four key figures and two long intro lines, and no skill groups (its two long
-   education entries are not shown on the home page). Every part is wide enough to reach past the
+   bookbinder's four key figures and two long intro lines, and no skill groups. Every part is wide enough to reach past the
    middle of the section when it has its full width. */
 const BACKGROUND_WITHOUT_SKILLS = {
   keyFigures: [
@@ -2003,8 +1944,7 @@ test.describe('home page of another site, with long words in its background', ()
     const section = backgroundSection(page);
     await expect(section).toBeVisible();
     /* tests/fixtures/long-background-words/content/_index.md declares a skill item that is a web
-       address, a single word, without a hyphen nor a space, wider than the screen. It also declares
-       an education entry, which the home page does not show. */
+       address, a single word, without a hyphen nor a space, wider than the screen. */
     const longWords = {
       'skill item': 'restaurationdesautomatesetdesboîtesàmusiqueanciennes.atelierfictif.exemple',
     };
@@ -2377,40 +2317,59 @@ test.describe('background content errors: build failure', () => {
     );
   });
 
-  test('a home page whose education is written as a text rather than a list makes the site build fail, with an error message that says the education must be a list, without a template execution error after it', () => {
-    /* tests/fixtures/diploma-as-text/content/_index.md writes its only education entry as a single
-       text, 'CAP de luthier — École nationale de lutherie, Mirecourt, 2008', rather than a list:
-       ranging over a text in a Go template may raise an execution error, or none, and the section
-       would show anything but the entry. Rather than that, the person building the site must get
-       an error message that says, on its own line, that the education must be a list, whatever the
-       rest of the wording, and no Go template execution error that would follow it and bury it in
-       technical jargon. */
-    const build = tryToBuildSite(SITE_WITH_EDUCATION_AS_A_TEXT);
-    expect(build.succeeded, 'the site build should fail').toBe(false);
-    expect(build.errors, 'the error message should say the education must be a list').toMatch(
-      /\bbackground:.*\beducation\b.*\blist\b/,
-    );
-    expect(build.errors, 'no template execution error should follow the error message').not.toMatch(
-      TEMPLATE_EXECUTION_ERROR,
-    );
-  });
-
-  test('a home page whose education entries are written as tables rather than texts ([[params.background.education]]) makes the site build fail, with an error message that says the education entries must be texts, without a template execution error after it', () => {
-    /* tests/fixtures/diploma-tables/content/_index.md writes its only education entry as a table,
-       [[params.background.education]], with a diploma and a school field, rather than as a text:
-       Hugo reads the education as a list, but of tables rather than of texts, and the section
-       would show the table's raw printout rather than an entry. Rather than that, the person
-       building the site must get an error message that says, on its own line, that the education
-       entries must be texts, whatever the rest of the wording, and no Go template execution error
-       that would follow it and bury it in technical jargon. */
-    const build = tryToBuildSite(SITE_WITH_EDUCATION_AS_A_LIST_OF_TABLES);
-    expect(build.succeeded, 'the site build should fail').toBe(false);
-    expect(build.errors, 'the error message should say the education entries must be texts').toMatch(
-      /\bbackground:.*\beducation\b.*\btexts?\b/,
-    );
-    expect(build.errors, 'no template execution error should follow the error message').not.toMatch(
-      TEMPLATE_EXECUTION_ERROR,
-    );
+  test('a home page that still declares education in its background, written as a list of texts, as a text or as tables, makes the site build fail with an error message that says to move the education to the CV page and names the home page’s language, for a French home page and an English one, on a site with CV pages and on a site without any, without a template execution error after it', () => {
+    /* The education belongs to the CV page, [params] block, education key: a home page whose
+       [params.background] still declares one, in whatever form, says nothing a visitor will see,
+       on the home page or on the CV. Rather than an education that quietly disappears, the person
+       building the site must get, for each such home page, a background error message that says,
+       on its own line, to move the education to the CV page and names the home page's language by
+       its code, as the other background messages do, whatever the rest of the wording, and no Go
+       template execution error that would follow it and bury it in technical jargon.
+       tests/fixtures/diplomas-left-on-the-landing-pages declares a well-written education on its
+       French and its English home pages, the CV pages being the example site's; the French home
+       pages of tests/fixtures/diploma-as-text and tests/fixtures/diploma-tables write theirs as a
+       text and as a list of tables; and the French home page of
+       tests/fixtures/diplomas-left-on-a-landing-page-with-no-resume declares a well-written one
+       on a site that builds no CV page, where the home page still reports it. A French home page
+       and an English one, so that a language written in the template does not pass. */
+    const cases: { name: string; site: BuiltSite; languages: string[] }[] = [
+      {
+        name: 'French and English home pages declaring education as a list of texts',
+        site: SITE_WITH_HOME_PAGES_DECLARING_EDUCATION,
+        languages: ['fr', 'en'],
+      },
+      {
+        name: 'a French home page declaring education as a text',
+        site: SITE_WITH_EDUCATION_AS_A_TEXT,
+        languages: ['fr'],
+      },
+      {
+        name: 'a French home page declaring education as a list of tables',
+        site: SITE_WITH_EDUCATION_AS_A_LIST_OF_TABLES,
+        languages: ['fr'],
+      },
+      {
+        name: 'a French home page declaring education as a list of texts, on a site without a CV',
+        site: SITE_WITHOUT_CV_WITH_A_HOME_PAGE_DECLARING_EDUCATION,
+        languages: ['fr'],
+      },
+    ];
+    for (const { name, site, languages } of cases) {
+      const build = tryToBuildSite(site);
+      expect(build.succeeded, `with ${name}, the site build should fail`).toBe(false);
+      const moveMessages = backgroundMessages(build.errors).filter((line) =>
+        /\beducation\b.*\bmove.*\bcv\b|\bmove.*\beducation\b.*\bcv\b/i.test(line),
+      );
+      for (const language of languages) {
+        expect(
+          moveMessages.filter((line) => new RegExp(languageCodePattern(language), 'u').test(line)),
+          `with ${name}, a background error message that says to move the education to the CV page and names the home page's language, ${language}, in:\n${build.errors}`,
+        ).not.toEqual([]);
+      }
+      expect(build.errors, `with ${name}, no template execution error should follow the error message`).not.toMatch(
+        TEMPLATE_EXECUTION_ERROR,
+      );
+    }
   });
 
   test('a home page whose intro is written as a text rather than a list makes the site build fail, with an error message that says the intro must be a list, without a template execution error after it', () => {

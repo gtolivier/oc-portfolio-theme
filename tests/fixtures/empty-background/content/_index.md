@@ -4,7 +4,6 @@ title = 'Accueil'
 [params.background]
 stats = []
 intro = []
-education = []
 skills = []
 expositions = ['Salon fictif des métiers d’art de Dole, 2019']
 +++
