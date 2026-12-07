@@ -37,6 +37,7 @@ import {
   SITE_WITH_SKILL_GROUP_ITEMS_AS_EMPTY_VALUES,
   SITE_WITH_SKILL_ITEMS_AS_TABLES_WITH_A_NAME,
   SITE_WITH_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED,
+  SITE_WITH_ALL_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED,
   SITE_WITH_AN_ENGLISH_HOME_WITH_BACKGROUND_PARTS_NOT_AS_LISTS,
   SITE_WITH_A_KEY_FIGURE_SINCE_A_DATE_BUILT_ON_ITS_ANNIVERSARY,
   SITE_WITH_A_KEY_FIGURE_SINCE_A_DATE_BUILT_THE_DAY_BEFORE_ITS_ANNIVERSARY,
@@ -1895,6 +1896,44 @@ test.describe('home page of another site, with skills written as tables with con
       await expect(section.getByRole('listitem'), 'the skill items').toHaveText(
         SKILL_GROUPS_WITHOUT_ITEMS_NOT_CONDENSED.flatMap(({ items }) => items),
       );
+    } finally {
+      removeDirectory(siteDirectory);
+    }
+  });
+});
+
+/* The first intro line and the paragraph tests/fixtures/background-with-all-know-how-left-out/content/_index.md
+   declares, next to skill groups whose every skill is a table with condensed = false. */
+const BACKGROUND_WITH_ALL_SKILLS_LEFT_OUT = {
+  firstIntroLine:
+    'Doreuse installée depuis 2009 dans un atelier fictif du quartier des Chartrons, entre feuilles d’or battu, apprêts au blanc de Meudon et pierres d’agate.',
+  paragraph:
+    'Chaque cadre passe par les mêmes étapes, de l’encollage à la reparure, puis par une longue patine qui accorde l’or neuf aux parties restées d’origine.',
+};
+
+test.describe('home page of another site, whose skill groups all hold only tables with condensed = false', () => {
+  test('on a wide window, the section "Parcours" of a home page whose every skill is a table with condensed = false, so that no skill group is shown, uses its full width, as a background without skill groups does: the intro and the paragraph end at the right edge of the section heading, with no empty column left for skill groups', async ({
+    page,
+    context,
+  }) => {
+    const siteDirectory = buildSite(SITE_WITH_ALL_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED);
+    try {
+      await serveSite(context, SITE_WITH_ALL_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED, siteDirectory);
+      await page.setViewportSize(WIDE_WINDOW);
+      await page.goto(`${SITE_WITH_ALL_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED.origin}/fr/`);
+      await page.evaluate(() => document.fonts.ready);
+      const section = backgroundSection(page);
+      await expect(section).toBeVisible();
+      const heading = await unionBox(section.getByRole('heading', { level: 2 }));
+      for (const [name, text] of [
+        ['the intro', BACKGROUND_WITH_ALL_SKILLS_LEFT_OUT.firstIntroLine],
+        ['the paragraph', BACKGROUND_WITH_ALL_SKILLS_LEFT_OUT.paragraph],
+      ] as const) {
+        const box = await unionBox(section.getByRole('paragraph').filter({ hasText: text }));
+        expect
+          .soft(box.right, `right edge of ${name} against the right edge of the section heading (${heading.right} px)`)
+          .toBeGreaterThanOrEqual(heading.right - 1);
+      }
     } finally {
       removeDirectory(siteDirectory);
     }
