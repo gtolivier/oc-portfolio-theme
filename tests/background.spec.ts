@@ -33,6 +33,7 @@ import {
   SITE_WITH_SKILL_GROUP_ITEMS_AS_EMPTY_VALUES,
   SITE_WITH_SKILL_GROUP_ITEMS_MIXING_TEXTS_AND_LISTS,
   SITE_WITH_SKILL_ITEMS_AS_TABLES_WITH_A_NAME,
+  SITE_WITH_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED,
   SITE_WITH_AN_ENGLISH_HOME_WITH_BACKGROUND_PARTS_NOT_AS_LISTS,
   SITE_WITH_A_KEY_FIGURE_SINCE_A_DATE_BUILT_ON_ITS_ANNIVERSARY,
   SITE_WITH_A_KEY_FIGURE_SINCE_A_DATE_BUILT_THE_DAY_BEFORE_ITS_ANNIVERSARY,
@@ -1887,6 +1888,44 @@ test.describe('home page of another site, with skills written as tables with a n
       const section = backgroundSection(page);
       await expect(section).toBeVisible();
       await expectSkillGroups(section, [SKILL_ITEMS_AS_TABLES_WITH_A_NAME]);
+    } finally {
+      removeDirectory(siteDirectory);
+    }
+  });
+});
+
+/* The skill groups tests/fixtures/know-how-left-out-of-the-condensed/content/_index.md declares,
+   as the home page shows them: "Dorure" without its table with condensed = false, and
+   "Encadrement". "Restauration", between them, whose items are all tables with
+   condensed = false, is left out. */
+const SKILL_GROUPS_WITHOUT_ITEMS_NOT_CONDENSED = [
+  { title: 'Dorure', items: ['Préparation des assiettes', 'Brunissage à l’agate'] },
+  { title: 'Encadrement', items: ['Montage sous verre'] },
+];
+
+test.describe('home page of another site, with skills written as tables with condensed = false', () => {
+  test('on the French home page, a skill written as a table with condensed = false is not shown, and a skill group whose every skill is such a table is not shown at all, neither its title nor its list', async ({
+    page,
+    context,
+  }) => {
+    const siteDirectory = buildSite(SITE_WITH_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED);
+    try {
+      await serveSite(context, SITE_WITH_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED, siteDirectory);
+      await page.goto(`${SITE_WITH_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED.origin}/fr/`);
+      const section = backgroundSection(page);
+      await expect(section).toBeVisible();
+      await expectSkillGroups(section, SKILL_GROUPS_WITHOUT_ITEMS_NOT_CONDENSED);
+      /* Nothing else: no heading nor list for the group left with no skill to show, and no item
+         for a skill written as a table with condensed = false. */
+      await expect(section.getByRole('heading', { level: 3 }), 'the skill group headings').toHaveCount(
+        SKILL_GROUPS_WITHOUT_ITEMS_NOT_CONDENSED.length,
+      );
+      await expect(section.getByRole('list'), 'the skill group lists').toHaveCount(
+        SKILL_GROUPS_WITHOUT_ITEMS_NOT_CONDENSED.length,
+      );
+      await expect(section.getByRole('listitem'), 'the skill items').toHaveText(
+        SKILL_GROUPS_WITHOUT_ITEMS_NOT_CONDENSED.flatMap(({ items }) => items),
+      );
     } finally {
       removeDirectory(siteDirectory);
     }

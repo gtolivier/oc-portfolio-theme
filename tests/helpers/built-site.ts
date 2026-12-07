@@ -1077,6 +1077,14 @@ export const SITE_WITH_SKILL_GROUP_ITEMS_MIXING_TEXTS_AND_LISTS_IN_BOTH_LANGUAGE
    then a table, { name = '…' }. */
 export const SITE_WITH_SKILL_ITEMS_AS_TABLES_WITH_A_NAME = testSite('named-know-how');
 
+/* Same as SITE_WITH_SKILL_ITEMS_AS_TABLES_WITH_A_NAME, with the home page of
+   tests/fixtures/know-how-left-out-of-the-condensed/content, whose [params.background] declares
+   only a fictional gilder's three skill groups: "Dorure", whose items are a text, a table with
+   condensed = false, { name = 'Dorure à la feuille', condensed = false }, then a table with a name
+   alone; "Restauration", whose two items are both tables with condensed = false; and
+   "Encadrement", a single text. */
+export const SITE_WITH_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED = testSite('know-how-left-out-of-the-condensed');
+
 /* The example site's English home page writes its key figures and skill groups as lists of tables
    and its intro as a list of texts, and leaves the education to the CV page: this site replaces
    that home page with the one of tests/fixtures/english-home-four-slips/content, without a hero,
