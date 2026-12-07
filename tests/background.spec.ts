@@ -3,6 +3,7 @@ import {
   SITE_WITHOUT_HERO,
   SITE_WITH_ANOTHER_BACKGROUND,
   SITE_WITH_A_SKILLS_ONLY_BACKGROUND,
+  SITE_WITH_A_SKILL_GROUP_FOR_THE_CV_ONLY,
   SITE_WITH_BACKGROUND_PARAGRAPHS,
   SITE_WITH_BACKGROUND_PARAGRAPHS_AND_OTHER_PARTS,
   SITE_WITH_A_BACKGROUND_WITHOUT_SKILLS,
@@ -1489,6 +1490,47 @@ test.describe('home page of another site, with a background of skill groups only
     expect
       .soft(second.left, `left edge of the second skill group against the middle of the section (${middle} px)`)
       .toBeGreaterThanOrEqual(middle);
+  });
+});
+
+/* What tests/fixtures/skill-group-for-the-cv-only/content/_index.md declares for its background:
+   a glassblower's skill groups, the one in the middle with cvOnly = true, the first without
+   cvOnly, the last with cvOnly = false. */
+const HOME_SKILL_GROUPS_AROUND_A_CV_ONLY_ONE = [
+  { title: 'Verre soufflé', items: ['Cueillage à la canne', 'Façonnage à la pince'] },
+  { title: 'Gravure', items: ['Gravure à la roue', 'Sablage'] },
+];
+const CV_ONLY_SKILL_GROUP = { title: 'Gestion d’atelier', items: ['Devis et facturation', 'Suivi des fournisseurs'] };
+
+test.describe('home page of another site, with a skill group for the CV only', () => {
+  let siteDirectory: string;
+  test.beforeAll(() => {
+    siteDirectory = buildSite(SITE_WITH_A_SKILL_GROUP_FOR_THE_CV_ONLY);
+  });
+  test.afterAll(() => {
+    removeDirectory(siteDirectory);
+  });
+
+  test('on the French home page, a skill group declared with cvOnly = true is not shown, neither its title nor its items, while the groups without cvOnly or with cvOnly = false show in order', async ({
+    page,
+    context,
+  }) => {
+    await serveSite(context, SITE_WITH_A_SKILL_GROUP_FOR_THE_CV_ONLY, siteDirectory);
+    await page.goto(`${SITE_WITH_A_SKILL_GROUP_FOR_THE_CV_ONLY.origin}/fr/`);
+    const section = backgroundSection(page);
+    await expect(section).toBeVisible();
+    await expectSkillGroups(section, HOME_SKILL_GROUPS_AROUND_A_CV_ONLY_ONE);
+    /* Only the other groups: one level-3 heading and one list per group shown. */
+    await expect(section.getByRole('heading', { level: 3 }), 'group headings of the section').toHaveCount(
+      HOME_SKILL_GROUPS_AROUND_A_CV_ONLY_ONE.length,
+    );
+    await expect(section.getByRole('list'), 'lists of the section').toHaveCount(
+      HOME_SKILL_GROUPS_AROUND_A_CV_ONLY_ONE.length,
+    );
+    /* Nothing of the CV-only group anywhere in the page, shown or hidden. */
+    for (const text of [CV_ONLY_SKILL_GROUP.title, ...CV_ONLY_SKILL_GROUP.items]) {
+      await expect(page.locator('body'), `the CV-only group's "${text}"`).not.toContainText(text);
+    }
   });
 });
 
