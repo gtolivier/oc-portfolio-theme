@@ -970,6 +970,19 @@ export const SITE_WITH_SKILLS_WRITTEN_TOGETHER_AS_A_LIST = testSite('finishes-in
    error-message assertion looks for. */
 export const SITE_WITH_SKILL_TABLES_WHOSE_NAME_OR_DETAIL_IS_NOT_A_TEXT = testSite('misfilled-glasswork-entries');
 
+/* The example site's home pages write no skill as a table with covers or condensed: this site
+   replaces both its French and its English home pages with those of
+   tests/fixtures/lathe-tags-awry/content, without a hero, clients nor projects, whose background
+   declares a fictional woodturner's skill groups. Each home page's first group writes a skill as a
+   table filled right, with covers a list of texts (and, on the French home page, condensed = true);
+   the others write, after a skill written right, a badly filled table: on the French home page,
+   the second group a table whose covers is a text, { covers = 'Bois' }, and the third a table
+   whose condensed is a text, { condensed = 'non' }; on the English one, the second group a table
+   whose covers is a list holding a number, { covers = ['Wood', 3] }. Its folder name avoids the
+   words background, skill, group, covers and condensed, the positions and the language codes,
+   which the error-message assertion looks for. */
+export const SITE_WITH_SKILL_TABLES_WHOSE_COVERS_OR_CONDENSED_IS_MISFILLED = testSite('lathe-tags-awry');
+
 /* The education belongs to the CV page's [params], not to the home page's background: this site
    replaces the example site's French home page with the one of tests/fixtures/diploma-as-text/content,
    without a hero, clients nor projects, whose background still declares a fictional luthier's only

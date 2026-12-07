@@ -21,6 +21,7 @@ import {
   SITE_WITH_SKILL_GROUPS_WHOSE_CV_ONLY_IS_NOT_A_BOOLEAN,
   SITE_WITH_SKILLS_WRITTEN_TOGETHER_AS_A_LIST,
   SITE_WITH_SKILL_TABLES_WHOSE_NAME_OR_DETAIL_IS_NOT_A_TEXT,
+  SITE_WITH_SKILL_TABLES_WHOSE_COVERS_OR_CONDENSED_IS_MISFILLED,
   SITE_WITH_EDUCATION_AS_A_TEXT,
   SITE_WITH_EDUCATION_AS_A_LIST_OF_TABLES,
   SITE_WITH_HOME_PAGES_DECLARING_EDUCATION,
@@ -2419,6 +2420,54 @@ test.describe('background content errors: build failure', () => {
         messages,
         `with ${mistake}, a background error message that names skill group ${position} and the language, ${language}, in:\n${build.errors}`,
       ).not.toEqual([]);
+    }
+    expect(build.errors, 'no template execution error should follow the error messages').not.toMatch(
+      TEMPLATE_EXECUTION_ERROR,
+    );
+  });
+
+  test('a home page with a skill group that writes a skill as a table whose covers is not a list of texts, or whose condensed is neither true nor false, makes the site build fail, with an error message per such group that names its position and the home page’s language, for a French home page and an English one, while a group whose table is filled right gets none, without a template execution error after them', () => {
+    /* tests/fixtures/lathe-tags-awry/content writes, on its French home page, among the items of its
+       second skill group, a table whose covers is a text, { name = 'Vernissage', covers = 'Bois' },
+       and among those of its third, a table whose condensed is a text,
+       { name = 'Bédanes', condensed = 'non' }; on its English one, among the items of its second, a
+       table whose covers is a list holding a number, { name = 'Varnishing', covers = ['Wood', 3] }.
+       Each after a skill written right. Rather than a skill quietly kept or dropped, or a stack
+       quietly matched or missed, the person building the site must get, for each such group, a
+       background error message that names, on one same line, the skill group's position, counted
+       from 1 as the other skill group messages give it, and the home page's language by its code,
+       as the other background messages do, whatever the rest of the wording. Each home page's first
+       group writes its table right, covers a list of texts (and condensed = true on the French
+       one): no message names it, so that rejecting every covers or every condensed does not pass.
+       A covers that is a text, a covers whose list holds a number, a condensed that is a text,
+       different positions, and a French home page and an English one, so that rejecting only one
+       of these mistakes, checking only a group's first skill, or a position or a language written
+       in the template, does not pass. And no Go template execution error that would follow the
+       messages and bury them in technical jargon. */
+    const build = tryToBuildSite(SITE_WITH_SKILL_TABLES_WHOSE_COVERS_OR_CONDENSED_IS_MISFILLED);
+    expect(build.succeeded, `the site build should fail, Hugo said:\n${build.errors}`).toBe(false);
+    const messagesNaming = (language: string, position: number) =>
+      backgroundMessages(build.errors).filter(
+        (line) =>
+          new RegExp(`\\bskill\\s+group\\s+${position}\\b`).test(line) &&
+          new RegExp(languageCodePattern(language), 'u').test(line),
+      );
+    const cases = [
+      { mistake: 'a covers that is a text', language: 'fr', position: 2 },
+      { mistake: 'a condensed that is a text', language: 'fr', position: 3 },
+      { mistake: 'a covers whose list holds a number', language: 'en', position: 2 },
+    ];
+    for (const { mistake, language, position } of cases) {
+      expect(
+        messagesNaming(language, position),
+        `with ${mistake}, a background error message that names skill group ${position} and the language, ${language}, in:\n${build.errors}`,
+      ).not.toEqual([]);
+    }
+    for (const language of ['fr', 'en']) {
+      expect(
+        messagesNaming(language, 1),
+        `no background error message should name skill group 1, filled right, and the language, ${language}`,
+      ).toEqual([]);
     }
     expect(build.errors, 'no template execution error should follow the error messages').not.toMatch(
       TEMPLATE_EXECUTION_ERROR,
