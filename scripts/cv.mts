@@ -69,9 +69,13 @@ async function makeCvs(): Promise<void> {
         if (buildsLanguageOf(page)) reportUnbuiltCv(file, page);
         continue;
       }
-      const pdf = await printCv(browser, page);
+      const { pdf, skillGroups } = await printCv(browser, page);
       writeFileSync(path.join(outputDirectory, file), pdf);
-      const { pageCount, lastPageFill } = await measurePdf(pdf);
+      const { pageCount, lastPageFill, wrappedGroupTitles } = await measurePdf(pdf, skillGroups);
+      for (const title of wrappedGroupTitles) {
+        console.error(`${file}: the skill group "${title}" does not fit on one printed line`);
+        process.exitCode = 1;
+      }
       const maxPages = condensed ? MAX_CONDENSED_CV_PAGES : MAX_COMPLETE_CV_PAGES;
       if (pageCount > maxPages) {
         console.error(`${file} is printed on ${pageCount} pages, more than the ${maxPages} allowed`);
@@ -118,8 +122,12 @@ function buildSite(): void {
   if (build.status !== 0) throw new CvCommandFailure(build.stderr || String(build.error));
 }
 
-// Prints a CV page of the built site; fails if the page does not load.
-async function printCv(browser: Browser, cvPage: string): Promise<Buffer> {
+// A skill group of a CV page: its title, and the last word of its last item, which tells where
+// the group ends once printed.
+type SkillGroup = { title: string; lastWord: string };
+
+// Prints a CV page of the built site, and reads its skill groups; fails if the page does not load.
+async function printCv(browser: Browser, cvPage: string): Promise<{ pdf: Buffer; skillGroups: SkillGroup[] }> {
   const context = await browser.newContext();
   await context.route(`${origin}/**`, async (route) => {
     const file = builtFileAt(new URL(route.request().url()).pathname);
@@ -137,21 +145,56 @@ async function printCv(browser: Browser, cvPage: string): Promise<Buffer> {
     await document.fonts.ready;
   });
   const pdf = await page.pdf({ preferCSSPageSize: true });
+  const skillGroups = await page.evaluate(() =>
+    [...document.querySelectorAll('.skills')].map((group) => ({
+      title: group.querySelector('h3')?.textContent?.trim() ?? '',
+      lastWord:
+        (group.querySelector('li:last-child')?.textContent ?? '').replace(/,$/, '').trim().split(/\s+/).pop() ?? '',
+    })),
+  );
   await context.close();
-  return pdf;
+  return { pdf, skillGroups };
 }
 
-// The page count of a PDF, and how far its last page is filled (see measureFill).
-async function measurePdf(pdf: Buffer): Promise<{ pageCount: number; lastPageFill: number }> {
+// The page count of a PDF, how far its last page is filled (see measureFill), and the titles of the
+// skill groups whose last word is not on the line of their title.
+async function measurePdf(
+  pdf: Buffer,
+  skillGroups: SkillGroup[],
+): Promise<{ pageCount: number; lastPageFill: number; wrappedGroupTitles: string[] }> {
   // pdf.js may take over the buffer it reads: it gets a copy.
   const loading = getDocument({ data: new Uint8Array(pdf) });
   try {
     const document = await loading.promise;
     const lastPage = await document.getPage(document.numPages);
-    return { pageCount: document.numPages, lastPageFill: await measureFill(lastPage) };
+    const wrappedGroupTitles: string[] = [];
+    const lines: { str: string; page: number; y: number }[] = [];
+    for (let number = 1; number <= document.numPages; number++) {
+      const content = await (await document.getPage(number)).getTextContent();
+      for (const item of content.items) {
+        if ('str' in item) lines.push({ str: item.str, page: number, y: (item.transform as number[])[5] });
+      }
+    }
+    for (const { title, lastWord } of skillGroups) {
+      const titleItem = lines.find(({ str }) => sameText(str.trim().slice(0, title.length), title));
+      if (!titleItem) continue;
+      const onTitleLine = lines.some(
+        ({ str, page, y }) =>
+          str.toLocaleLowerCase().includes(lastWord.toLocaleLowerCase()) &&
+          page === titleItem.page &&
+          Math.abs(y - titleItem.y) < 1,
+      );
+      if (!onTitleLine) wrappedGroupTitles.push(title);
+    }
+    return { pageCount: document.numPages, lastPageFill: await measureFill(lastPage), wrappedGroupTitles };
   } finally {
     await loading.destroy();
   }
+}
+
+// Whether two texts are the same but for their case: the CV prints some titles in capitals.
+function sameText(first: string, second: string): boolean {
+  return first.toLocaleLowerCase() === second.toLocaleLowerCase();
 }
 
 // How far down its text area (the page inside its top and bottom margins) the
