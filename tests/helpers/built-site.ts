@@ -2299,6 +2299,18 @@ export const SITE_WITH_AN_ENGLISH_CONDENSED_CV_CITING_A_FORFAIT_CLIENT_WITHOUT_S
    assertion looks for. */
 export const SITE_WITH_FORFAIT_CLIENTS_STILL_DECLARING_A_SHORT_LINE = testSite('clients-keeping-a-retired-summary');
 
+/* The same with an empty short line: this site replaces the French 'work/regulateur-noyer' and the
+   English 'work/restauration-pendule' with the copies of
+   tests/fixtures/clients-keeping-an-emptied-retired-summary/content, each still declaring
+   short = '' next to its line. It keeps the example site's CV pages, whose forfait blocks cite
+   'work/restauration-pendule', then 'work/regulateur-noyer'. Every page they cite exists, once,
+   none is excluded, and each forfait client gives its line. Its folder name avoids the words short
+   and line, the language codes and the cited pages' names, which the error-message assertion
+   looks for. */
+export const SITE_WITH_FORFAIT_CLIENTS_STILL_DECLARING_AN_EMPTY_SHORT_LINE = testSite(
+  'clients-keeping-an-emptied-retired-summary',
+);
+
 /* The example site's French CV cites each of its French engagement pages: this site keeps that CV,
    which cites 'work/horloge-astronomique' as a mission and 'work/restauration-pendule', then the
    project 'work/regulateur-noyer', as forfait clients, and leaves out the project
