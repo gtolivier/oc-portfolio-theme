@@ -1110,6 +1110,15 @@ export const SITE_WITH_SKILL_ITEMS_AS_TABLES_NOT_CONDENSED = testSite('know-how-
    are still the example site's. */
 export const SITE_WITH_SKILL_ITEMS_AS_TABLES_WITH_A_DETAIL = testSite('know-how-with-details');
 
+/* The example site's French home page writes each skill group's items as a list of texts, without
+   any detail: this site replaces that home page with the one of
+   tests/fixtures/know-how-with-and-without-details/content, without a hero, clients nor projects,
+   whose [params.background] declares only a fictional watchmaker's three skill groups: "Mécanique"
+   and "Finitions", whose two items each are tables with a name and a detail,
+   { name = '…', detail = '…' }, then "Savoir-être", with cvOnly = true, whose four short items are
+   texts, without any detail. The CV pages are still the example site's. */
+export const SITE_WITH_SKILL_GROUPS_WITH_AND_WITHOUT_DETAILS = testSite('know-how-with-and-without-details');
+
 /* The example site's French and English home pages write each skill group's items as a list of
    texts: this site replaces them with those of tests/fixtures/condensed-cv-with-know-how-as-tables/content,
    without a hero, clients nor projects, whose [params.background] declares only a fictional gilder's

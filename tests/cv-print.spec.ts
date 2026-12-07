@@ -7,6 +7,7 @@ import {
   SITE_WITH_A_LONG_CV,
   SITE_WITH_A_LONG_EDUCATION_ON_THE_CV,
   SITE_WITH_A_MISSION_WITHOUT_HIGHLIGHTS_ON_THE_CV,
+  SITE_WITH_SKILL_GROUPS_WITH_AND_WITHOUT_DETAILS,
   buildSite,
   removeDirectory,
   runBuildTestsInOneProjectOnly,
@@ -431,12 +432,14 @@ test('on a screen at least 860 px wide, the condensed CV shows each skill group 
 
 /* Outside 'printed CV' too: it measures the layout in the browser, on screen and with print media
    emulated, without page.pdf. */
-test('from 600 px wide and printed, the complete CV sets its skill groups, soft skills included, in two columns, two groups side by side; on a phone, each group below the one before it, at the same left edge', async ({
+test('from 600 px wide and printed, the complete CV sets its skill groups in two columns, two groups side by side; on a phone, each group below the one before it, at the same left edge', async ({
   page,
+  context,
   isMobile,
 }) => {
-  /* The French CV, exampleSite/content/cv/_index.fr.md, shows the three skill groups of its home page,
-     exampleSite/content/_index.fr.md, the last of them its soft skills, with cvOnly = true. */
+  /* tests/fixtures/know-how-with-and-without-details (see SITE_WITH_SKILL_GROUPS_WITH_AND_WITHOUT_DETAILS)
+     gives the French CV, exampleSite/content/cv/_index.fr.md, three skill groups: two whose skills each
+     have a detail, then the soft skills, with cvOnly = true, without any detail. */
   /* On mobile projects, the device's own screen counts as a phone too. */
   const phoneWidths = isMobile ? [page.viewportSize()!.width, 390] : [390];
   const layouts = [
@@ -450,18 +453,82 @@ test('from 600 px wide and printed, the complete CV sets its skill groups, soft 
       twoColumns: false,
     })),
   ];
-  const misplaced: string[] = [];
-  for (const { name, media, width, twoColumns } of layouts) {
-    await page.setViewportSize({ width, height: 1000 });
-    await page.emulateMedia({ media });
-    const response = await page.goto('/fr/cv/');
-    expect(response?.status(), name).toBe(200);
-    const groups = await skillGroupsWithTheirItems(page.getByRole('main'));
-    /* Two skill groups and the soft skills. */
-    expect(groups.length, `${name}: skill groups`).toBe(3);
-    misplaced.push(...(twoColumns ? noTwoGroupsSideBySide(name, groups) : groupsNotInOneColumn(name, groups)));
+  const site = SITE_WITH_SKILL_GROUPS_WITH_AND_WITHOUT_DETAILS;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const misplaced: string[] = [];
+    for (const { name, media, width, twoColumns } of layouts) {
+      await page.setViewportSize({ width, height: 1000 });
+      await page.emulateMedia({ media });
+      const response = await page.goto(`${site.origin}/fr/cv/`);
+      expect(response?.status(), name).toBe(200);
+      const groups = await skillGroupsWithTheirItems(page.getByRole('main'));
+      /* Two skill groups and the soft skills. */
+      expect(groups.length, `${name}: skill groups`).toBe(3);
+      misplaced.push(...(twoColumns ? noTwoGroupsSideBySide(name, groups) : groupsNotInOneColumn(name, groups)));
+    }
+    expect(misplaced).toEqual([]);
+  } finally {
+    removeDirectory(siteDirectory);
   }
-  expect(misplaced).toEqual([]);
+});
+
+/* Outside 'printed CV' too: it measures the layout in the browser, on screen and with print media
+   emulated, without page.pdf. */
+test('from 600 px wide and printed, on the complete CV, a skill group none of whose skills has a detail spans both columns of the skill groups, wider than a group with details, and shows its skills side by side', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/know-how-with-and-without-details (see SITE_WITH_SKILL_GROUPS_WITH_AND_WITHOUT_DETAILS)
+     gives the French CV, exampleSite/content/cv/_index.fr.md, three skill groups: "Mécanique" and
+     "Finitions", whose skills each have a detail, then the soft skills, "Savoir-être", with
+     cvOnly = true, four short skills without any detail. */
+  const withoutDetails = 'Savoir-être';
+  const layouts = [
+    /* From the width where the groups move into two columns, before the A4 sheet. */
+    { name: 'screen (600 px)', media: 'screen' as const, width: 600 },
+    ...WIDE_SCREEN_AND_PRINTED_LAYOUTS,
+  ];
+  const site = SITE_WITH_SKILL_GROUPS_WITH_AND_WITHOUT_DETAILS;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const misplaced: string[] = [];
+    for (const { name, media, width } of layouts) {
+      await page.setViewportSize({ width, height: 1000 });
+      await page.emulateMedia({ media });
+      const response = await page.goto(`${site.origin}/fr/cv/`);
+      expect(response?.status(), name).toBe(200);
+      const main = page.getByRole('main');
+      const groups = await skillGroupsWithTheirItems(main);
+      const boxes = await skillGroupBoxes(main);
+      /* Two skill groups with details and the soft skills. */
+      expect(groups.length, `${name}: skill groups`).toBe(3);
+      const index = groups.findIndex(({ title }) => title.text === withoutDetails);
+      expect(index, `${name}: the group "${withoutDetails}"`).toBeGreaterThanOrEqual(0);
+      const spanning = boxes[index];
+      const withDetails = boxes.filter((_, other) => other !== index);
+      const columnsLeft = Math.min(...withDetails.map((group) => group.left));
+      const columnsRight = Math.max(...withDetails.map((group) => group.right));
+      const where = `${name}: "${withoutDetails}"`;
+      if (Math.abs(spanning.left - columnsLeft) > 1) {
+        misplaced.push(`${where} does not start at the left edge of the left column`);
+      }
+      if (Math.abs(spanning.right - columnsRight) > 1) {
+        misplaced.push(`${where} does not reach the right edge of the right column`);
+      }
+      for (const group of withDetails) {
+        if (spanning.right - spanning.left <= group.right - group.left + 1) {
+          misplaced.push(`${where} is not wider than "${group.text}"`);
+        }
+      }
+      misplaced.push(...itemsSharingNoLine(name, groups[index]));
+    }
+    expect(misplaced).toEqual([]);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
 });
 
 /* Outside 'printed CV' too: it measures the layout in the browser, on screen and with print media
@@ -749,14 +816,33 @@ function itemsNotSideBySideBelowTheirTitle(address: string, { title, items }: Sk
   if (Math.abs(first.left - title.left) > 2) {
     misplaced.push(`${where}: "${first.text}" does not start at the title's left edge`);
   }
+  misplaced.push(...itemsSharingNoLine(address, { title, items }));
+  return misplaced;
+}
+
+/* What is wrong with the group's items, at the given address, if at least two of them must share a
+   line: an item whose middle lies within the height of the item before it, to its right. */
+function itemsSharingNoLine(address: string, { title, items }: SkillGroupBoxes): string[] {
   const sharesALine = items.some((item, index) => {
     if (index === 0) return false;
     const previous = items[index - 1];
     const middle = (item.top + item.bottom) / 2;
     return middle > previous.top && middle < previous.bottom && item.left >= previous.right - 1;
   });
-  if (!sharesALine) misplaced.push(`${where}: no two items share a line`);
-  return misplaced;
+  return sharesALine ? [] : [`${address}, "${title.text}": no two items share a line`];
+}
+
+/* The box each skill group of the CV takes, soft skills included, in the order of
+   skillGroupsWithTheirItems: the block that holds its title (a level 3 heading outside the
+   experiences) and its list, named after its title. */
+async function skillGroupBoxes(main: Locator): Promise<ShownBox[]> {
+  const boxes: ShownBox[] = [];
+  for (const heading of await main.getByRole('heading', { level: 3 }).all()) {
+    if ((await heading.locator('xpath=ancestor::article').count()) > 0) continue;
+    const box = await shownBox(heading.locator('xpath=..'));
+    boxes.push({ ...box, text: shownText(await heading.textContent()) });
+  }
+  return boxes;
 }
 
 /* What is wrong with the place of each item of the group, at the given address, if the items must
