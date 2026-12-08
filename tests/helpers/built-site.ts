@@ -2080,10 +2080,11 @@ export const SITE_WITH_AN_EXPERIENCE_ACROSS_THE_FIRST_PRINTED_PAGE = testSite(
    one of tests/fixtures/cv-with-long-education/content, whose ten education entries, in its
    params.education, take four to seven printed lines each, so that the education runs across the
    end of the first printed page of the CV, complete and condensed, whether the CV places it before
-   or after its experiences: some entries print on the first page, the others on the second. That CV asks for the condensed version
-   too, at /fr/cv/condensed.html, with two highlights per mission, and otherwise cites what the
-   example site's French CV does. The fixture's French home page declares a title alone: no hero,
-   clients, projects nor background. The English pages are the example site's. */
+   or after its experiences: some entries print on the first page, the others on the second. That
+   CV asks for the condensed version too, at /fr/cv/condensed.html, with two highlights per mission,
+   and otherwise cites what the example site's French CV does. The fixture's French home page
+   declares a title alone: no hero, clients, projects nor background. The English pages are the
+   example site's. */
 export const SITE_WITH_A_LONG_EDUCATION_ON_THE_CV = testSite('cv-with-long-education');
 
 /* The example site's CV pages declare no [params.condensed]: this site replaces the French CV with the

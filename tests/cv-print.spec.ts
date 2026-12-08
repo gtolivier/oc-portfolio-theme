@@ -365,11 +365,11 @@ test.describe('printed CV', () => {
   }) => {
     /* tests/fixtures/cv-with-a-mission-without-highlights (see
        SITE_WITH_A_MISSION_WITHOUT_HIGHLIGHTS_ON_THE_CV) gives the French CV, which shows no
-       education, languages nor skill groups, three missions: a first
-       one of twelve highlights, a second one without highlights, whose heading block is all the CV
-       shows of it and fits on the first page below the first mission, and a third one, whose heading
-       block and first highlight do not fit below the second: the third starts on the next page. The
-       second, which has no highlight to be kept with, is not pushed there with it. */
+       education, languages nor skill groups, three missions: a first one of twelve highlights, a
+       second one without highlights, whose heading block is all the CV shows of it and fits on the
+       first page below the first mission, and a third one, whose heading block and first highlight
+       do not fit below the second: the third starts on the next page. The second, which has no
+       highlight to be kept with, is not pushed there with it. */
     const site = SITE_WITH_A_MISSION_WITHOUT_HIGHLIGHTS_ON_THE_CV;
     const siteDirectory = buildSite(site);
     try {
