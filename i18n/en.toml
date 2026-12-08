@@ -13,10 +13,6 @@ other = 'Languages'
 [skills]
 other = 'Skills'
 
-# Follows a skill group's title.
-[skillGroupColon]
-other = ':'
-
 [nameWithDetail]
 other = '{{ .Name }}: {{ .Detail }}'
 

@@ -14,9 +14,11 @@
 :root {
   --cv-text-muted: rgb(var(--color-ink-channels) / 0.75);
   --cv-rule: 1px solid rgb(var(--color-ink-channels) / 0.15);
-  /* Between the parts the rules separate: the experiences, the education and
-     the languages. */
+  /* Between the parts the rules separate: the education, the languages and
+     the experiences. */
   --cv-part-gap: 1.6em;
+  /* Between the education and the languages columns. */
+  --cv-languages-gap: 1.5em;
 }
 
 body {
@@ -27,8 +29,8 @@ body {
 }
 
 /* A grid of one column on a phone, its parts one below the other; from 600 px,
-   the languages get a second one (below). Each part is spaced by its top
-   margin alone, so that a part left out leaves no gap. */
+   the languages stand beside the education (below). Each part is spaced by its
+   top margin alone, so that a part left out leaves no gap. */
 main {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -315,18 +317,27 @@ h1 {
   font-size: 0.9em;
 }
 
-/* From 600 px, the languages stand on the right of the education, in a column
-   as wide as the longest language, each on one line; the education takes the
-   rest. A language too long wraps in its column, which never gets wider than
-   the education: half the text, less half the gap between them. Every other
-   part spans both columns; the dense flow moves the languages up beside the
-   education, rather than below it. */
+/* From 600 px, the languages stand on the right of the education, a gap of
+   --cv-languages-gap after it: the education in a column as wide as its
+   longest entry, the languages in one that takes the rest of the line, up to
+   the right edge, its rule with it. When both do not fit, the two columns
+   share the room until the languages fit, each on one line, and the education
+   wraps; a language too long wraps too. Each heading stays on one line, in its
+   own column; the languages wrap between their words only, so that their
+   column is never narrower than its heading or its longest word. Every other
+   part spans all three columns: the empty flexible one between the two,
+   halving the gap on each side, keeps those parts from sizing the education
+   and languages columns, which an item spanning a flexible column does not
+   size. The dense flow moves the languages up beside the education, rather
+   than below it. */
 @media (min-width: 600px) {
   main {
-    --cv-column-gap: 1.5em;
-    grid-template-columns: minmax(0, 1fr) fit-content(calc(50% - var(--cv-column-gap) / 2));
+    grid-template-columns:
+      [education] fit-content(100%)
+      0fr
+      [languages] auto;
+    column-gap: calc(var(--cv-languages-gap) / 2);
     grid-auto-flow: row dense;
-    column-gap: var(--cv-column-gap);
   }
 
   main > * {
@@ -335,11 +346,16 @@ h1 {
 
   main > .entries-heading,
   main > .entries {
-    grid-column: 1;
+    grid-column: education;
   }
 
   main > .languages {
-    grid-column: 2;
+    grid-column: languages;
+    overflow-wrap: normal;
+  }
+
+  main > .entries-heading.languages {
+    white-space: nowrap;
   }
 
   /* A part alone of the two takes the whole width of the text. */
@@ -365,9 +381,9 @@ h1 {
   border: 0;
 }
 
-/* A skill group reads as one line of text: its title, its colon, then its
-   items, separated by commas rather than markers. A group too long for the
-   line wraps as a paragraph does, back to the left edge. */
+/* A skill group reads as one line of text: its title, its dash, then its
+   items, separated by middle dots rather than markers. A group too long for
+   the line wraps as a paragraph does, back to the left edge. */
 .skills {
   margin-top: var(--cv-part-gap);
 }
@@ -397,7 +413,7 @@ h1 {
 }
 
 .skills > h3,
-.skills > .colon {
+.skills > .dash {
   margin: 0;
   font-family: var(--font-mono);
   font-size: 0.85em;
@@ -480,8 +496,8 @@ h1 {
   }
 
   /* The first group (after the hidden skills heading) keeps the part gap
-     after an experience, and after the education or language entries a gap
-     a little wider than between two groups. */
+     when no education or language entries come before it, and after them a
+     gap a little wider than between two groups. */
   .condensed .visually-hidden + .skills {
     margin-top: var(--cv-part-gap);
   }

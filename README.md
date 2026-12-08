@@ -274,18 +274,18 @@ The CV is built in two variants from the same page: complete (`/cv/`) and
 condensed (`/cv/condensed.html`). Its header shows the site's author, the
 home page's hero title and the years of experience (`careerStartDate`), then
 a contact list: the age (`birthDate`), the page's contact lines, the phone
-number, the e-mail address and the website of the site configuration. It
-ends with the page's education, under the heading “Formation” or
+number, the e-mail address and the website of the site configuration.
+Right after the profile come the page's education, under the heading “Formation” or
 “Education”, and its languages, under “Langues” or “Languages” —
-from 600 px and printed, the languages stand in a column on the right of the
-education, as wide as the longest language, each on one line, and the
-education takes the rest of the width; a language too long wraps in a column
-never wider than the education — then the skill
+from 600 px and printed, the languages stand on the right of the education,
+each on one line: the education as wide as its longest entry, the languages
+1.5em after it, taking the rest of the line; a language too long wraps between
+its words, never inside one — then the skill
 groups, under a heading of their own (“Compétences” or “Skills”) that screen
-readers read but that is not shown. The skill groups are the home page's,
+readers read but that is not shown; the experiences follow them. The skill groups are the home page's,
 those with `cvOnly = true` included; the condensed CV leaves out those with
-`condensed = false`. Each group reads as one line, its title, a colon, then
-its skills separated by commas (a group with no skills shows its title alone, without the colon): on paper, it must fit on one line (see
+`condensed = false`. Each group reads as one line, its title, an em dash, then
+its skills separated by middle dots, “Title — skill · skill”, in both languages (a group with no skills shows its title alone, without the dash): on paper, it must fit on one line (see
 `npm run cv`, which fails on a group that does not); on a narrow screen, it
 wraps back to the left edge. The condensed CV's stack lines show the stack
 items as the complete CV does; each fixed-price block shows one stack line made of its clients':

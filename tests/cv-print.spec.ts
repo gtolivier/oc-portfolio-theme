@@ -2,11 +2,15 @@ import { test, expect, type Locator, type Page } from '@playwright/test';
 import {
   SITE_WITH_A_CONDENSED_CV,
   SITE_WITH_A_CV_DECLARING_A_LONG_LANGUAGE,
+  SITE_WITH_A_CV_DECLARING_A_WRAPPING_EDUCATION,
   SITE_WITH_A_CV_DECLARING_LANGUAGES_WITHOUT_EDUCATION,
   SITE_WITH_A_CV_DECLARING_SHORT_LANGUAGES,
   SITE_WITH_A_LONG_CV,
   SITE_WITH_A_LONG_EDUCATION_ON_THE_CV,
   SITE_WITH_A_MISSION_WITHOUT_HIGHLIGHTS_ON_THE_CV,
+  SITE_WITH_AN_ENGLISH_CV_DECLARING_AN_EDUCATION_AND_LANGUAGES_JUST_FITTING_THE_LINE,
+  SITE_WITH_AN_ENGLISH_CV_DECLARING_SHORT_LANGUAGES_BESIDE_A_LONG_EDUCATION,
+  SITE_WITH_AN_EXPERIENCE_ACROSS_THE_FIRST_PRINTED_PAGE,
   buildSite,
   removeDirectory,
   runBuildTestsInOneProjectOnly,
@@ -159,9 +163,8 @@ test.describe('printed CV', () => {
   }) => {
     /* tests/fixtures/cv-with-long-education (see SITE_WITH_A_LONG_EDUCATION_ON_THE_CV) gives the
        French CV, complete and condensed, through its CV page, ten education entries of four to seven
-       printed lines each,
-       which run across the end of the first printed page: in the complete CV, the fourth entry
-       comes to the bottom of that page; in the condensed one, the fifth. */
+       printed lines each, which run across the end of the first printed page, whether the CV places
+       them before or after its experiences. */
     const addresses = ['/fr/cv/', '/fr/cv/condensed.html'];
     const site = SITE_WITH_A_LONG_EDUCATION_ON_THE_CV;
     const siteDirectory = buildSite(site);
@@ -176,6 +179,16 @@ test.describe('printed CV', () => {
         const printedPages = await printAsTheCvPdfs(page);
         expect(printedPages.length, `${address}: printed pages`).toBeGreaterThan(1);
         const pageTexts = printedPages.map(({ text }) => comparable(text));
+        /* The fixture's premise: the education runs across the end of the first page, its first
+           entry printed on the first page and its last one on a later page. */
+        const [firstEntry, lastEntry] = [entries[0], entries[entries.length - 1]];
+        expect(pageTexts[0].includes(comparable(firstEntry)), `${address}: "${firstEntry}" on the first page`).toBe(
+          true,
+        );
+        expect(
+          pageTexts.slice(1).some((pageText) => pageText.includes(comparable(lastEntry))),
+          `${address}: "${lastEntry}" on a later page than the first`,
+        ).toBe(true);
         for (const entry of entries) {
           /* Whole on one page: some page holds the entry's text from its start to its end. */
           if (!pageTexts.some((pageText) => pageText.includes(comparable(entry)))) {
@@ -266,7 +279,7 @@ test.describe('printed CV', () => {
     }
   });
 
-  test('on the printed CVs, complete and condensed, each skill group is one line of the printed text: its title, its colon, then its items separated by commas', async ({
+  test('on the printed CVs, complete and condensed, each skill group is one line of the printed text: its title, an em dash, then its items separated by middle dots', async ({
     page,
     context,
   }) => {
@@ -280,7 +293,6 @@ test.describe('printed CV', () => {
     const languages = [
       {
         addresses: ['/fr/cv/', '/fr/cv/condensed.html'],
-        colon: ' :',
         skillGroups: [
           { title: 'Mécanique', items: ['Restauration de mouvements', 'Taillage d’engrenages'] },
           { title: 'Finitions', items: ['Anglage', 'Perlage', 'Dorure à la feuille'] },
@@ -289,7 +301,6 @@ test.describe('printed CV', () => {
       },
       {
         addresses: ['/en/cv/', '/en/cv/condensed.html'],
-        colon: ':',
         skillGroups: [
           { title: 'Mechanics', items: ['Movement restoration', 'Gear cutting'] },
           { title: 'Finishing', items: ['Bevelling', 'Circular graining', 'Gold leaf gilding'] },
@@ -305,17 +316,17 @@ test.describe('printed CV', () => {
     try {
       await serveSite(context, site, siteDirectory);
       const misplaced: string[] = [];
-      for (const { addresses, colon, skillGroups } of languages) {
+      for (const { addresses, skillGroups } of languages) {
         for (const address of addresses) {
-          /* Printed: each group is one line of the printed text, alone on it: its title, its colon,
-             then its items separated by commas. A colon or a comma hidden by the styles is not
-             printed: the line must show them. */
+          /* Printed: each group is one line of the printed text, alone on it: its title, an em dash,
+             then its items separated by middle dots, the same in both languages. A dash or a middle
+             dot hidden by the styles is not printed: the line must show them. */
           await page.emulateMedia({ media: 'screen' });
           const response = await page.goto(`${site.origin}${address}`);
           expect(response?.status(), `${address}, printed`).toBe(200);
           const lines = (await printAsTheCvPdfs(page)).flatMap(({ pieces }) => printedLines(pieces));
           for (const group of skillGroups) {
-            const expected = `${group.title}${colon} ${group.items.join(', ')}`;
+            const expected = `${group.title} — ${group.items.join(' · ')}`;
             if (!lines.some((pieces) => lineText(pieces) === withPunctuation(expected))) {
               misplaced.push(`${address}, printed: no line reads "${expected}"`);
             }
@@ -332,11 +343,12 @@ test.describe('printed CV', () => {
     page,
     context,
   }) => {
-    /* tests/fixtures/long-cv (see SITE_WITH_A_LONG_CV) gives the complete French CV a second mission,
-       'work/carillon-cathedrale', whose heading block and first highlight fit on the first page below
-       the first mission, but whose eight highlights do not: it is the experience the first page
-       ends in. */
-    const site = SITE_WITH_A_LONG_CV;
+    /* tests/fixtures/cv-with-an-experience-across-the-first-page (see
+       SITE_WITH_AN_EXPERIENCE_ACROSS_THE_FIRST_PRINTED_PAGE) gives the complete French CV, which shows
+       no education, languages nor skill groups, a second mission, 'work/carillon-cathedrale', whose
+       heading block and first highlight fit on the first page below the first mission, but whose eight
+       highlights do not: it is the experience the first page ends in. */
+    const site = SITE_WITH_AN_EXPERIENCE_ACROSS_THE_FIRST_PRINTED_PAGE;
     const siteDirectory = buildSite(site);
     try {
       await serveSite(context, site, siteDirectory);
@@ -365,11 +377,12 @@ test.describe('printed CV', () => {
     context,
   }) => {
     /* tests/fixtures/cv-with-a-mission-without-highlights (see
-       SITE_WITH_A_MISSION_WITHOUT_HIGHLIGHTS_ON_THE_CV) gives the French CV three missions: a first
-       one of twelve highlights, a second one without highlights, whose heading block is all the CV
-       shows of it and fits on the first page below the first mission, and a third one, whose heading
-       block and first highlight do not fit below the second: the third starts on the next page. The
-       second, which has no highlight to be kept with, is not pushed there with it. */
+       SITE_WITH_A_MISSION_WITHOUT_HIGHLIGHTS_ON_THE_CV) gives the French CV, which shows no
+       education, languages nor skill groups, three missions: a first one of twelve highlights, a
+       second one without highlights, whose heading block is all the CV shows of it and fits on the
+       first page below the first mission, and a third one, whose heading block and first highlight
+       do not fit below the second: the third starts on the next page. The second, which has no
+       highlight to be kept with, is not pushed there with it. */
     const site = SITE_WITH_A_MISSION_WITHOUT_HIGHLIGHTS_ON_THE_CV;
     const siteDirectory = buildSite(site);
     try {
@@ -463,7 +476,7 @@ test('on the CVs, complete and condensed, on screen at a phone width and a wide 
 
 /* Outside 'printed CV' too: it measures the layout in the browser, on screen and with print media
    emulated, without page.pdf, so like any layout test it runs in every project. */
-test('on a wide screen and printed, a CV showing education and languages sets the languages in a column to the right of the education, side by side, their headings level, the languages column as wide as its longest language, each language on one line, and the education taking the rest of the width, where an entry too long for two thirds of it fits on one line; on a phone, the languages come below the education, at the same left edge', async ({
+test('on a wide screen and printed, a CV showing education and languages sets the languages to the right of the education, side by side, their headings level, each entry on one line, the education as wide as its longest entry and the languages taking the rest of the line, about 1.5em after it, up to the right edge of the text; on a phone, the languages come below the education, at the same left edge', async ({
   page,
   context,
   isMobile,
@@ -472,8 +485,8 @@ test('on a wide screen and printed, a CV showing education and languages sets th
      French CV page with the example site's plus three languages of one word each; its education
      entries come from that CV page, [params] block, education key, the same as the example site's,
      under the heading “Formation”, and the languages come under the heading “Langues”. Each education
-     entry is too long to fit on one line in two thirds of the text's width, and short enough to fit
-     beside a column no wider than the longest language. */
+     entry is too long to fit on one line in two thirds of the text's width, and short enough to leave
+     room, on one line, beside the longest language. */
   const education = {
     heading: 'Formation',
     entries: [
@@ -511,7 +524,13 @@ test('on a wide screen and printed, a CV showing education and languages sets th
       const languagesPart = await entriesPartBoxes(main, languages, name);
       misplaced.push(
         ...(sideBySide
-          ? languagesNotBesideEducation(name, educationPart, languagesPart)
+          ? languagesNotBesideEducation(
+              name,
+              educationPart,
+              languagesPart,
+              await textRightEdge(main),
+              await mainEm(main),
+            )
           : languagesNotBelowEducation(name, educationPart, languagesPart)),
       );
     }
@@ -523,7 +542,271 @@ test('on a wide screen and printed, a CV showing education and languages sets th
 
 /* Outside 'printed CV' too: it measures the layout in the browser, on screen and with print media
    emulated, without page.pdf. */
-test('on a wide screen and printed, a language too long to fit beside the education wraps within its column, to the right of the education and never wider than it, and the page does not overflow horizontally', async ({
+test('on a wide screen and printed, when the education’s longest entry is too long to fit on one line beside the languages, it wraps and its longest line still stops about 1.5em before the languages column', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/cv-with-a-wrapping-education (see SITE_WITH_A_CV_DECLARING_A_WRAPPING_EDUCATION)
+     replaces the French CV page with the example site's plus two languages, under the heading
+     “Langues”, and two education entries, under the heading “Formation”, the first one too long to
+     fit on one line beside the languages: it wraps, its first line reaching close to the languages
+     column. */
+  const longEntry = 'CFC d’horloger rhabilleur — École d’horlogerie, Porrentruy, 2001, mention restauration';
+  const education = {
+    heading: 'Formation',
+    entries: [longEntry, 'Brevet de restaurateur de pendules — Lycée Victor-Bérard, Morez, 2003'],
+  };
+  const languages = {
+    heading: 'Langues',
+    entries: ['Français — langue maternelle', 'Allemand — courant'],
+  };
+  const site = SITE_WITH_A_CV_DECLARING_A_WRAPPING_EDUCATION;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const misplaced: string[] = [];
+    for (const { name, media, width } of WIDE_SCREEN_AND_PRINTED_LAYOUTS) {
+      await page.setViewportSize({ width, height: 1000 });
+      await page.emulateMedia({ media });
+      const response = await page.goto(`${site.origin}/fr/cv/`);
+      expect(response?.status(), name).toBe(200);
+      const main = page.getByRole('main');
+      const educationPart = await entriesPartBoxes(main, education, name);
+      const languagesPart = await entriesPartBoxes(main, languages, name);
+      /* The fixture's premise: the long entry wraps, at least one and a half times as tall as a
+         language, which takes one line. */
+      const long = educationPart.entries.find((entry) => entry.text === longEntry);
+      expect(long, `${name}: the education entry "${longEntry}"`).toBeDefined();
+      const oneLine = languagesPart.entries[0];
+      expect(long!.bottom - long!.top, `${name}: the height of "${longEntry}", which wraps`).toBeGreaterThanOrEqual(
+        1.5 * (oneLine.bottom - oneLine.top),
+      );
+      /* The em of the CV's text: main's font size. */
+      const em = await mainEm(main);
+      const roomAfterEducation = languagesPart.column.left - educationPart.entriesTextRight;
+      if (roomAfterEducation < 1.2 * em) {
+        misplaced.push(
+          `${name}: ${Math.round(roomAfterEducation)} px between the education's longest line and the languages column, less than 1.2em (${Math.round(1.2 * em)} px)`,
+        );
+      }
+    }
+    expect(misplaced).toEqual([]);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+/* Outside 'printed CV' too: it measures the layout in the browser, on screen and with print media
+   emulated, without page.pdf. */
+test('from 600 px and printed, the education and languages headings each take one line, level with each other, their words whole, even when the languages are short and the education fills the line', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/english-cv-with-short-languages-beside-a-long-education (see
+     SITE_WITH_AN_ENGLISH_CV_DECLARING_SHORT_LANGUAGES_BESIDE_A_LONG_EDUCATION) replaces the English CV
+     page with the example site's plus two languages of four letters each, narrower than their
+     heading “Languages” in capitals, even with the least room their column leaves after them, and two education entries, under the heading “Education”, the
+     first one too long to fit on one line beside the languages: the education fills the line. */
+  const education = {
+    heading: 'Education',
+    entries: [
+      'Federal certificate in watch repair — Porrentruy School of Watchmaking, 2001, with distinction in the restoration of antique clocks',
+      'Clock restoration diploma — Lycée Victor-Bérard, Morez, 2003',
+    ],
+  };
+  const languages = { heading: 'Languages', entries: ['Thai', 'Urdu'] };
+  const site = SITE_WITH_AN_ENGLISH_CV_DECLARING_SHORT_LANGUAGES_BESIDE_A_LONG_EDUCATION;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const misplaced: string[] = [];
+    const layouts = [
+      /* Just past the width where the languages move beside the education, before the A4 sheet. */
+      { name: 'wide screen (640 px)', media: 'screen' as const, width: 640 },
+      ...WIDE_SCREEN_AND_PRINTED_LAYOUTS,
+    ];
+    for (const { name, media, width } of layouts) {
+      await page.setViewportSize({ width, height: 1000 });
+      await page.emulateMedia({ media });
+      const response = await page.goto(`${site.origin}/en/cv/`);
+      expect(response?.status(), name).toBe(200);
+      const main = page.getByRole('main');
+      const educationPart = await entriesPartBoxes(main, education, name);
+      const languagesPart = await entriesPartBoxes(main, languages, name);
+      const educationHeading = await headingTextLines(main, education.heading);
+      const languagesHeading = await headingTextLines(main, languages.heading);
+      for (const [heading, { lines }] of [
+        [education.heading, educationHeading],
+        [languages.heading, languagesHeading],
+      ] as const) {
+        if (lines !== 1) {
+          misplaced.push(`${name}: the heading "${heading}" takes ${lines} lines, not one`);
+        }
+      }
+      if (
+        Math.abs(languagesHeading.top - educationHeading.top) > 2 ||
+        Math.abs(languagesHeading.bottom - educationHeading.bottom) > 2
+      ) {
+        misplaced.push(`${name}: the languages heading's text is not level with the education heading's`);
+      }
+      /* The languages heading opens the languages part: it starts where the languages do. */
+      const languagesList = languagesPart.entries.reduce((left, entry) => Math.min(left, entry.left), Infinity);
+      if (Math.abs(languagesPart.heading.left - languagesList) > 1) {
+        misplaced.push(`${name}: the languages heading does not start at the languages column`);
+      }
+      if (languagesPart.heading.left < educationPart.column.right - 1) {
+        misplaced.push(`${name}: the languages heading is not to the right of the education column`);
+      }
+    }
+    expect(misplaced).toEqual([]);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+/* Outside 'printed CV' too: it measures the layout in the browser, on screen and with print media
+   emulated, without page.pdf. */
+test('from 600 px and printed, the languages heading’s text never runs past the right edge of the text, and the page does not overflow horizontally, even when the languages are short and the education fills the line', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/english-cv-with-short-languages-beside-a-long-education (see
+     SITE_WITH_AN_ENGLISH_CV_DECLARING_SHORT_LANGUAGES_BESIDE_A_LONG_EDUCATION) replaces the English CV
+     page with the example site's plus two languages of four letters each, narrower than their
+     heading “Languages” in capitals, and two education entries, under the heading “Education”, the
+     first one too long to fit on one line beside the languages: the education fills the line, and
+     leaves the languages heading the least room. */
+  const languagesHeading = 'Languages';
+  const site = SITE_WITH_AN_ENGLISH_CV_DECLARING_SHORT_LANGUAGES_BESIDE_A_LONG_EDUCATION;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const misplaced: string[] = [];
+    const layouts = [
+      /* At the width where the languages move beside the education, where the line is the
+         narrowest, before the A4 sheet. */
+      { name: 'wide screen (600 px)', media: 'screen' as const, width: 600 },
+      ...WIDE_SCREEN_AND_PRINTED_LAYOUTS,
+    ];
+    for (const { name, media, width } of layouts) {
+      await page.setViewportSize({ width, height: 1000 });
+      await page.emulateMedia({ media });
+      const response = await page.goto(`${site.origin}/en/cv/`);
+      expect(response?.status(), name).toBe(200);
+      const main = page.getByRole('main');
+      const { right } = await headingTextLines(main, languagesHeading);
+      const textRight = await textRightEdge(main);
+      if (right > textRight + 1) {
+        misplaced.push(
+          `${name}: the languages heading's text ends at ${right.toFixed(1)} px, past the right edge of the text at ${textRight.toFixed(1)} px`,
+        );
+      }
+      const { pageWidth, viewportWidth } = await page.evaluate(() => ({
+        pageWidth: document.documentElement.scrollWidth,
+        viewportWidth: document.documentElement.clientWidth,
+      }));
+      if (pageWidth > viewportWidth) {
+        misplaced.push(`${name}: the page is ${pageWidth} px wide, wider than the ${viewportWidth} px viewport`);
+      }
+    }
+    expect(misplaced).toEqual([]);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+/* Outside 'printed CV' too: it measures the layout in the browser, on screen and with print media
+   emulated, without page.pdf. */
+test('on a wide screen and printed, an education and languages that together just fit the line stand side by side, each entry on one line', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/english-cv-with-an-education-and-languages-just-fitting-the-line (see
+     SITE_WITH_AN_ENGLISH_CV_DECLARING_AN_EDUCATION_AND_LANGUAGES_JUST_FITTING_THE_LINE) replaces the
+     English CV page with the example site's plus two education entries, under the heading
+     “Education”, and two languages, under the heading “Languages”: the longest education entry, the
+     1.5em gap and the longest language, each on one line, take most of the width of the text. */
+  const education = {
+    heading: 'Education',
+    entries: [
+      'Engineering degree in Microtechnology — Neuchâtel School, 2004',
+      'Clock restoration diploma — Morez, 2001',
+    ],
+  };
+  const languages = { heading: 'Languages', entries: ['German — native', 'Italian — professional'] };
+  const site = SITE_WITH_AN_ENGLISH_CV_DECLARING_AN_EDUCATION_AND_LANGUAGES_JUST_FITTING_THE_LINE;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const misplaced: string[] = [];
+    for (const { name, media, width } of WIDE_SCREEN_AND_PRINTED_LAYOUTS) {
+      await page.setViewportSize({ width, height: 1000 });
+      await page.emulateMedia({ media });
+      const response = await page.goto(`${site.origin}/en/cv/`);
+      expect(response?.status(), name).toBe(200);
+      const main = page.getByRole('main');
+      const educationPart = await entriesPartBoxes(main, education, name);
+      const languagesPart = await entriesPartBoxes(main, languages, name);
+      /* The fixture's premise: the longest education entry, the 1.5em gap and the longest language,
+         each entry as wide as it would be on one line — its '>' marker and the gap after it, as
+         laid out, then its text set on one line in its own font — take between 90% and all of the
+         width of the text (main's box, less its padding and border). */
+      const { oneLineWidths, textWidth } = await main.evaluate((element) => {
+        const context2d = document.createElement('canvas').getContext('2d')!;
+        const style = getComputedStyle(element);
+        return {
+          oneLineWidths: Array.from(element.querySelectorAll('li'), (item) => {
+            context2d.font = getComputedStyle(item).font;
+            const text = (item.textContent ?? '').replace(/\s+/g, ' ').trim();
+            const range = document.createRange();
+            range.selectNodeContents(item);
+            const markerAndGap = range.getClientRects()[0].left - item.getBoundingClientRect().left;
+            return { text, width: markerAndGap + context2d.measureText(text).width };
+          }),
+          textWidth:
+            element.getBoundingClientRect().width -
+            parseFloat(style.borderLeftWidth) -
+            parseFloat(style.paddingLeft) -
+            parseFloat(style.paddingRight) -
+            parseFloat(style.borderRightWidth),
+        };
+      });
+      const widest = (entries: string[]) =>
+        Math.max(...oneLineWidths.filter(({ text }) => entries.includes(text)).map(({ width }) => width));
+      const share = (widest(education.entries) + 1.5 * (await mainEm(main)) + widest(languages.entries)) / textWidth;
+      expect(
+        share,
+        `${name}: the share of the text's width the longest entries and the gap take`,
+      ).toBeGreaterThanOrEqual(0.9);
+      expect(share, `${name}: the share of the text's width the longest entries and the gap take`).toBeLessThan(1);
+      if (languagesPart.column.left < educationPart.column.right - 1) {
+        misplaced.push(`${name}: the languages column is not to the right of the education column`);
+      }
+      /* One line: an entry's box less than one and a half times as tall as the shortest language's,
+         which fits on one line in either layout, in the same font. */
+      const oneLine = languagesPart.entries.reduce((shortest, entry) =>
+        entry.text.length < shortest.text.length ? entry : shortest,
+      );
+      for (const [part, entries] of [
+        ['language', languagesPart.entries],
+        ['education entry', educationPart.entries],
+      ] as const) {
+        for (const entry of entries) {
+          if (entry.bottom - entry.top >= 1.5 * (oneLine.bottom - oneLine.top)) {
+            misplaced.push(`${name}: the ${part} "${entry.text}" is not on one line`);
+          }
+        }
+      }
+    }
+    expect(misplaced).toEqual([]);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+/* Outside 'printed CV' too: it measures the layout in the browser, on screen and with print media
+   emulated, without page.pdf. */
+test('on a wide screen and printed, a language too long to fit beside the education wraps between its words, never within one, to the right of the education and within the text, and the page does not overflow horizontally', async ({
   page,
   context,
 }) => {
@@ -586,13 +869,6 @@ test('on a wide screen and printed, a language too long to fit beside the educat
       if (languagesPart.column.left < educationPart.column.right - 1) {
         misplaced.push(`${name}: the languages column is not to the right of the education column`);
       }
-      const languagesWidth = languagesPart.column.right - languagesPart.column.left;
-      const educationWidth = educationPart.column.right - educationPart.column.left;
-      if (languagesWidth > educationWidth + 1) {
-        misplaced.push(
-          `${name}: the languages column (${Math.round(languagesWidth)} px) is wider than the education column (${Math.round(educationWidth)} px)`,
-        );
-      }
       const oneLine = languagesPart.entries.reduce((shortest, entry) =>
         entry.text.length < shortest.text.length ? entry : shortest,
       );
@@ -600,6 +876,10 @@ test('on a wide screen and printed, a language too long to fit beside the educat
       expect(long, `${name}: the language "${longLanguage}"`).toBeDefined();
       if (long!.bottom - long!.top < 1.5 * (oneLine.bottom - oneLine.top)) {
         misplaced.push(`${name}: the language "${longLanguage}" is on one line`);
+      }
+      /* It wraps between its words only: its column is never narrower than its longest word. */
+      for (const word of await wordsBrokenAcrossLines(main.getByRole('listitem').filter({ hasText: longLanguage }))) {
+        misplaced.push(`${name}: the word "${word}" of the language "${longLanguage}" is broken across two lines`);
       }
     }
     expect(misplaced).toEqual([]);
@@ -686,7 +966,7 @@ async function headingsWithTheirLastBlock(main: Locator): Promise<{ heading: str
 /* Each skill group of the CV, soft skills included, as the text of its title (a level 3 heading
    outside the experiences, whose client headings are level 3 too) and the text of its first item:
    in the text the group shows (the smallest part of the CV holding more than its title), what
-   follows the title and the punctuation after it, up to the end of its line or the comma that
+   follows the title and the dash after it, up to the end of its line or the middle dot that
    separates it from the next item. */
 async function skillGroupsWithTheirFirstSkill(main: Locator): Promise<{ title: string; firstSkill: string }[]> {
   const groups: { title: string; firstSkill: string }[] = [];
@@ -702,8 +982,8 @@ async function skillGroupsWithTheirFirstSkill(main: Locator): Promise<{ title: s
     });
     const title = shownText(await heading.textContent());
     const firstSkill = afterTitle
-      .replace(/^[\s:]+/, '')
-      .split(/[,\n]/)[0]
+      .replace(/^[\s—]+/, '')
+      .split(/[·\n]/)[0]
       .trim();
     expect(firstSkill, `the first skill of "${title}"`).not.toBe('');
     groups.push({ title, firstSkill });
@@ -822,13 +1102,14 @@ function printedLines(pieces: PrintedTextPiece[]): PrintedTextPiece[][] {
 
 /* A text in a form a printed line and the text it comes from can be compared in, punctuation
    included: ligatures undone, in lower case, since the styles may write some texts in capitals,
-   letters, digits, colons and commas only, without the spaces, which the page and pdf.js place
-   differently, nor the bullets and markers the styles may add. */
+   letters, digits, colons, commas, em dashes (U+2014) and middle dots (U+00B7) only, without the
+   spaces, which the page and pdf.js place differently, nor the bullets and markers the styles may
+   add. */
 function withPunctuation(text: string): string {
   return text
     .normalize('NFKC')
     .toLocaleLowerCase('fr')
-    .replace(/[^\p{L}\p{N}:,]+/gu, '');
+    .replace(/[^\p{L}\p{N}:,—·]+/gu, '');
 }
 
 /* The text of a printed line, its pieces left to right, in the form withPunctuation gives. */
@@ -853,12 +1134,75 @@ async function shownBox(element: Locator): Promise<ShownBox> {
 }
 
 /* A part of the CV made of short entries, the education or the languages: its heading's box, the
-   column it takes, the smallest box holding its heading and its list, and the box of each entry, in
-   order. */
+   column it takes, the smallest box holding its heading and its list, the box of each entry, in
+   order, and where the text of its longest entry ends — an entry's box spans its column, its text
+   only as far as it reaches. */
 interface EntriesPartBoxes {
   heading: ShownBox;
   column: ShownBox;
   entries: ShownBox[];
+  entriesTextRight: number;
+}
+
+/* The text of the level-2 heading found by its text: how many lines it takes — a word broken across
+   two lines makes two — where its first line starts and its last line ends, top and bottom, in CSS
+   pixels from the page's top, and where its text ends on the right, in CSS pixels from the page's
+   left. */
+async function headingTextLines(
+  main: Locator,
+  heading: string,
+): Promise<{ lines: number; top: number; bottom: number; right: number }> {
+  return main.getByRole('heading', { level: 2, name: heading, exact: true }).evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const lineTops = new Set(
+      Array.from(range.getClientRects())
+        .filter(({ width, height }) => width > 0 && height > 0)
+        .map(({ top }) => Math.round(top)),
+    );
+    const { top, bottom, right } = range.getBoundingClientRect();
+    return { lines: lineTops.size, top, bottom, right };
+  });
+}
+
+/* The words of the element's text (runs of characters between white space) that do not sit on one
+   line: a word broken across two lines draws on both. */
+async function wordsBrokenAcrossLines(element: Locator): Promise<string[]> {
+  return element.evaluate((root) => {
+    const broken: string[] = [];
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+      const text = node.textContent ?? '';
+      for (const match of text.matchAll(/\S+/g)) {
+        const range = document.createRange();
+        range.setStart(node, match.index);
+        range.setEnd(node, match.index + match[0].length);
+        const lineTops = new Set(
+          Array.from(range.getClientRects())
+            .filter(({ width, height }) => width > 0 && height > 0)
+            .map(({ top }) => Math.round(top)),
+        );
+        if (lineTops.size > 1) {
+          broken.push(match[0]);
+        }
+      }
+    }
+    return broken;
+  });
+}
+
+/* The em of the CV's text: main's font size, in CSS pixels. */
+async function mainEm(main: Locator): Promise<number> {
+  return main.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
+}
+
+/* The right edge of the text of the CV: that of main's box, less its padding and border (the A4
+   sheet's margins on a wide screen). */
+async function textRightEdge(main: Locator): Promise<number> {
+  return main.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return element.getBoundingClientRect().right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight);
+  });
 }
 
 /* The part of the CV whose level-2 heading and list of entries are given: the heading found by its
@@ -878,6 +1222,15 @@ async function entriesPartBoxes(
   for (const entry of await list.getByRole('listitem').all()) {
     entryBoxes.push(await shownBox(entry));
   }
+  const entriesTextRight = await list.evaluate((element) =>
+    Math.max(
+      ...Array.from(element.querySelectorAll('li'), (item) => {
+        const range = document.createRange();
+        range.selectNodeContents(item);
+        return range.getBoundingClientRect().right;
+      }),
+    ),
+  );
   return {
     heading: headingBox,
     column: {
@@ -888,25 +1241,39 @@ async function entriesPartBoxes(
       bottom: Math.max(headingBox.bottom, listBox.bottom),
     },
     entries: entryBoxes,
+    entriesTextRight,
   };
 }
 
 /* What is wrong, in the given layout, if the languages must stand in a column to the right of the
-   education, side by side with it, as wide as the longest language, the education taking the rest of
-   the width: the languages column starting at or after the education column's right edge, the two
-   headings' bottom edges (where their text sits) level, and every entry, of the languages and of the
-   education, on one line — its box less than one and a half times as tall as the shortest language's,
-   which fits on one line in any of these layouts, in the same font. Each language thus fits its
-   column, and each education entry, which the fixture makes too long for two thirds of the width,
-   fits in what the languages leave. */
+   education, side by side with it, the education as wide as its longest entry and the languages
+   taking the rest of the line: the languages column starting at or after the education column's
+   right edge; the room between the end of the education's longest entry and the languages column
+   about 1.5em of main's font size (em), between 1.2em and 2em; the languages heading reaching the
+   right edge of the text (textRight); the two headings' bottom edges (where their text sits) level;
+   and every entry, of the languages and of the education, on one line — its box less than one and a
+   half times as tall as the shortest language's, which fits on one line in any of these layouts, in
+   the same font. Each language thus fits its column, and each education entry, which the fixture
+   makes too long for two thirds of the width, fits in its own. */
 function languagesNotBesideEducation(
   layout: string,
   education: EntriesPartBoxes,
   languages: EntriesPartBoxes,
+  textRight: number,
+  em: number,
 ): string[] {
   const misplaced: string[] = [];
   if (languages.column.left < education.column.right - 1) {
     misplaced.push(`${layout}: the languages column is not to the right of the education column`);
+  }
+  const roomAfterEducation = languages.column.left - education.entriesTextRight;
+  if (roomAfterEducation < 1.2 * em || roomAfterEducation > 2 * em) {
+    misplaced.push(
+      `${layout}: ${Math.round(roomAfterEducation)} px between the education's longest entry and the languages column, not about 1.5em (${Math.round(1.5 * em)} px)`,
+    );
+  }
+  if (Math.abs(languages.heading.right - textRight) > 1) {
+    misplaced.push(`${layout}: the languages heading does not reach the right edge of the text`);
   }
   if (Math.abs(languages.heading.bottom - education.heading.bottom) > 2) {
     misplaced.push(`${layout}: the languages heading is not level with the education heading`);
@@ -983,12 +1350,12 @@ async function headingsWithTheirFirstBlock(main: Locator): Promise<{ heading: st
   return experiences;
 }
 
-/* The education entries of the CV, each as the text it shows: the items of the list that follows
-   the experiences (articles) in the CV's main region, unlike the contact list before them and the
-   skill lists, which each sit in a group under its title. */
+/* The education entries of a French CV, each as the text it shows: the items of the list right
+   after its level-2 heading “Formation”, wherever the CV places that part among the others. */
 async function educationEntries(main: Locator): Promise<string[]> {
   const entries: string[] = [];
-  for (const entry of await main.locator('xpath=./ul[preceding-sibling::article]/li').all()) {
+  const educationHeading = main.getByRole('heading', { level: 2, name: 'Formation', exact: true });
+  for (const entry of await educationHeading.locator('xpath=following-sibling::*[1][self::ul]/li').all()) {
     entries.push(shownText(await entry.textContent()));
   }
   return entries;

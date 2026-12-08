@@ -2034,10 +2034,12 @@ export const SITE_WITH_A_CV_WITHOUT_SKILLS = testSite('cv-without-skills');
 /* The example site's CV fits on one printed page: this site gives the French CV several, to print
    the edges where one page ends and the next begins. It replaces the French CV with the one of
    tests/fixtures/long-cv/content, longer in every part: a longer profile, two contact
-   lines, six missions of four to eleven highlights each — the second highlight of
-   'work/carillon-cathedrale' long enough to take five printed lines, the eleven of
-   'work/horloges-gare' enough to bring the heading of the next mission, 'work/pendules-hotel-de-ville',
-   down to the bottom of a page of the complete CV, too low for its first highlight — five of them engagements
+   lines, six missions of four to twelve highlights each — the second highlight of
+   'work/carillon-cathedrale' long enough to take five printed lines, the twelve of
+   'work/horloges-gare', the last of them three printed lines long, enough to bring the heading of the
+   next mission, 'work/pendules-hotel-de-ville', down to the bottom of the third page of the complete
+   CV, below the education and skill groups that come before the experiences, too low for its first
+   highlight — five of them engagements
    the fixture adds to the work section, 'work/automate-musee', 'work/carillon-cathedrale',
    'work/horloges-gare', 'work/pendules-hotel-de-ville' and 'work/atelier-ecole', the sixth the
    example site's 'work/horloge-astronomique' — and a forfait block of four clients, the example
@@ -2056,17 +2058,35 @@ export const SITE_WITH_A_LONG_CV = testSite('long-cv');
    highlights, so that its heading block is all the CV shows of it, small enough to fit below them;
    then the example site's mission 'work/horloge-astronomique', whose heading block and first
    highlight do not fit below it on that page; then a forfait block of the example site's two
-   clients, 'work/restauration-pendule' and 'work/regulateur-noyer'. */
+   clients, 'work/restauration-pendule' and 'work/regulateur-noyer'. That CV declares no education
+   nor languages, and the fixture replaces the French home page with the example site's without its
+   skill groups: the CV shows its header, its profile and its experiences alone, so that what its
+   first page holds does not depend on where the CV places those parts. */
 export const SITE_WITH_A_MISSION_WITHOUT_HIGHLIGHTS_ON_THE_CV = testSite('cv-with-a-mission-without-highlights');
+
+/* tests/fixtures/long-cv's French CV shows its education and skill groups, which take room on its
+   first printed page or not depending on where the CV places them: this site replaces the French CV
+   with the one of tests/fixtures/cv-with-an-experience-across-the-first-page/content, long-cv's
+   profile and contact lines without education nor languages, and the French home page with the
+   example site's without its skill groups, so that the CV shows its header, its profile and its
+   experiences alone. It cites two missions the fixture adds to the work section, copies of long-cv's:
+   'work/automate-musee', which the first printed page holds whole, then 'work/carillon-cathedrale',
+   whose heading block and first highlight fit below it on that page, but whose eight highlights do
+   not; then the example site's mission 'work/horloge-astronomique' and a forfait block of its two
+   clients, 'work/restauration-pendule' and 'work/regulateur-noyer'. */
+export const SITE_WITH_AN_EXPERIENCE_ACROSS_THE_FIRST_PRINTED_PAGE = testSite(
+  'cv-with-an-experience-across-the-first-page',
+);
 
 /* The example site's education entries take a line each: this site replaces the French CV with the
    one of tests/fixtures/cv-with-long-education/content, whose ten education entries, in its
    params.education, take four to seven printed lines each, so that the education runs across the
-   end of the first printed page of the CV: in the complete CV, the fourth entry comes to the bottom
-   of that page; in the condensed one, the fifth, the longest. That CV asks for the condensed version
-   too, at /fr/cv/condensed.html, with two highlights per mission, and otherwise cites what the
-   example site's French CV does. The fixture's French home page declares a title alone: no hero,
-   clients, projects nor background. The English pages are the example site's. */
+   end of the first printed page of the CV, complete and condensed, whether the CV places it before
+   or after its experiences: some entries print on the first page, the others on the second. That
+   CV asks for the condensed version too, at /fr/cv/condensed.html, with two highlights per mission,
+   and otherwise cites what the example site's French CV does. The fixture's French home page
+   declares a title alone: no hero, clients, projects nor background. The English pages are the
+   example site's. */
 export const SITE_WITH_A_LONG_EDUCATION_ON_THE_CV = testSite('cv-with-long-education');
 
 /* The example site's CV pages declare no [params.condensed]: this site replaces the French CV with the
@@ -2647,6 +2667,17 @@ export const SITE_WITH_A_CV_DECLARING_LANGUAGES = testSite('cv-with-languages');
    the English CV are still the example site's, and the CV section keeps its HTML output alone. */
 export const SITE_WITH_A_CV_DECLARING_SHORT_LANGUAGES = testSite('cv-with-short-languages');
 
+/* A CV's longest education entry may be too long to fit on one line beside its languages: this site
+   replaces the French CV with the one of tests/fixtures/cv-with-a-wrapping-education/content, the
+   example site's with two education entries in its params.education, 'CFC d’horloger rhabilleur —
+   École d’horlogerie, Porrentruy, 2001, mention restauration', too long to fit on one line beside the
+   languages on a wide screen or printed, whose first line, up to 'Porrentruy,', reaches close to the
+   languages column, and 'Brevet de restaurateur de pendules — Lycée
+   Victor-Bérard, Morez, 2003', and two languages in its params.languages, 'Français — langue
+   maternelle' and 'Allemand — courant'. The home pages and the English CV are still the example
+   site's, and the CV section keeps its HTML output alone. */
+export const SITE_WITH_A_CV_DECLARING_A_WRAPPING_EDUCATION = testSite('cv-with-a-wrapping-education');
+
 /* A CV's language may be too long to fit beside its education: this site replaces the French CV with
    the one of tests/fixtures/cv-with-a-long-language/content, the example site's with three languages in
    its params.languages, 'Français — langue maternelle', 'Allemand — notions' and 'Anglais — courant,
@@ -2655,6 +2686,33 @@ export const SITE_WITH_A_CV_DECLARING_SHORT_LANGUAGES = testSite('cv-with-short-
    education entries in its params.education. The home pages and the English CV are still the example
    site's, and the CV section keeps its HTML output alone. */
 export const SITE_WITH_A_CV_DECLARING_A_LONG_LANGUAGE = testSite('cv-with-a-long-language');
+
+/* A CV's languages may be narrower than their own heading, beside an education that fills the line:
+   this site replaces the English CV with the one of
+   tests/fixtures/english-cv-with-short-languages-beside-a-long-education/content, the example site's
+   with two languages of four letters each in its params.languages, 'Thai' and 'Urdu', narrower than
+   the heading “Languages” in capitals, even with the least room the languages column leaves after
+   them, and two education entries in its params.education,
+   'Federal certificate in watch repair — Porrentruy School of Watchmaking, 2001, with distinction in
+   the restoration of antique clocks', too long to fit on one line beside the languages from 600 px or
+   printed, and 'Clock restoration diploma — Lycée Victor-Bérard, Morez, 2003'. The home pages and the
+   French CV are still the example site's, and the CV section keeps its HTML output alone. */
+export const SITE_WITH_AN_ENGLISH_CV_DECLARING_SHORT_LANGUAGES_BESIDE_A_LONG_EDUCATION = testSite(
+  'english-cv-with-short-languages-beside-a-long-education',
+);
+
+/* A CV's education and languages may just fit the line together: this site replaces the English CV
+   with the one of tests/fixtures/english-cv-with-an-education-and-languages-just-fitting-the-line/content,
+   the example site's with two education entries in its params.education, 'Engineering degree in
+   Microtechnology — Neuchâtel School, 2004' and 'Clock restoration diploma — Morez, 2001', and two
+   languages in its params.languages, 'German — native' and 'Italian — professional': the longest
+   education entry, the 1.5em gap and the longest language, each on one line with its marker, take
+   most of the width of the text on a wide screen or printed, and leave a little room to spare. The
+   home pages and the French CV are still the example site's, and the CV section keeps its HTML
+   output alone. */
+export const SITE_WITH_AN_ENGLISH_CV_DECLARING_AN_EDUCATION_AND_LANGUAGES_JUST_FITTING_THE_LINE = testSite(
+  'english-cv-with-an-education-and-languages-just-fitting-the-line',
+);
 
 /* The CV shows the education its own CV page declares: this site replaces the French and English CVs
    with those of tests/fixtures/cv-with-its-own-education/content, the example site's with three

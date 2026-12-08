@@ -28,7 +28,6 @@
     {{ with .Params.profile }}<p class="profile">{{ . }}</p>{{ end }}
     {{ partial "cv/report-duplicate-citation.html" . }}
     {{ partial "cv/report-left-out-engagement.html" . }}
-    {{ block "experiences" . }}{{ end }}
     {{ $skillGroups := slice }}
     {{ with site.Home.Params.background }}
     {{ $skillGroups = partial "background-skills.html" . }}
@@ -37,6 +36,7 @@
     {{ with .Params.languages }}{{ partial "inline/cv-entries.html" (dict "heading" (i18n "languages") "entries" . "class" "languages") }}{{ end }}
     {{ block "skill-groups" (dict "groups" $skillGroups) }}{{ partial "cv/skill-groups.html" (dict "groups" .groups "condensed" false) }}{{ end }}
     {{ if isset .Params "softskills" }}{{ errorf "cv: the softSkills param of the CV page is no longer read: write them as a skill group of the home page, [[params.background.skills]], with cvOnly = true (language: %s)" site.Language.Lang }}{{ end }}
+    {{ block "experiences" . }}{{ end }}
   </main>
 </body>
 </html>

@@ -13,10 +13,6 @@ other = 'Langues'
 [skills]
 other = 'Compétences'
 
-# Follows a skill group's title; French typography puts a no-break space before the colon.
-[skillGroupColon]
-other = " :"
-
 # French typography puts a no-break space before the colon.
 [nameWithDetail]
 other = '{{ .Name }} : {{ .Detail }}'
