@@ -330,7 +330,7 @@ h1 {
     grid-template-columns:
       [education] fit-content(100%)
       [languages] fit-content(calc(50% - 2 * var(--cv-languages-gap)))
-      minmax(0, 1fr);
+      minmax(0.25em, 1fr);
     column-gap: var(--cv-languages-gap);
     grid-auto-flow: row dense;
   }
