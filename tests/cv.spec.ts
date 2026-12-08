@@ -165,6 +165,16 @@ async function levelTwoHeadingNames(main: Locator): Promise<string[]> {
     .evaluateAll((headings) => headings.map((heading) => (heading.textContent ?? '').replace(/\s+/g, ' ').trim()));
 }
 
+/* The CV's outline, as assistive technologies list it: each heading's level and name, in order. */
+async function headingOutline(main: Locator): Promise<{ level: number; name: string }[]> {
+  return main.getByRole('heading').evaluateAll((headings) =>
+    headings.map((heading) => ({
+      level: Number(heading.getAttribute('aria-level') ?? heading.tagName.slice(1)),
+      name: (heading.textContent ?? '').replace(/\s+/g, ' ').trim(),
+    })),
+  );
+}
+
 test('the French CV page, /fr/cv/, shows the profile its front matter declares', async ({ page }) => {
   const response = await page.goto('/fr/cv/');
   expect(response?.status()).toBe(200);
@@ -671,11 +681,23 @@ test('the French CV page of a site that declares no e-mail address, phone number
     await expect(main).toHaveText(
       new RegExp(`^\\s*Jean Exemple\\s*Horloger indépendant\\s*${literally(contactLines[0])}`),
     );
-    /* No soft skills heading: the last skill group is the CV's last heading, its last item the CV's
-       last text. */
-    await expect(main.getByRole('heading').last()).toHaveText(lastSkillGroup.title);
+    /* No soft skills heading: the last skill group is the last heading before the CV's first
+       experience, the mission 'work/horloge-astronomique', its last item followed right away by that
+       experience's title. */
+    const firstExperienceTitle = 'Horloge astronomique de l’atelier';
+    const headings = await headingOutline(main);
+    const lastSkillGroupIndex = headings.findIndex(
+      (heading) => heading.level === 3 && heading.name === lastSkillGroup.title,
+    );
+    expect(lastSkillGroupIndex, 'last skill group heading').toBeGreaterThanOrEqual(0);
+    expect(headings[lastSkillGroupIndex + 1], 'heading after the last skill group').toEqual({
+      level: 2,
+      name: firstExperienceTitle,
+    });
     await expect(main).toHaveText(
-      new RegExp(`${inOrder([lastSkillGroup.title, ...lastSkillGroup.items]).source}\\s*$`),
+      new RegExp(
+        `${inOrder([lastSkillGroup.title, ...lastSkillGroup.items]).source}\\s*${literally(firstExperienceTitle)}`,
+      ),
     );
   } finally {
     removeDirectory(siteDirectory);
@@ -2296,16 +2318,6 @@ test('the French and English CV pages, complete and condensed, give their skill 
     { address: '/en/cv/condensed.html', ...english },
   ];
 
-  /* The CV's outline, as assistive technologies list it: each heading's level and name, in order. */
-  async function outline(main: Locator): Promise<{ level: number; name: string }[]> {
-    return main.getByRole('heading').evaluateAll((headings) =>
-      headings.map((heading) => ({
-        level: Number(heading.getAttribute('aria-level') ?? heading.tagName.slice(1)),
-        name: (heading.textContent ?? '').replace(/\s+/g, ' ').trim(),
-      })),
-    );
-  }
-
   const site = SITE_WITH_A_CONDENSED_CV;
   const siteDirectory = buildSite(site);
   try {
@@ -2323,18 +2335,23 @@ test('the French and English CV pages, complete and condensed, give their skill 
         true,
       );
       /* Of their own: from the education heading on, the outline gives the education, then the skills
-         heading, then, under it, the skill groups' titles and the soft skills heading. */
-      const headings = await outline(main);
+         heading, then, under it, the skill groups' titles and the soft skills heading, before whatever
+         comes next. */
+      const headings = await headingOutline(main);
       const educationIndex = headings.findIndex(
         (heading) => heading.level === 2 && heading.name === version.educationHeading,
       );
       expect(educationIndex, `${version.address}: education heading`).toBeGreaterThanOrEqual(0);
-      expect(headings.slice(educationIndex), `${version.address}: outline`).toEqual([
+      const expectedOutline = [
         { level: 2, name: version.educationHeading },
         { level: 2, name: version.skillsHeading },
         ...version.skillGroupTitles.map((title) => ({ level: 3, name: title })),
         { level: 3, name: version.softSkillsHeading },
-      ]);
+      ];
+      expect(
+        headings.slice(educationIndex, educationIndex + expectedOutline.length),
+        `${version.address}: outline`,
+      ).toEqual(expectedOutline);
     }
   } finally {
     removeDirectory(siteDirectory);
@@ -2501,6 +2518,70 @@ test('the English CV, complete and condensed, and the French condensed CV show t
       for (const entry of version.otherLanguageEntries) {
         await expect(main.getByText(entry, { exact: true }), `${version.address}: no ${entry}`).toHaveCount(0);
       }
+    }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('on the French and English CVs, complete and condensed, the education, the languages and the skill groups come right after the profile, before the experiences, the soft skills still last of the skill groups', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/condensed-cv-with-languages (see SITE_WITH_CONDENSED_CVS_DECLARING_LANGUAGES) gives the
+     CV section the `condensed` output format and replaces the French and English CV pages with the example
+     site's plus a params.languages list. Each CV shows, after its header and its profile, its education,
+     its languages, the skill groups of the example site's home page, exampleSite/content/_index.{fr,en}.md,
+     [[params.background.skills]], under the hidden skills heading, the last of them its soft skills, with
+     cvOnly = true, and its experiences, the mission 'work/horloge-astronomique' first, whose title comes
+     from exampleSite/content/work/horloge-astronomique/index.<lang>.md. */
+  const french = {
+    profile: FRENCH_PROFILE,
+    educationHeading: 'Formation',
+    languagesHeading: 'Langues',
+    skillsHeading: 'Compétences',
+    skillGroupTitles: ['Mécanique', 'Finitions', 'Savoir-être'],
+    firstExperienceTitle: 'Horloge astronomique de l’atelier',
+  };
+  const english = {
+    profile:
+      'Independent watch and clock repairer, trained in the Jura. For twenty years, I have restored and serviced clocks, regulators and pocket watches, at the workshop as well as in their owners’ homes.',
+    educationHeading: 'Education',
+    languagesHeading: 'Languages',
+    skillsHeading: 'Skills',
+    skillGroupTitles: ['Mechanics', 'Finishing', 'Soft skills'],
+    firstExperienceTitle: 'The workshop’s astronomical clock',
+  };
+  const versions = [
+    { address: '/fr/cv/', ...french },
+    { address: '/fr/cv/condensed.html', ...french },
+    { address: '/en/cv/', ...english },
+    { address: '/en/cv/condensed.html', ...english },
+  ];
+  const site = SITE_WITH_CONDENSED_CVS_DECLARING_LANGUAGES;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    for (const version of versions) {
+      const response = await page.goto(`${site.origin}${version.address}`);
+      expect(response?.status(), version.address).toBe(200);
+      const main = page.getByRole('main');
+      /* In the outline: the author's name, then the education, the languages, the skills heading and,
+         under it, the skill groups, the soft skills last of them, and only then the first experience. */
+      const headings = await headingOutline(main);
+      const expectedOutline = [
+        { level: 1, name: 'Jean Exemple' },
+        { level: 2, name: version.educationHeading },
+        { level: 2, name: version.languagesHeading },
+        { level: 2, name: version.skillsHeading },
+        ...version.skillGroupTitles.map((title) => ({ level: 3, name: title })),
+        { level: 2, name: version.firstExperienceTitle },
+      ];
+      expect(headings.slice(0, expectedOutline.length), `${version.address}: outline`).toEqual(expectedOutline);
+      /* Right after the profile: the education heading follows it, with nothing in between. */
+      await expect(main, `${version.address}: education right after the profile`).toHaveText(
+        new RegExp(`${literally(version.profile)}\\s*${literally(version.educationHeading)}`),
+      );
     }
   } finally {
     removeDirectory(siteDirectory);

@@ -7,6 +7,7 @@ import {
   SITE_WITH_A_LONG_CV,
   SITE_WITH_A_LONG_EDUCATION_ON_THE_CV,
   SITE_WITH_A_MISSION_WITHOUT_HIGHLIGHTS_ON_THE_CV,
+  SITE_WITH_AN_EXPERIENCE_ACROSS_THE_FIRST_PRINTED_PAGE,
   buildSite,
   removeDirectory,
   runBuildTestsInOneProjectOnly,
@@ -159,9 +160,8 @@ test.describe('printed CV', () => {
   }) => {
     /* tests/fixtures/cv-with-long-education (see SITE_WITH_A_LONG_EDUCATION_ON_THE_CV) gives the
        French CV, complete and condensed, through its CV page, ten education entries of four to seven
-       printed lines each,
-       which run across the end of the first printed page: in the complete CV, the fourth entry
-       comes to the bottom of that page; in the condensed one, the fifth. */
+       printed lines each, which run across the end of the first printed page, whether the CV places
+       them before or after its experiences. */
     const addresses = ['/fr/cv/', '/fr/cv/condensed.html'];
     const site = SITE_WITH_A_LONG_EDUCATION_ON_THE_CV;
     const siteDirectory = buildSite(site);
@@ -330,11 +330,12 @@ test.describe('printed CV', () => {
     page,
     context,
   }) => {
-    /* tests/fixtures/long-cv (see SITE_WITH_A_LONG_CV) gives the complete French CV a second mission,
-       'work/carillon-cathedrale', whose heading block and first highlight fit on the first page below
-       the first mission, but whose eight highlights do not: it is the experience the first page
-       ends in. */
-    const site = SITE_WITH_A_LONG_CV;
+    /* tests/fixtures/cv-with-an-experience-across-the-first-page (see
+       SITE_WITH_AN_EXPERIENCE_ACROSS_THE_FIRST_PRINTED_PAGE) gives the complete French CV, which shows
+       no education, languages nor skill groups, a second mission, 'work/carillon-cathedrale', whose
+       heading block and first highlight fit on the first page below the first mission, but whose eight
+       highlights do not: it is the experience the first page ends in. */
+    const site = SITE_WITH_AN_EXPERIENCE_ACROSS_THE_FIRST_PRINTED_PAGE;
     const siteDirectory = buildSite(site);
     try {
       await serveSite(context, site, siteDirectory);
@@ -363,7 +364,8 @@ test.describe('printed CV', () => {
     context,
   }) => {
     /* tests/fixtures/cv-with-a-mission-without-highlights (see
-       SITE_WITH_A_MISSION_WITHOUT_HIGHLIGHTS_ON_THE_CV) gives the French CV three missions: a first
+       SITE_WITH_A_MISSION_WITHOUT_HIGHLIGHTS_ON_THE_CV) gives the French CV, which shows no
+       education, languages nor skill groups, three missions: a first
        one of twelve highlights, a second one without highlights, whose heading block is all the CV
        shows of it and fits on the first page below the first mission, and a third one, whose heading
        block and first highlight do not fit below the second: the third starts on the next page. The
@@ -982,12 +984,12 @@ async function headingsWithTheirFirstBlock(main: Locator): Promise<{ heading: st
   return experiences;
 }
 
-/* The education entries of the CV, each as the text it shows: the items of the list that follows
-   the experiences (articles) in the CV's main region, unlike the contact list before them and the
-   skill lists, which each sit in a group under its title. */
+/* The education entries of a French CV, each as the text it shows: the items of the list right
+   after its level-2 heading “Formation”, wherever the CV places that part among the others. */
 async function educationEntries(main: Locator): Promise<string[]> {
   const entries: string[] = [];
-  for (const entry of await main.locator('xpath=./ul[preceding-sibling::article]/li').all()) {
+  const educationHeading = main.getByRole('heading', { level: 2, name: 'Formation', exact: true });
+  for (const entry of await educationHeading.locator('xpath=following-sibling::*[1][self::ul]/li').all()) {
     entries.push(shownText(await entry.textContent()));
   }
   return entries;

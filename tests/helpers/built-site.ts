@@ -2056,14 +2056,31 @@ export const SITE_WITH_A_LONG_CV = testSite('long-cv');
    highlights, so that its heading block is all the CV shows of it, small enough to fit below them;
    then the example site's mission 'work/horloge-astronomique', whose heading block and first
    highlight do not fit below it on that page; then a forfait block of the example site's two
-   clients, 'work/restauration-pendule' and 'work/regulateur-noyer'. */
+   clients, 'work/restauration-pendule' and 'work/regulateur-noyer'. That CV declares no education
+   nor languages, and the fixture replaces the French home page with the example site's without its
+   skill groups: the CV shows its header, its profile and its experiences alone, so that what its
+   first page holds does not depend on where the CV places those parts. */
 export const SITE_WITH_A_MISSION_WITHOUT_HIGHLIGHTS_ON_THE_CV = testSite('cv-with-a-mission-without-highlights');
+
+/* tests/fixtures/long-cv's French CV shows its education and skill groups, which take room on its
+   first printed page or not depending on where the CV places them: this site replaces the French CV
+   with the one of tests/fixtures/cv-with-an-experience-across-the-first-page/content, long-cv's
+   profile and contact lines without education nor languages, and the French home page with the
+   example site's without its skill groups, so that the CV shows its header, its profile and its
+   experiences alone. It cites two missions the fixture adds to the work section, copies of long-cv's:
+   'work/automate-musee', which the first printed page holds whole, then 'work/carillon-cathedrale',
+   whose heading block and first highlight fit below it on that page, but whose eight highlights do
+   not; then the example site's mission 'work/horloge-astronomique' and a forfait block of its two
+   clients, 'work/restauration-pendule' and 'work/regulateur-noyer'. */
+export const SITE_WITH_AN_EXPERIENCE_ACROSS_THE_FIRST_PRINTED_PAGE = testSite(
+  'cv-with-an-experience-across-the-first-page',
+);
 
 /* The example site's education entries take a line each: this site replaces the French CV with the
    one of tests/fixtures/cv-with-long-education/content, whose ten education entries, in its
    params.education, take four to seven printed lines each, so that the education runs across the
-   end of the first printed page of the CV: in the complete CV, the fourth entry comes to the bottom
-   of that page; in the condensed one, the fifth, the longest. That CV asks for the condensed version
+   end of the first printed page of the CV, complete and condensed, whether the CV places it before
+   or after its experiences: some entries print on the first page, the others on the second. That CV asks for the condensed version
    too, at /fr/cv/condensed.html, with two highlights per mission, and otherwise cites what the
    example site's French CV does. The fixture's French home page declares a title alone: no hero,
    clients, projects nor background. The English pages are the example site's. */
