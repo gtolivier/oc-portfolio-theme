@@ -665,6 +665,57 @@ test('from 600 px and printed, the education and languages headings each take on
 
 /* Outside 'printed CV' too: it measures the layout in the browser, on screen and with print media
    emulated, without page.pdf. */
+test('from 600 px and printed, the languages heading’s text never runs past the right edge of the text, and the page does not overflow horizontally, even when the languages are short and the education fills the line', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/english-cv-with-short-languages-beside-a-long-education (see
+     SITE_WITH_AN_ENGLISH_CV_DECLARING_SHORT_LANGUAGES_BESIDE_A_LONG_EDUCATION) replaces the English CV
+     page with the example site's plus two languages of four letters each, narrower than their
+     heading “Languages” in capitals, and two education entries, under the heading “Education”, the
+     first one too long to fit on one line beside the languages: the education fills the line, and
+     leaves the languages heading the least room. */
+  const languagesHeading = 'Languages';
+  const site = SITE_WITH_AN_ENGLISH_CV_DECLARING_SHORT_LANGUAGES_BESIDE_A_LONG_EDUCATION;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const misplaced: string[] = [];
+    const layouts = [
+      /* At the width where the languages move beside the education, where the line is the
+         narrowest, before the A4 sheet. */
+      { name: 'wide screen (600 px)', media: 'screen' as const, width: 600 },
+      ...WIDE_SCREEN_AND_PRINTED_LAYOUTS,
+    ];
+    for (const { name, media, width } of layouts) {
+      await page.setViewportSize({ width, height: 1000 });
+      await page.emulateMedia({ media });
+      const response = await page.goto(`${site.origin}/en/cv/`);
+      expect(response?.status(), name).toBe(200);
+      const main = page.getByRole('main');
+      const { right } = await headingTextLines(main, languagesHeading);
+      const textRight = await textRightEdge(main);
+      if (right > textRight + 1) {
+        misplaced.push(
+          `${name}: the languages heading's text ends at ${right.toFixed(1)} px, past the right edge of the text at ${textRight.toFixed(1)} px`,
+        );
+      }
+      const { pageWidth, viewportWidth } = await page.evaluate(() => ({
+        pageWidth: document.documentElement.scrollWidth,
+        viewportWidth: document.documentElement.clientWidth,
+      }));
+      if (pageWidth > viewportWidth) {
+        misplaced.push(`${name}: the page is ${pageWidth} px wide, wider than the ${viewportWidth} px viewport`);
+      }
+    }
+    expect(misplaced).toEqual([]);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+/* Outside 'printed CV' too: it measures the layout in the browser, on screen and with print media
+   emulated, without page.pdf. */
 test('on a wide screen and printed, a language too long to fit beside the education wraps between its words, never within one, to the right of the education and within the text, and the page does not overflow horizontally', async ({
   page,
   context,
@@ -1004,12 +1055,13 @@ interface EntriesPartBoxes {
 }
 
 /* The text of the level-2 heading found by its text: how many lines it takes — a word broken across
-   two lines makes two — and where its first line starts and its last line ends, top and bottom, in CSS
-   pixels from the page's top. */
+   two lines makes two — where its first line starts and its last line ends, top and bottom, in CSS
+   pixels from the page's top, and where its text ends on the right, in CSS pixels from the page's
+   left. */
 async function headingTextLines(
   main: Locator,
   heading: string,
-): Promise<{ lines: number; top: number; bottom: number }> {
+): Promise<{ lines: number; top: number; bottom: number; right: number }> {
   return main.getByRole('heading', { level: 2, name: heading, exact: true }).evaluate((element) => {
     const range = document.createRange();
     range.selectNodeContents(element);
@@ -1018,8 +1070,8 @@ async function headingTextLines(
         .filter(({ width, height }) => width > 0 && height > 0)
         .map(({ top }) => Math.round(top)),
     );
-    const { top, bottom } = range.getBoundingClientRect();
-    return { lines: lineTops.size, top, bottom };
+    const { top, bottom, right } = range.getBoundingClientRect();
+    return { lines: lineTops.size, top, bottom, right };
   });
 }
 
