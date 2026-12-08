@@ -1167,6 +1167,7 @@ main {
   /* The right column is now wide enough for two skill groups side by side. */
   .background > .background-skill-groups {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 48px;
   }
 }
 
