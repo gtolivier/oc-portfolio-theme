@@ -281,7 +281,7 @@ from 600 px and printed, the languages stand in a column on the right of the
 education, each on one line, and each part is as wide as its longest entry
 plus half of the room their entries leave, so that as much room follows the
 education as the languages; a language too long wraps in a column
-never wider than the education — then the skill
+never wider than half the text — then the skill
 groups, under a heading of their own (“Compétences” or “Skills”) that screen
 readers read but that is not shown; the experiences follow them. The skill groups are the home page's,
 those with `cvOnly = true` included; the condensed CV leaves out those with
