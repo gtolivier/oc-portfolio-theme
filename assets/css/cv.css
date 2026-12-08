@@ -324,7 +324,9 @@ h1 {
    than below it. */
 @media (min-width: 600px) {
   main {
-    grid-template-columns: [education] fit-content(100%) 1fr [languages] fit-content(50%) 1fr;
+    grid-template-columns:
+      [education] fit-content(100%) minmax(1.5em, 1fr) [languages] fit-content(calc(50% - 3em))
+      minmax(1.5em, 1fr);
     grid-auto-flow: row dense;
   }
 
