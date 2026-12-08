@@ -397,7 +397,7 @@ h1 {
 }
 
 .skills > h3,
-.skills > .colon {
+.skills > .dash {
   margin: 0;
   font-family: var(--font-mono);
   font-size: 0.85em;
