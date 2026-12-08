@@ -365,9 +365,9 @@ h1 {
   border: 0;
 }
 
-/* A skill group reads as one line of text: its title, its colon, then its
-   items, separated by commas rather than markers. A group too long for the
-   line wraps as a paragraph does, back to the left edge. */
+/* A skill group reads as one line of text: its title, its dash, then its
+   items, separated by middle dots rather than markers. A group too long for
+   the line wraps as a paragraph does, back to the left edge. */
 .skills {
   margin-top: var(--cv-part-gap);
 }
