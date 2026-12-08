@@ -463,7 +463,7 @@ test('on the CVs, complete and condensed, on screen at a phone width and a wide 
 
 /* Outside 'printed CV' too: it measures the layout in the browser, on screen and with print media
    emulated, without page.pdf, so like any layout test it runs in every project. */
-test('on a wide screen and printed, a CV showing education and languages sets the languages in a column to the right of the education, side by side, their headings level, the languages column as wide as its longest language, each language on one line, and the education taking the rest of the width, where an entry too long for two thirds of it fits on one line; on a phone, the languages come below the education, at the same left edge', async ({
+test('on a wide screen and printed, a CV showing education and languages sets the languages in a column to the right of the education, side by side, their headings level, each entry on one line, the room their entries leave shared equally: as much after the education’s longest entry, up to the languages column, as after the longest language, up to the right edge of the text; on a phone, the languages come below the education, at the same left edge', async ({
   page,
   context,
   isMobile,
@@ -472,8 +472,8 @@ test('on a wide screen and printed, a CV showing education and languages sets th
      French CV page with the example site's plus three languages of one word each; its education
      entries come from that CV page, [params] block, education key, the same as the example site's,
      under the heading “Formation”, and the languages come under the heading “Langues”. Each education
-     entry is too long to fit on one line in two thirds of the text's width, and short enough to fit
-     beside a column no wider than the longest language. */
+     entry is too long to fit on one line in two thirds of the text's width, and short enough to leave
+     room, on one line, beside the longest language. */
   const education = {
     heading: 'Formation',
     entries: [
@@ -511,7 +511,7 @@ test('on a wide screen and printed, a CV showing education and languages sets th
       const languagesPart = await entriesPartBoxes(main, languages, name);
       misplaced.push(
         ...(sideBySide
-          ? languagesNotBesideEducation(name, educationPart, languagesPart)
+          ? languagesNotBesideEducation(name, educationPart, languagesPart, await textRightEdge(main))
           : languagesNotBelowEducation(name, educationPart, languagesPart)),
       );
     }
@@ -854,12 +854,23 @@ async function shownBox(element: Locator): Promise<ShownBox> {
 }
 
 /* A part of the CV made of short entries, the education or the languages: its heading's box, the
-   column it takes, the smallest box holding its heading and its list, and the box of each entry, in
-   order. */
+   column it takes, the smallest box holding its heading and its list, the box of each entry, in
+   order, and where the text of its longest entry ends — an entry's box spans its column, its text
+   only as far as it reaches. */
 interface EntriesPartBoxes {
   heading: ShownBox;
   column: ShownBox;
   entries: ShownBox[];
+  entriesTextRight: number;
+}
+
+/* The right edge of the text of the CV: that of main's box, less its padding and border (the A4
+   sheet's margins on a wide screen). */
+async function textRightEdge(main: Locator): Promise<number> {
+  return main.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return element.getBoundingClientRect().right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight);
+  });
 }
 
 /* The part of the CV whose level-2 heading and list of entries are given: the heading found by its
@@ -879,6 +890,15 @@ async function entriesPartBoxes(
   for (const entry of await list.getByRole('listitem').all()) {
     entryBoxes.push(await shownBox(entry));
   }
+  const entriesTextRight = await list.evaluate((element) =>
+    Math.max(
+      ...Array.from(element.querySelectorAll('li'), (item) => {
+        const range = document.createRange();
+        range.selectNodeContents(item);
+        return range.getBoundingClientRect().right;
+      }),
+    ),
+  );
   return {
     heading: headingBox,
     column: {
@@ -889,25 +909,36 @@ async function entriesPartBoxes(
       bottom: Math.max(headingBox.bottom, listBox.bottom),
     },
     entries: entryBoxes,
+    entriesTextRight,
   };
 }
 
 /* What is wrong, in the given layout, if the languages must stand in a column to the right of the
-   education, side by side with it, as wide as the longest language, the education taking the rest of
-   the width: the languages column starting at or after the education column's right edge, the two
-   headings' bottom edges (where their text sits) level, and every entry, of the languages and of the
+   education, side by side with it, the room their entries leave shared equally between them: the
+   languages column starting at or after the education column's right edge; some room, and about as
+   much (within 3 px), between the end of the education's longest entry and the languages column as
+   between the end of the longest language and the right edge of the text (textRight); the two
+   headings' bottom edges (where their text sits) level; and every entry, of the languages and of the
    education, on one line — its box less than one and a half times as tall as the shortest language's,
    which fits on one line in any of these layouts, in the same font. Each language thus fits its
    column, and each education entry, which the fixture makes too long for two thirds of the width,
-   fits in what the languages leave. */
+   fits in its own. */
 function languagesNotBesideEducation(
   layout: string,
   education: EntriesPartBoxes,
   languages: EntriesPartBoxes,
+  textRight: number,
 ): string[] {
   const misplaced: string[] = [];
   if (languages.column.left < education.column.right - 1) {
     misplaced.push(`${layout}: the languages column is not to the right of the education column`);
+  }
+  const roomAfterEducation = languages.column.left - education.entriesTextRight;
+  const roomAfterLanguages = textRight - languages.entriesTextRight;
+  if (roomAfterEducation < 1 || roomAfterLanguages < 1 || Math.abs(roomAfterEducation - roomAfterLanguages) > 3) {
+    misplaced.push(
+      `${layout}: ${Math.round(roomAfterEducation)} px after the education's longest entry and ${Math.round(roomAfterLanguages)} px after the longest language, not the same room on both`,
+    );
   }
   if (Math.abs(languages.heading.bottom - education.heading.bottom) > 2) {
     misplaced.push(`${layout}: the languages heading is not level with the education heading`);
