@@ -280,7 +280,7 @@ Right after the profile come the page's education, under the heading “Formatio
 from 600 px and printed, the languages stand on the right of the education,
 each on one line: the education as wide as its longest entry, the languages
 1.5em after it, taking the rest of the line; a language too long wraps between
-its words, in a column never wider than half the text — then the skill
+its words, never inside one — then the skill
 groups, under a heading of their own (“Compétences” or “Skills”) that screen
 readers read but that is not shown; the experiences follow them. The skill groups are the home page's,
 those with `cvOnly = true` included; the condensed CV leaves out those with
