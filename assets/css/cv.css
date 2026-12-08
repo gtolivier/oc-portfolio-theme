@@ -14,8 +14,8 @@
 :root {
   --cv-text-muted: rgb(var(--color-ink-channels) / 0.75);
   --cv-rule: 1px solid rgb(var(--color-ink-channels) / 0.15);
-  /* Between the parts the rules separate: the experiences, the education and
-     the languages. */
+  /* Between the parts the rules separate: the education, the languages and
+     the experiences. */
   --cv-part-gap: 1.6em;
 }
 
@@ -480,8 +480,8 @@ h1 {
   }
 
   /* The first group (after the hidden skills heading) keeps the part gap
-     after an experience, and after the education or language entries a gap
-     a little wider than between two groups. */
+     when no education or language entries come before it, and after them a
+     gap a little wider than between two groups. */
   .condensed .visually-hidden + .skills {
     margin-top: var(--cv-part-gap);
   }
