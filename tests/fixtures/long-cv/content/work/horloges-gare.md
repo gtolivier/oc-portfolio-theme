@@ -24,5 +24,6 @@ description = 'Horloge mère et quarante horloges réceptrices de la gare, remis
     'Restauré la grande horloge de la façade, son cadran de verre dépoli et son éclairage, visibles de toute la place de la gare.',
     'Tenu un registre des pannes et des réglages de chaque horloge, que la compagnie a repris pour ses autres gares de la ligne.',
     'Accueilli des élèves d’une école d’horlogerie pour une semaine de stage sur les quais, à la découverte de l’horlogerie électrique.',
+    'Accompagné la compagnie lors du transfert de l’horloge mère dans le nouveau poste de commande, en démontant puis en remontant son mouvement, ses contacts et son balancier sans arrêter plus d’une nuit les horloges des quais, des halls et des bureaux de la gare.',
   ]
 +++

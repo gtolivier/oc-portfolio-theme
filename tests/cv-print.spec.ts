@@ -4,6 +4,7 @@ import {
   SITE_WITH_A_CV_DECLARING_A_LONG_LANGUAGE,
   SITE_WITH_A_CV_DECLARING_LANGUAGES_WITHOUT_EDUCATION,
   SITE_WITH_A_CV_DECLARING_SHORT_LANGUAGES,
+  SITE_WITH_A_CV_DECLARING_A_WRAPPING_EDUCATION,
   SITE_WITH_A_LONG_CV,
   SITE_WITH_A_LONG_EDUCATION_ON_THE_CV,
   SITE_WITH_A_MISSION_WITHOUT_HIGHLIGHTS_ON_THE_CV,
@@ -514,6 +515,72 @@ test('on a wide screen and printed, a CV showing education and languages sets th
           ? languagesNotBesideEducation(name, educationPart, languagesPart, await textRightEdge(main))
           : languagesNotBelowEducation(name, educationPart, languagesPart)),
       );
+    }
+    expect(misplaced).toEqual([]);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+/* Outside 'printed CV' too: it measures the layout in the browser, on screen and with print media
+   emulated, without page.pdf. */
+test('on a wide screen and printed, when the education’s longest entry leaves no room to share beside the languages, its longest line still stops about 1.5em before the languages column, and the longest language stops about 1.5em before the right edge of the text', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/cv-with-a-wrapping-education (see SITE_WITH_A_CV_DECLARING_A_WRAPPING_EDUCATION)
+     replaces the French CV page with the example site's plus two languages, under the heading
+     “Langues”, and two education entries, under the heading “Formation”, the first one too long to
+     fit on one line beside the languages: it wraps, its first line reaching close to the end of the
+     room the languages leave it, and the education and the languages columns would take the whole
+     width of the text between them. */
+  const longEntry = 'CFC d’horloger rhabilleur — École d’horlogerie, Porrentruy, 2001, mention restauration';
+  const education = {
+    heading: 'Formation',
+    entries: [longEntry, 'Brevet de restaurateur de pendules — Lycée Victor-Bérard, Morez, 2003'],
+  };
+  const languages = {
+    heading: 'Langues',
+    entries: ['Français — langue maternelle', 'Allemand — courant'],
+  };
+  const site = SITE_WITH_A_CV_DECLARING_A_WRAPPING_EDUCATION;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const misplaced: string[] = [];
+    for (const { name, media, width } of WIDE_SCREEN_AND_PRINTED_LAYOUTS) {
+      await page.setViewportSize({ width, height: 1000 });
+      await page.emulateMedia({ media });
+      const response = await page.goto(`${site.origin}/fr/cv/`);
+      expect(response?.status(), name).toBe(200);
+      const main = page.getByRole('main');
+      const educationPart = await entriesPartBoxes(main, education, name);
+      const languagesPart = await entriesPartBoxes(main, languages, name);
+      /* The fixture's premise: the long entry wraps, at least one and a half times as tall as a
+         language, which takes one line. */
+      const long = educationPart.entries.find((entry) => entry.text === longEntry);
+      expect(long, `${name}: the education entry "${longEntry}"`).toBeDefined();
+      const oneLine = languagesPart.entries[0];
+      expect(long!.bottom - long!.top, `${name}: the height of "${longEntry}", which wraps`).toBeGreaterThanOrEqual(
+        1.5 * (oneLine.bottom - oneLine.top),
+      );
+      /* The em of the entries: the font size of the long entry. */
+      const em = await main
+        .getByRole('listitem')
+        .filter({ hasText: longEntry })
+        .evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
+      const roomAfterEducation = languagesPart.column.left - educationPart.entriesTextRight;
+      const roomAfterLanguages = (await textRightEdge(main)) - languagesPart.entriesTextRight;
+      if (roomAfterEducation < 1.4 * em) {
+        misplaced.push(
+          `${name}: ${Math.round(roomAfterEducation)} px between the education's longest line and the languages column, less than 1.4em (${Math.round(1.4 * em)} px)`,
+        );
+      }
+      if (roomAfterLanguages < 1.4 * em) {
+        misplaced.push(
+          `${name}: ${Math.round(roomAfterLanguages)} px between the longest language and the right edge of the text, less than 1.4em (${Math.round(1.4 * em)} px)`,
+        );
+      }
     }
     expect(misplaced).toEqual([]);
   } finally {
