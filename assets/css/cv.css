@@ -17,7 +17,7 @@
   /* Between the parts the rules separate: the education, the languages and
      the experiences. */
   --cv-part-gap: 1.6em;
-  /* The least room left beside the languages column, before and after it. */
+  /* Between the education and the languages columns. */
   --cv-languages-gap: 1.5em;
 }
 
@@ -317,25 +317,26 @@ h1 {
   font-size: 0.9em;
 }
 
-/* From 600 px, the languages stand on the right of the education, each part in
-   a column as wide as its longest entry, each language on one line, a gap of
-   --cv-languages-gap between them. A last column after the languages takes the
-   room left, a gap after them too, even beside an education that would fill
-   the line. The languages heading stays on one line, across the languages and
-   the last column: that column's min-content minimum makes room for whatever
-   of it the languages leave, whatever its length, so it never runs past the
-   text. An auto minimum would not: an item spanning a flexible column has no
-   content-based minimum. A language too long wraps in its column, which, with
-   those two gaps, never gets wider than half the text. Every other part spans
-   all three columns; the dense flow moves the languages up beside the
-   education, rather than below it. */
+/* From 600 px, the languages stand on the right of the education, a gap of
+   --cv-languages-gap after it: the education in a column as wide as its
+   longest entry, the languages in one that takes the rest of the line, up to
+   the right edge, its rule with it. When both do not fit, the two columns
+   share the room until the languages fit, each on one line, and the education
+   wraps; a language too long wraps too. Each heading stays on one line, in its
+   own column; the languages wrap between their words only, so that their
+   column is never narrower than its heading or its longest word. Every other
+   part spans all three columns: the empty flexible one between the two,
+   halving the gap on each side, keeps those parts from sizing the education
+   and languages columns, which an item spanning a flexible column does not
+   size. The dense flow moves the languages up beside the education, rather
+   than below it. */
 @media (min-width: 600px) {
   main {
     grid-template-columns:
       [education] fit-content(100%)
-      [languages] fit-content(calc(50% - 2 * var(--cv-languages-gap)))
-      minmax(min-content, 1fr);
-    column-gap: var(--cv-languages-gap);
+      0fr
+      [languages] auto;
+    column-gap: calc(var(--cv-languages-gap) / 2);
     grid-auto-flow: row dense;
   }
 
@@ -350,12 +351,10 @@ h1 {
 
   main > .languages {
     grid-column: languages;
+    overflow-wrap: normal;
   }
 
-  /* The rule over the languages runs on to the right edge, across the room
-     their entries leave. */
   main > .entries-heading.languages {
-    grid-column: languages / -1;
     white-space: nowrap;
   }
 
