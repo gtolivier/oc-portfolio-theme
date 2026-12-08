@@ -1075,7 +1075,7 @@ test('on a phone, the section "Parcours" is one column: the key figures and the 
 /* A wide window, the same size as the one the work section's layout is checked at. */
 const WIDE_WINDOW = { width: 1280, height: 800 };
 
-test('on a wide window, the section "Parcours" has two columns: the key figures and the intro on the left of every skill group, both columns starting at the same height, the skill groups in one column, each under the previous one and left-aligned with it, and the page does not scroll horizontally', async ({
+test('on a wide window, the section "Parcours" has two columns: the key figures and the intro on the left of every skill group, both columns starting at the same height, the skill groups two per row in the right column, in order — the second of a row level with the first and to its right, each group below the one above it — and the page does not scroll horizontally', async ({
   page,
 }) => {
   await page.setViewportSize(WIDE_WINDOW);
@@ -1105,19 +1105,38 @@ test('on a wide window, the section "Parcours" has two columns: the key figures 
       `top of the left column (${leftColumnTop} px) against the top of the first skill group (${firstGroup.top} px)`,
     )
     .toBeLessThanOrEqual(1);
-  /* One column of skill groups: each group starts below the bottom of the previous one, and every
-     group shares the first group's left edge. */
+  /* Two skill groups per row, in order: the second group of a row shares the first one's top and
+     sits to its right; a group that starts a row, from the second row on, starts below the bottom
+     of the group above it, two places earlier, and shares its left edge. Every group ends before
+     the right edge of the section's content, which the heading spans. */
+  const { right: contentRight } = await unionBox(section.getByRole('heading', { level: 2 }));
   groups.forEach((box, index) => {
-    if (index === 0) return;
     const name = `skill group "${SKILL_GROUPS[index].title}"`;
-    const above = groups[index - 1];
     expect
-      .soft(box.top, `${name}: top against the bottom of the group above (${above.bottom} px)`)
+      .soft(box.right, `${name}: right edge against the right edge of the section's content (${contentRight} px)`)
+      .toBeLessThanOrEqual(contentRight + 1);
+    if (index === 0) return;
+    if (index % 2 === 1) {
+      const rowStart = groups[index - 1];
+      expect
+        .soft(
+          Math.abs(box.top - rowStart.top),
+          `${name}: top ${box.top} px against the top of the group it shares its row with (${rowStart.top} px)`,
+        )
+        .toBeLessThanOrEqual(1);
+      expect
+        .soft(box.left, `${name}: left edge against the right edge of the group on its left (${rowStart.right} px)`)
+        .toBeGreaterThanOrEqual(rowStart.right - 1);
+      return;
+    }
+    const above = groups[index - 2];
+    expect
+      .soft(box.top, `${name}: top against the bottom of the group above it (${above.bottom} px)`)
       .toBeGreaterThanOrEqual(above.bottom - 1);
     expect
       .soft(
-        Math.abs(box.left - firstGroup.left),
-        `${name}: left edge ${box.left} px against the first group's left edge ${firstGroup.left} px`,
+        Math.abs(box.left - above.left),
+        `${name}: left edge ${box.left} px against the left edge of the group above it (${above.left} px)`,
       )
       .toBeLessThanOrEqual(1);
   });
