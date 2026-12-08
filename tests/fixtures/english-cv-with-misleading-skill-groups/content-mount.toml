@@ -1,0 +1,23 @@
+# Configuration added to exampleSite/hugo.toml by the tests that run
+# `npm run cv` on the example site with this fixture's content: it mounts the
+# content/ folder next to it in front of the example site's content. The first
+# mount wins for a page with the same path: this fixture's English home page
+# and English CV page replace the example site's; the French pages stay the
+# example site's. The English CV page is the example site's, plus languages,
+# printed under their own heading. The English home page is the example
+# site's, plus two skill groups that can mislead a check reading the printed
+# text alone:
+# - 'Software', whose many items do not fit on one printed line: its first
+#   item, 'Django', holds the letters of its last one, 'Go', which wraps onto
+#   a second line;
+# - 'Languages', which fits on one line, titled like the languages heading the
+#   CV prints before it.
+# The English CV, complete and condensed, still prints on one page. Source
+# paths are read from the example site's folder.
+[[module.mounts]]
+  source = '../tests/fixtures/english-cv-with-misleading-skill-groups/content'
+  target = 'content'
+
+[[module.mounts]]
+  source = 'content'
+  target = 'content'

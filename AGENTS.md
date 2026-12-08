@@ -71,9 +71,12 @@ The roadmap (one conversation per feature) lives in the private repository
   `cv-fr.pdf`, `cv-en.pdf`, `cv-fr-condensed.pdf`, `cv-en-condensed.pdf`,
   for the languages the site builds, after removing those of an earlier
   run. It writes every PDF, then fails if a complete CV prints on more
-  than two A4 pages, a condensed one on more than one, if the site builds
-  no CV page, or if a language the site builds lacks its complete or
-  condensed CV page.
+  than three A4 pages, a condensed one on more than one, if the last page
+  of a complete CV printed on several pages is filled less than three
+  quarters of its text area's height, if a skill group of a printed CV
+  does not fit on one line (naming the file and the group), if the site
+  builds no CV page, or if a language the site builds lacks its complete
+  or condensed CV page.
   The example site's CV pages have no condensed version on their own:
   `npm run cv -- exampleSite --config hugo.toml,../tests/fixtures/condensed-cv/hugo.toml`.
   Its `cv/` folder is ignored by git.

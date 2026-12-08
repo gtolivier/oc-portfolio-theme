@@ -17,8 +17,6 @@
   /* Between the parts the rules separate: the experiences, the education and
      the languages. */
   --cv-part-gap: 1.6em;
-  /* Between skills shown side by side rather than one per line. */
-  --cv-side-by-side-skill-gap: 1.1em;
 }
 
 body {
@@ -190,13 +188,12 @@ h1 {
   text-wrap: pretty;
 }
 
-/* The highlights, the education and language entries and the skill items are
+/* The highlights, the parts and the education and language entries are
    lists whose marker, ">", is decorative, as on the home page: its empty
    alternative text keeps it from assistive technologies. */
 .highlights,
 .parts,
-.entries,
-.skills > ul {
+.entries {
   display: flex;
   flex-direction: column;
   gap: 0.3em;
@@ -206,16 +203,14 @@ h1 {
 
 .highlights > li,
 .parts > li,
-.entries > li,
-.skills li {
+.entries > li {
   display: flex;
   gap: 0.7em;
 }
 
 .highlights > li::before,
 .parts > li::before,
-.entries > li::before,
-.skills li::before {
+.entries > li::before {
   content: '>' / '';
   font-family: var(--font-mono);
   color: var(--color-accent);
@@ -250,8 +245,7 @@ h1 {
   text-wrap: pretty;
 }
 
-/* The name of a skill or a part, before its detail. */
-.skills strong,
+/* The name of a part, before its detail. */
 .parts strong {
   font-weight: 600;
 }
@@ -371,24 +365,30 @@ h1 {
   border: 0;
 }
 
+/* A skill group reads as one line of text: its title, its colon, then its
+   items, separated by commas rather than markers. A group too long for the
+   line wraps as a paragraph does, back to the left edge. */
 .skills {
   margin-top: var(--cv-part-gap);
+}
+
+.skills > *,
+.skills li {
+  display: inline;
 }
 
 /* The skill groups, one under the other, keep closer together than the
    parts the rules separate. */
 .skills + .skills {
-  margin-top: 0.8em;
+  margin-top: 0.3em;
 }
 
 /* The complete CV's skill groups stand in a block of their own, one under the
-   other. From 600 px, they stand in two columns of the same width, whatever
-   the languages' column; beside groups with details, a skill group none of
-   whose skills has a detail spans both columns, its skills side by side. */
+   other. */
 .skill-groups {
   display: flex;
   flex-direction: column;
-  gap: 0.8em;
+  gap: 0.3em;
   margin-top: var(--cv-part-gap);
 }
 
@@ -396,27 +396,9 @@ h1 {
   margin-top: 0;
 }
 
-@media (min-width: 600px) {
-  .skill-groups {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--cv-column-gap);
-    align-items: start;
-  }
-
-  .skill-groups:has(> .skills:not(.skills-plain)) > .skills-plain {
-    grid-column: 1 / -1;
-  }
-
-  .skill-groups:has(> .skills:not(.skills-plain)) > .skills-plain > ul {
-    flex-direction: row;
-    flex-wrap: wrap;
-    column-gap: var(--cv-side-by-side-skill-gap);
-  }
-}
-
-.skills > h3 {
-  margin: 0 0 0.5em;
+.skills > h3,
+.skills > .colon {
+  margin: 0;
   font-family: var(--font-mono);
   font-size: 0.85em;
   font-weight: 600;
@@ -425,25 +407,19 @@ h1 {
 }
 
 .skills > ul {
-  gap: 0.1em;
   margin: 0;
-  font-size: 0.9em;
+  padding-inline-start: 0;
+  font-size: 0.85em;
 }
 
 /* A page break never splits a client entry, a highlight, an education or
-   language entry or a skill. */
+   language entry or a skill group, whose title thus stays with its skills. */
 .client,
 .highlights > li,
 .parts > li,
 .entries > li,
-.skills li {
+.skills {
   break-inside: avoid;
-}
-
-/* A page break never leaves a skill group's title alone at the bottom of a
-   page: it stays with the first skill. */
-.skills > h3 {
-  break-after: avoid;
 }
 
 /* A page break never leaves an experience's heading block alone at the bottom
@@ -480,26 +456,6 @@ h1 {
   }
 }
 
-/* On paper, and from 860 px on screen, where the CV shows as an A4 sheet
-   (below), the condensed CV shows each skill group's title on a line of its
-   own, then its items side by side below it, each after its ">" marker.
-   Narrower, they stay one per line under the title. */
-@media print, screen and (min-width: 860px) {
-  .condensed .skills > h3 {
-    margin: 0 0 0.15em;
-  }
-
-  .condensed .skills > ul {
-    flex-direction: row;
-    flex-wrap: wrap;
-    column-gap: var(--cv-side-by-side-skill-gap);
-  }
-
-  .condensed .skills li {
-    gap: 0.4em;
-  }
-}
-
 /* On paper, the page's margins (@page, above) frame the text as the sheet's
    padding does on screen, at the sheet's text size. */
 @media print {
@@ -520,18 +476,18 @@ h1 {
   }
 
   .condensed .skills {
-    margin-top: 0.55em;
+    margin-top: 0.3em;
   }
 
   /* The first group (after the hidden skills heading) keeps the part gap
-     after an experience, and after the education or language entries the
-     same gap as between two groups. */
+     after an experience, and after the education or language entries a gap
+     a little wider than between two groups. */
   .condensed .visually-hidden + .skills {
     margin-top: var(--cv-part-gap);
   }
 
   .condensed .entries + .visually-hidden + .skills {
-    margin-top: 0.55em;
+    margin-top: 0.6em;
   }
 
   /* A page break that splits the profile or a forfait block's intro leaves at

@@ -1,0 +1,17 @@
+# Configuration added to exampleSite/hugo.toml by the tests that run
+# `npm run cv` on the example site with this fixture's content: it mounts the
+# content/ folder next to it in front of the example site's content. The first
+# mount wins for a page with the same path: this fixture's French home page
+# replaces the example site's. It is the same page with one more skill group,
+# 'Outillage', between 'Finitions' and 'Savoir-être', whose many items do not
+# fit on one printed line: on the French CV, complete and condensed, that
+# group wraps onto a second line, while the other three fit on one each. The
+# French CV, complete and condensed, still prints on one page. Source paths
+# are read from the example site's folder.
+[[module.mounts]]
+  source = '../tests/fixtures/cv-with-a-skill-group-over-one-line/content'
+  target = 'content'
+
+[[module.mounts]]
+  source = 'content'
+  target = 'content'

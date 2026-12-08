@@ -1,9 +1,0 @@
-{{- /* The skills of the home page's background that declare covers, but not those with condensed = false, each with its covers entries' no-break spaces, the pattern given as context, turned into ordinary spaces: what cv/covering-skills.html matches stack items against. Called through partialCached keyed on the language, so that background-skills.html checks the home page's skill groups, and raises a build error, once per language rather than for every stack line. */}}
-{{- $noBreakSpaces := . }}
-{{- $skills := slice }}
-{{- with site.Home.Params.background }}{{ range partial "background-skills.html" . }}{{ range .items }}{{ if and (reflect.IsMap .) .covers (not (partial "skill-left-out-of-condensed.html" .)) }}
-  {{- $covers := slice }}
-  {{- range .covers }}{{ $covers = $covers | append (replaceRE $noBreakSpaces " " .) }}{{ end }}
-  {{- $skills = $skills | append (merge . (dict "covers" $covers)) }}
-{{- end }}{{ end }}{{ end }}{{ end }}
-{{- return $skills }}

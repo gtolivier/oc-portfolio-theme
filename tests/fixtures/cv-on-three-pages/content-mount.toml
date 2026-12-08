@@ -1,0 +1,38 @@
+# Configuration added to exampleSite/hugo.toml by the tests that run
+# `npm run cv` on the example site with this fixture's content: it mounts the
+# content/ folder next to it, then five of the missions of
+# tests/fixtures/long-cv, in front of the example site's content. The first
+# mount wins for a page with the same path: this fixture's French CV replaces
+# the example site's, cites those missions next to the example site's
+# engagements, and shows the skill groups of the example site's home page. Its
+# complete version fills three printed pages, the third most of the way down,
+# as a real three-page CV would; its condensed version, of one highlight per
+# mission, fits on one page. Source paths are read from the example site's
+# folder.
+[[module.mounts]]
+  source = '../tests/fixtures/cv-on-three-pages/content'
+  target = 'content'
+
+[[module.mounts]]
+  source = '../tests/fixtures/long-cv/content/work/automate-musee.md'
+  target = 'content/work/automate-musee.md'
+
+[[module.mounts]]
+  source = '../tests/fixtures/long-cv/content/work/carillon-cathedrale.md'
+  target = 'content/work/carillon-cathedrale.md'
+
+[[module.mounts]]
+  source = '../tests/fixtures/long-cv/content/work/cartel-vernis.md'
+  target = 'content/work/cartel-vernis.md'
+
+[[module.mounts]]
+  source = '../tests/fixtures/long-cv/content/work/horloges-gare.md'
+  target = 'content/work/horloges-gare.md'
+
+[[module.mounts]]
+  source = '../tests/fixtures/long-cv/content/work/pendules-hotel-de-ville.md'
+  target = 'content/work/pendules-hotel-de-ville.md'
+
+[[module.mounts]]
+  source = 'content'
+  target = 'content'

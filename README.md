@@ -138,55 +138,59 @@ field, a reference to a page that does not exist), they make the build fail
 with a message that says what is wrong and where. Others are not checked:
 the CV's `profile`, `contact` and `languages`, a mission
 entry's `intro`, a fixed-price block's `title`, `years` and `intro`,
-`[[params.parts]]` and the highlights. A wrong type there may fail with a raw
+`[[params.parts]]`, the highlights and the CV page's `[params.condensed]`. A wrong type there may fail with a raw
 template error or show as it is. A missing `profile`, `contact`,
 `education`, `languages` or mission `intro` shows nothing in its place;
 elsewhere, a missing value may leave an empty element. Keys of an older
 version of the theme that moved elsewhere — the CV page's `softSkills`, the
 home page's `[params.background] education` — make the build fail with a
-message that says where they go, even when left empty.
+message that says where they go, even when left empty; so does a skill
+written as a table (`{ name = … }`), the shape skills had before they became
+plain texts.
 
 ### Home page (`content/_index.<lang>.md`)
 
-| Key                              | Role                                                                                                                                                                                                                                                                                                               |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `[params] clients`               | A list of names shown in the scrolling client band.                                                                                                                                                                                                                                                                |
-| `[params] work`                  | A list of work entries featured as cards, by page reference (`'work/my-entry'`).                                                                                                                                                                                                                                   |
-| `[params.hero] title`            | The title shown after the author's name.                                                                                                                                                                                                                                                                           |
-| `[params.hero] tagline`          | A list of lines, one per line break.                                                                                                                                                                                                                                                                               |
-| `[params.hero] stack`            | A list of technologies.                                                                                                                                                                                                                                                                                            |
-| `[[params.hero.actions]]`        | The hero's buttons: `label`, and either `pageRef` (a page of the site) or `url`.                                                                                                                                                                                                                                   |
-| `[params.background] stats`      | Key figures, as `[[params.background.stats]]` tables with `label` and either `value` (starting with a whole number) or `since`, a date written `YYYY-MM-DD`, shown as the whole years elapsed since it.                                                                                                            |
-| `[params.background] intro`      | A list of lines, shown as one paragraph with line breaks.                                                                                                                                                                                                                                                          |
-| `[params.background] paragraphs` | A list of paragraphs.                                                                                                                                                                                                                                                                                              |
-| `[params.background] skills`     | Skill groups, as `[[params.background.skills]]` tables with `title` and `items`, a list of skills, each a text or a table (see below); also shown on the CV. A group with `cvOnly = true` (`true` or `false`, `false` when left out), such as soft skills, is shown on the CV only, at its place among the groups. |
-| `[params.contact] intro`         | The text above the contact form. Without it, the site has no contact section.                                                                                                                                                                                                                                      |
-| `[params.contact] sent`          | Replaces the default message shown once the form is sent.                                                                                                                                                                                                                                                          |
+| Key                              | Role                                                                                                                                                                                                    |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `[params] clients`               | A list of names shown in the scrolling client band.                                                                                                                                                     |
+| `[params] work`                  | A list of work entries featured as cards, by page reference (`'work/my-entry'`).                                                                                                                        |
+| `[params.hero] title`            | The title shown after the author's name.                                                                                                                                                                |
+| `[params.hero] tagline`          | A list of lines, one per line break.                                                                                                                                                                    |
+| `[params.hero] stack`            | A list of technologies.                                                                                                                                                                                 |
+| `[[params.hero.actions]]`        | The hero's buttons: `label`, and either `pageRef` (a page of the site) or `url`.                                                                                                                        |
+| `[params.background] stats`      | Key figures, as `[[params.background.stats]]` tables with `label` and either `value` (starting with a whole number) or `since`, a date written `YYYY-MM-DD`, shown as the whole years elapsed since it. |
+| `[params.background] intro`      | A list of lines, shown as one paragraph with line breaks.                                                                                                                                               |
+| `[params.background] paragraphs` | A list of paragraphs.                                                                                                                                                                                   |
+| `[params.background] skills`     | Skill groups, as `[[params.background.skills]]` tables with `title` and `items`, a list of skills, each a text (see below); also shown on the CV.                                                       |
+| `[params.contact] intro`         | The text above the contact form. Without it, the site has no contact section.                                                                                                                           |
+| `[params.contact] sent`          | Replaces the default message shown once the form is sent.                                                                                                                                               |
 
-A skill is a text, its name, or a table:
+Each skill is a text. Two keys of a group, each `true` or `false`, say where
+it shows:
 
-| Key         | Role                                                                                                                                                                                                                                                                                                       |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`      | Required: the skill's short name, shown on the home page and on both CVs.                                                                                                                                                                                                                                  |
-| `detail`    | What the skill covers, shown on the complete CV only, after the name and a colon.                                                                                                                                                                                                                          |
-| `covers`    | A list of stack items (`[params] stack` of the work entries) the skill stands for on the condensed CV: when any skill declares `covers`, the condensed CV's stack lines show the names of the skills that cover their items instead of the items. Name the skill so that it holds for each item it covers. |
-| `condensed` | `false` keeps the skill off the condensed lists: the home page's and the condensed CV's, stack lines included. The complete CV still shows it.                                                                                                                                                             |
+| Key         | Role                                                                                                                                                   |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `cvOnly`    | `true` keeps the group off the home page: it shows on both CVs only, at its place among the groups, as soft skills do. `false` when left out.          |
+| `condensed` | `false` keeps the group off the home page and the condensed CV: it shows on the complete CV only, at its place among the groups. `true` when left out. |
 
-Write each skill as its own text or table: a list of texts among the items
-makes the build fail, and so does a table without a text `name`, with a
-`detail` that is not a text, a `covers` that is not a list of texts or a
-`condensed` that is neither `true` nor `false`. A group that has skills,
-all with `condensed = false`, is not shown on the home page or the condensed
-CV; a group with no items keeps its title there.
+A skill written as a table, a list of texts among the items, or a `cvOnly`
+or `condensed` that is neither `true` nor `false` makes the build fail. A
+group with no items keeps its title on the home page and the CVs.
 
 ```toml
 [[params.background.skills]]
 title = 'Backend'
-items = [
-  { name = 'Python / Django', detail = 'DRF, Celery', covers = ['Python', 'Django', 'Django REST Framework', 'Celery'] },
-  { name = 'API', detail = 'REST, OAuth', condensed = false },
-  'Modular monoliths',
-]
+items = ['Python / Django', 'C# / .NET']
+
+[[params.background.skills]]
+title = 'Databases'
+condensed = false
+items = ['PostgreSQL', 'SQL Server']
+
+[[params.background.skills]]
+title = 'Soft skills'
+cvOnly = true
+items = ['Patience', 'Attention to detail']
 ```
 
 Plain keys of `[params]` (`clients`, `work`) go before the `[params.hero]`
@@ -279,22 +283,15 @@ education takes the rest of the width; a language too long wraps in a column
 never wider than the education — then the skill
 groups, under a heading of their own (“Compétences” or “Skills”) that screen
 readers read but that is not shown. The skill groups are the home page's,
-those with `cvOnly = true` included. The complete CV shows each skill's name
-then its `detail`, and from 600 px and printed sets the groups in two
-columns; beside groups with details, a group none of whose skills has a
-detail spans both columns, its skills side by side (written after the groups
-with details, it leaves no empty cell beside them). The condensed CV shows
-the names alone, without the skills with `condensed = false`; printed, and
-from 860 px on screen, it shows each skill group's title on a line of its
-own and its items side by side below it. When skills declare `covers`, the
-condensed CV's stack lines show, in place of the stack items, the names of
-the skills that cover them, in the stack's order, each once (an item covered
-by several skills goes to the first of them that `condensed = false` does
-not leave out); an item no skill covers is
-left out. Without any `covers`, they show the stack items as the complete CV
-does. Each fixed-price block shows one stack line made of its clients':
+those with `cvOnly = true` included; the condensed CV leaves out those with
+`condensed = false`. Each group reads as one line, its title, a colon, then
+its skills separated by commas (a group with no skills shows its title alone, without the colon): on paper, it must fit on one line (see
+`npm run cv`, which fails on a group that does not); on a narrow screen, it
+wraps back to the left edge. The condensed CV's stack lines show the stack
+items as the complete CV does; each fixed-price block shows one stack line made of its clients':
 each item once, the items most of its clients use first, items used by as
-many clients in the order they first appear.
+many clients in the order they first appear, cut to its first
+`[params.condensed] stack` items when the CV page gives that number.
 
 | Key                             | Role                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -306,6 +303,7 @@ many clients in the order they first appear.
 | `[params] languages`            | A list of languages, each a text such as “English — fluent”, shown beside the education.                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `[[params.experiences]]`        | The experiences, in order. A mission: `page`, the reference of an engagement entry, shown with its role, years, stack and `[params.cv] highlights`, and optionally `intro`, a paragraph of context shown between the stack and the highlights. A fixed-price block: `title`, `years`, `intro` and `clients`, a list of entry references, each shown with its years, its `[[params.parts]]` (or its `[params.cv] line` when it has none) and its stack (on the condensed CV, its title and `[params.cv] line`, one line each). |
 | `[params.condensed] highlights` | How many highlights of each mission the condensed CV keeps. Left out, it keeps none.                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `[params.condensed] stack`      | How many items of each fixed-price block's stack line the condensed CV keeps, the most used first; 0 keeps none, and the block shows no stack line. Left out, it keeps them all.                                                                                                                                                                                                                                                                                                                                              |
 
 Every engagement of the work section must be cited by the CV or carry
 `[params.cv] exclude = true`, and no page may be cited twice. Soft skills
@@ -325,6 +323,7 @@ languages = ['French — native', 'English — fluent']
 
 [params.condensed]
 highlights = 2
+stack = 6
 
 [[params.experiences]]
 page = 'work/my-mission'

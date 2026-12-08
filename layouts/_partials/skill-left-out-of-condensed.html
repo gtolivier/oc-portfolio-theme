@@ -1,2 +1,0 @@
-{{- /* Whether a skill of the home page's background, given as context (a text or a table), is left out of the condensed lists — the home page's and the condensed CV's: a table with condensed = false. */}}
-{{- return (and (reflect.IsMap .) (isset . "condensed") (not .condensed)) }}
