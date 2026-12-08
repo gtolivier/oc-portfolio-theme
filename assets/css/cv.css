@@ -318,20 +318,20 @@ h1 {
 }
 
 /* From 600 px, the languages stand on the right of the education, each part in
-   a column as wide as its longest entry, each language on one line. An empty
-   column of --cv-languages-gap sits between them, and another after the
-   languages takes the room left, never less than that gap, even beside an
-   education that would fill the line. The languages heading stays on one
-   line. A language too long wraps in its column, which, with those two gaps,
-   never gets wider than half the text. Every other part spans all four columns; the
-   dense flow moves the languages up beside the education, rather than below
-   it. */
+   a column as wide as its longest entry, each language on one line, a gap of
+   --cv-languages-gap between them. A last column after the languages takes the
+   room left, a gap after them too, even beside an education that would fill
+   the line. The languages heading stays on one line. A language too long wraps
+   in its column, which, with those two gaps, never gets wider than half the
+   text. Every other part spans all three columns; the dense flow moves the
+   languages up beside the education, rather than below it. */
 @media (min-width: 600px) {
   main {
     grid-template-columns:
-      [education] fit-content(100%) var(--cv-languages-gap)
+      [education] fit-content(100%)
       [languages] fit-content(calc(50% - 2 * var(--cv-languages-gap)))
-      minmax(var(--cv-languages-gap), 1fr);
+      minmax(0, 1fr);
+    column-gap: var(--cv-languages-gap);
     grid-auto-flow: row dense;
   }
 
@@ -348,17 +348,10 @@ h1 {
     grid-column: languages;
   }
 
-  /* The rules over the two parts run on across the room their entries leave:
-     the education's up to a gap before the languages, the languages' up to
-     the right edge. */
-  main > .entries-heading {
-    grid-column: education / languages;
-    margin-right: var(--cv-languages-gap);
-  }
-
+  /* The rule over the languages runs on to the right edge, across the room
+     their entries leave. */
   main > .entries-heading.languages {
     grid-column: languages / -1;
-    margin-right: 0;
     white-space: nowrap;
   }
 
@@ -367,7 +360,6 @@ h1 {
   main:not(:has(.languages)) > .entries,
   main:not(:has(.entries-heading:not(.languages))) > .languages {
     grid-column: 1 / -1;
-    margin-right: 0;
   }
 }
 
