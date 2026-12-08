@@ -14,7 +14,7 @@ other = 'Languages'
 other = 'Skills'
 
 [nameWithDetail]
-other = '{{ .Name }}: {{ .Detail }}'
+other = "{{ .Name }} — {{ .Detail }}"
 
 [experience]
 one = '{{ .Count }} year of experience'
