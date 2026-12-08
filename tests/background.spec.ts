@@ -14,6 +14,7 @@ import {
   SITE_WITH_LONG_BACKGROUND_WORDS,
   SITE_WITH_LONG_INTRO_AND_FIGURE_WORDS,
   SITE_WITH_A_LONG_SKILL_GROUP_TITLE,
+  SITE_WITH_A_LONG_CV,
   SITE_WITH_BACKGROUND_STATS_AS_A_SINGLE_TABLE,
   SITE_WITH_BACKGROUND_STATS_AS_A_LIST_OF_TEXTS,
   SITE_WITH_A_KEY_FIGURE_NOT_STARTING_WITH_A_NUMBER,
@@ -1021,19 +1022,34 @@ async function skillGroupBox(section: Locator, title: string, firstItem: string)
   );
 }
 
-/* The boxes of the parts of the example site's French background section, in the viewport's
-   coordinates: the key figures, the intro and each skill group. */
-async function backgroundPartBoxes(section: Locator): Promise<{ figures: Box; intro: Box; groups: Box[] }> {
+/* What a home page declares for its background: its key figures, its intro lines and its skill
+   groups, in order. */
+type HomeBackground = {
+  keyFigures: { value: string; label: string }[];
+  intro: string[];
+  skills: { title: string; items: string[] }[];
+};
+
+/* The background of the example site's French home page. */
+const FRENCH_BACKGROUND: HomeBackground = { keyFigures: KEY_FIGURES, intro: INTRO_LINES, skills: SKILL_GROUPS };
+
+/* The boxes of the parts of a French background section, the example site's unless another
+   background is given, in the viewport's coordinates: the key figures, the intro and each skill
+   group. */
+async function backgroundPartBoxes(
+  section: Locator,
+  background: HomeBackground = FRENCH_BACKGROUND,
+): Promise<{ figures: Box; intro: Box; groups: Box[] }> {
   /* The key figures: every value and label shown. */
   const figures = await unionBox(
-    ...KEY_FIGURES.flatMap(({ value, label }) => [
+    ...background.keyFigures.flatMap(({ value, label }) => [
       section.getByText(value, { exact: true }),
       section.getByText(label, { exact: true }),
     ]),
   );
-  const intro = await unionBox(section.getByRole('paragraph').filter({ hasText: INTRO_LINES[0] }));
+  const intro = await unionBox(section.getByRole('paragraph').filter({ hasText: background.intro[0] }));
   const groups: Box[] = [];
-  for (const { title, items } of SKILL_GROUPS) groups.push(await skillGroupBox(section, title, items[0]));
+  for (const { title, items } of background.skills) groups.push(await skillGroupBox(section, title, items[0]));
   return { figures, intro, groups };
 }
 
@@ -1075,73 +1091,109 @@ test('on a phone, the section "Parcours" is one column: the key figures and the 
 /* A wide window, the same size as the one the work section's layout is checked at. */
 const WIDE_WINDOW = { width: 1280, height: 800 };
 
-test('on a wide window, the section "Parcours" has two columns: the key figures and the intro on the left of every skill group, both columns starting at the same height, the skill groups two per row in the right column, in order — the second of a row level with the first and to its right, each group below the one above it — and the page does not scroll horizontally', async ({
-  page,
-}) => {
-  await page.setViewportSize(WIDE_WINDOW);
-  await page.goto('/fr/');
-  await page.evaluate(() => document.fonts.ready);
-  const section = backgroundSection(page);
-  await expect(section).toBeVisible();
-  const { figures, intro, groups } = await backgroundPartBoxes(section);
-  const groupsLeft = Math.min(...groups.map((box) => box.left));
-  /* The left column: each of its parts ends before the left edge of every skill group. */
-  const leftColumn = [
-    ['the key figures', figures],
-    ['the intro', intro],
-  ] as const;
-  for (const [name, box] of leftColumn) {
-    expect
-      .soft(box.right, `right edge of ${name} against the left edge of the skill groups (${groupsLeft} px)`)
-      .toBeLessThanOrEqual(groupsLeft + 1);
-  }
-  /* Both columns start at the same height: the top of the left column's first part is level with
+/* What tests/fixtures/long-cv/content/_index.md declares for the background of its French home
+   page: the example site's key figures, three intro lines and six skill groups, five of which the
+   home page shows, in order, the sixth being for the CV only. */
+const LONG_CV_HOME_BACKGROUND: HomeBackground = {
+  keyFigures: [
+    { value: '20+', label: 'Ans de métier' },
+    { value: '350', label: 'Pendules restaurées' },
+  ],
+  intro: [
+    'Formé à l’horlogerie ancienne dans le Jura.',
+    'Atelier indépendant depuis 2004.',
+    'Pendules, régulateurs, carillons et montres de poche.',
+  ],
+  skills: [
+    { title: 'Mécanique', items: ['Restauration de mouvements'] },
+    { title: 'Finitions', items: ['Anglage'] },
+    { title: 'Automates et carillons', items: ['Soufflets et sifflets'] },
+    { title: 'Conservation', items: ['Constats d’état'] },
+    { title: 'Transmission', items: ['Formation d’apprentis'] },
+  ],
+};
+
+test.describe('home page of another site, with five skill groups beside the text', () => {
+  let siteDirectory: string;
+  test.beforeAll(() => {
+    siteDirectory = buildSite(SITE_WITH_A_LONG_CV);
+  });
+  test.afterAll(() => {
+    removeDirectory(siteDirectory);
+  });
+
+  test('on a wide window, the section "Parcours" has two columns: the key figures and the intro on the left of every skill group, both columns starting at the same height, the skill groups two per row in the right column, in order — the second of a row level with the first and to its right, each group below the one above it — and the page does not scroll horizontally', async ({
+    page,
+    context,
+  }) => {
+    await serveSite(context, SITE_WITH_A_LONG_CV, siteDirectory);
+    await page.setViewportSize(WIDE_WINDOW);
+    await page.goto(`${SITE_WITH_A_LONG_CV.origin}/fr/`);
+    await page.evaluate(() => document.fonts.ready);
+    const section = backgroundSection(page);
+    await expect(section).toBeVisible();
+    const { figures, intro, groups } = await backgroundPartBoxes(section, LONG_CV_HOME_BACKGROUND);
+    /* The site's premise: at least three skill groups shown, so that one starts a second row. */
+    expect(groups.length, 'skill groups shown').toBeGreaterThanOrEqual(3);
+    const groupsLeft = Math.min(...groups.map((box) => box.left));
+    /* The left column: each of its parts ends before the left edge of every skill group. */
+    const leftColumn = [
+      ['the key figures', figures],
+      ['the intro', intro],
+    ] as const;
+    for (const [name, box] of leftColumn) {
+      expect
+        .soft(box.right, `right edge of ${name} against the left edge of the skill groups (${groupsLeft} px)`)
+        .toBeLessThanOrEqual(groupsLeft + 1);
+    }
+    /* Both columns start at the same height: the top of the left column's first part is level with
      the top of the first skill group. */
-  const leftColumnTop = Math.min(...leftColumn.map(([, box]) => box.top));
-  const firstGroup = groups[0];
-  expect
-    .soft(
-      Math.abs(leftColumnTop - firstGroup.top),
-      `top of the left column (${leftColumnTop} px) against the top of the first skill group (${firstGroup.top} px)`,
-    )
-    .toBeLessThanOrEqual(1);
-  /* Two skill groups per row, in order: the second group of a row shares the first one's top and
+    const leftColumnTop = Math.min(...leftColumn.map(([, box]) => box.top));
+    const firstGroup = groups[0];
+    expect
+      .soft(
+        Math.abs(leftColumnTop - firstGroup.top),
+        `top of the left column (${leftColumnTop} px) against the top of the first skill group (${firstGroup.top} px)`,
+      )
+      .toBeLessThanOrEqual(1);
+    /* Two skill groups per row, in order: the second group of a row shares the first one's top and
      sits to its right; a group that starts a row, from the second row on, starts below the bottom
      of the group above it, two places earlier, and shares its left edge. Every group ends before
      the right edge of the section's content, which the heading spans. */
-  const { right: contentRight } = await unionBox(section.getByRole('heading', { level: 2 }));
-  groups.forEach((box, index) => {
-    const name = `skill group "${SKILL_GROUPS[index].title}"`;
-    expect
-      .soft(box.right, `${name}: right edge against the right edge of the section's content (${contentRight} px)`)
-      .toBeLessThanOrEqual(contentRight + 1);
-    if (index === 0) return;
-    if (index % 2 === 1) {
-      const rowStart = groups[index - 1];
+    const { right: contentRight } = await unionBox(section.getByRole('heading', { level: 2 }));
+    groups.forEach((box, index) => {
+      const name = `skill group "${LONG_CV_HOME_BACKGROUND.skills[index].title}"`;
+      expect
+        .soft(box.right, `${name}: right edge against the right edge of the section's content (${contentRight} px)`)
+        .toBeLessThanOrEqual(contentRight + 1);
+      if (index === 0) return;
+      if (index % 2 === 1) {
+        const rowStart = groups[index - 1];
+        expect
+          .soft(
+            Math.abs(box.top - rowStart.top),
+            `${name}: top ${box.top} px against the top of the group it shares its row with (${rowStart.top} px)`,
+          )
+          .toBeLessThanOrEqual(1);
+        expect
+          .soft(box.left, `${name}: left edge against the right edge of the group on its left (${rowStart.right} px)`)
+          .toBeGreaterThanOrEqual(rowStart.right - 1);
+        return;
+      }
+      const above = groups[index - 2];
+      expect
+        .soft(box.top, `${name}: top against the bottom of the group above it (${above.bottom} px)`)
+        .toBeGreaterThanOrEqual(above.bottom - 1);
       expect
         .soft(
-          Math.abs(box.top - rowStart.top),
-          `${name}: top ${box.top} px against the top of the group it shares its row with (${rowStart.top} px)`,
+          Math.abs(box.left - above.left),
+          `${name}: left edge ${box.left} px against the left edge of the group above it (${above.left} px)`,
         )
         .toBeLessThanOrEqual(1);
-      expect
-        .soft(box.left, `${name}: left edge against the right edge of the group on its left (${rowStart.right} px)`)
-        .toBeGreaterThanOrEqual(rowStart.right - 1);
-      return;
-    }
-    const above = groups[index - 2];
-    expect
-      .soft(box.top, `${name}: top against the bottom of the group above it (${above.bottom} px)`)
-      .toBeGreaterThanOrEqual(above.bottom - 1);
-    expect
-      .soft(
-        Math.abs(box.left - above.left),
-        `${name}: left edge ${box.left} px against the left edge of the group above it (${above.left} px)`,
-      )
-      .toBeLessThanOrEqual(1);
+    });
+    const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect.soft(pageWidth, 'width of the page content').toBeLessThanOrEqual(WIDE_WINDOW.width);
   });
-  const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
-  expect.soft(pageWidth, 'width of the page content').toBeLessThanOrEqual(WIDE_WINDOW.width);
 });
 
 /* Large text, as WCAG defines it: at least 18pt (24px), or at least 14pt (about 18.67px) bold. */

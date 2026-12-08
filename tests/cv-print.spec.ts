@@ -2,9 +2,9 @@ import { test, expect, type Locator, type Page } from '@playwright/test';
 import {
   SITE_WITH_A_CONDENSED_CV,
   SITE_WITH_A_CV_DECLARING_A_LONG_LANGUAGE,
+  SITE_WITH_A_CV_DECLARING_A_WRAPPING_EDUCATION,
   SITE_WITH_A_CV_DECLARING_LANGUAGES_WITHOUT_EDUCATION,
   SITE_WITH_A_CV_DECLARING_SHORT_LANGUAGES,
-  SITE_WITH_A_CV_DECLARING_A_WRAPPING_EDUCATION,
   SITE_WITH_A_LONG_CV,
   SITE_WITH_A_LONG_EDUCATION_ON_THE_CV,
   SITE_WITH_A_MISSION_WITHOUT_HIGHLIGHTS_ON_THE_CV,
@@ -729,7 +729,7 @@ test('on a wide screen and printed, an education and languages that together jus
   const education = {
     heading: 'Education',
     entries: [
-      'Engineering degree in Microtechnology — Neuchâtel College, 2004',
+      'Engineering degree in Microtechnology — Neuchâtel School, 2004',
       'Clock restoration diploma — Morez, 2001',
     ],
   };
@@ -748,7 +748,8 @@ test('on a wide screen and printed, an education and languages that together jus
       const educationPart = await entriesPartBoxes(main, education, name);
       const languagesPart = await entriesPartBoxes(main, languages, name);
       /* The fixture's premise: the longest education entry, the 1.5em gap and the longest language,
-         each as wide as its text set on one line in its own font, take between 90% and all of the
+         each entry as wide as it would be on one line — its '>' marker and the gap after it, as
+         laid out, then its text set on one line in its own font — take between 90% and all of the
          width of the text (main's box, less its padding and border). */
       const { oneLineWidths, textWidth } = await main.evaluate((element) => {
         const context2d = document.createElement('canvas').getContext('2d')!;
@@ -757,7 +758,10 @@ test('on a wide screen and printed, an education and languages that together jus
           oneLineWidths: Array.from(element.querySelectorAll('li'), (item) => {
             context2d.font = getComputedStyle(item).font;
             const text = (item.textContent ?? '').replace(/\s+/g, ' ').trim();
-            return { text, width: context2d.measureText(text).width };
+            const range = document.createRange();
+            range.selectNodeContents(item);
+            const markerAndGap = range.getClientRects()[0].left - item.getBoundingClientRect().left;
+            return { text, width: markerAndGap + context2d.measureText(text).width };
           }),
           textWidth:
             element.getBoundingClientRect().width -
