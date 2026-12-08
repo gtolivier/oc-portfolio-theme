@@ -318,12 +318,13 @@ h1 {
 /* From 600 px, the languages stand on the right of the education, each part in
    a column as wide as its longest entry, each language on one line. Two empty
    columns, one between them and one after the languages, share the room left
-   equally, in place of a column gap. A language too long wraps in its column, which never gets
-   wider than half the text. Every other part spans all four columns; the dense
-   flow moves the languages up beside the education, rather than below it. */
+   equally, in place of a column gap. A language too long wraps in its column,
+   which never gets wider than half the text. Every other part spans all four
+   columns; the dense flow moves the languages up beside the education, rather
+   than below it. */
 @media (min-width: 600px) {
   main {
-    grid-template-columns: fit-content(100%) 1fr fit-content(50%) 1fr;
+    grid-template-columns: [education] fit-content(100%) 1fr [languages] fit-content(50%) 1fr;
     grid-auto-flow: row dense;
   }
 
@@ -333,11 +334,11 @@ h1 {
 
   main > .entries-heading,
   main > .entries {
-    grid-column: 1;
+    grid-column: education;
   }
 
   main > .languages {
-    grid-column: 3;
+    grid-column: languages;
   }
 
   /* A part alone of the two takes the whole width of the text. */
