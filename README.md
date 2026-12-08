@@ -278,8 +278,9 @@ number, the e-mail address and the website of the site configuration.
 Right after the profile come the page's education, under the heading “Formation” or
 “Education”, and its languages, under “Langues” or “Languages” —
 from 600 px and printed, the languages stand in a column on the right of the
-education, as wide as the longest language, each on one line, and the
-education takes the rest of the width; a language too long wraps in a column
+education, each on one line, and each part is as wide as its longest entry
+plus half of the room their entries leave, so that as much room follows the
+education as the languages; a language too long wraps in a column
 never wider than the education — then the skill
 groups, under a heading of their own (“Compétences” or “Skills”) that screen
 readers read but that is not shown; the experiences follow them. The skill groups are the home page's,
