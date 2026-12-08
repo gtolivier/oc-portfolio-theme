@@ -1077,7 +1077,7 @@ test('the French CV page, /fr/cv/, shows within a forfait block one line per cli
   }
 });
 
-test('on the French and English CV pages, a forfait client shows its years and its parts as a list, each part its name, then its description after a colon, with a no-break space before the colon in French and no space in English, in the order written, and its CV line only when it has no parts', async ({
+test('on the French and English CV pages, a forfait client shows its years and its parts as a list, each part its name, then a no-break space, an em dash and a space, then its description, in French and in English, in the order written, and its CV line only when it has no parts', async ({
   page,
 }) => {
   /* exampleSite/content/cv/_index.{fr,en}.md declare, after the cited mission
@@ -1096,11 +1096,11 @@ test('on the French and English CV pages, a forfait client shows its years and i
         years: '2019 – 2020',
         line: 'Remis en marche une pendule Empire en bronze doré, de la sonnerie à la suspension du balancier.',
         partNames: ['Mouvement à sonnerie', 'Suspension du balancier', 'Émail du cadran'],
-        /* In French, a no-break space (U+00A0) before the colon, a space after it. */
+        /* A no-break space (U+00A0) before the em dash (U+2014), a space after it. */
         parts: [
-          'Mouvement à sonnerie : Démontage, nettoyage et huilage des rouages et du barillet.',
-          'Suspension du balancier : Remplacement du fil de soie et réglage du battement.',
-          'Émail du cadran : Reprise des chiffres effacés et du vernis fendillé.',
+          'Mouvement à sonnerie — Démontage, nettoyage et huilage des rouages et du barillet.',
+          'Suspension du balancier — Remplacement du fil de soie et réglage du battement.',
+          'Émail du cadran — Reprise des chiffres effacés et du vernis fendillé.',
         ],
       },
       withoutParts: {
@@ -1119,11 +1119,11 @@ test('on the French and English CV pages, a forfait client shows its years and i
         years: '2019 – 2020',
         line: 'Brought an Empire gilt-bronze clock back to life, from the striking train to the pendulum suspension.',
         partNames: ['Striking movement', 'Pendulum suspension', 'Dial enamel'],
-        /* In English, no space before the colon, a space after it. */
+        /* In English too, a no-break space (U+00A0) before the em dash (U+2014), a space after it. */
         parts: [
-          'Striking movement: Wheels and barrel taken apart, cleaned and oiled.',
-          'Pendulum suspension: Silk thread replaced and beat adjusted.',
-          'Dial enamel: Worn numerals restored and crazed varnish redone.',
+          'Striking movement — Wheels and barrel taken apart, cleaned and oiled.',
+          'Pendulum suspension — Silk thread replaced and beat adjusted.',
+          'Dial enamel — Worn numerals restored and crazed varnish redone.',
         ],
       },
       withoutParts: {
@@ -1187,7 +1187,7 @@ test('on the French and English CV pages, a forfait client shows its years and i
   }
 });
 
-test('on the French CV page, a forfait client’s part that has a name but no description shows its name alone, without a colon, while its other parts still show their name, then their description after a colon', async ({
+test('on the French CV page, a forfait client’s part that has a name but no description shows its name alone, without an em dash, while its other parts still show their name, then a no-break space, an em dash and a space, then their description', async ({
   page,
   context,
 }) => {
@@ -1203,12 +1203,12 @@ test('on the French CV page, a forfait client’s part that has a name but no de
   const title = 'Restauration d’une pendule de cheminée';
   const otherClientTitle = 'Régulateur de parquet en noyer';
   const partNames = ['Mouvement à sonnerie', 'Suspension du balancier', 'Émail du cadran'];
-  /* In French, a no-break space (U+00A0, written   here) before the colon, a space after it;
+  /* A no-break space (U+00A0, written   here) before the em dash (U+2014), a space after it;
      the part without a description, its name alone. */
   const parts = [
-    'Mouvement à sonnerie : Démontage, nettoyage et huilage des rouages et du barillet.',
+    'Mouvement à sonnerie — Démontage, nettoyage et huilage des rouages et du barillet.',
     'Suspension du balancier',
-    'Émail du cadran : Reprise des chiffres effacés et du vernis fendillé.',
+    'Émail du cadran — Reprise des chiffres effacés et du vernis fendillé.',
   ];
   const siteDirectory = buildSite(site);
   try {
@@ -1232,7 +1232,7 @@ test('on the French CV page, a forfait client’s part that has a name but no de
   }
 });
 
-test('on the French CV page, a forfait client’s part that has a description but no name shows its description alone, without a colon, while its other parts still show their name, then their description after a colon', async ({
+test('on the French CV page, a forfait client’s part that has a description but no name shows its description alone, without an em dash, while its other parts still show their name, then a no-break space, an em dash and a space, then their description', async ({
   page,
   context,
 }) => {
@@ -1247,12 +1247,12 @@ test('on the French CV page, a forfait client’s part that has a description bu
   const title = 'Restauration d’une pendule de cheminée';
   const otherClientTitle = 'Régulateur de parquet en noyer';
   const partNames = ['Mouvement à sonnerie', 'Émail du cadran'];
-  /* In French, a no-break space (U+00A0, written   here) before the colon, a space after it;
+  /* A no-break space (U+00A0, written   here) before the em dash (U+2014), a space after it;
      the part without a name, its description alone. */
   const parts = [
-    'Mouvement à sonnerie : Démontage, nettoyage et huilage des rouages et du barillet.',
+    'Mouvement à sonnerie — Démontage, nettoyage et huilage des rouages et du barillet.',
     'Remplacement du fil de soie et réglage du battement.',
-    'Émail du cadran : Reprise des chiffres effacés et du vernis fendillé.',
+    'Émail du cadran — Reprise des chiffres effacés et du vernis fendillé.',
   ];
   const siteDirectory = buildSite(site);
   try {

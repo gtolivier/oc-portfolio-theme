@@ -13,9 +13,9 @@ other = 'Langues'
 [skills]
 other = 'Compétences'
 
-# French typography puts a no-break space before the colon.
+# A no-break space before the em dash, a space after it.
 [nameWithDetail]
-other = '{{ .Name }} : {{ .Detail }}'
+other = '{{ .Name }} — {{ .Detail }}'
 
 [experience]
 one = '{{ .Count }} an d’expérience'
