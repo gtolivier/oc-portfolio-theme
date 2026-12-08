@@ -2667,12 +2667,12 @@ export const SITE_WITH_A_CV_DECLARING_LANGUAGES = testSite('cv-with-languages');
    the English CV are still the example site's, and the CV section keeps its HTML output alone. */
 export const SITE_WITH_A_CV_DECLARING_SHORT_LANGUAGES = testSite('cv-with-short-languages');
 
-/* A CV's longest education entry may leave no room to share beside its languages: this site replaces
-   the French CV with the one of tests/fixtures/cv-with-a-wrapping-education/content, the example
-   site's with two education entries in its params.education, 'CFC d’horloger rhabilleur — École
-   d’horlogerie, Porrentruy, 2001, mention restauration', too long to fit on one line beside the
+/* A CV's longest education entry may be too long to fit on one line beside its languages: this site
+   replaces the French CV with the one of tests/fixtures/cv-with-a-wrapping-education/content, the
+   example site's with two education entries in its params.education, 'CFC d’horloger rhabilleur —
+   École d’horlogerie, Porrentruy, 2001, mention restauration', too long to fit on one line beside the
    languages on a wide screen or printed, whose first line, up to 'Porrentruy,', reaches close to the
-   end of the room the languages leave it, and 'Brevet de restaurateur de pendules — Lycée
+   languages column, and 'Brevet de restaurateur de pendules — Lycée
    Victor-Bérard, Morez, 2003', and two languages in its params.languages, 'Français — langue
    maternelle' and 'Allemand — courant'. The home pages and the English CV are still the example
    site's, and the CV section keeps its HTML output alone. */
@@ -2686,6 +2686,20 @@ export const SITE_WITH_A_CV_DECLARING_A_WRAPPING_EDUCATION = testSite('cv-with-a
    education entries in its params.education. The home pages and the English CV are still the example
    site's, and the CV section keeps its HTML output alone. */
 export const SITE_WITH_A_CV_DECLARING_A_LONG_LANGUAGE = testSite('cv-with-a-long-language');
+
+/* A CV's languages may be narrower than their own heading, beside an education that fills the line:
+   this site replaces the English CV with the one of
+   tests/fixtures/english-cv-with-short-languages-beside-a-long-education/content, the example site's
+   with two languages of four letters each in its params.languages, 'Thai' and 'Urdu', narrower than
+   the heading “Languages” in capitals, even with the least room the languages column leaves after
+   them, and two education entries in its params.education,
+   'Federal certificate in watch repair — Porrentruy School of Watchmaking, 2001, with distinction in
+   the restoration of antique clocks', too long to fit on one line beside the languages from 600 px or
+   printed, and 'Clock restoration diploma — Lycée Victor-Bérard, Morez, 2003'. The home pages and the
+   French CV are still the example site's, and the CV section keeps its HTML output alone. */
+export const SITE_WITH_AN_ENGLISH_CV_DECLARING_SHORT_LANGUAGES_BESIDE_A_LONG_EDUCATION = testSite(
+  'english-cv-with-short-languages-beside-a-long-education',
+);
 
 /* The CV shows the education its own CV page declares: this site replaces the French and English CVs
    with those of tests/fixtures/cv-with-its-own-education/content, the example site's with three
