@@ -2701,6 +2701,18 @@ export const SITE_WITH_AN_ENGLISH_CV_DECLARING_SHORT_LANGUAGES_BESIDE_A_LONG_EDU
   'english-cv-with-short-languages-beside-a-long-education',
 );
 
+/* A CV's education and languages may just fit the line together: this site replaces the English CV
+   with the one of tests/fixtures/english-cv-with-an-education-and-languages-just-fitting-the-line/content,
+   the example site's with two education entries in its params.education, 'Engineering degree in
+   Microtechnology — Neuchâtel College, 2004' and 'Clock restoration diploma — Morez, 2001', and two
+   languages in its params.languages, 'German — native' and 'Italian — professional': the longest
+   education entry, the 1.5em gap and the longest language, each on one line, take most of the width of
+   the text on a wide screen or printed, and leave a little room to spare. The home pages and the French
+   CV are still the example site's, and the CV section keeps its HTML output alone. */
+export const SITE_WITH_AN_ENGLISH_CV_DECLARING_AN_EDUCATION_AND_LANGUAGES_JUST_FITTING_THE_LINE = testSite(
+  'english-cv-with-an-education-and-languages-just-fitting-the-line',
+);
+
 /* The CV shows the education its own CV page declares: this site replaces the French and English CVs
    with those of tests/fixtures/cv-with-its-own-education/content, the example site's with three
    education entries of their own in their params.education, none of them the example site's, in an

@@ -8,6 +8,7 @@ import {
   SITE_WITH_A_LONG_CV,
   SITE_WITH_A_LONG_EDUCATION_ON_THE_CV,
   SITE_WITH_A_MISSION_WITHOUT_HIGHLIGHTS_ON_THE_CV,
+  SITE_WITH_AN_ENGLISH_CV_DECLARING_AN_EDUCATION_AND_LANGUAGES_JUST_FITTING_THE_LINE,
   SITE_WITH_AN_ENGLISH_CV_DECLARING_SHORT_LANGUAGES_BESIDE_A_LONG_EDUCATION,
   SITE_WITH_AN_EXPERIENCE_ACROSS_THE_FIRST_PRINTED_PAGE,
   buildSite,
@@ -706,6 +707,91 @@ test('from 600 px and printed, the languages heading’s text never runs past th
       }));
       if (pageWidth > viewportWidth) {
         misplaced.push(`${name}: the page is ${pageWidth} px wide, wider than the ${viewportWidth} px viewport`);
+      }
+    }
+    expect(misplaced).toEqual([]);
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+/* Outside 'printed CV' too: it measures the layout in the browser, on screen and with print media
+   emulated, without page.pdf. */
+test('on a wide screen and printed, an education and languages that together just fit the line stand side by side, each entry on one line', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/english-cv-with-an-education-and-languages-just-fitting-the-line (see
+     SITE_WITH_AN_ENGLISH_CV_DECLARING_AN_EDUCATION_AND_LANGUAGES_JUST_FITTING_THE_LINE) replaces the
+     English CV page with the example site's plus two education entries, under the heading
+     “Education”, and two languages, under the heading “Languages”: the longest education entry, the
+     1.5em gap and the longest language, each on one line, take most of the width of the text. */
+  const education = {
+    heading: 'Education',
+    entries: [
+      'Engineering degree in Microtechnology — Neuchâtel College, 2004',
+      'Clock restoration diploma — Morez, 2001',
+    ],
+  };
+  const languages = { heading: 'Languages', entries: ['German — native', 'Italian — professional'] };
+  const site = SITE_WITH_AN_ENGLISH_CV_DECLARING_AN_EDUCATION_AND_LANGUAGES_JUST_FITTING_THE_LINE;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const misplaced: string[] = [];
+    for (const { name, media, width } of WIDE_SCREEN_AND_PRINTED_LAYOUTS) {
+      await page.setViewportSize({ width, height: 1000 });
+      await page.emulateMedia({ media });
+      const response = await page.goto(`${site.origin}/en/cv/`);
+      expect(response?.status(), name).toBe(200);
+      const main = page.getByRole('main');
+      const educationPart = await entriesPartBoxes(main, education, name);
+      const languagesPart = await entriesPartBoxes(main, languages, name);
+      /* The fixture's premise: the longest education entry, the 1.5em gap and the longest language,
+         each as wide as its text set on one line in its own font, take between 90% and all of the
+         width of the text (main's box, less its padding and border). */
+      const { oneLineWidths, textWidth } = await main.evaluate((element) => {
+        const context2d = document.createElement('canvas').getContext('2d')!;
+        const style = getComputedStyle(element);
+        return {
+          oneLineWidths: Array.from(element.querySelectorAll('li'), (item) => {
+            context2d.font = getComputedStyle(item).font;
+            const text = (item.textContent ?? '').replace(/\s+/g, ' ').trim();
+            return { text, width: context2d.measureText(text).width };
+          }),
+          textWidth:
+            element.getBoundingClientRect().width -
+            parseFloat(style.borderLeftWidth) -
+            parseFloat(style.paddingLeft) -
+            parseFloat(style.paddingRight) -
+            parseFloat(style.borderRightWidth),
+        };
+      });
+      const widest = (entries: string[]) =>
+        Math.max(...oneLineWidths.filter(({ text }) => entries.includes(text)).map(({ width }) => width));
+      const share = (widest(education.entries) + 1.5 * (await mainEm(main)) + widest(languages.entries)) / textWidth;
+      expect(
+        share,
+        `${name}: the share of the text's width the longest entries and the gap take`,
+      ).toBeGreaterThanOrEqual(0.9);
+      expect(share, `${name}: the share of the text's width the longest entries and the gap take`).toBeLessThan(1);
+      if (languagesPart.column.left < educationPart.column.right - 1) {
+        misplaced.push(`${name}: the languages column is not to the right of the education column`);
+      }
+      /* One line: an entry's box less than one and a half times as tall as the shortest language's,
+         which fits on one line in either layout, in the same font. */
+      const oneLine = languagesPart.entries.reduce((shortest, entry) =>
+        entry.text.length < shortest.text.length ? entry : shortest,
+      );
+      for (const [part, entries] of [
+        ['language', languagesPart.entries],
+        ['education entry', educationPart.entries],
+      ] as const) {
+        for (const entry of entries) {
+          if (entry.bottom - entry.top >= 1.5 * (oneLine.bottom - oneLine.top)) {
+            misplaced.push(`${name}: the ${part} "${entry.text}" is not on one line`);
+          }
+        }
       }
     }
     expect(misplaced).toEqual([]);
