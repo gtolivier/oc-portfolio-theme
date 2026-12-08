@@ -1111,7 +1111,7 @@ main {
 }
 
 /* From 768 px, two columns: the figures, the intro and the paragraphs on the
-   left, the skill groups on the right, in one column. Below
+   left, the skill groups on the right, one per row until 1024 px. Below
    the heading's row, each part of the left column takes an auto row of its
    own; the groups span them all and the last row, a flexible one that takes
    any height they need beyond the left column: the left column's parts keep
@@ -1164,7 +1164,7 @@ main {
     column-gap: 72px;
   }
 
-  /* The skill groups, two per row in their column. */
+  /* The right column is now wide enough for two skill groups side by side. */
   .background > .background-skill-groups {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
