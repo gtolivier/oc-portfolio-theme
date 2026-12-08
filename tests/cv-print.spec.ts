@@ -266,7 +266,7 @@ test.describe('printed CV', () => {
     }
   });
 
-  test('on the printed CVs, complete and condensed, each skill group is one line of the printed text: its title, its colon, then its items separated by commas', async ({
+  test('on the printed CVs, complete and condensed, each skill group is one line of the printed text: its title, an em dash, then its items separated by middle dots', async ({
     page,
     context,
   }) => {
@@ -280,7 +280,6 @@ test.describe('printed CV', () => {
     const languages = [
       {
         addresses: ['/fr/cv/', '/fr/cv/condensed.html'],
-        colon: ' :',
         skillGroups: [
           { title: 'Mécanique', items: ['Restauration de mouvements', 'Taillage d’engrenages'] },
           { title: 'Finitions', items: ['Anglage', 'Perlage', 'Dorure à la feuille'] },
@@ -289,7 +288,6 @@ test.describe('printed CV', () => {
       },
       {
         addresses: ['/en/cv/', '/en/cv/condensed.html'],
-        colon: ':',
         skillGroups: [
           { title: 'Mechanics', items: ['Movement restoration', 'Gear cutting'] },
           { title: 'Finishing', items: ['Bevelling', 'Circular graining', 'Gold leaf gilding'] },
@@ -305,17 +303,17 @@ test.describe('printed CV', () => {
     try {
       await serveSite(context, site, siteDirectory);
       const misplaced: string[] = [];
-      for (const { addresses, colon, skillGroups } of languages) {
+      for (const { addresses, skillGroups } of languages) {
         for (const address of addresses) {
-          /* Printed: each group is one line of the printed text, alone on it: its title, its colon,
-             then its items separated by commas. A colon or a comma hidden by the styles is not
-             printed: the line must show them. */
+          /* Printed: each group is one line of the printed text, alone on it: its title, an em dash,
+             then its items separated by middle dots, the same in both languages. A dash or a middle
+             dot hidden by the styles is not printed: the line must show them. */
           await page.emulateMedia({ media: 'screen' });
           const response = await page.goto(`${site.origin}${address}`);
           expect(response?.status(), `${address}, printed`).toBe(200);
           const lines = (await printAsTheCvPdfs(page)).flatMap(({ pieces }) => printedLines(pieces));
           for (const group of skillGroups) {
-            const expected = `${group.title}${colon} ${group.items.join(', ')}`;
+            const expected = `${group.title} — ${group.items.join(' · ')}`;
             if (!lines.some((pieces) => lineText(pieces) === withPunctuation(expected))) {
               misplaced.push(`${address}, printed: no line reads "${expected}"`);
             }
@@ -686,7 +684,7 @@ async function headingsWithTheirLastBlock(main: Locator): Promise<{ heading: str
 /* Each skill group of the CV, soft skills included, as the text of its title (a level 3 heading
    outside the experiences, whose client headings are level 3 too) and the text of its first item:
    in the text the group shows (the smallest part of the CV holding more than its title), what
-   follows the title and the punctuation after it, up to the end of its line or the comma that
+   follows the title and the dash after it, up to the end of its line or the middle dot that
    separates it from the next item. */
 async function skillGroupsWithTheirFirstSkill(main: Locator): Promise<{ title: string; firstSkill: string }[]> {
   const groups: { title: string; firstSkill: string }[] = [];
@@ -702,8 +700,8 @@ async function skillGroupsWithTheirFirstSkill(main: Locator): Promise<{ title: s
     });
     const title = shownText(await heading.textContent());
     const firstSkill = afterTitle
-      .replace(/^[\s:]+/, '')
-      .split(/[,\n]/)[0]
+      .replace(/^[\s—]+/, '')
+      .split(/[·\n]/)[0]
       .trim();
     expect(firstSkill, `the first skill of "${title}"`).not.toBe('');
     groups.push({ title, firstSkill });
@@ -822,13 +820,14 @@ function printedLines(pieces: PrintedTextPiece[]): PrintedTextPiece[][] {
 
 /* A text in a form a printed line and the text it comes from can be compared in, punctuation
    included: ligatures undone, in lower case, since the styles may write some texts in capitals,
-   letters, digits, colons and commas only, without the spaces, which the page and pdf.js place
-   differently, nor the bullets and markers the styles may add. */
+   letters, digits, colons, commas, em dashes (U+2014) and middle dots (U+00B7) only, without the
+   spaces, which the page and pdf.js place differently, nor the bullets and markers the styles may
+   add. */
 function withPunctuation(text: string): string {
   return text
     .normalize('NFKC')
     .toLocaleLowerCase('fr')
-    .replace(/[^\p{L}\p{N}:,]+/gu, '');
+    .replace(/[^\p{L}\p{N}:,—·]+/gu, '');
 }
 
 /* The text of a printed line, its pieces left to right, in the form withPunctuation gives. */

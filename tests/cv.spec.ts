@@ -1436,7 +1436,7 @@ test('the French CV page, /fr/cv/, shows the skill groups of the French home pag
   await expect(main).toHaveText(inOrder(sequence));
 });
 
-test('on the French and English CVs, complete and condensed, each skill group reads as one text: its title, a colon (after a no-break space in French, none in English), then its items in order, separated by commas', async ({
+test('on the French and English CVs, complete and condensed, each skill group reads as one text: its title, a no-break space and an em dash, then its items in order, separated by a no-break space and a middle dot', async ({
   page,
   context,
 }) => {
@@ -1444,13 +1444,13 @@ test('on the French and English CVs, complete and condensed, each skill group re
      exampleSite/content/cv/_index.{fr,en}.md, their condensed version too. Each CV shows the three
      skill groups of its home page, exampleSite/content/_index.{fr,en}.md, the last of them its soft
      skills, with cvOnly = true. The text checked is the one the page holds, as a reader copies it or
-     an applicant tracking system reads it: the colon and the commas must be part of it, not drawn by
-     the styles alone. */
+     an applicant tracking system reads it: the dash and the middle dots must be part of it, not
+     drawn by the styles alone. The punctuation is the same in both languages: after the title, a
+     no-break space (U+00A0), an em dash (U+2014) and a space; between two items, a no-break space,
+     a middle dot (U+00B7) and a space. */
   const languages = [
     {
       addresses: ['/fr/cv/', '/fr/cv/condensed.html'],
-      /* French typography: a no-break space, U+00A0, before the colon. */
-      colon: ' :',
       skillGroups: [
         { title: 'Mécanique', items: ['Restauration de mouvements', 'Taillage d’engrenages'] },
         { title: 'Finitions', items: ['Anglage', 'Perlage', 'Dorure à la feuille'] },
@@ -1459,7 +1459,6 @@ test('on the French and English CVs, complete and condensed, each skill group re
     },
     {
       addresses: ['/en/cv/', '/en/cv/condensed.html'],
-      colon: ':',
       skillGroups: [
         { title: 'Mechanics', items: ['Movement restoration', 'Gear cutting'] },
         { title: 'Finishing', items: ['Bevelling', 'Circular graining', 'Gold leaf gilding'] },
@@ -1476,7 +1475,7 @@ test('on the French and English CVs, complete and condensed, each skill group re
     await serveSite(context, site, siteDirectory);
     const expected: string[] = [];
     const read: string[] = [];
-    for (const { addresses, colon, skillGroups } of languages) {
+    for (const { addresses, skillGroups } of languages) {
       for (const address of addresses) {
         const response = await page.goto(`${site.origin}${address}`);
         expect(response?.status(), address).toBe(200);
@@ -1485,7 +1484,7 @@ test('on the French and English CVs, complete and condensed, each skill group re
           /* The group's part: its title, still a level-3 heading, and its items. */
           const part = skillGroupPart(main, group);
           await expect(part, `${address}: ${group.title}`).toBeVisible();
-          expected.push(`${address}: ${group.title}${colon} ${group.items.join(', ')}`);
+          expected.push(`${address}: ${group.title} — ${group.items.join(' · ')}`);
           read.push(`${address}: ${textAsRead(await part.textContent())}`);
         }
       }
@@ -1498,21 +1497,21 @@ test('on the French and English CVs, complete and condensed, each skill group re
   }
 });
 
-test('on the CVs, complete and condensed, a skill group with no items shows its title without a colon after it, while the groups with items next to it keep their colon', async ({
+test('on the CVs, complete and condensed, a skill group with no items shows its title alone, without a dash after it, while the groups with items next to it keep their dash and middle dots', async ({
   page,
   context,
 }) => {
   /* tests/fixtures/cv-skill-groups-without-items (see SITE_WITH_CV_SKILL_GROUPS_WITHOUT_ITEMS) replaces
      the French and English home pages with ones that declare four skill groups, the second with
      items = [], the third without an items key, and gives the CV section the `condensed` output
-     format. A group with no items keeps its title on the CVs; a colon after it would announce items
-     that never come. The text checked is the one the page holds, as a reader copies it or an
-     applicant tracking system reads it. */
+     format. A group with no items keeps its title on the CVs; a dash after it would announce items
+     that never come. A group with items reads its title, a no-break space (U+00A0), an em dash
+     (U+2014) and a space, then its items, each separated from the next by a no-break space, a middle
+     dot (U+00B7) and a space, in both languages. The text checked is the one the page holds, as a
+     reader copies it or an applicant tracking system reads it. */
   const languages = [
     {
       addresses: ['/fr/cv/', '/fr/cv/condensed.html'],
-      /* French typography: a no-break space, U+00A0, before the colon. */
-      colon: ' :',
       skillGroups: [
         { title: 'Tissage', items: ['Haute lice', 'Basse lice'] },
         { title: 'Teinture', items: [] },
@@ -1522,7 +1521,6 @@ test('on the CVs, complete and condensed, a skill group with no items shows its 
     },
     {
       addresses: ['/en/cv/', '/en/cv/condensed.html'],
-      colon: ':',
       skillGroups: [
         { title: 'Weaving', items: ['High-warp', 'Low-warp'] },
         { title: 'Dyeing', items: [] },
@@ -1537,7 +1535,7 @@ test('on the CVs, complete and condensed, a skill group with no items shows its 
     await serveSite(context, site, siteDirectory);
     const expected: string[] = [];
     const read: string[] = [];
-    for (const { addresses, colon, skillGroups } of languages) {
+    for (const { addresses, skillGroups } of languages) {
       for (const address of addresses) {
         const response = await page.goto(`${site.origin}${address}`);
         expect(response?.status(), address).toBe(200);
@@ -1549,7 +1547,7 @@ test('on the CVs, complete and condensed, a skill group with no items shows its 
           expected.push(
             group.items.length === 0
               ? `${address}: ${group.title}`
-              : `${address}: ${group.title}${colon} ${group.items.join(', ')}`,
+              : `${address}: ${group.title} — ${group.items.join(' · ')}`,
           );
           read.push(`${address}: ${textAsRead(await part.textContent())}`);
         }
