@@ -318,18 +318,18 @@ h1 {
 }
 
 /* From 600 px, the languages stand on the right of the education, each part in
-   a column as wide as its longest entry, each language on one line. Two empty
-   columns, one between them and one after the languages, share the room left
-   equally, in place of a column gap; neither gets narrower than
-   --cv-languages-gap, even beside an education that would fill the line. A
-   language too long wraps in its column, which, with those two gaps, never
-   gets wider than half the text. Every other part spans all four columns; the
+   a column as wide as its longest entry, each language on one line. An empty
+   column of --cv-languages-gap sits between them, and another after the
+   languages takes the room left, never less than that gap, even beside an
+   education that would fill the line. The languages heading stays on one
+   line. A language too long wraps in its column, which, with those two gaps,
+   never gets wider than half the text. Every other part spans all four columns; the
    dense flow moves the languages up beside the education, rather than below
    it. */
 @media (min-width: 600px) {
   main {
     grid-template-columns:
-      [education] fit-content(100%) minmax(var(--cv-languages-gap), 1fr)
+      [education] fit-content(100%) var(--cv-languages-gap)
       [languages] fit-content(calc(50% - 2 * var(--cv-languages-gap)))
       minmax(var(--cv-languages-gap), 1fr);
     grid-auto-flow: row dense;
@@ -359,6 +359,7 @@ h1 {
   main > .entries-heading.languages {
     grid-column: languages / -1;
     margin-right: 0;
+    white-space: nowrap;
   }
 
   /* A part alone of the two takes the whole width of the text. */
