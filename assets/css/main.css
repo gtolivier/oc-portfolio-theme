@@ -1163,6 +1163,11 @@ main {
   .background {
     column-gap: 72px;
   }
+
+  /* The skill groups, two per row in their column. */
+  .background > .background-skill-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* Light section: dark cards on the paper background. The header takes a
