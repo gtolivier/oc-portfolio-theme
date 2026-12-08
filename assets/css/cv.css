@@ -341,11 +341,25 @@ h1 {
     grid-column: languages;
   }
 
+  /* The rules over the two parts run on across the room their entries leave:
+     the education's up to a gap before the languages, the languages' up to
+     the right edge. */
+  main > .entries-heading {
+    grid-column: education / languages;
+    margin-right: 1.5em;
+  }
+
+  main > .entries-heading.languages {
+    grid-column: languages / -1;
+    margin-right: 0;
+  }
+
   /* A part alone of the two takes the whole width of the text. */
   main:not(:has(.languages)) > .entries-heading,
   main:not(:has(.languages)) > .entries,
   main:not(:has(.entries-heading:not(.languages))) > .languages {
     grid-column: 1 / -1;
+    margin-right: 0;
   }
 }
 
