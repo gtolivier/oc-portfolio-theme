@@ -2216,6 +2216,42 @@ test('the work section’s page lists, in each language, an engagement’s parts
   }
 });
 
+test('the work section’s page shows, in each language, each part of an engagement as its name, then a no-break space, an em dash and a space, then its description, in the order written', async ({
+  page,
+}) => {
+  /* exampleSite/content/work/restauration-pendule.fr.md and .en.md give the engagement the
+     [[params.parts]] below, in that order. The CV page shows the same parts the same way. */
+  const sections = [
+    {
+      address: '/fr/realisations/',
+      parts: [
+        { name: 'Mouvement à sonnerie', description: 'Démontage, nettoyage et huilage des rouages et du barillet.' },
+        { name: 'Suspension du balancier', description: 'Remplacement du fil de soie et réglage du battement.' },
+        { name: 'Émail du cadran', description: 'Reprise des chiffres effacés et du vernis fendillé.' },
+      ],
+    },
+    {
+      address: '/en/work/',
+      parts: [
+        { name: 'Striking movement', description: 'Wheels and barrel taken apart, cleaned and oiled.' },
+        { name: 'Pendulum suspension', description: 'Silk thread replaced and beat adjusted.' },
+        { name: 'Dial enamel', description: 'Worn numerals restored and crazed varnish redone.' },
+      ],
+    },
+  ];
+  for (const section of sections) {
+    await page.goto(section.address);
+    const list = page.getByRole('main').getByRole('list').filter({ hasText: section.parts[0].name });
+    await expect(list, `on ${section.address}, the list of the engagement's parts`).toHaveCount(1);
+    /* One item per part, each holding exactly its text: a no-break space (U+00A0) before the em dash
+       (U+2014), a space after it. A regular expression keeps Playwright from turning the no-break
+       space into a plain one before comparing. */
+    await expect(list.getByRole('listitem'), `on ${section.address}, the part items`).toHaveText(
+      section.parts.map((part) => new RegExp(`^\\s*${escapedForRegExp(`${part.name} — ${part.description}`)}\\s*$`)),
+    );
+  }
+});
+
 test('the work section’s page links, in each language, each project’s title to that project’s own page in the same language, for a project and for an engagement', async ({
   page,
 }) => {
