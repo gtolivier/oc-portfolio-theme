@@ -233,9 +233,9 @@ h1 {
 
 .hero-title {
   display: block;
-  /* About half the author name's size, whatever the page titles' size, but
-     never under 24px: large text, for which the accent's 3.1:1 on the ink
-     is enough (WCAG AA). */
+  /* About half the author name's size on wide screens, whatever the page
+     titles' size; never under 24px, which narrower screens get: large
+     text, for which the accent's 3.1:1 on plain ink is enough (WCAG AA). */
   font-size: max(24px, calc(var(--page-title-font-size) * 0.46));
   line-height: 1.3;
   /* An em of its own size: inherited, the name's spacing would be in
