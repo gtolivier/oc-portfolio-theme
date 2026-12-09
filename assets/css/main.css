@@ -1998,8 +1998,6 @@ main {
 
 .work-hero h1 {
   max-width: 900px;
-  font-size: clamp(38px, 4.8vw, 76px);
-  line-height: 1.04;
 }
 
 .work-hero .page-intro {
