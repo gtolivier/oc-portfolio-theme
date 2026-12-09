@@ -78,6 +78,9 @@
   --layer-skip-link: 10;
   /* Minimum size of a pointer target (WCAG 2.5.8). */
   --min-target-size: 24px;
+  /* A page's main heading: the home page's author name and the title of
+     every other page share it. */
+  --page-title-font-size: clamp(38px, 4.8vw, 76px);
   /* The width of every link's underline on hover and keyboard focus, in
      the accent colour: thick enough that the change shows. */
   --link-underline-active-width: 2px;
@@ -217,7 +220,7 @@ h1 {
   /* Outer margins would unbalance the centring. */
   margin-top: 0;
   text-transform: uppercase;
-  font-size: clamp(38px, 4.8vw, 76px);
+  font-size: var(--page-title-font-size);
   line-height: 1.02;
   /* -0.02em of the browser's h1 size (32px), inherited by the title line. */
   letter-spacing: -0.64px;
@@ -1665,7 +1668,7 @@ main {
 
 .page-hero h1 {
   margin: 0;
-  font-size: clamp(38px, 4.8vw, 76px);
+  font-size: var(--page-title-font-size);
   line-height: 1.04;
   letter-spacing: -0.02em;
   text-transform: uppercase;
