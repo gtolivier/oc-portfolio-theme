@@ -217,7 +217,7 @@ h1 {
   /* Outer margins would unbalance the centring. */
   margin-top: 0;
   text-transform: uppercase;
-  font-size: clamp(44px, 6.4vw, 100px);
+  font-size: clamp(38px, 4.8vw, 76px);
   line-height: 1.02;
   /* -0.02em of the browser's h1 size (32px), inherited by the title line. */
   letter-spacing: -0.64px;
