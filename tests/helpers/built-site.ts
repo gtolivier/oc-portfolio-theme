@@ -1936,7 +1936,9 @@ export const SITE_WITH_FORFAIT_CLIENTS_AGAINST_THE_SECTION_ORDER = testSite(
    'work/restauration-pendule' with a copy of
    tests/fixtures/forfait-client-part-without-description/content whose three [[params.parts]] are
    the example site's, but whose second one, "Suspension du balancier", has a name and no
-   description. It keeps the example site's French CV, whose forfait block cites that client. */
+   description. It keeps the example site's French CV, whose forfait block cites that client. Both
+   the CV tests and the work section's list (/fr/realisations/), where that engagement shows its
+   parts, use it: a change made for one must keep the other's part without a description. */
 export const SITE_WITH_A_FORFAIT_CLIENT_PART_WITHOUT_DESCRIPTION = testSite('forfait-client-part-without-description');
 
 /* A forfait client's part may give its description alone: this site replaces the French
@@ -1944,7 +1946,8 @@ export const SITE_WITH_A_FORFAIT_CLIENT_PART_WITHOUT_DESCRIPTION = testSite('for
    tests/fixtures/forfait-client-part-without-name/content whose three [[params.parts]] are the
    example site's, but whose second one, "Remplacement du fil de soie et réglage du battement.", has
    a description and no name. It keeps the example site's French CV, whose forfait block cites that
-   client. */
+   client. Both the CV tests and the work section's list (/fr/realisations/), where that engagement
+   shows its parts, use it: a change made for one must keep the other's part without a name. */
 export const SITE_WITH_A_FORFAIT_CLIENT_PART_WITHOUT_NAME = testSite('forfait-client-part-without-name');
 
 /* To tell the order of the CV's experiences from a grouping by kind and from the work section's
