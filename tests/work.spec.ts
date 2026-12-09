@@ -254,6 +254,13 @@ function containing(text: string): RegExp {
   return new RegExp(escapedForRegExp(text));
 }
 
+/* A pattern that matches an element holding exactly the text as written, give or take the white space
+   around it. Unlike a string, a regular expression keeps Playwright from turning a no-break space into
+   a plain one before comparing. */
+function holdingExactly(text: string): RegExp {
+  return new RegExp(`^\\s*${escapedForRegExp(text)}\\s*$`);
+}
+
 /* The cards of the section "Réalisations sélectionnées" of the page just loaded, once its fonts are
    ready: one per project the example site features. */
 async function cardsOnceLoaded(page: Page): Promise<Locator> {
@@ -2246,10 +2253,9 @@ test('the work section’s page shows, in each language, each part of an engagem
     const list = page.getByRole('main').getByRole('list').filter({ hasText: section.parts[0].name });
     await expect(list, `on ${section.address}, the list of the engagement's parts`).toHaveCount(1);
     /* One item per part, each holding exactly its text: a no-break space (U+00A0) before the em dash
-       (U+2014), a space after it. A regular expression keeps Playwright from turning the no-break
-       space into a plain one before comparing. */
+       (U+2014), a space after it. */
     await expect(list.getByRole('listitem'), `on ${section.address}, the part items`).toHaveText(
-      section.parts.map((part) => new RegExp(`^\\s*${escapedForRegExp(`${part.name} — ${part.description}`)}\\s*$`)),
+      section.parts.map((part) => holdingExactly(`${part.name} — ${part.description}`)),
     );
   }
 });
@@ -2277,11 +2283,8 @@ test('on the French work section’s page, an engagement’s part that has a nam
     expect(response?.status()).toBe(200);
     const list = page.getByRole('main').getByRole('list').filter({ hasText: 'Mouvement à sonnerie' });
     await expect(list, 'the list of the engagement’s parts').toHaveCount(1);
-    /* One item per part, each holding exactly its text, in the order written. A regular expression
-       keeps Playwright from turning the no-break space into a plain one before comparing. */
-    await expect(list.getByRole('listitem'), 'the part items').toHaveText(
-      parts.map((part) => new RegExp(`^\\s*${escapedForRegExp(part)}\\s*$`)),
-    );
+    /* One item per part, each holding exactly its text, in the order written. */
+    await expect(list.getByRole('listitem'), 'the part items').toHaveText(parts.map(holdingExactly));
   } finally {
     removeDirectory(siteDirectory);
   }
@@ -2309,11 +2312,8 @@ test('on the French work section’s page, an engagement’s part that has a des
     expect(response?.status()).toBe(200);
     const list = page.getByRole('main').getByRole('list').filter({ hasText: 'Mouvement à sonnerie' });
     await expect(list, 'the list of the engagement’s parts').toHaveCount(1);
-    /* One item per part, each holding exactly its text, in the order written. A regular expression
-       keeps Playwright from turning the no-break space into a plain one before comparing. */
-    await expect(list.getByRole('listitem'), 'the part items').toHaveText(
-      parts.map((part) => new RegExp(`^\\s*${escapedForRegExp(part)}\\s*$`)),
-    );
+    /* One item per part, each holding exactly its text, in the order written. */
+    await expect(list.getByRole('listitem'), 'the part items').toHaveText(parts.map(holdingExactly));
   } finally {
     removeDirectory(siteDirectory);
   }
