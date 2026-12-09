@@ -78,8 +78,9 @@
   --layer-skip-link: 10;
   /* Minimum size of a pointer target (WCAG 2.5.8). */
   --min-target-size: 24px;
-  /* A page's main heading: the home page's author name and the title of
-     every other page share it. */
+  /* The size of the page titles: the home page's author name and the title
+     of every page opening with the page hero (section lists, entries, the
+     error page). */
   --page-title-font-size: clamp(38px, 4.8vw, 76px);
   /* The width of every link's underline on hover and keyboard focus, in
      the accent colour: thick enough that the change shows. */
