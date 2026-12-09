@@ -29,3 +29,17 @@ test('on a phone as on a desktop, the title of the work list and that of the err
     ).toBeLessThanOrEqual(1);
   }
 });
+
+test("on a phone as on a desktop, the home page's main heading, the author name, has the same font size as the title of a project page", async ({
+  page,
+}) => {
+  const projectSize = await titleFontSize(page, PROJECT_PAGE);
+  /* The heading's own size is the author name's: the professional title nested in it has its own,
+     smaller size. */
+  const homeSize = await titleFontSize(page, '/fr/');
+  /* Within about a pixel: the same size, whatever the screen width, not an exact value. */
+  expect(
+    Math.abs(homeSize - projectSize),
+    `font size of the home page's main heading (${homeSize}px) against a project page's title (${projectSize}px)`,
+  ).toBeLessThanOrEqual(1);
+});
