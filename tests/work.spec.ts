@@ -77,6 +77,7 @@ import {
   SITE_WITH_AN_EMPTY_WORK_LIST_AND_CONTACT,
   SITE_WITH_ENGAGEMENTS_ONLY_AND_CONTACT,
   SITE_WITH_A_FORFAIT_CLIENT_PART_WITHOUT_DESCRIPTION,
+  SITE_WITH_A_FORFAIT_CLIENT_PART_WITHOUT_NAME,
   TEMPLATE_EXECUTION_ERROR,
   type BuiltSite,
   buildSite,
@@ -2267,6 +2268,38 @@ test('on the French work section’s page, an engagement’s part that has a nam
   const parts = [
     'Mouvement à sonnerie — Démontage, nettoyage et huilage des rouages et du barillet.',
     'Suspension du balancier',
+    'Émail du cadran — Reprise des chiffres effacés et du vernis fendillé.',
+  ];
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/realisations/`);
+    expect(response?.status()).toBe(200);
+    const list = page.getByRole('main').getByRole('list').filter({ hasText: 'Mouvement à sonnerie' });
+    await expect(list, 'the list of the engagement’s parts').toHaveCount(1);
+    /* One item per part, each holding exactly its text, in the order written. A regular expression
+       keeps Playwright from turning the no-break space into a plain one before comparing. */
+    await expect(list.getByRole('listitem'), 'the part items').toHaveText(
+      parts.map((part) => new RegExp(`^\\s*${escapedForRegExp(part)}\\s*$`)),
+    );
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('on the French work section’s page, an engagement’s part that has a description but no name shows its description alone, without an em dash, while its other parts keep their name, then a no-break space, an em dash and a space, then their description', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/forfait-client-part-without-name (see SITE_WITH_A_FORFAIT_CLIENT_PART_WITHOUT_NAME)
+     replaces the French 'work/restauration-pendule' with a copy whose second part, between two that
+     give their name, has a description and no name. */
+  const site = SITE_WITH_A_FORFAIT_CLIENT_PART_WITHOUT_NAME;
+  /* A no-break space (U+00A0, written   here) before the em dash (U+2014), a space after it;
+     the part without a name, its description alone. */
+  const parts = [
+    'Mouvement à sonnerie — Démontage, nettoyage et huilage des rouages et du barillet.',
+    'Remplacement du fil de soie et réglage du battement.',
     'Émail du cadran — Reprise des chiffres effacés et du vernis fendillé.',
   ];
   const siteDirectory = buildSite(site);
