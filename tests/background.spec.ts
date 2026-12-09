@@ -51,7 +51,7 @@ import {
   tryToBuildSite,
 } from './helpers/built-site';
 import { displayedText, displayedTexts, textOnScreen } from './helpers/text-on-screen';
-import { contrastRatio, effectiveBackground, paintOver } from './helpers/colors';
+import { contrastRatio, effectiveBackground, isLargeText, paintOver } from './helpers/colors';
 import { stopClockBeforeLoad } from './helpers/clock';
 import { holdRequests, themeScriptUrl } from './helpers/held-requests';
 
@@ -1195,11 +1195,6 @@ test.describe('home page of another site, with five skill groups beside the text
     expect.soft(pageWidth, 'width of the page content').toBeLessThanOrEqual(WIDE_WINDOW.width);
   });
 });
-
-/* Large text, as WCAG defines it: at least 18pt (24px), or at least 14pt (about 18.67px) bold. */
-function isLargeText(fontSize: number, fontWeight: number): boolean {
-  return fontSize >= 24 || (fontSize >= (14 * 4) / 3 && fontWeight >= 700);
-}
 
 test('on the French home page, every text of the section "Parcours" — its heading and number, the key figures’ values and labels, the intro, the skill group headings and their items — contrasts at least 4.5:1 with what is behind it, or 3:1 for large text', async ({
   page,

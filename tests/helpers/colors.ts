@@ -58,6 +58,11 @@ export async function textContrast(element: Locator): Promise<{ color: string; r
   return { color, ratio: contrastRatio(paintOver(color, background), background) };
 }
 
+/* Large text, as WCAG defines it: at least 18pt (24px), or at least 14pt (about 18.67px) bold. */
+export function isLargeText(fontSize: number, fontWeight: number): boolean {
+  return fontSize >= 24 || (fontSize >= (14 * 4) / 3 && fontWeight >= 700);
+}
+
 /* Relative luminance of an opaque color, as WCAG defines it: from 0 (black) to 1 (white). */
 export function relativeLuminance({ red, green, blue }: Rgb): number {
   const [r, g, b] = [red, green, blue].map((value) => {

@@ -87,7 +87,7 @@ import {
   tryToBuildSite,
 } from './helpers/built-site';
 import { clientBandBox, clientList } from './helpers/clients';
-import { colorComponents, contrastRatio, textContrast } from './helpers/colors';
+import { colorComponents, contrastRatio, isLargeText, textContrast } from './helpers/colors';
 import { stopClockBeforeLoad } from './helpers/clock';
 import { blockRequests, fontFilesUrl, holdRequests, themeScriptUrl } from './helpers/held-requests';
 import { heroRegion } from './helpers/hero';
@@ -427,6 +427,27 @@ test('on the French home page, the hero’s stack contrasts at least 4.5:1 with 
   /* WCAG AA for normal text: 4.5:1. */
   const { color, ratio } = await textContrast(stack);
   expect(ratio, `contrast of the stack (${color}) with what is behind it`).toBeGreaterThanOrEqual(4.5);
+});
+
+test('on phone as on desktop, the French home page’s professional title contrasts at least 4.5:1 with the ink behind it, or 3:1 when it is large text', async ({
+  page,
+}) => {
+  await page.goto('/fr/');
+  /* Measured once decoded: until then, the decoding replaces the elements that hold it. */
+  await waitForHeroHeadingInClear(page);
+  const title = mainContentHeading(page).getByText('Horloger indépendant', { exact: true });
+  await expect(title).toBeVisible();
+  const { fontSize, fontWeight } = await title.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return { fontSize: parseFloat(style.fontSize), fontWeight: parseFloat(style.fontWeight) };
+  });
+  /* WCAG AA: 4.5:1 for normal text, 3:1 for large text. */
+  const large = isLargeText(fontSize, fontWeight);
+  const { color, ratio } = await textContrast(title);
+  expect(
+    ratio,
+    `contrast of the professional title (${color}, ${fontSize}px, weight ${fontWeight}, ${large ? 'large' : 'normal'} text) with what is behind it`,
+  ).toBeGreaterThanOrEqual(large ? 3 : 4.5);
 });
 
 test('on the French home page, the first hero button, "Voir les réalisations", leads to the French Réalisations page', async ({
