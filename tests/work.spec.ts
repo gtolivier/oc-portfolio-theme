@@ -76,6 +76,8 @@ import {
   SITE_WITH_PROJECTS_ONLY_AND_CONTACT,
   SITE_WITH_AN_EMPTY_WORK_LIST_AND_CONTACT,
   SITE_WITH_ENGAGEMENTS_ONLY_AND_CONTACT,
+  SITE_WITH_A_FORFAIT_CLIENT_PART_WITHOUT_DESCRIPTION,
+  SITE_WITH_A_FORFAIT_CLIENT_PART_WITHOUT_NAME,
   TEMPLATE_EXECUTION_ERROR,
   type BuiltSite,
   buildSite,
@@ -250,6 +252,13 @@ const NOT_A_WORK_ENTRY_PATTERN = '\\bnot\\s+a\\s+work\\s+entry\\b';
 /* A pattern that matches the text as written, wherever it appears. */
 function containing(text: string): RegExp {
   return new RegExp(escapedForRegExp(text));
+}
+
+/* A pattern that matches an element holding exactly the text as written, give or take the white space
+   around it. Unlike a string, a regular expression keeps Playwright from turning a no-break space into
+   a plain one before comparing. */
+function holdingExactly(text: string): RegExp {
+  return new RegExp(`^\\s*${escapedForRegExp(text)}\\s*$`);
 }
 
 /* The cards of the section "Réalisations sélectionnées" of the page just loaded, once its fonts are
@@ -2213,6 +2222,100 @@ test('the work section’s page lists, in each language, an engagement’s parts
       ),
       `on ${section.address}, the list of parts comes after the engagement's description`,
     ).toBe(true);
+  }
+});
+
+test('the work section’s page shows, in each language, each part of an engagement as its name, then a no-break space, an em dash and a space, then its description, in the order written', async ({
+  page,
+}) => {
+  /* exampleSite/content/work/restauration-pendule.fr.md and .en.md give the engagement the
+     [[params.parts]] below, in that order. The CV page shows the same parts the same way. */
+  const sections = [
+    {
+      address: '/fr/realisations/',
+      parts: [
+        { name: 'Mouvement à sonnerie', description: 'Démontage, nettoyage et huilage des rouages et du barillet.' },
+        { name: 'Suspension du balancier', description: 'Remplacement du fil de soie et réglage du battement.' },
+        { name: 'Émail du cadran', description: 'Reprise des chiffres effacés et du vernis fendillé.' },
+      ],
+    },
+    {
+      address: '/en/work/',
+      parts: [
+        { name: 'Striking movement', description: 'Wheels and barrel taken apart, cleaned and oiled.' },
+        { name: 'Pendulum suspension', description: 'Silk thread replaced and beat adjusted.' },
+        { name: 'Dial enamel', description: 'Worn numerals restored and crazed varnish redone.' },
+      ],
+    },
+  ];
+  for (const section of sections) {
+    await page.goto(section.address);
+    const list = page.getByRole('main').getByRole('list').filter({ hasText: section.parts[0].name });
+    await expect(list, `on ${section.address}, the list of the engagement's parts`).toHaveCount(1);
+    /* One item per part, each holding exactly its text: a no-break space (U+00A0) before the em dash
+       (U+2014), a space after it. */
+    await expect(list.getByRole('listitem'), `on ${section.address}, the part items`).toHaveText(
+      section.parts.map((part) => holdingExactly(`${part.name} — ${part.description}`)),
+    );
+  }
+});
+
+test('on the French work section’s page, an engagement’s part that has a name but no description shows its name alone, without an em dash, while its other parts keep their name, then a no-break space, an em dash and a space, then their description', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/forfait-client-part-without-description (see
+     SITE_WITH_A_FORFAIT_CLIENT_PART_WITHOUT_DESCRIPTION) replaces the French
+     'work/restauration-pendule' with a copy whose second part, between two that give their
+     description, has a name and no description. */
+  const site = SITE_WITH_A_FORFAIT_CLIENT_PART_WITHOUT_DESCRIPTION;
+  /* A no-break space (U+00A0, written   here) before the em dash (U+2014), a space after it;
+     the part without a description, its name alone. */
+  const parts = [
+    'Mouvement à sonnerie — Démontage, nettoyage et huilage des rouages et du barillet.',
+    'Suspension du balancier',
+    'Émail du cadran — Reprise des chiffres effacés et du vernis fendillé.',
+  ];
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/realisations/`);
+    expect(response?.status()).toBe(200);
+    const list = page.getByRole('main').getByRole('list').filter({ hasText: 'Mouvement à sonnerie' });
+    await expect(list, 'the list of the engagement’s parts').toHaveCount(1);
+    /* One item per part, each holding exactly its text, in the order written. */
+    await expect(list.getByRole('listitem'), 'the part items').toHaveText(parts.map(holdingExactly));
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});
+
+test('on the French work section’s page, an engagement’s part that has a description but no name shows its description alone, without an em dash, while its other parts keep their name, then a no-break space, an em dash and a space, then their description', async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/forfait-client-part-without-name (see SITE_WITH_A_FORFAIT_CLIENT_PART_WITHOUT_NAME)
+     replaces the French 'work/restauration-pendule' with a copy whose second part, between two that
+     give their name, has a description and no name. */
+  const site = SITE_WITH_A_FORFAIT_CLIENT_PART_WITHOUT_NAME;
+  /* A no-break space (U+00A0, written   here) before the em dash (U+2014), a space after it;
+     the part without a name, its description alone. */
+  const parts = [
+    'Mouvement à sonnerie — Démontage, nettoyage et huilage des rouages et du barillet.',
+    'Remplacement du fil de soie et réglage du battement.',
+    'Émail du cadran — Reprise des chiffres effacés et du vernis fendillé.',
+  ];
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const response = await page.goto(`${site.origin}/fr/realisations/`);
+    expect(response?.status()).toBe(200);
+    const list = page.getByRole('main').getByRole('list').filter({ hasText: 'Mouvement à sonnerie' });
+    await expect(list, 'the list of the engagement’s parts').toHaveCount(1);
+    /* One item per part, each holding exactly its text, in the order written. */
+    await expect(list.getByRole('listitem'), 'the part items').toHaveText(parts.map(holdingExactly));
+  } finally {
+    removeDirectory(siteDirectory);
   }
 });
 

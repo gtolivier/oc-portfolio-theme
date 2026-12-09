@@ -33,7 +33,7 @@
             {{ with .Params.parts }}
               <ul class="engagement-parts">
                 {{ range . }}
-                  <li><span><strong>{{ .name }}</strong> — {{ .description }}</span></li>
+                  <li>{{ partial "name-with-detail.html" (dict "name" .name "detail" .description) }}</li>
                 {{ end }}
               </ul>
             {{ end }}
