@@ -447,7 +447,8 @@ h1 {
 
 /* The accent underline that the footer's home link and menu links, the
    projects' titles, a project page's links and the error page's home link
-   take on hover and on keyboard focus. The links written in the content,
+   take on hover and on keyboard focus; a footer menu link also keeps it on
+   its own page, as the header's current link does. The links written in the content,
    already underlined, thicken theirs and give it the same colour (below). */
 @media (hover: hover) {
   .site-footer :is(.home-link, .footer-menu-link):hover,
@@ -463,6 +464,7 @@ h1 {
 }
 
 .site-footer :is(.home-link, .footer-menu-link):focus-visible,
+.site-footer .footer-menu-link[aria-current='page'],
 :is(.engagement, .project) h3 a:focus-visible,
 .work-hero .work-back-link:focus-visible,
 .not-found-home-link:focus-visible,
@@ -1658,7 +1660,10 @@ main {
   padding: 0 var(--page-gutter) 56px;
 }
 
-.plain-page > :is(p, ul, ol, dl, blockquote) {
+/* The footnotes apart from :is(), whose class would outweigh the tick field's
+   exception below. */
+.plain-page > :is(p, ul, ol, dl, blockquote),
+.plain-page > .footnotes {
   max-width: 70ch;
   line-height: 1.6;
 }
