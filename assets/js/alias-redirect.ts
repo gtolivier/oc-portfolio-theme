@@ -1,0 +1,18 @@
+/* Redirect page (layouts/alias.html): sends the visitor to the page the alias stands for,
+   or, on the default language's home page, to the home page in the first of the browser's
+   preferred languages the site has. Loaded as a file, not written inline, so that a
+   Content-Security-Policy allowing only the site's own scripts lets it run. */
+const script = document.currentScript as HTMLScriptElement | null;
+const defaultTarget = script?.dataset.target ?? '';
+const targets: Record<string, string> = JSON.parse(script?.dataset.targets || '{}');
+const languages = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+
+let target = defaultTarget;
+for (const language of languages) {
+  const found = targets[language.split('-')[0].toLowerCase()];
+  if (found) {
+    target = found;
+    break;
+  }
+}
+location.replace(target + location.search + location.hash);
