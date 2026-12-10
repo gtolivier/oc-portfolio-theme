@@ -1669,6 +1669,21 @@ export const SITE_WITH_A_KINDLESS_PROJECT_OUTSIDE_THE_CONFIGURED_SECTION = testS
    in both languages, are unchanged. */
 export const SITE_WITH_UNWRITTEN_HOME_PAGES = testSite('unwritten-home-pages');
 
+/* The example site declares a footer menu in each language: this site empties both
+   (tests/fixtures/without-footer-menu/hugo.toml, `footer = []` under each language's menus, which
+   the merged configuration reads as no footer menu at all). Its pages are the example site's. */
+export const SITE_WITHOUT_FOOTER_MENU = testSite('without-footer-menu');
+
+/* The example site's footer menus lead, in each language, to its legal notice, which Hugo writes:
+   this site replaces both legal notices with those of tests/fixtures/unwritten-footer-menu-pages/
+   content, which Hugo does not write. The French one, the target of the French entry "Mentions
+   légales", declares [build] render = 'never': Hugo gives it no address. The English one, the
+   target of the English entry "Legal notice", declares [build] render = 'link': Hugo gives it the
+   address /en/legal-notice/ but writes no page there. The fixture's hugo.toml also gives the
+   English footer menu a second entry, "Credits", whose page, credits, exists in French only: it
+   has no English translation. Hugo builds the site without a warning. */
+export const SITE_WITH_UNWRITTEN_FOOTER_MENU_PAGES = testSite('unwritten-footer-menu-pages');
+
 /* The example site's one project with logos, horloge-astronomique, names images its page bundle
    holds: this site adds to its work section the French-only page bundles of
    tests/fixtures/logos-missing-from-the-bundle/content, two projects whose logo params each
@@ -2778,6 +2793,12 @@ export const SITE_WITH_CVS_DECLARING_NO_LANGUAGES = testSite('cv-with-empty-lang
    'Allemand — notions' and 'Anglais — courant', as SITE_WITH_A_CV_DECLARING_LANGUAGES does, and no
    params.education. The French CV thus shows languages and no education. The English pages are still the example site's. */
 export const SITE_WITH_A_CV_DECLARING_LANGUAGES_WITHOUT_EDUCATION = testSite('cv-with-languages-without-education');
+
+/* The example site leaves only its legal notice out of the sitemap, in that page's front matter:
+   this site turns the sitemap off for every page in its configuration
+   (tests/fixtures/sitemap-off-site-wide/hugo.toml, `[sitemap] disable = true`), which Hugo copies
+   onto every page's .Sitemap, in both languages. Its pages are the example site's. */
+export const SITE_WITH_THE_SITEMAP_OFF_SITE_WIDE = testSite('sitemap-off-site-wide');
 
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content is written to a separate temporary directory, so that

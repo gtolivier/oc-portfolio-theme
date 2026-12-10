@@ -445,12 +445,13 @@ h1 {
   border-bottom: var(--header-link-underline-width) solid transparent;
 }
 
-/* The accent underline that the footer's home link, the projects' titles,
-   a project page's links and the error page's home link take on hover and
-   on keyboard focus. The links written in the content, already underlined,
-   thicken theirs and give it the same colour (below). */
+/* The accent underline that the footer's home link and menu links, the
+   projects' titles, a project page's links and the error page's home link
+   take on hover and on keyboard focus; a footer menu link also keeps it on
+   its own page, as the header's current link does. The links written in the content,
+   already underlined, thicken theirs and give it the same colour (below). */
 @media (hover: hover) {
-  .site-footer .home-link:hover,
+  .site-footer :is(.home-link, .footer-menu-link):hover,
   :is(.engagement, .project) h3 a:hover,
   .work-hero .work-back-link:hover,
   .not-found-home-link:hover,
@@ -462,7 +463,8 @@ h1 {
   }
 }
 
-.site-footer .home-link:focus-visible,
+.site-footer :is(.home-link, .footer-menu-link):focus-visible,
+.site-footer .footer-menu-link[aria-current='page'],
 :is(.engagement, .project) h3 a:focus-visible,
 .work-hero .work-back-link:focus-visible,
 .not-found-home-link:focus-visible,
@@ -662,12 +664,28 @@ tick-field > canvas {
   }
 }
 
-/* The link back home: footer text until hovered or focused, when it lights up
-   and takes the accent underline of the header's links. Its arrow is
-   decorative: the link's name is the word alone. */
-.site-footer .home-link {
+/* The link back home and the footer menu's links: footer text until hovered
+   or focused, when they light up and take the accent underline of the
+   header's links. The home link's arrow and the "·" before a footer menu
+   link are decorative: a link's name is its words alone. The "·" sits
+   outside the footer menu link, so that it is neither underlined nor part of
+   what a click hits; a no-break space keeps it on the line of the link's
+   first word, while a long name may still wrap. The link is lit on its own
+   page. */
+.site-footer :is(.home-link, .footer-menu-link) {
   color: inherit;
   text-decoration: none;
+}
+
+/* The first declaration is a fallback for browsers that do not support the
+   empty alternative text of the second. */
+.site-footer .footer-menu-item::before {
+  content: '·\a0';
+  content: '·\a0' / '';
+}
+
+.site-footer .footer-menu-link[aria-current='page'] {
+  color: var(--color-paper);
 }
 
 .site-footer .home-link::before {
@@ -675,12 +693,12 @@ tick-field > canvas {
 }
 
 @media (hover: hover) {
-  .site-footer .home-link:hover {
+  .site-footer :is(.home-link, .footer-menu-link):hover {
     color: var(--color-paper);
   }
 }
 
-.site-footer .home-link:focus-visible {
+.site-footer :is(.home-link, .footer-menu-link):focus-visible {
   color: var(--color-paper);
 }
 
@@ -1633,6 +1651,32 @@ main {
   white-space: nowrap;
 }
 
+/* A plain page: its title and body start at the page gutter, like the header,
+   and its text keeps a reading width on wide screens; a tick field written
+   in the body, which Markdown wraps in a paragraph, keeps the whole width
+   between the gutters. Its subheadings stand apart from the text above
+   them. */
+.plain-page {
+  padding: 0 var(--page-gutter) 56px;
+}
+
+/* The footnotes apart from :is(), whose class would outweigh the tick field's
+   exception below. */
+.plain-page > :is(p, ul, ol, dl, blockquote),
+.plain-page > .footnotes {
+  max-width: 70ch;
+  line-height: 1.6;
+}
+
+/* Apart, so that a browser without :has() keeps the reading width. */
+.plain-page > p:has(tick-field) {
+  max-width: none;
+}
+
+.plain-page > * + h2 {
+  margin-top: 48px;
+}
+
 /* The work list page: a hero on the tick field, then the engagements on
    paper and the projects on ink. */
 .page-hero {
@@ -2148,10 +2192,10 @@ main {
    descenders, so that the underline stays clear of the line below. */
 .work-body :is(p, li) a,
 .work-facts dd a,
-main > p a,
-main > :is(ul, ol) li a,
-main > blockquote :is(p, li) a,
-main > .footnotes li a,
+:where(main, .plain-page) > p a,
+:where(main, .plain-page) > :is(ul, ol) li a,
+:where(main, .plain-page) > blockquote :is(p, li) a,
+:where(main, .plain-page) > .footnotes li a,
 .page-intro :is(p, li) a {
   color: inherit;
   text-decoration: underline;
@@ -2167,10 +2211,10 @@ main > .footnotes li a,
 @media (hover: hover) {
   .work-body :is(p, li) a:hover,
   .work-facts dd a:hover,
-  main > p a:hover,
-  main > :is(ul, ol) li a:hover,
-  main > blockquote :is(p, li) a:hover,
-  main > .footnotes li a:hover,
+  :where(main, .plain-page) > p a:hover,
+  :where(main, .plain-page) > :is(ul, ol) li a:hover,
+  :where(main, .plain-page) > blockquote :is(p, li) a:hover,
+  :where(main, .plain-page) > .footnotes li a:hover,
   .page-intro :is(p, li) a:hover {
     text-decoration-color: var(--color-accent);
     text-decoration-thickness: var(--link-underline-active-width);
@@ -2179,10 +2223,10 @@ main > .footnotes li a,
 
 .work-body :is(p, li) a:focus-visible,
 .work-facts dd a:focus-visible,
-main > p a:focus-visible,
-main > :is(ul, ol) li a:focus-visible,
-main > blockquote :is(p, li) a:focus-visible,
-main > .footnotes li a:focus-visible,
+:where(main, .plain-page) > p a:focus-visible,
+:where(main, .plain-page) > :is(ul, ol) li a:focus-visible,
+:where(main, .plain-page) > blockquote :is(p, li) a:focus-visible,
+:where(main, .plain-page) > .footnotes li a:focus-visible,
 .page-intro :is(p, li) a:focus-visible {
   text-decoration-color: var(--color-accent);
   text-decoration-thickness: var(--link-underline-active-width);

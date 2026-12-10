@@ -40,8 +40,9 @@ test.describe('catalog: tick-field', () => {
   /* Serves the catalog and opens tick-field-empty, the visitor's motion preference emulated
      when `reducedMotion` is given, and time standing still from before the page loads, until
      the test advances it. Returns the only tick-field of the page, once visible
-     (tests/fixtures/catalog/content/tick-field-empty.md): 320px high, as wide as the page,
-     with no content and a solid background, followed by a paragraph. */
+     (tests/fixtures/catalog/content/tick-field-empty.md): 320px high, as wide as the space
+     between the page gutters, with no content and a solid background, followed by a
+     paragraph. */
   const openEmptyTickField = async (
     page: Page,
     context: BrowserContext,

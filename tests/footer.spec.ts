@@ -1,16 +1,20 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
-import { SITE_WITH_UNWRITTEN_HOME_PAGES, buildSite, removeDirectory, serveSite } from './helpers/built-site';
+import {
+  SITE_WITHOUT_FOOTER_MENU,
+  SITE_WITH_UNWRITTEN_FOOTER_MENU_PAGES,
+  SITE_WITH_UNWRITTEN_HOME_PAGES,
+  buildSite,
+  removeDirectory,
+  serveSite,
+} from './helpers/built-site';
+import { firstCharacterBox, lastCharacterRight } from './helpers/character-boxes';
 import { characterWeights } from './helpers/character-weights';
+import { headerLogoText } from './helpers/header-logo';
 import { textPieceStyles } from './helpers/text-piece-styles';
 
 /* The visible text of the footer logo, hidden from screen readers. */
 function footerLogoText(page: Page): Locator {
   return page.locator('footer [aria-hidden="true"]');
-}
-
-/* The visible text of the header logo, hidden from screen readers. */
-function headerLogoText(page: Page): Locator {
-  return page.locator('header').getByRole('link', { name: 'Exemple', exact: true }).locator('[aria-hidden="true"]');
 }
 
 /* The footer's © line, for the current year. */
@@ -24,46 +28,16 @@ function footerNote(page: Page): Locator {
   return page.locator('footer').getByText('Horloger de démonstration', { exact: true });
 }
 
+/* The footer link with exactly this name, such as a footer menu entry. */
+function footerLink(page: Page, name: string): Locator {
+  return page.locator('footer').getByRole('link', { name, exact: true });
+}
+
 /* A phone window, narrower than the desktop breakpoint. */
 const PHONE_VIEWPORT = { width: 390, height: 844 };
 
 /* A wide window, past the desktop breakpoint. */
 const WIDE_VIEWPORT = { width: 1280, height: 800 };
-
-type CharacterBox = { left: number; top: number; right: number };
-
-/* The box of every visible character of the element, as rendered, in text order: they follow its
-   text even when an inline element runs over several lines. */
-async function characterBoxes(element: Locator): Promise<CharacterBox[]> {
-  const boxes = await element.evaluate((root) => {
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    const found: CharacterBox[] = [];
-    for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
-      const text = node.textContent!;
-      for (let index = 0; index < text.length; index++) {
-        if (text[index].trim() === '') continue;
-        const range = document.createRange();
-        range.setStart(node, index);
-        range.setEnd(node, index + 1);
-        const { left, top, right } = range.getBoundingClientRect();
-        found.push({ left, top, right });
-      }
-    }
-    return found;
-  });
-  if (boxes.length === 0) throw new Error('the element shows no character');
-  return boxes;
-}
-
-/* The box of the first visible character of the element: where its text starts. */
-async function firstCharacterBox(element: Locator): Promise<CharacterBox> {
-  return (await characterBoxes(element))[0];
-}
-
-/* The right edge of the last visible character of the element: where its text ends. */
-async function lastCharacterRight(element: Locator): Promise<number> {
-  return (await characterBoxes(element)).at(-1)!.right;
-}
 
 test('on a phone, the footer starts at the page gutter, its logo lined up with the header logo, and the footer note starts on its own line below the © line, lined up with the logo', async ({
   page,
@@ -224,6 +198,72 @@ test("on every page but the home page, the footer has a link back to the home pa
   }
 });
 
+test("on a French page, the footer shows a link for each entry of the site's French footer menu, with its name, and following it opens its page", async ({
+  page,
+  baseURL,
+}) => {
+  /* The example site's French footer menu holds one entry, leading to a plain content page. */
+  const entry = { name: 'Mentions légales', href: '/fr/mentions-legales/' };
+  for (const url of ['/fr/', '/fr/realisations/', '/fr/page-longue/']) {
+    await page.goto(url);
+    const link = footerLink(page, entry.name);
+    await expect(link, `footer "${entry.name}" link on ${url}`).toBeVisible();
+    await expect(link, `footer "${entry.name}" link on ${url}`).toHaveAttribute('href', entry.href);
+  }
+
+  /* Following the link, from the last page, opens the entry's page: it exists, it is not the error page. */
+  const target = new URL(entry.href, baseURL).href;
+  const response = page.waitForResponse(
+    (received) => received.url() === target && received.request().isNavigationRequest(),
+  );
+  await footerLink(page, entry.name).click();
+  expect((await response).status()).toBe(200);
+  await expect(page).toHaveURL(target);
+});
+
+test("on an English page, the footer shows the entry of the site's English footer menu, with its name, not the French one, and following it opens its page", async ({
+  page,
+  baseURL,
+}) => {
+  /* The example site's English footer menu holds one entry, leading to the English plain content page. */
+  const entry = { name: 'Legal notice', href: '/en/legal-notice/' };
+  for (const url of ['/en/', '/en/work/']) {
+    await page.goto(url);
+    const link = footerLink(page, entry.name);
+    await expect(link, `footer "${entry.name}" link on ${url}`).toBeVisible();
+    await expect(link, `footer "${entry.name}" link on ${url}`).toHaveAttribute('href', entry.href);
+    await expect(footerLink(page, 'Mentions légales'), `French footer menu entry on ${url}`).toHaveCount(0);
+  }
+
+  /* Following the link, from the last page, opens the entry's page: it exists, it is not the error page. */
+  const target = new URL(entry.href, baseURL).href;
+  const response = page.waitForResponse(
+    (received) => received.url() === target && received.request().isNavigationRequest(),
+  );
+  await footerLink(page, entry.name).click();
+  expect((await response).status()).toBe(200);
+  await expect(page).toHaveURL(target);
+});
+
+test("on the page a footer menu entry leads to, in French and in English, that entry's footer link is marked as the current page; on other pages it is not", async ({
+  page,
+}) => {
+  /* The example site's footer menus hold one entry per language, leading to its plain content page. */
+  for (const { url, name, current } of [
+    { url: '/fr/mentions-legales/', name: 'Mentions légales', current: true },
+    { url: '/fr/', name: 'Mentions légales', current: false },
+    { url: '/fr/realisations/', name: 'Mentions légales', current: false },
+    { url: '/en/legal-notice/', name: 'Legal notice', current: true },
+    { url: '/en/work/', name: 'Legal notice', current: false },
+  ]) {
+    await page.goto(url);
+    const link = footerLink(page, name);
+    await expect(link, `footer "${name}" link on ${url}`).toBeVisible();
+    if (current) await expect(link, `footer "${name}" link on ${url}`).toHaveAttribute('aria-current', 'page');
+    else await expect(link, `footer "${name}" link on ${url}`).not.toHaveAttribute('aria-current');
+  }
+});
+
 test.describe('site whose home pages are not written', () => {
   let siteDirectory: string;
   test.beforeAll(() => {
@@ -254,6 +294,77 @@ test.describe('site whose home pages are not written', () => {
       /* …without a link to the home page, which does not exist. */
       const homeLink = footer.getByRole('link', { name: homeLinkNames[lang] });
       await expect(homeLink, `footer home link on ${url}`).toHaveCount(0);
+    }
+  });
+});
+
+test.describe('site whose footer menu entries lead to pages Hugo does not write', () => {
+  let siteDirectory: string;
+  test.beforeAll(() => {
+    siteDirectory = buildSite(SITE_WITH_UNWRITTEN_FOOTER_MENU_PAGES);
+  });
+  test.afterAll(() => {
+    removeDirectory(siteDirectory);
+  });
+
+  test("when a footer menu entry's page is not written in the page's language (no translation, render = 'never' or 'link'), the footer shows no link for that entry", async ({
+    page,
+    context,
+  }) => {
+    await serveSite(context, SITE_WITH_UNWRITTEN_FOOTER_MENU_PAGES, siteDirectory);
+    /* French "Mentions légales": render = 'never'; English "Legal notice": render = 'link';
+       English "Credits": a page with no English translation. */
+    for (const { url, entries } of [
+      { url: '/fr/', entries: ['Mentions légales'] },
+      { url: '/fr/realisations/', entries: ['Mentions légales'] },
+      { url: '/en/', entries: ['Legal notice', 'Credits'] },
+      { url: '/en/work/', entries: ['Legal notice', 'Credits'] },
+    ]) {
+      await page.goto(`${SITE_WITH_UNWRITTEN_FOOTER_MENU_PAGES.origin}${url}`);
+      /* The page and its footer are displayed… */
+      await expect(page.locator('footer'), `footer on ${url}`).toBeVisible();
+      /* …without a link, empty or dead, for an entry whose page is not written. */
+      for (const name of entries) {
+        await expect(footerLink(page, name), `footer "${name}" link on ${url}`).toHaveCount(0);
+      }
+    }
+  });
+});
+
+test.describe('site that declares no footer menu', () => {
+  let siteDirectory: string;
+  test.beforeAll(() => {
+    siteDirectory = buildSite(SITE_WITHOUT_FOOTER_MENU);
+  });
+  test.afterAll(() => {
+    removeDirectory(siteDirectory);
+  });
+
+  test('when the site declares no footer menu, the footer holds no extra link, list or navigation: only the logo, the © line, the footer note and, but on the home page, the home link', async ({
+    page,
+    context,
+  }) => {
+    await serveSite(context, SITE_WITHOUT_FOOTER_MENU, siteDirectory);
+    for (const { url, homeLink } of [
+      { url: '/fr/', homeLink: false },
+      { url: '/fr/realisations/', homeLink: true },
+    ]) {
+      await page.goto(`${SITE_WITHOUT_FOOTER_MENU.origin}${url}`);
+      const footer = page.locator('footer');
+      /* The footer shows what it shows without a footer menu… */
+      await expect(footerLogoText(page), `footer logo on ${url}`).toHaveText('| E ||| | X |||');
+      await expect(copyrightLine(page), `footer © line on ${url}`).toBeVisible();
+      await expect(footerNote(page), `footer note on ${url}`).toBeVisible();
+      /* …and nothing for the menu it lacks: no navigation, no list, no link but the home link. */
+      await expect(footer.getByRole('navigation'), `footer navigation on ${url}`).toHaveCount(0);
+      await expect(footer.getByRole('list'), `footer list on ${url}`).toHaveCount(0);
+      const links = footer.getByRole('link');
+      if (homeLink) {
+        await expect(links, `footer links on ${url}`).toHaveCount(1);
+        await expect(links, `footer home link on ${url}`).toHaveAttribute('href', '/fr/');
+      } else {
+        await expect(links, `footer links on ${url}`).toHaveCount(0);
+      }
     }
   });
 });

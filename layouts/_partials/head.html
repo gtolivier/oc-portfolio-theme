@@ -6,8 +6,8 @@
 {{- $isErrorPage := partial "is-error-page.html" . }}
 {{- /* A subsection of the work section is not a list of its own: it sends the visitor to the work list. */}}
 {{- $isWorkSubsection := and .IsSection (not .Parent.IsHome) (eq .Section (partialCached "work/section.html" . site.Language.Lang).name) }}
-{{- /* Neither the error page nor a work subsection has content of its own: both stay out of search engines. */}}
-{{- if or $isErrorPage $isWorkSubsection }}
+{{- /* Neither the error page nor a work subsection has content of its own: both stay out of search engines, like a page whose front matter leaves it out of the sitemap. */}}
+{{- if or $isErrorPage $isWorkSubsection (index .Params "sitemap" "disable") }}
 <meta name="robots" content="noindex">
 {{- end }}
 {{- /* Only a work subsection sends the visitor to the work list, and only when Hugo writes that list: otherwise there is nowhere to send them. */}}

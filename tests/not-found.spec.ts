@@ -1,5 +1,6 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { SITE_WITH_UNWRITTEN_HOME_PAGES, buildSite, removeDirectory, serveSite } from './helpers/built-site';
+import { robotsMetaContents } from './helpers/robots-meta';
 
 /* Addresses the example site has no page for, under each language. */
 const FRENCH_UNKNOWN_ADDRESS = '/fr/page-qui-n-existe-pas/';
@@ -20,17 +21,6 @@ function errorHeading(page: Page): Locator {
 /* The error page's message: the first paragraph of its main content. */
 function errorMessage(page: Page): Locator {
   return page.getByRole('main').getByRole('paragraph').first();
-}
-
-/* The content of every robots meta tag in the head of an HTML document, parsed in the browser without being run. */
-async function robotsMetaContents(page: Page, html: string): Promise<string[]> {
-  return page.evaluate((source) => {
-    const document = new DOMParser().parseFromString(source, 'text/html');
-    return Array.from(
-      document.querySelectorAll('head meta[name="robots" i]'),
-      (meta) => meta.getAttribute('content') ?? '',
-    );
-  }, html);
 }
 
 /* Opens the French error page and reads its heading and message, for a test that compares another page with them. */
