@@ -37,15 +37,17 @@ disableKinds = ['taxonomy', 'term']
   # after the hero title in the CV's header.
   careerStartDate = 2004-09-01
   # The site's own e-mail address, shown as a mailto link in the CV's
-  # contact list, after the free contact lines, and in the home page's
-  # contact section, below its intro.
+  # contact list, after the free contact lines, and in the contact section
+  # of the home page, the work list and each entry's page, below its intro.
   email = 'jean@example.org'
   # The site's phone number, shown as a tel link in the CV's contact list,
-  # between the free contact lines and the e-mail address, and in the home
-  # page's contact section.
+  # between the free contact lines and the e-mail address, and in the
+  # contact section of the home page, the work list and each entry's page.
   phone = '+33 1 99 00 12 34'
   # The site's online profiles, shown as links below the e-mail address and
-  # the phone number in the home page's contact section, in this order.
+  # the phone number in the contact section of the home page, the work list
+  # and each entry's page, in this order. Each url is a full address, with
+  # its scheme.
   profiles = [
     { name = 'LinkedIn', url = 'https://www.linkedin.example/in/jean-exemple' },
     { name = 'GitHub', url = 'https://github.example/jean-exemple' },

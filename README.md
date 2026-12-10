@@ -91,19 +91,19 @@ language needs its own `i18n/` file.
 
 In `hugo.toml`:
 
-| Key                                    | Role                                                                                                               |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `[params] author`                      | The name shown in the hero, the footer, the CV header and above the title of a section page. Required by the hero. |
-| `[params] initials`                    | A list of letters drawn by the header and footer logo.                                                             |
-| `[params] workSection`                 | The section that holds the work entries. Defaults to `work`.                                                       |
-| `[params] birthDate`                   | The author's birth date: the CV's contact list starts with the age.                                                |
-| `[params] careerStartDate`             | The start of the author's career: the CV's header shows the years of experience after the hero title.              |
-| `[params] phone`                       | A phone number, shown as written, as a `tel:` link without its spaces nor a `(0)` trunk prefix.                    |
-| `[params] email`                       | An e-mail address, shown as a `mailto:` link.                                                                      |
-| `[params] profiles`                    | Online profiles, as `{ name = …, url = … }` tables: links named by `name`, leading to `url`, in their order.       |
-| `[params] website`                     | A website, linked from the CV, shown without its scheme nor final slash; without a scheme, it opens over HTTPS.    |
-| `[languages.<lang>.params] footerNote` | A short line in the footer and above the title of a section page, per language.                                    |
-| `[[languages.<lang>.menus.main]]`      | The header menu, per language (`name`, `pageRef` or `url`, `weight`).                                              |
+| Key                                    | Role                                                                                                                                                                   |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `[params] author`                      | The name shown in the hero, the footer, the CV header and above the title of a section page. Required by the hero.                                                     |
+| `[params] initials`                    | A list of letters drawn by the header and footer logo.                                                                                                                 |
+| `[params] workSection`                 | The section that holds the work entries. Defaults to `work`.                                                                                                           |
+| `[params] birthDate`                   | The author's birth date: the CV's contact list starts with the age.                                                                                                    |
+| `[params] careerStartDate`             | The start of the author's career: the CV's header shows the years of experience after the hero title.                                                                  |
+| `[params] phone`                       | A phone number, shown as written, as a `tel:` link without its spaces nor a `(0)` trunk prefix.                                                                        |
+| `[params] email`                       | An e-mail address, shown as a `mailto:` link.                                                                                                                          |
+| `[params] profiles`                    | Online profiles, as `{ name = …, url = … }` tables: links named by `name`, leading to `url` as written: a full address, with its scheme (`https://…`), in their order. |
+| `[params] website`                     | A website, linked from the CV, shown without its scheme nor final slash; without a scheme, it opens over HTTPS.                                                        |
+| `[languages.<lang>.params] footerNote` | A short line in the footer and above the title of a section page, per language.                                                                                        |
+| `[[languages.<lang>.menus.main]]`      | The header menu, per language (`name`, `pageRef` or `url`, `weight`).                                                                                                  |
 
 `birthDate` and `careerStartDate` are dates written `YYYY-MM-DD`, as a TOML
 date (`birthDate = 1980-03-15`) or a text (`'1980-03-15'`); written
