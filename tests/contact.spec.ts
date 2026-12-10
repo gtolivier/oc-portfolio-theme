@@ -580,7 +580,7 @@ test.describe('home page of another site, with a phone param written with its tr
        home pages, with their contact intro, are still the example site's. */
     const site = SITE_WITH_A_PHONE_NUMBER_WITH_TRUNK_PREFIX_AND_NON_BREAKING_SPACES;
     /* The number as the fixture writes it, its spaces as escapes. */
-    const phone = '+33 (0)1 99 00 24 68';
+    const phone = '+33\u00A0(0)1\u00A099\u202F00\u202F24\u202F68';
     await serveSite(context, site, siteDirectory);
     await page.goto(`${site.origin}/fr/`);
     const section = contactSection(page);

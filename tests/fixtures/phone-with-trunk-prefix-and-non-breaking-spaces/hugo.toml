@@ -9,4 +9,4 @@
   # after the area code, and narrow non-breaking spaces (U+202F) between the
   # other pairs of digits, without any ordinary space. The spaces are written
   # as TOML escapes so that they stay visible in this file.
-  phone = "+33 (0)1 99 00 24 68"
+  phone = "+33\u00A0(0)1\u00A099\u202F00\u202F24\u202F68"
