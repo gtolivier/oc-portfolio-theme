@@ -89,6 +89,7 @@ import {
 import { clientBandBox, clientList } from './helpers/clients';
 import { colorComponents, contrastRatio, isLargeText, textContrast } from './helpers/colors';
 import { stopClockBeforeLoad } from './helpers/clock';
+import { ONLY_OWN_SCRIPTS_POLICY, serveWithContentSecurityPolicy } from './helpers/content-security-policy';
 import { blockRequests, fontFilesUrl, holdRequests, themeScriptUrl } from './helpers/held-requests';
 import { heroRegion } from './helpers/hero';
 import { tabUntilFocused } from './helpers/keyboard';
@@ -1480,11 +1481,58 @@ test('with JavaScript on but the theme’s script blocked, the hero heading of t
   await expectHeroNameAndTitle(page, { timeout: 5000 });
 });
 
+test("under a Content-Security-Policy allowing only the site's own scripts (script-src 'self'), with the theme’s script blocked, the hero heading of the French home page still shows the author name and the professional title after a short wait, well before the fallback for a script that never arrives", async ({
+  page,
+  baseURL,
+}) => {
+  /* The production server forbids inline scripts: only the site's own script files run. The
+     theme's bundle fails to load, as when a network or an extension blocks it: the visitor
+     must not wait for the long fallback meant for a script that never arrives. */
+  await serveWithContentSecurityPolicy(page, baseURL!, ONLY_OWN_SCRIPTS_POLICY);
+  const blockedScripts = await blockRequests(page, themeScriptUrl());
+  await page.goto('/fr/');
+  expect(blockedScripts, 'theme script request blocked').not.toEqual([]);
+  /* A generous wait, well under the long fallback, not an exact delay: the visitor sees the
+     heading after a short while. */
+  await expectHeroNameAndTitle(page, { timeout: 5000 });
+});
+
 test('while the theme’s script is slow to load, the hero heading of the French home page keeps the author name and the professional title hidden, instead of showing them in clear before the script arrives', async ({
   page,
 }) => {
   /* The theme's bundle is held back, as on a very slow connection: it does arrive, but late.
      Until it runs, the heading must not flash in clear before being scrambled. */
+  const script = await holdRequests(page, themeScriptUrl());
+  try {
+    await page.goto('/fr/', { waitUntil: 'commit' });
+    await script.requested;
+    const mainHeading = mainContentHeading(page);
+    const texts = ['Jean Exemple', 'Horloger indépendant'];
+    for (const text of texts) {
+      await expect(mainHeading.getByText(text, { exact: true }), text).toHaveCount(1);
+    }
+    /* Long enough for a timer meant to reveal the heading to have fired, not an exact delay:
+       the script is still on its way. */
+    await page.waitForTimeout(3000);
+    for (const text of texts) {
+      expect(
+        await mainHeading.getByText(text, { exact: true }).isVisible(),
+        `${text} visible while the script is held`,
+      ).toBe(false);
+    }
+  } finally {
+    await script.end();
+  }
+});
+
+test("under a Content-Security-Policy allowing only the site's own scripts (script-src 'self'), while the theme’s script is slow to load, the hero heading of the French home page keeps the author name and the professional title hidden, instead of showing them in clear before the script arrives", async ({
+  page,
+  baseURL,
+}) => {
+  /* The production server forbids inline scripts: only the site's own script files run. The
+     theme's bundle is held back, as on a very slow connection: until it runs, the heading must
+     not show in clear before being scrambled, under that policy as without it. */
+  await serveWithContentSecurityPolicy(page, baseURL!, ONLY_OWN_SCRIPTS_POLICY);
   const script = await holdRequests(page, themeScriptUrl());
   try {
     await page.goto('/fr/', { waitUntil: 'commit' });

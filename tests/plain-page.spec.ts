@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { buildSite, removeDirectory, serveSite, SITE_WITH_THE_SITEMAP_OFF_SITE_WIDE } from './helpers/built-site';
 import { firstCharacterBox } from './helpers/character-boxes';
 import { headerLogoText } from './helpers/header-logo';
+import { EVERY_SCRIPT_URL, holdRequests } from './helpers/held-requests';
 import { robotsMetaContents } from './helpers/robots-meta';
 
 /* A plain page of the example site: neither the home page, a section list, a work entry nor the
@@ -159,4 +160,33 @@ test.describe('site whose configuration turns the sitemap off for every page', (
       ).toBe(false);
     }
   });
+});
+
+test('pages with neither hero, client band nor key figures — a plain page, the work list and the error page — show their content while every script they ask for is held back, as on a very slow connection: no script holds their first paint', async ({
+  page,
+}) => {
+  /* The legal notice (a plain page), the work list and an unknown address, answered by the error
+     page. The first two show their content's title as their main heading; the error page's heading
+     is the theme's own wording, so only its presence is checked. */
+  const pages = [
+    { address: PLAIN_PAGE, title: 'Mentions légales' },
+    { address: '/fr/realisations/', title: 'Réalisations' },
+    { address: '/fr/page-qui-n-existe-pas/', title: undefined },
+  ];
+  for (const { address, title } of pages) {
+    /* Every script request is held, the theme's bundle and any other: nothing on these pages waits
+       for a script, so their content shows before any of them arrives. */
+    const scripts = await holdRequests(page, EVERY_SCRIPT_URL);
+    try {
+      await page.goto(address, { waitUntil: 'commit' });
+      await scripts.requested;
+      const heading = page.getByRole('main').getByRole('heading', { level: 1 });
+      await expect(heading, `main heading of ${address} shown while the scripts are held`).toBeVisible();
+      if (title !== undefined) {
+        await expect(heading, `main heading of ${address} while the scripts are held`).toHaveText(title);
+      }
+    } finally {
+      await scripts.end();
+    }
+  }
 });

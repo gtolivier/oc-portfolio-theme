@@ -26,6 +26,7 @@ import {
   serveSite,
   tryToBuildSite,
 } from './helpers/built-site';
+import { EVERY_SCRIPT_URL, holdRequests } from './helpers/held-requests';
 import { displayedText } from './helpers/text-on-screen';
 
 /* Two projects of the example site (content/work/<slug>.md and its .en.md translation): the
@@ -1944,5 +1945,28 @@ test('on a project page that shows its contact section, in each language, the he
         { message: `gap between the bottom of the header and the top of the heading on ${address}` },
       )
       .toBeGreaterThanOrEqual(0);
+  }
+});
+
+test('a project page, which has neither hero, client band nor key figures, shows its content while every script it asks for is held back, as on a very slow connection: no script holds its first paint', async ({
+  page,
+}) => {
+  /* Every script request is held, the theme's bundle and any other: nothing on this page waits
+     for a script, so its content shows before any of them arrives. */
+  const scripts = await holdRequests(page, EVERY_SCRIPT_URL);
+  try {
+    const project = PROJECTS[1];
+    await page.goto(`/fr/realisations/${project.slug}/`, { waitUntil: 'commit' });
+    await scripts.requested;
+    const main = page.getByRole('main');
+    const projectTitle = main.getByRole('heading', { level: 1 });
+    await expect(projectTitle, 'project title while the scripts are held').toHaveText(project.frenchTitle);
+    await expect(projectTitle, 'project title shown while the scripts are held').toBeVisible();
+    await expect(
+      main.getByText(project.frenchDescription, { exact: true }),
+      'project description while the scripts are held',
+    ).toBeVisible();
+  } finally {
+    await scripts.end();
   }
 });

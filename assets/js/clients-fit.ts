@@ -72,7 +72,7 @@ if (clientsBand && clientsWindow && clientsList && clientsTrack) {
     clientsTrack.classList.toggle('is-paused', isPaused);
   });
   const resizeObserver = new ResizeObserver(update);
-  /* Without this class, once head/js.html drops theme-script-pending, the names wrap (see main.css):
+  /* Without this class, once script-pending.ts drops theme-script-pending, the names wrap (see main.css):
      if this script never runs, they stay readable. Like theme-script-pending, it marks the root
      element, so that main.css also lays out the first screen around the band. */
   document.documentElement.classList.add('clients-measured');

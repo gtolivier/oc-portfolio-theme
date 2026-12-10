@@ -530,9 +530,12 @@ scramble-text {
 }
 
 /* Until the theme script has defined it, the text stays hidden rather than
-   flash in clear before being scrambled. Only while head/js.html sets the
+   flash in clear before being scrambled. Only while script-pending.ts sets the
    theme-script-pending class: never without JavaScript, and removed once the
-   page is parsed, when the script has defined the element or failed to. */
+   page is parsed, when the script has defined the element or failed to.
+   Only the pages layouts/_partials/head/needs-pending-class.html picks get
+   the class: a new .theme-script-pending rule, or a layout that writes one of
+   these elements outside a page's content, goes there too. */
 .theme-script-pending scramble-text:not(:defined) {
   visibility: hidden;
   /* A script that never arrives nor fails would keep the text hidden for good:
@@ -823,8 +826,9 @@ tick-field > canvas {
 @media (prefers-reduced-motion: no-preference) {
   /* Once the script runs, the names stay on one line. So that the band does
      not change height when the script runs, they stay on one line from the
-     first paint too, while head/js.html sets the theme-script-pending class:
-     until the page is parsed, when the deferred script has run or failed. */
+     first paint too, while script-pending.ts sets the theme-script-pending class:
+     until the page is parsed, when the deferred script has run or failed.
+     Which pages get that class: layouts/_partials/head/needs-pending-class.html. */
   :is(.theme-script-pending, .clients-measured) .clients-track {
     width: max-content;
   }
@@ -1050,7 +1054,8 @@ main {
 }
 
 /* While the script is on its way, the full values do not show; they stay in the page for
-   assistive technologies. Once the document is parsed, the class goes (see head/js.html). */
+   assistive technologies. Once the document is parsed, script-pending.ts removes the class.
+   Which pages get that class: layouts/_partials/head/needs-pending-class.html. */
 .theme-script-pending .background-stats dt {
   opacity: 0;
   /* A script that never arrives nor fails would keep them hidden for good: show them after a

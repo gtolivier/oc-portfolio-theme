@@ -3003,8 +3003,18 @@ export function removeDirectory(directory: string): void {
 
 /* Only the addresses under the site's subpath are served: Hugo writes the
    pages at the root of the built directory, the subpath only appearing in
-   their addresses. */
-export async function serveSite(context: BrowserContext, site: BuiltSite, directory: string): Promise<void> {
+   their addresses. With contentSecurityPolicy, the documents are served with
+   that Content-Security-Policy response header, as the production server
+   will serve them; the other resources (scripts, styles, fonts) without it.
+   Either way, route.fulfill gives every file the content type of its
+   extension, so a document that is not a page (PDF, sitemap.xml,
+   robots.txt) keeps its own. */
+export async function serveSite(
+  context: BrowserContext,
+  site: BuiltSite,
+  directory: string,
+  { contentSecurityPolicy }: { contentSecurityPolicy?: string } = {},
+): Promise<void> {
   await context.route(`${site.origin}${site.subpath}**`, async (route) => {
     const address = decodeURIComponent(new URL(route.request().url()).pathname);
     const relativePath = `/${address.slice(site.subpath.length)}`;
@@ -3013,6 +3023,13 @@ export async function serveSite(context: BrowserContext, site: BuiltSite, direct
     /* The separator rules out a sibling directory whose name starts like the site's. */
     if (!file.startsWith(directory + path.sep) || !existsSync(file)) {
       await route.fulfill({ status: 404, body: 'Not found' });
+      return;
+    }
+    if (contentSecurityPolicy !== undefined && route.request().resourceType() === 'document') {
+      await route.fulfill({
+        path: file,
+        headers: { 'content-security-policy': contentSecurityPolicy },
+      });
       return;
     }
     await route.fulfill({ path: file });

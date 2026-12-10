@@ -8,6 +8,8 @@ import {
   removeDirectory,
   runBuildTestsInOneProjectOnly,
 } from './helpers/built-site';
+import { ONLY_OWN_SCRIPTS_POLICY, serveWithContentSecurityPolicy } from './helpers/content-security-policy';
+import { blockRequests, EVERY_SCRIPT_URL, holdRequests } from './helpers/held-requests';
 
 /* Playwright's locale option sets a single language: the full list of
    preferred languages is defined before the page scripts run. */
@@ -62,6 +64,20 @@ test.describe('browser without JavaScript', () => {
   });
 });
 
+test("under a Content-Security-Policy allowing only the site's own scripts (script-src 'self'), when JavaScript is on but every script request fails, a browser that opens / still leaves the redirect page for /fr/", async ({
+  page,
+  baseURL,
+}) => {
+  /* The redirect page's script never loads (a network or an extension refuses it): the visitor
+     must not stay on the redirect page served at /. */
+  await serveWithContentSecurityPolicy(page, baseURL!, ONLY_OWN_SCRIPTS_POLICY);
+  const blockedScripts = await blockRequests(page, EVERY_SCRIPT_URL);
+  await page.goto('/');
+  expect(blockedScripts, 'redirect script request blocked').not.toEqual([]);
+  await expect(page).toHaveURL(new URL('/fr/', baseURL).href);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr-FR');
+});
+
 test.describe('English browser', () => {
   test.use({ locale: 'en-US' });
 
@@ -82,6 +98,39 @@ test.describe('English browser', () => {
     await page.goto('/?source=test');
     await expect(page).toHaveURL(new URL('/en/?source=test', baseURL).href);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en-US');
+  });
+
+  test("under a Content-Security-Policy allowing only the site's own scripts (script-src 'self'), an English browser that opens /?source=test#contact lands on /en/?source=test#contact", async ({
+    page,
+    baseURL,
+  }) => {
+    await serveWithContentSecurityPolicy(page, baseURL!, ONLY_OWN_SCRIPTS_POLICY);
+    await page.goto('/?source=test#contact');
+    await expect(page).toHaveURL(new URL('/en/?source=test#contact', baseURL).href);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en-US');
+  });
+
+  test("under a Content-Security-Policy allowing only the site's own scripts (script-src 'self'), an English browser that opens /?source=test#contact lands on /en/?source=test#contact even when /en/ is slow to respond, its response held well past the redirect page's load", async ({
+    page,
+    baseURL,
+  }) => {
+    await serveWithContentSecurityPolicy(page, baseURL!, ONLY_OWN_SCRIPTS_POLICY);
+    /* The English home page is held back, as on a very slow connection: the redirect page has
+       loaded, and its meta refresh had every chance to fire, long before /en/ answers. */
+    const englishHome = await holdRequests(page, `${new URL('/en/', baseURL).href}**`);
+    try {
+      await page.goto('/?source=test#contact', { waitUntil: 'commit' });
+      await englishHome.requested;
+      /* Not through the redirect page's load event: once the script has started the navigation
+         to /en/, Playwright waits for that navigation instead. A delay far longer than the
+         redirect page, a few hundred bytes, takes to load. */
+      await page.waitForTimeout(2000);
+      englishHome.release();
+      await expect(page).toHaveURL(new URL('/en/?source=test#contact', baseURL).href);
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en-US');
+    } finally {
+      await englishHome.end();
+    }
   });
 });
 
@@ -132,6 +181,16 @@ test.describe('French browser, old address of an English page', () => {
     await expect(page).toHaveURL(`${SITE_WITH_ALIASES.origin}/en/`);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en-US');
     await expect(page.getByRole('main')).toContainText('Independent clockmaker');
+  });
+
+  test("under a Content-Security-Policy allowing only the site's own scripts (script-src 'self'), a French browser that opens the old address (alias) of an English page lands on that English page", async ({
+    page,
+    context,
+  }) => {
+    await serveSite(context, SITE_WITH_ALIASES, siteDirectory, { contentSecurityPolicy: ONLY_OWN_SCRIPTS_POLICY });
+    await page.goto(`${SITE_WITH_ALIASES.origin}/en/old-english-page/`);
+    await expect(page).toHaveURL(`${SITE_WITH_ALIASES.origin}/en/page-avec-alias/`);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en-US');
   });
 });
 

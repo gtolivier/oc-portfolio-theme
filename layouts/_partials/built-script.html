@@ -1,0 +1,6 @@
+{{- /* The script at this path in assets/, built and fingerprinted for its integrity attribute, or nothing if the file is missing. For a small script loaded apart from the theme script: as a file rather than written inline, so that a Content-Security-Policy allowing only the site's own scripts lets it run. */}}
+{{- $script := "" }}
+{{- with resources.Get . }}
+  {{- $script = . | js.Build (dict "minify" true "sourceMap" "none") | fingerprint }}
+{{- end }}
+{{- return $script }}

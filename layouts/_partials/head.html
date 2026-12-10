@@ -2,7 +2,8 @@
 <meta name="viewport" content="width=device-width">
 <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ printf "%s | %s" (partial "page-title.html" .) site.Title }}{{ end }}</title>
 {{ partialCached "head/css.html" . }}
-{{ partialCached "head/js.html" . }}
+{{- /* Cached once for the pages that need the pending class and once for the others (see head/js.html). */}}
+{{ partialCached "head/js.html" . (partial "head/needs-pending-class.html" .) }}
 {{- $isErrorPage := partial "is-error-page.html" . }}
 {{- /* A subsection of the work section is not a list of its own: it sends the visitor to the work list. */}}
 {{- $isWorkSubsection := and .IsSection (not .Parent.IsHome) (eq .Section (partialCached "work/section.html" . site.Language.Lang).name) }}
