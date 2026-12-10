@@ -3005,7 +3005,10 @@ export function removeDirectory(directory: string): void {
    pages at the root of the built directory, the subpath only appearing in
    their addresses. With contentSecurityPolicy, the documents are served with
    that Content-Security-Policy response header, as the production server
-   will serve them; the other resources (scripts, styles, fonts) without it. */
+   will serve them; the other resources (scripts, styles, fonts) without it.
+   Either way, route.fulfill gives every file the content type of its
+   extension, so a document that is not a page (PDF, sitemap.xml,
+   robots.txt) keeps its own. */
 export async function serveSite(
   context: BrowserContext,
   site: BuiltSite,
@@ -3025,10 +3028,7 @@ export async function serveSite(
     if (contentSecurityPolicy !== undefined && route.request().resourceType() === 'document') {
       await route.fulfill({
         path: file,
-        headers: {
-          'content-type': 'text/html; charset=utf-8',
-          'content-security-policy': contentSecurityPolicy,
-        },
+        headers: { 'content-security-policy': contentSecurityPolicy },
       });
       return;
     }
