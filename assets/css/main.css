@@ -665,18 +665,20 @@ tick-field > canvas {
 /* The link back home and the footer menu's links: footer text until hovered
    or focused, when they light up and take the accent underline of the
    header's links. The home link's arrow and the "·" before a footer menu
-   link are decorative: a link's name is its words alone. A footer menu link
-   keeps its "·" and its words on one line, and is lit on its own page. */
+   link are decorative: a link's name is its words alone. The "·" sits
+   outside the footer menu link, so that it is neither underlined nor part of
+   what a click hits, and stays on the line of the link's words; the link is
+   lit on its own page. */
 .site-footer :is(.home-link, .footer-menu-link) {
   color: inherit;
   text-decoration: none;
 }
 
-.site-footer .footer-menu-link {
+.site-footer .footer-menu-item {
   white-space: nowrap;
 }
 
-.site-footer .footer-menu-link::before {
+.site-footer .footer-menu-item::before {
   content: '· ' / '';
 }
 
@@ -1649,8 +1651,9 @@ main {
 
 /* A plain page: its title and body start at the page gutter, like the header,
    and its text keeps a reading width on wide screens; a tick field written
-   in the body, which Markdown wraps in a paragraph, keeps the page's whole
-   width. Its subheadings stand apart from the text above them. */
+   in the body, which Markdown wraps in a paragraph, keeps the whole width
+   between the gutters. Its subheadings stand apart from the text above
+   them. */
 .plain-page {
   padding: 0 var(--page-gutter) 56px;
 }

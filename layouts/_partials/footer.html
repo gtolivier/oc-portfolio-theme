@@ -10,7 +10,7 @@
 {{- /* An entry whose pageRef names a page this language lacks (Hugo then gives it no .Page) or a page Hugo does not write would leave a dead link, so it shows none; an entry with a plain url always shows. */}}
 {{- $hasExternalURL := and (not .Page) (not .PageRef) }}
 {{- $leadsToWrittenPage := and .Page (partial "is-published.html" .Page) }}
-{{- if or $hasExternalURL $leadsToWrittenPage }} <a class="footer-menu-link" href="{{ .URL }}"{{ if eq .URL $.RelPermalink }} aria-current="page"{{ end }}>{{ .Name }}</a>{{ end }}
+{{- if or $hasExternalURL $leadsToWrittenPage }} <span class="footer-menu-item"><a class="footer-menu-link" href="{{ .URL }}"{{ if eq .URL $.RelPermalink }} aria-current="page"{{ end }}>{{ .Name }}</a></span>{{ end }}
 {{- end }}</p>
 <small>{{ site.Params.footerNote }}</small>
 {{ if and (not .IsHome) (partialCached "is-published.html" site.Home site.Language.Lang) }}<a class="home-link" href="{{ site.Home.RelPermalink }}">{{ i18n "home" }}</a>{{ end }}
