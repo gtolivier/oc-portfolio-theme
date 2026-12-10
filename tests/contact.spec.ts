@@ -7,6 +7,7 @@ import {
   SITE_WITH_BACKGROUND_AND_CONTACT_WITHOUT_PROJECTS,
   SITE_WITH_OTHER_CONTACT_DETAILS,
   SITE_WITH_OTHER_PROFILES,
+  SITE_WITHOUT_PROFILES,
   SITE_WITH_A_PHONE_NUMBER_WITH_TRUNK_PREFIX_AND_NON_BREAKING_SPACES,
   SITE_WITHOUT_PERSONAL_DETAILS,
   buildSite,
@@ -498,6 +499,41 @@ test.describe('home page of another site, with other profiles', () => {
       await expect(section.getByRole('link', { name, exact: true }), `link named "${name}"`).toHaveCount(0);
       await expect(section.locator(`a[href="${url}"]`), `link to ${url}`).toHaveCount(0);
     }
+  });
+});
+
+test.describe('home page of another site, without profiles', () => {
+  let siteDirectory: string;
+  test.beforeAll(() => {
+    siteDirectory = buildSite(SITE_WITHOUT_PROFILES);
+  });
+  test.afterAll(() => {
+    removeDirectory(siteDirectory);
+  });
+
+  test('on the French home page of a site without the profiles param, the section "Contact" still shows, with no profile link and no empty list', async ({
+    page,
+    context,
+  }) => {
+    /* tests/fixtures/without-profiles/hugo.toml empties params.profiles, the closest to a site that
+       declares none; its French home page keeps the example site's contact intro, e-mail address and
+       phone number. */
+    const site = SITE_WITHOUT_PROFILES;
+    await serveSite(context, site, siteDirectory);
+    await page.goto(`${site.origin}/fr/`);
+    const section = contactSection(page);
+    await expect(section).toBeVisible();
+    await expect(section.getByText(CONTACT_INTRO), 'its intro').toBeVisible();
+    /* The section's links are the e-mail address and the phone number alone: no profile link. */
+    const hrefs = await section
+      .getByRole('link')
+      .evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''));
+    expect(
+      hrefs.filter((href) => !href.startsWith('mailto:') && !href.startsWith('tel:')),
+      'links in the section other than the e-mail address and the phone number',
+    ).toEqual([]);
+    /* No list exposed to assistive technologies, not even an empty one. */
+    await expect(section.getByRole('list'), 'lists in the section').toHaveCount(0);
   });
 });
 

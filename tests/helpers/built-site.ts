@@ -2371,6 +2371,11 @@ export const SITE_WITH_OTHER_CONTACT_DETAILS = testSite('other-cv-contact');
    its home pages, with their contact intro, are still the example site's. */
 export const SITE_WITH_OTHER_PROFILES = testSite('other-profiles');
 
+/* The example site declares three profiles in its params: this site empties that list
+   (tests/fixtures/without-profiles/hugo.toml, `profiles = []`, the closest to a site that declares
+   none); its home pages, with their contact intro, are still the example site's. */
+export const SITE_WITHOUT_PROFILES = testSite('without-profiles');
+
 /* The example site's author is 'Jean Exemple' and its CV pages are titled 'CV': this site declares
    another author in its params, 'Lucie Imaginaire' (see tests/fixtures/other-cv-title/hugo.toml), and
    replaces the French CV with the one of tests/fixtures/other-cv-title/content, the example site's
