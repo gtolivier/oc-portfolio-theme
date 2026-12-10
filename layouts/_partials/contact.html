@@ -7,6 +7,9 @@
   {{- with site.Params.email }}
   <p class="contact-email"><a href="mailto:{{ . }}">{{ . }}</a></p>
   {{- end }}
+  {{- with site.Params.phone }}
+  <p class="contact-phone"><a href="tel:{{ . | replaceRE `[\s\p{Zs}]` "" }}">{{ . }}</a></p>
+  {{- end }}
 </section>
 {{- end }}
 {{- /* Without a section, the output is empty, not a newline: a caller can test it to show what goes with the section. */}}
