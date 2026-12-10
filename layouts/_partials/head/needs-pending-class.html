@@ -1,0 +1,2 @@
+{{- /* Whether the page has something the theme-script-pending class lays out (see head/js.html): only the home page (the hero, the client band, the key figures) and a page whose content has a scramble-text do. */}}
+{{- return or .IsHome (strings.Contains .RawContent "<scramble-text") }}
