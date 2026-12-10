@@ -2,7 +2,7 @@
 
 A Hugo theme for a freelance developer's portfolio, in French and English:
 a home page with a hero, a client band, featured work, a background section
-and a contact form; a work list split into engagements and projects; a case
+and a contact section; a work list split into engagements and projects; a case
 study page per entry; and a printable CV built from the same content. It is
 the theme of Olivier Charvoz's portfolio, whose content lives in a separate,
 private repository.
@@ -36,8 +36,8 @@ serves it at http://localhost:1313/.
 - `assets/css/`: the styles, mobile first (`main.css`, `base.css`, and
   `cv.css` for the CV).
 - `assets/js/`: the TypeScript enhancements, such as the hero and card
-  patterns, the text decoding, the key figures, the client band and the
-  contact form, compiled by Hugo with `js.Build`.
+  patterns, the text decoding, the key figures and the client band,
+  compiled by Hugo with `js.Build`.
   The content reads without JavaScript.
 - `i18n/`: the interface strings, in French (`fr.toml`) and English
   (`en.toml`).
@@ -95,7 +95,6 @@ In `hugo.toml`:
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `[params] author`                      | The name shown in the hero, the footer, the CV header and above the title of a section page. Required by the hero. |
 | `[params] initials`                    | A list of letters drawn by the header and footer logo.                                                             |
-| `[params] contactAction`               | The address the contact form posts to. Required when the home page has a contact section.                          |
 | `[params] workSection`                 | The section that holds the work entries. Defaults to `work`.                                                       |
 | `[params] birthDate`                   | The author's birth date: the CV's contact list starts with the age.                                                |
 | `[params] careerStartDate`             | The start of the author's career: the CV's header shows the years of experience after the hero title.              |
@@ -125,8 +124,7 @@ email = 'name@example.com'
 website = 'https://example.com'
 ```
 
-The comments of `exampleSite/hugo.toml` describe the contract of the
-contact endpoint (fields, redirects, JSON answer) and the 404 redirects that
+The comments of `exampleSite/hugo.toml` describe the 404 redirects that
 `hugo server` needs.
 
 ## Front matter
@@ -162,8 +160,7 @@ plain texts.
 | `[params.background] intro`      | A list of lines, shown as one paragraph with line breaks.                                                                                                                                               |
 | `[params.background] paragraphs` | A list of paragraphs.                                                                                                                                                                                   |
 | `[params.background] skills`     | Skill groups, as `[[params.background.skills]]` tables with `title` and `items`, a list of skills, each a text (see below); also shown on the CV.                                                       |
-| `[params.contact] intro`         | The text above the contact form. Without it, the site has no contact section.                                                                                                                           |
-| `[params.contact] sent`          | Replaces the default message shown once the form is sent.                                                                                                                                               |
+| `[params.contact] intro`         | The text of the contact section. Without it, the site has no contact section.                                                                                                                           |
 
 Each skill is a text. Two keys of a group, each `true` or `false`, say where
 it shows:
