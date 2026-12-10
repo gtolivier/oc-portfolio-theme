@@ -445,10 +445,10 @@ h1 {
   border-bottom: var(--header-link-underline-width) solid transparent;
 }
 
-/* The accent underline that the footer's home link, the projects' titles,
-   a project page's links and the error page's home link take on hover and
-   on keyboard focus. The links written in the content, already underlined,
-   thicken theirs and give it the same colour (below). */
+/* The accent underline that the footer's home link and menu links, the
+   projects' titles, a project page's links and the error page's home link
+   take on hover and on keyboard focus. The links written in the content,
+   already underlined, thicken theirs and give it the same colour (below). */
 @media (hover: hover) {
   .site-footer :is(.home-link, .footer-menu-link):hover,
   :is(.engagement, .project) h3 a:hover,
@@ -675,7 +675,10 @@ tick-field > canvas {
   text-decoration: none;
 }
 
+/* The first declaration is a fallback for browsers that do not support the
+   empty alternative text of the second. */
 .site-footer .footer-menu-item::before {
+  content: '·\a0';
   content: '·\a0' / '';
 }
 
@@ -1656,11 +1659,13 @@ main {
 }
 
 .plain-page > :is(p, ul, ol, dl, blockquote) {
+  max-width: 70ch;
   line-height: 1.6;
 }
 
-.plain-page > :is(p, ul, ol, dl, blockquote):not(:has(tick-field)) {
-  max-width: 70ch;
+/* Apart, so that a browser without :has() keeps the reading width. */
+.plain-page > p:has(tick-field) {
+  max-width: none;
 }
 
 .plain-page > * + h2 {
