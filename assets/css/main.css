@@ -1054,7 +1054,7 @@ main {
 }
 
 /* While the script is on its way, the full values do not show; they stay in the page for
-   assistive technologies. Once the document is parsed, the class goes (see head/js.html).
+   assistive technologies. Once the document is parsed, script-pending.ts removes the class.
    Which pages get that class: layouts/_partials/head/needs-pending-class.html. */
 .theme-script-pending .background-stats dt {
   opacity: 0;
