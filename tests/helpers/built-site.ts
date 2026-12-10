@@ -1543,10 +1543,11 @@ export const SITE_WITH_A_WORK_SECTION_PARAM_LEADING_TO_A_SECTION_THROUGH_A_PATH 
    devis.' */
 export const SITE_WITH_ANOTHER_CONTACT_INTRO = testSite('other-contact');
 
-/* The example site sets the contactAction site param: this site keeps its content, whose home
-   pages declare contact params, and leaves that param out, emptying it, contactAction = '' (see
-   tests/fixtures/unaddressed-form/hugo.toml), which Hugo reads as unset. */
-export const SITE_WITHOUT_CONTACT_ACTION = testSite('unaddressed-form');
+/* The contactAction site param gave the address the theme's former contact form posted to: this
+   site keeps the example site's content, whose home pages declare contact params, and declares that
+   param empty, contactAction = '' (see tests/fixtures/without-contact-action/hugo.toml), which Hugo
+   reads as unset. */
+export const SITE_WITHOUT_CONTACT_ACTION = testSite('without-contact-action');
 
 /* The example site's work section holds projects of both kinds in each language: this site
    names ateliers/ in its workSection site param (see

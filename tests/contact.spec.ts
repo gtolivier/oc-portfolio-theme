@@ -23,6 +23,11 @@ function contactSection(page: Page): Locator {
   return page.getByRole('main').getByRole('region', { name: 'Contact', exact: true });
 }
 
+/* The addresses the links of `section` lead to, in document order. */
+function linkAddresses(section: Locator): Promise<string[]> {
+  return section.getByRole('link').evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''));
+}
+
 /* The intro the example site's French home page declares for its contact section
    (exampleSite/content/_index.fr.md, [params.contact] table, intro key): a fictional clockmaker's. */
 const CONTACT_INTRO =
@@ -124,9 +129,7 @@ test('on the French home page, the section "Contact" shows, below the e-mail add
   /* One link per entry, in the param's order: the section's links to the entries' urls, in
      document order. */
   const urls = profiles.map(({ url }) => url);
-  const linkedUrls = await section
-    .getByRole('link')
-    .evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''));
+  const linkedUrls = await linkAddresses(section);
   expect(linkedUrls.filter((href) => urls.includes(href))).toEqual(urls);
 });
 
@@ -293,9 +296,9 @@ test('the section "Contact" of the home page, of the work list and of a project 
     await expect(section.getByRole('form'), `form in the contact section on ${address}`).toHaveCount(0);
     await expect(section.getByRole('textbox'), `text fields in the contact section on ${address}`).toHaveCount(0);
   }
-  /* tests/fixtures/unaddressed-form empties contactAction, while the example site's home pages
-     declare contact params: the site still builds, and its French home page shows its contact
-     section. */
+  /* tests/fixtures/without-contact-action declares contactAction empty, while the example site's
+     home pages declare contact params: the site still builds, and its French home page shows its
+     contact section. */
   const siteDirectory = buildSite(SITE_WITHOUT_CONTACT_ACTION);
   try {
     await serveSite(context, SITE_WITHOUT_CONTACT_ACTION, siteDirectory);
@@ -548,9 +551,7 @@ test.describe('home page of another site, without profiles', () => {
     await expect(section).toBeVisible();
     await expect(section.getByText(CONTACT_INTRO), 'its intro').toBeVisible();
     /* The section's links are the e-mail address and the phone number alone: no profile link. */
-    const hrefs = await section
-      .getByRole('link')
-      .evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''));
+    const hrefs = await linkAddresses(section);
     expect(
       hrefs.filter((href) => !href.startsWith('mailto:') && !href.startsWith('tel:')),
       'links in the section other than the e-mail address and the phone number',
