@@ -530,7 +530,7 @@ scramble-text {
 }
 
 /* Until the theme script has defined it, the text stays hidden rather than
-   flash in clear before being scrambled. Only while head/js.html sets the
+   flash in clear before being scrambled. Only while script-pending.ts sets the
    theme-script-pending class: never without JavaScript, and removed once the
    page is parsed, when the script has defined the element or failed to. */
 .theme-script-pending scramble-text:not(:defined) {
@@ -823,7 +823,7 @@ tick-field > canvas {
 @media (prefers-reduced-motion: no-preference) {
   /* Once the script runs, the names stay on one line. So that the band does
      not change height when the script runs, they stay on one line from the
-     first paint too, while head/js.html sets the theme-script-pending class:
+     first paint too, while script-pending.ts sets the theme-script-pending class:
      until the page is parsed, when the deferred script has run or failed. */
   :is(.theme-script-pending, .clients-measured) .clients-track {
     width: max-content;
