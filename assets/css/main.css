@@ -1633,6 +1633,11 @@ main {
   white-space: nowrap;
 }
 
+/* A plain page: its title and body start at the page gutter, like the header. */
+.plain-page {
+  padding-inline: var(--page-gutter);
+}
+
 /* The work list page: a hero on the tick field, then the engagements on
    paper and the projects on ink. */
 .page-hero {
@@ -2148,10 +2153,10 @@ main {
    descenders, so that the underline stays clear of the line below. */
 .work-body :is(p, li) a,
 .work-facts dd a,
-main > p a,
-main > :is(ul, ol) li a,
-main > blockquote :is(p, li) a,
-main > .footnotes li a,
+:where(main, .plain-page) > p a,
+:where(main, .plain-page) > :is(ul, ol) li a,
+:where(main, .plain-page) > blockquote :is(p, li) a,
+:where(main, .plain-page) > .footnotes li a,
 .page-intro :is(p, li) a {
   color: inherit;
   text-decoration: underline;
@@ -2167,10 +2172,10 @@ main > .footnotes li a,
 @media (hover: hover) {
   .work-body :is(p, li) a:hover,
   .work-facts dd a:hover,
-  main > p a:hover,
-  main > :is(ul, ol) li a:hover,
-  main > blockquote :is(p, li) a:hover,
-  main > .footnotes li a:hover,
+  :where(main, .plain-page) > p a:hover,
+  :where(main, .plain-page) > :is(ul, ol) li a:hover,
+  :where(main, .plain-page) > blockquote :is(p, li) a:hover,
+  :where(main, .plain-page) > .footnotes li a:hover,
   .page-intro :is(p, li) a:hover {
     text-decoration-color: var(--color-accent);
     text-decoration-thickness: var(--link-underline-active-width);
@@ -2179,10 +2184,10 @@ main > .footnotes li a,
 
 .work-body :is(p, li) a:focus-visible,
 .work-facts dd a:focus-visible,
-main > p a:focus-visible,
-main > :is(ul, ol) li a:focus-visible,
-main > blockquote :is(p, li) a:focus-visible,
-main > .footnotes li a:focus-visible,
+:where(main, .plain-page) > p a:focus-visible,
+:where(main, .plain-page) > :is(ul, ol) li a:focus-visible,
+:where(main, .plain-page) > blockquote :is(p, li) a:focus-visible,
+:where(main, .plain-page) > .footnotes li a:focus-visible,
 .page-intro :is(p, li) a:focus-visible {
   text-decoration-color: var(--color-accent);
   text-decoration-thickness: var(--link-underline-active-width);

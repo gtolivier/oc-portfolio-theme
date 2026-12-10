@@ -122,8 +122,10 @@
   </div>
   {{ $contact }}
   {{- else }}
-  <h1>{{ .Title }}</h1>
-  {{ .Content }}
+  <div class="plain-page">
+    <h1>{{ .Title }}</h1>
+    {{ .Content }}
+  </div>
   {{- end }}
 {{ end }}
 
