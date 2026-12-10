@@ -39,6 +39,13 @@ disableKinds = ['taxonomy', 'term']
   # The site's own e-mail address, shown as a mailto link in the CV's
   # contact list, after the free contact lines.
   email = 'jean@example.org'
+  # The site's online profiles, shown as links below the e-mail address in
+  # the home page's contact section, in this order.
+  profiles = [
+    { name = 'LinkedIn', url = 'https://www.linkedin.example/in/jean-exemple' },
+    { name = 'GitHub', url = 'https://github.example/jean-exemple' },
+    { name = 'GitHub (atelier)', url = 'https://github.example/atelier-exemple' },
+  ]
   # The site's phone number, shown as a tel link in the CV's contact list,
   # between the free contact lines and the e-mail address.
   phone = '+33 1 99 00 12 34'
