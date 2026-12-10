@@ -113,6 +113,10 @@ disableKinds = ['taxonomy', 'term']
       name = 'Contact'
       url = '/en/#contact'
       weight = 30
+    [[languages.en.menus.footer]]
+      name = 'Legal notice'
+      pageRef = '/mentions-legales'
+      weight = 10
 
 # The theme is imported as a module and read from this repository itself
 # (path relative to exampleSite/themes), whatever the cloned folder's name.
