@@ -9,6 +9,7 @@ import {
   runBuildTestsInOneProjectOnly,
 } from './helpers/built-site';
 import { serveWithContentSecurityPolicy } from './helpers/content-security-policy';
+import { blockRequests } from './helpers/held-requests';
 
 /* Playwright's locale option sets a single language: the full list of
    preferred languages is defined before the page scripts run. */
@@ -61,6 +62,20 @@ test.describe('browser without JavaScript', () => {
     await expect(page).toHaveURL(new URL('/fr/', baseURL).href);
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr-FR');
   });
+});
+
+test("under a Content-Security-Policy allowing only the site's own scripts (script-src 'self'), when JavaScript is on but every script request fails, a browser that opens / still leaves the redirect page for /fr/", async ({
+  page,
+  baseURL,
+}) => {
+  /* The redirect page's script never loads (a network or an extension refuses it): the visitor
+     must not stay on the redirect page served at /. */
+  await serveWithContentSecurityPolicy(page, baseURL!, "script-src 'self'");
+  const blockedScripts = await blockRequests(page, '**/*.js');
+  await page.goto('/');
+  expect(blockedScripts, 'redirect script request blocked').not.toEqual([]);
+  await expect(page).toHaveURL(new URL('/fr/', baseURL).href);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr-FR');
 });
 
 test.describe('English browser', () => {
