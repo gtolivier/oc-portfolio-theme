@@ -71,6 +71,24 @@ test('on the French home page, the section "Contact" shows the site’s email pa
   await expect(emailLink).toHaveAttribute('href', `mailto:${email}`);
 });
 
+test('on the French home page, the section "Contact" shows the site’s phone param as written, as a tel: link to the number without its spaces', async ({
+  page,
+}) => {
+  /* The number comes from params.phone in exampleSite/hugo.toml, a fictional number written with
+     spaces. */
+  const phone = '+33 1 99 00 12 34';
+  await page.goto('/fr/');
+  const section = contactSection(page);
+  await expect(section).toHaveCount(1);
+  /* Readable as written: the number with its spaces, shown in the section. */
+  await expect(section.getByText(phone, { exact: true })).toBeVisible();
+  /* A link that calls the number, the number as written as its text, the spaces left out of its
+     address. */
+  const phoneLink = section.getByRole('link', { name: phone, exact: true });
+  await expect(phoneLink).toBeVisible();
+  await expect(phoneLink).toHaveAttribute('href', 'tel:+33199001234');
+});
+
 test('on the French home page, the heading of the section "Contact" shows the section number "03 //" before its title, while assistive technologies get the title alone', async ({
   page,
 }) => {
