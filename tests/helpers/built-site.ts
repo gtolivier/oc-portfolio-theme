@@ -2408,6 +2408,16 @@ export const SITE_WITH_A_PHONE_NUMBER_SPACED_WITH_OTHER_UNICODE_SPACES = testSit
    still the example site's. */
 export const SITE_WITH_A_PHONE_NUMBER_WRITTEN_WITH_ITS_TRUNK_PREFIX = testSite('cv-phone-with-trunk-prefix');
 
+/* The example site's phone number, '+33 1 99 00 12 34', is written with ordinary spaces and without
+   its trunk prefix: this site writes another one, '+33 (0)1 99 00 24 68', with the French trunk prefix
+   in brackets after the country code, a non-breaking space (U+00A0) after '+33' and after '(0)1', and
+   narrow non-breaking spaces (U+202F) between the other pairs of digits, without any ordinary space
+   (see tests/fixtures/phone-with-trunk-prefix-and-non-breaking-spaces/hugo.toml); its home pages are
+   still the example site's. */
+export const SITE_WITH_A_PHONE_NUMBER_WITH_TRUNK_PREFIX_AND_NON_BREAKING_SPACES = testSite(
+  'phone-with-trunk-prefix-and-non-breaking-spaces',
+);
+
 /* The example site declares an e-mail address, a phone number, a website, a birth date and a career
    start, and soft skills, the last skill group of its French home page, with cvOnly = true: this site
    leaves those five params unfilled, empty texts (see

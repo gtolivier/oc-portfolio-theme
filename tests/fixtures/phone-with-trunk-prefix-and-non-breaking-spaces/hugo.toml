@@ -1,0 +1,12 @@
+# Configuration added to exampleSite/hugo.toml by the test of a site whose
+# phone number is written with the trunk prefix in brackets after the country
+# code, as French typography spaces it: this file replaces the site's phone
+# number (params.phone).
+[params]
+  # Fictional number, in the range kept for fiction, distinct from the other
+  # fixtures', written with the French trunk prefix, 0, in brackets after the
+  # country code, a non-breaking space (U+00A0) after the country code and
+  # after the area code, and narrow non-breaking spaces (U+202F) between the
+  # other pairs of digits, without any ordinary space. The spaces are written
+  # as TOML escapes so that they stay visible in this file.
+  phone = "+33 (0)1 99 00 24 68"

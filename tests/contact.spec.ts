@@ -6,6 +6,7 @@ import {
   SITE_WITH_PROJECTS_AND_CONTACT_WITHOUT_BACKGROUND,
   SITE_WITH_BACKGROUND_AND_CONTACT_WITHOUT_PROJECTS,
   SITE_WITH_OTHER_CONTACT_DETAILS,
+  SITE_WITH_A_PHONE_NUMBER_WITH_TRUNK_PREFIX_AND_NON_BREAKING_SPACES,
   buildSite,
   removeDirectory,
   serveSite,
@@ -415,5 +416,39 @@ test.describe('home page of another site, with another email param', () => {
       section.locator(`a[href="mailto:${exampleSiteEmail}"]`),
       'a link to the example site’s address',
     ).toHaveCount(0);
+  });
+});
+
+test.describe('home page of another site, with a phone param written with its trunk prefix and non-breaking spaces', () => {
+  let siteDirectory: string;
+  test.beforeAll(() => {
+    siteDirectory = buildSite(SITE_WITH_A_PHONE_NUMBER_WITH_TRUNK_PREFIX_AND_NON_BREAKING_SPACES);
+  });
+  test.afterAll(() => {
+    removeDirectory(siteDirectory);
+  });
+
+  test('on the French home page of another site whose phone param has the trunk prefix "(0)" and non-breaking spaces, the section "Contact" shows the number as written, as a tel: link that leaves out the "(0)" and every space, as the CV does', async ({
+    page,
+    context,
+  }) => {
+    /* tests/fixtures/phone-with-trunk-prefix-and-non-breaking-spaces/hugo.toml sets params.phone to a
+       fictional number written with the French trunk prefix, 0, in brackets after the country code,
+       non-breaking spaces (U+00A0) and narrow non-breaking spaces (U+202F), and no ordinary space; the
+       home pages, with their contact intro, are still the example site's. */
+    const site = SITE_WITH_A_PHONE_NUMBER_WITH_TRUNK_PREFIX_AND_NON_BREAKING_SPACES;
+    /* The number as the fixture writes it, its spaces as escapes. */
+    const phone = '+33 (0)1 99 00 24 68';
+    await serveSite(context, site, siteDirectory);
+    await page.goto(`${site.origin}/fr/`);
+    const section = contactSection(page);
+    await expect(section).toBeVisible();
+    const phoneLink = section.getByRole('link', { name: phone, exact: true });
+    await expect(phoneLink).toBeVisible();
+    /* The number as written as its text, its trunk prefix, brackets and non-breaking spaces kept. */
+    await expect(phoneLink).toHaveJSProperty('textContent', phone);
+    /* A link that calls the number in its international form, without the trunk prefix, its brackets
+       nor any space in its address. */
+    await expect(phoneLink).toHaveAttribute('href', 'tel:+33199002468');
   });
 });
