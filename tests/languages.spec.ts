@@ -9,7 +9,7 @@ import {
   runBuildTestsInOneProjectOnly,
 } from './helpers/built-site';
 import { ONLY_OWN_SCRIPTS_POLICY, serveWithContentSecurityPolicy } from './helpers/content-security-policy';
-import { blockRequests, EVERY_SCRIPT_URL } from './helpers/held-requests';
+import { blockRequests, EVERY_SCRIPT_URL, holdRequests } from './helpers/held-requests';
 
 /* Playwright's locale option sets a single language: the full list of
    preferred languages is defined before the page scripts run. */
@@ -108,6 +108,29 @@ test.describe('English browser', () => {
     await page.goto('/?source=test#contact');
     await expect(page).toHaveURL(new URL('/en/?source=test#contact', baseURL).href);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en-US');
+  });
+
+  test("under a Content-Security-Policy allowing only the site's own scripts (script-src 'self'), an English browser that opens /?source=test#contact lands on /en/?source=test#contact even when /en/ is slow to respond, its response held well past the redirect page's load", async ({
+    page,
+    baseURL,
+  }) => {
+    await serveWithContentSecurityPolicy(page, baseURL!, ONLY_OWN_SCRIPTS_POLICY);
+    /* The English home page is held back, as on a very slow connection: the redirect page has
+       loaded, and its meta refresh had every chance to fire, long before /en/ answers. */
+    const englishHome = await holdRequests(page, `${new URL('/en/', baseURL).href}**`);
+    try {
+      await page.goto('/?source=test#contact', { waitUntil: 'commit' });
+      await englishHome.requested;
+      /* Not through the redirect page's load event: once the script has started the navigation
+         to /en/, Playwright waits for that navigation instead. A delay far longer than the
+         redirect page, a few hundred bytes, takes to load. */
+      await page.waitForTimeout(2000);
+      englishHome.release();
+      await expect(page).toHaveURL(new URL('/en/?source=test#contact', baseURL).href);
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en-US');
+    } finally {
+      await englishHome.end();
+    }
   });
 });
 
