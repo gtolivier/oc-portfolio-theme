@@ -44,8 +44,8 @@ disableKinds = ['taxonomy', 'term']
   # between the free contact lines and the e-mail address, and in the home
   # page's contact section.
   phone = '+33 1 99 00 12 34'
-  # The site's online profiles, shown as links below the e-mail address in
-  # the home page's contact section, in this order.
+  # The site's online profiles, shown as links below the e-mail address and
+  # the phone number in the home page's contact section, in this order.
   profiles = [
     { name = 'LinkedIn', url = 'https://www.linkedin.example/in/jean-exemple' },
     { name = 'GitHub', url = 'https://github.example/jean-exemple' },

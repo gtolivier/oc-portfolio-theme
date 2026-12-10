@@ -612,8 +612,9 @@ tick-field > canvas {
 
 /* In the site footer, the logo is plain text like the © line: same size,
    spacing, weight and colour, only the font stays the logo's. A decorative
-   "—" follows it, before the © line; it brings its own leading space rather
-   than rely on the whitespace of the logo's markup. */
+   "·" follows it, before the © line, like the one before each footer menu
+   link; it brings its own leading space rather than rely on the whitespace
+   of the logo's markup. */
 .site-footer .logo {
   font-size: inherit;
   letter-spacing: inherit;
@@ -625,7 +626,7 @@ tick-field > canvas {
 }
 
 .site-footer .logo::after {
-  content: ' —';
+  content: ' ·';
 }
 
 /* The site footer: one ink band in small monospace, from the page gutter, like
@@ -1431,9 +1432,62 @@ main {
 
 /* The e-mail address, the phone number and the profile links take the
    section's text colour, light on ink and dark on paper, not the browser's
-   link blue. */
+   link blue, underlined in the accent colour when hovered or focused, as the
+   page's other links. */
 .contact a {
   color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+@media (hover: hover) {
+  .contact a:hover {
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: var(--link-underline-active-width);
+  }
+}
+
+.contact a:focus-visible {
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: var(--link-underline-active-width);
+}
+
+/* The e-mail address and the phone number, one per line, in the monospace
+   of the headings, a long address wrapping anywhere rather than overflowing a
+   phone's width. */
+:is(.contact-email, .contact-phone) {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 17px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+  :is(.contact-email, .contact-phone) {
+    font-size: 19px;
+  }
+}
+
+/* The profile links on one line below them, smaller, separated by a
+   decorative middle dot as the footer menu's links are, wrapping on a
+   narrow screen. */
+.contact-profiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+
+.contact-profiles li + li::before {
+  content: '\a0·\a0';
+  content: '\a0·\a0' / '';
 }
 
 /* The intro is as tall as its text: no reserved height, which would leave an

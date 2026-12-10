@@ -7,15 +7,15 @@
   {{- with site.Params.email }}
   <p class="contact-email"><a href="mailto:{{ . }}">{{ . }}</a></p>
   {{- end }}
+  {{- with site.Params.phone }}
+  <p class="contact-phone"><a href="tel:{{ partial "tel-number.html" . }}">{{ . }}</a></p>
+  {{- end }}
   {{- with site.Params.profiles }}
   <ul class="contact-profiles">
     {{- range . }}
     <li><a href="{{ .url }}">{{ .name }}</a></li>
     {{- end }}
   </ul>
-  {{- end }}
-  {{- with site.Params.phone }}
-  <p class="contact-phone"><a href="tel:{{ partial "tel-number.html" . }}">{{ . }}</a></p>
   {{- end }}
 </section>
 {{- end }}
