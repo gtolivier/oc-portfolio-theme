@@ -98,8 +98,9 @@ In `hugo.toml`:
 | `[params] workSection`                 | The section that holds the work entries. Defaults to `work`.                                                       |
 | `[params] birthDate`                   | The author's birth date: the CV's contact list starts with the age.                                                |
 | `[params] careerStartDate`             | The start of the author's career: the CV's header shows the years of experience after the hero title.              |
-| `[params] phone`                       | A phone number, shown on the CV as written, as a `tel:` link without its spaces nor a `(0)` trunk prefix.          |
-| `[params] email`                       | An e-mail address, shown on the CV as a `mailto:` link.                                                            |
+| `[params] phone`                       | A phone number, shown as written, as a `tel:` link without its spaces nor a `(0)` trunk prefix.                    |
+| `[params] email`                       | An e-mail address, shown as a `mailto:` link.                                                                      |
+| `[params] profiles`                    | Online profiles, as `{ name = …, url = … }` tables: links named by `name`, leading to `url`, in their order.       |
 | `[params] website`                     | A website, linked from the CV, shown without its scheme nor final slash; without a scheme, it opens over HTTPS.    |
 | `[languages.<lang>.params] footerNote` | A short line in the footer and above the title of a section page, per language.                                    |
 | `[[languages.<lang>.menus.main]]`      | The header menu, per language (`name`, `pageRef` or `url`, `weight`).                                              |
@@ -109,9 +110,13 @@ date (`birthDate = 1980-03-15`) or a text (`'1980-03-15'`); written
 otherwise, they make the build fail. The age, the years of experience and
 the key figures counted from a date (`since`, below) are whole years,
 counted when the site is built: they move on only when it is built again.
-The phone number, the e-mail address and the website are shown on the CV
-only, after its contact lines; none of them is checked. Each of these keys
-may be left out: the CV then shows nothing in its place. An empty text
+The phone number, the e-mail address and the website are shown on the CV,
+after its contact lines. The home page's contact section, and those that
+end the work list and each entry's page, show below their intro the e-mail
+address, then the profiles, then the phone number. The phone number, the
+e-mail address, the profiles and the website are not checked. Each of these
+keys may be left out: the CV and the contact section then show nothing in
+its place. An empty text
 (`''`), and in YAML a key without a value or set to `null`, count as left
 out, for the two dates too: they do not make the build fail.
 
@@ -121,6 +126,10 @@ birthDate = 1980-03-15
 careerStartDate = 2004-09-01
 phone = '+33 1 99 00 12 34'
 email = 'name@example.com'
+profiles = [
+  { name = 'LinkedIn', url = 'https://www.linkedin.com/in/name' },
+  { name = 'GitHub', url = 'https://github.com/name' },
+]
 website = 'https://example.com'
 ```
 
@@ -160,7 +169,7 @@ plain texts.
 | `[params.background] intro`      | A list of lines, shown as one paragraph with line breaks.                                                                                                                                               |
 | `[params.background] paragraphs` | A list of paragraphs.                                                                                                                                                                                   |
 | `[params.background] skills`     | Skill groups, as `[[params.background.skills]]` tables with `title` and `items`, a list of skills, each a text (see below); also shown on the CV.                                                       |
-| `[params.contact] intro`         | The text of the contact section. Without it, the site has no contact section.                                                                                                                           |
+| `[params.contact] intro`         | The text of the contact section, above the site's e-mail address, profiles and phone number (see the site configuration). Without it, the site has no contact section.                                  |
 
 Each skill is a text. Two keys of a group, each `true` or `false`, say where
 it shows:
