@@ -1481,6 +1481,22 @@ test('with JavaScript on but the theme’s script blocked, the hero heading of t
   await expectHeroNameAndTitle(page, { timeout: 5000 });
 });
 
+test("under a Content-Security-Policy allowing only the site's own scripts (script-src 'self'), with the theme’s script blocked, the hero heading of the French home page still shows the author name and the professional title after a short wait, well before the fallback for a script that never arrives", async ({
+  page,
+  baseURL,
+}) => {
+  /* The production server forbids inline scripts: only the site's own script files run. The
+     theme's bundle fails to load, as when a network or an extension blocks it: the visitor
+     must not wait for the long fallback meant for a script that never arrives. */
+  await serveWithContentSecurityPolicy(page, baseURL!, "script-src 'self'");
+  const blockedScripts = await blockRequests(page, themeScriptUrl());
+  await page.goto('/fr/');
+  expect(blockedScripts, 'theme script request blocked').not.toEqual([]);
+  /* A generous wait, well under the long fallback, not an exact delay: the visitor sees the
+     heading after a short while. */
+  await expectHeroNameAndTitle(page, { timeout: 5000 });
+});
+
 test('while the theme’s script is slow to load, the hero heading of the French home page keeps the author name and the professional title hidden, instead of showing them in clear before the script arrives', async ({
   page,
 }) => {
