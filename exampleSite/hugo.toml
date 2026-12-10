@@ -91,6 +91,11 @@ disableKinds = ['taxonomy', 'term']
       name = 'Contact'
       url = '/fr/#contact'
       weight = 30
+    # Footer menu, specific to each language.
+    [[languages.fr.menus.footer]]
+      name = 'Mentions légales'
+      pageRef = '/mentions-legales'
+      weight = 10
   [languages.en]
     locale = 'en-US'
     weight = 2
