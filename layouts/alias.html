@@ -5,10 +5,8 @@
 <title>{{ .Permalink }}</title>
 <meta name="robots" content="noindex">
 <link rel="canonical" href="{{ .Permalink }}">
-<noscript><meta http-equiv="refresh" content="0; url={{ .Permalink }}"></noscript>
-{{- /* The script normally redirects first; if it never loads (a network or an extension refuses it), the refresh still leaves the page. */}}
-{{- $scriptFallbackDelaySeconds := 2 }}
-<meta http-equiv="refresh" content="{{ $scriptFallbackDelaySeconds }}; url={{ .Permalink }}">
+{{- /* For a browser without JavaScript, or when the script never loads (a network or an extension refuses it). A refresh starts only once the document has loaded, so the synchronous script below always redirects first when it runs. Unlike the script, the refresh cannot keep the incoming query string and fragment: a known limit (the production server redirects / itself). */}}
+<meta http-equiv="refresh" content="0; url={{ .Permalink }}">
 {{ $isDefaultLanguageHome := and .Page.IsHome (eq .Page.Language.Lang hugo.Sites.Default.Language.Lang) -}}
 {{- $targets := dict -}}
 {{- if $isDefaultLanguageHome }}{{ range .Page.AllTranslations }}{{ $targets = merge $targets (dict .Language.Lang .Permalink) }}{{ end }}{{ end -}}

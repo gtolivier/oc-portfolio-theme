@@ -11,12 +11,14 @@ function primaryLanguage(tag: string): string {
   return tag.split('-')[0].toLowerCase();
 }
 
-let target = defaultTarget;
-for (const language of languages) {
-  const found = targets[primaryLanguage(language)];
-  if (found) {
-    target = found;
-    break;
+function preferredTarget(): string {
+  for (const language of languages) {
+    const found = targets[primaryLanguage(language)];
+    if (found) return found;
   }
+  return defaultTarget;
 }
-location.replace(target + location.search + location.hash);
+
+const target = preferredTarget();
+// Without a target, replacing the location would reload this page in a loop: the meta refresh redirects instead.
+if (target) location.replace(target + location.search + location.hash);
