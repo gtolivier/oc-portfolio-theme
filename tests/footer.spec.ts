@@ -1,5 +1,11 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
-import { SITE_WITH_UNWRITTEN_HOME_PAGES, buildSite, removeDirectory, serveSite } from './helpers/built-site';
+import {
+  SITE_WITHOUT_FOOTER_MENU,
+  SITE_WITH_UNWRITTEN_HOME_PAGES,
+  buildSite,
+  removeDirectory,
+  serveSite,
+} from './helpers/built-site';
 import { characterWeights } from './helpers/character-weights';
 import { textPieceStyles } from './helpers/text-piece-styles';
 
@@ -324,6 +330,44 @@ test.describe('site whose home pages are not written', () => {
       /* …without a link to the home page, which does not exist. */
       const homeLink = footer.getByRole('link', { name: homeLinkNames[lang] });
       await expect(homeLink, `footer home link on ${url}`).toHaveCount(0);
+    }
+  });
+});
+
+test.describe('site that declares no footer menu', () => {
+  let siteDirectory: string;
+  test.beforeAll(() => {
+    siteDirectory = buildSite(SITE_WITHOUT_FOOTER_MENU);
+  });
+  test.afterAll(() => {
+    removeDirectory(siteDirectory);
+  });
+
+  test('when the site declares no footer menu, the footer holds no extra link, list or navigation: only the logo, the © line, the footer note and, but on the home page, the home link', async ({
+    page,
+    context,
+  }) => {
+    await serveSite(context, SITE_WITHOUT_FOOTER_MENU, siteDirectory);
+    for (const { url, homeLink } of [
+      { url: '/fr/', homeLink: false },
+      { url: '/fr/realisations/', homeLink: true },
+    ]) {
+      await page.goto(`${SITE_WITHOUT_FOOTER_MENU.origin}${url}`);
+      const footer = page.locator('footer');
+      /* The footer shows what it shows without a footer menu… */
+      await expect(footerLogoText(page), `footer logo on ${url}`).toHaveText('| E ||| | X |||');
+      await expect(copyrightLine(page), `footer © line on ${url}`).toBeVisible();
+      await expect(footerNote(page), `footer note on ${url}`).toBeVisible();
+      /* …and nothing for the menu it lacks: no navigation, no list, no link but the home link. */
+      await expect(footer.getByRole('navigation'), `footer navigation on ${url}`).toHaveCount(0);
+      await expect(footer.getByRole('list'), `footer list on ${url}`).toHaveCount(0);
+      const links = footer.getByRole('link');
+      if (homeLink) {
+        await expect(links, `footer links on ${url}`).toHaveCount(1);
+        await expect(links, `footer home link on ${url}`).toHaveAttribute('href', '/fr/');
+      } else {
+        await expect(links, `footer links on ${url}`).toHaveCount(0);
+      }
     }
   });
 });

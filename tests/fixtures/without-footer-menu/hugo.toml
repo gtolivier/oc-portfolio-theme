@@ -1,0 +1,7 @@
+# Configuration added to exampleSite/hugo.toml by the tests of a site that
+# declares no footer menu: the example site's French and English footer
+# menus are emptied, so that neither language has one.
+[languages.fr.menus]
+  footer = []
+[languages.en.menus]
+  footer = []

@@ -1669,6 +1669,11 @@ export const SITE_WITH_A_KINDLESS_PROJECT_OUTSIDE_THE_CONFIGURED_SECTION = testS
    in both languages, are unchanged. */
 export const SITE_WITH_UNWRITTEN_HOME_PAGES = testSite('unwritten-home-pages');
 
+/* The example site declares a footer menu in each language: this site empties both
+   (tests/fixtures/without-footer-menu/hugo.toml, `footer = []` under each language's menus, which
+   the merged configuration reads as no footer menu at all). Its pages are the example site's. */
+export const SITE_WITHOUT_FOOTER_MENU = testSite('without-footer-menu');
+
 /* The example site's one project with logos, horloge-astronomique, names images its page bundle
    holds: this site adds to its work section the French-only page bundles of
    tests/fixtures/logos-missing-from-the-bundle/content, two projects whose logo params each
