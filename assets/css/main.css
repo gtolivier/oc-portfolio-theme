@@ -1429,6 +1429,13 @@ main {
   color: var(--color-accent-dark);
 }
 
+/* The e-mail address, the phone number and the profile links take the
+   section's text colour, light on ink and dark on paper, not the browser's
+   link blue. */
+.contact a {
+  color: inherit;
+}
+
 /* The intro is as tall as its text: no reserved height, which would leave an
    empty line under a one-line intro (the mockup reserves two lines). */
 .contact-intro {
