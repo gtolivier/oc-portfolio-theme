@@ -667,19 +667,16 @@ tick-field > canvas {
    header's links. The home link's arrow and the "·" before a footer menu
    link are decorative: a link's name is its words alone. The "·" sits
    outside the footer menu link, so that it is neither underlined nor part of
-   what a click hits, and stays on the line of the link's words; the link is
-   lit on its own page. */
+   what a click hits; a no-break space keeps it on the line of the link's
+   first word, while a long name may still wrap. The link is lit on its own
+   page. */
 .site-footer :is(.home-link, .footer-menu-link) {
   color: inherit;
   text-decoration: none;
 }
 
-.site-footer .footer-menu-item {
-  white-space: nowrap;
-}
-
 .site-footer .footer-menu-item::before {
-  content: '· ' / '';
+  content: '·\a0' / '';
 }
 
 .site-footer .footer-menu-link[aria-current='page'] {
