@@ -450,7 +450,7 @@ h1 {
    on keyboard focus. The links written in the content, already underlined,
    thicken theirs and give it the same colour (below). */
 @media (hover: hover) {
-  .site-footer .home-link:hover,
+  .site-footer :is(.home-link, .footer-menu-link):hover,
   :is(.engagement, .project) h3 a:hover,
   .work-hero .work-back-link:hover,
   .not-found-home-link:hover,
@@ -462,7 +462,7 @@ h1 {
   }
 }
 
-.site-footer .home-link:focus-visible,
+.site-footer :is(.home-link, .footer-menu-link):focus-visible,
 :is(.engagement, .project) h3 a:focus-visible,
 .work-hero .work-back-link:focus-visible,
 .not-found-home-link:focus-visible,
@@ -662,12 +662,26 @@ tick-field > canvas {
   }
 }
 
-/* The link back home: footer text until hovered or focused, when it lights up
-   and takes the accent underline of the header's links. Its arrow is
-   decorative: the link's name is the word alone. */
-.site-footer .home-link {
+/* The link back home and the footer menu's links: footer text until hovered
+   or focused, when they light up and take the accent underline of the
+   header's links. The home link's arrow and the "·" before a footer menu
+   link are decorative: a link's name is its words alone. A footer menu link
+   keeps its "·" and its words on one line, and is lit on its own page. */
+.site-footer :is(.home-link, .footer-menu-link) {
   color: inherit;
   text-decoration: none;
+}
+
+.site-footer .footer-menu-link {
+  white-space: nowrap;
+}
+
+.site-footer .footer-menu-link::before {
+  content: '· ' / '';
+}
+
+.site-footer .footer-menu-link[aria-current='page'] {
+  color: var(--color-paper);
 }
 
 .site-footer .home-link::before {
@@ -675,12 +689,12 @@ tick-field > canvas {
 }
 
 @media (hover: hover) {
-  .site-footer .home-link:hover {
+  .site-footer :is(.home-link, .footer-menu-link):hover {
     color: var(--color-paper);
   }
 }
 
-.site-footer .home-link:focus-visible {
+.site-footer :is(.home-link, .footer-menu-link):focus-visible {
   color: var(--color-paper);
 }
 
@@ -1633,9 +1647,24 @@ main {
   white-space: nowrap;
 }
 
-/* A plain page: its title and body start at the page gutter, like the header. */
+/* A plain page: its title and body start at the page gutter, like the header,
+   and its text keeps a reading width on wide screens; a tick field written
+   in the body, which Markdown wraps in a paragraph, keeps the page's whole
+   width. Its subheadings stand apart from the text above them. */
 .plain-page {
-  padding-inline: var(--page-gutter);
+  padding: 0 var(--page-gutter) 56px;
+}
+
+.plain-page > :is(p, ul, ol, dl, blockquote) {
+  line-height: 1.6;
+}
+
+.plain-page > :is(p, ul, ol, dl, blockquote):not(:has(tick-field)) {
+  max-width: 70ch;
+}
+
+.plain-page > * + h2 {
+  margin-top: 48px;
 }
 
 /* The work list page: a hero on the tick field, then the engagements on
