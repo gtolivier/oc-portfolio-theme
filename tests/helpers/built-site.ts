@@ -2794,6 +2794,12 @@ export const SITE_WITH_CVS_DECLARING_NO_LANGUAGES = testSite('cv-with-empty-lang
    params.education. The French CV thus shows languages and no education. The English pages are still the example site's. */
 export const SITE_WITH_A_CV_DECLARING_LANGUAGES_WITHOUT_EDUCATION = testSite('cv-with-languages-without-education');
 
+/* The example site leaves only its legal notice out of the sitemap, in that page's front matter:
+   this site turns the sitemap off for every page in its configuration
+   (tests/fixtures/sitemap-off-site-wide/hugo.toml, `[sitemap] disable = true`), which Hugo copies
+   onto every page's .Sitemap, in both languages. Its pages are the example site's. */
+export const SITE_WITH_THE_SITEMAP_OFF_SITE_WIDE = testSite('sitemap-off-site-wide');
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */

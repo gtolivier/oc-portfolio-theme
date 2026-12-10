@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { buildSite, removeDirectory, serveSite, SITE_WITH_THE_SITEMAP_OFF_SITE_WIDE } from './helpers/built-site';
 import { firstCharacterBox } from './helpers/character-boxes';
 import { headerLogoText } from './helpers/header-logo';
 import { robotsMetaContents } from './helpers/robots-meta';
@@ -99,4 +100,63 @@ test("a page whose front matter leaves it out of the sitemap is absent from its 
     }
     expect(paths, `the paths listed by ${sitemap}`).not.toContain(absent);
   }
+});
+
+test.describe('site whose configuration turns the sitemap off for every page', () => {
+  let siteDirectory: string;
+  test.beforeAll(() => {
+    siteDirectory = buildSite(SITE_WITH_THE_SITEMAP_OFF_SITE_WIDE);
+  });
+  test.afterAll(() => {
+    removeDirectory(siteDirectory);
+  });
+
+  test('a site whose configuration turns its sitemap off for every page still lets search engines index its pages: no meta robots noindex on its home page, its work list or a plain page', async ({
+    page,
+    context,
+  }) => {
+    const site = SITE_WITH_THE_SITEMAP_OFF_SITE_WIDE;
+    const urls = ['/fr/', '/fr/realisations/', '/fr/page-longue/'];
+    await serveSite(context, site, siteDirectory);
+    await page.goto(`${site.origin}/fr/`);
+    /* What a crawler reads: each document served at its page's own address, fetched, then parsed
+       without being run. */
+    const documents = await page.evaluate(
+      (addresses) =>
+        Promise.all(
+          ['/fr/sitemap.xml', ...addresses].map(async (address) => {
+            const response = await fetch(address);
+            return { address, ok: response.ok, text: await response.text() };
+          }),
+        ),
+      urls,
+    );
+    for (const { address, ok } of documents) {
+      expect(ok, `the response for ${address}`).toBe(true);
+    }
+    const [sitemap, ...pages] = documents.map(({ text }) => text);
+    /* The fixture really turns the sitemap off for these pages: the French sitemap lists none of them. */
+    const listed = await page.evaluate(
+      (source) =>
+        Array.from(new DOMParser().parseFromString(source, 'application/xml').getElementsByTagName('loc')).map(
+          (loc) => new URL((loc.textContent ?? '').trim()).pathname,
+        ),
+      sitemap ?? '',
+    );
+    for (const url of urls) {
+      expect(listed, 'the paths listed by /fr/sitemap.xml').not.toContain(url);
+    }
+    for (const [index, url] of urls.entries()) {
+      const robots = await robotsMetaContents(page, pages[index] ?? '');
+      expect(
+        robots.some((content) =>
+          content
+            .split(',')
+            .map((directive) => directive.trim().toLowerCase())
+            .includes('noindex'),
+        ),
+        `the robots directives of the document served at ${url}: ${JSON.stringify(robots)}`,
+      ).toBe(false);
+    }
+  });
 });

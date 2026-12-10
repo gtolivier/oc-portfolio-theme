@@ -1,0 +1,6 @@
+# Configuration added to exampleSite/hugo.toml by the tests of a site that
+# turns its sitemap off for every page in its own configuration, rather than
+# in a page's front matter: Hugo copies this setting onto every page's
+# .Sitemap, in both languages.
+[sitemap]
+  disable = true
