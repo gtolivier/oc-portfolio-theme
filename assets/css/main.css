@@ -1492,7 +1492,9 @@ main {
   letter-spacing: 0.04em;
 }
 
-.contact-profiles li + li::before {
+/* The dot follows a link rather than precede the next, so that a wrapped
+   line never starts with it. */
+.contact-profiles li:not(:last-child)::after {
   content: '\a0·\a0';
   content: '\a0·\a0' / '';
 }
