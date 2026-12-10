@@ -54,6 +54,22 @@ test('on the French home page, a section "Contact" with the anchor #contact come
   await expect(section).toBeInViewport();
 });
 
+test('on the French home page, the section "Contact" shows the site’s email param in plain text, as a mailto: link to that address', async ({
+  page,
+}) => {
+  /* The address comes from params.email in exampleSite/hugo.toml, the site's own address. */
+  const email = 'jean@example.org';
+  await page.goto('/fr/');
+  const section = contactSection(page);
+  await expect(section).toHaveCount(1);
+  /* Readable as it is: the address itself, shown in the section. */
+  await expect(section.getByText(email, { exact: true })).toBeVisible();
+  /* A link that writes to the address, the address as its text. */
+  const emailLink = section.getByRole('link', { name: email, exact: true });
+  await expect(emailLink).toBeVisible();
+  await expect(emailLink).toHaveAttribute('href', `mailto:${email}`);
+});
+
 test('on the French home page, the heading of the section "Contact" shows the section number "03 //" before its title, while assistive technologies get the title alone', async ({
   page,
 }) => {
