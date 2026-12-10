@@ -15,7 +15,8 @@ export async function serveWithContentSecurityPolicy(page: Page, origin: string,
       await route.fallback();
       return;
     }
-    const response = await route.fetch();
+    // Without this, the redirect is followed here and its target served at the original URL.
+    const response = await route.fetch({ maxRedirects: 0 });
     await route.fulfill({
       response,
       headers: { ...response.headers(), 'content-security-policy': policy },
