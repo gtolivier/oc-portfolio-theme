@@ -7,9 +7,13 @@ const defaultTarget = script?.dataset.target ?? '';
 const targets: Record<string, string> = JSON.parse(script?.dataset.targets || '{}');
 const languages = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
 
+function primaryLanguage(tag: string): string {
+  return tag.split('-')[0].toLowerCase();
+}
+
 let target = defaultTarget;
 for (const language of languages) {
-  const found = targets[language.split('-')[0].toLowerCase()];
+  const found = targets[primaryLanguage(language)];
   if (found) {
     target = found;
     break;
