@@ -1453,6 +1453,12 @@ main {
   text-decoration-thickness: var(--link-underline-active-width);
 }
 
+/* Each link is a block as tall as its line, so that the profile links reach
+   --min-target-size and the e-mail address and the phone number exceed it. */
+:is(.contact-email, .contact-phone, .contact-profiles) a {
+  display: inline-block;
+}
+
 /* The e-mail address and the phone number, one per line, in the monospace
    of the headings, a long address wrapping anywhere rather than overflowing a
    phone's width. */
@@ -1482,6 +1488,7 @@ main {
   list-style: none;
   font-family: var(--font-mono);
   font-size: 14px;
+  line-height: var(--min-target-size);
   letter-spacing: 0.04em;
 }
 

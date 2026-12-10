@@ -11,7 +11,8 @@
   <p class="contact-phone"><a href="tel:{{ partial "tel-number.html" . }}">{{ . }}</a></p>
   {{- end }}
   {{- with site.Params.profiles }}
-  <ul class="contact-profiles">
+  {{- /* role="list": WebKit drops the list semantics of a list without markers. */}}
+  <ul class="contact-profiles" role="list">
     {{- range . }}
     <li><a href="{{ .url }}">{{ .name }}</a></li>
     {{- end }}
