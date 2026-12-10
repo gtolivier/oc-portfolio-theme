@@ -6,17 +6,14 @@ import {
   removeDirectory,
   serveSite,
 } from './helpers/built-site';
+import { firstCharacterBox, lastCharacterRight } from './helpers/character-boxes';
 import { characterWeights } from './helpers/character-weights';
+import { headerLogoText } from './helpers/header-logo';
 import { textPieceStyles } from './helpers/text-piece-styles';
 
 /* The visible text of the footer logo, hidden from screen readers. */
 function footerLogoText(page: Page): Locator {
   return page.locator('footer [aria-hidden="true"]');
-}
-
-/* The visible text of the header logo, hidden from screen readers. */
-function headerLogoText(page: Page): Locator {
-  return page.locator('header').getByRole('link', { name: 'Exemple', exact: true }).locator('[aria-hidden="true"]');
 }
 
 /* The footer's © line, for the current year. */
@@ -35,41 +32,6 @@ const PHONE_VIEWPORT = { width: 390, height: 844 };
 
 /* A wide window, past the desktop breakpoint. */
 const WIDE_VIEWPORT = { width: 1280, height: 800 };
-
-type CharacterBox = { left: number; top: number; right: number };
-
-/* The box of every visible character of the element, as rendered, in text order: they follow its
-   text even when an inline element runs over several lines. */
-async function characterBoxes(element: Locator): Promise<CharacterBox[]> {
-  const boxes = await element.evaluate((root) => {
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    const found: CharacterBox[] = [];
-    for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
-      const text = node.textContent!;
-      for (let index = 0; index < text.length; index++) {
-        if (text[index].trim() === '') continue;
-        const range = document.createRange();
-        range.setStart(node, index);
-        range.setEnd(node, index + 1);
-        const { left, top, right } = range.getBoundingClientRect();
-        found.push({ left, top, right });
-      }
-    }
-    return found;
-  });
-  if (boxes.length === 0) throw new Error('the element shows no character');
-  return boxes;
-}
-
-/* The box of the first visible character of the element: where its text starts. */
-async function firstCharacterBox(element: Locator): Promise<CharacterBox> {
-  return (await characterBoxes(element))[0];
-}
-
-/* The right edge of the last visible character of the element: where its text ends. */
-async function lastCharacterRight(element: Locator): Promise<number> {
-  return (await characterBoxes(element)).at(-1)!.right;
-}
 
 test('on a phone, the footer starts at the page gutter, its logo lined up with the header logo, and the footer note starts on its own line below the © line, lined up with the logo', async ({
   page,
