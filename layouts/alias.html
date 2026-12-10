@@ -12,10 +12,8 @@
 {{ $isDefaultLanguageHome := and .Page.IsHome (eq .Page.Language.Lang hugo.Sites.Default.Language.Lang) -}}
 {{- $targets := dict -}}
 {{- if $isDefaultLanguageHome }}{{ range .Page.AllTranslations }}{{ $targets = merge $targets (dict .Language.Lang .Permalink) }}{{ end }}{{ end -}}
-{{- with resources.Get "js/alias-redirect.ts" }}
-  {{- with . | js.Build (dict "minify" true "sourceMap" "none") | fingerprint }}
+{{- with partial "built-script.html" "js/alias-redirect.ts" }}
 <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" data-target="{{ $.Permalink }}" data-targets="{{ $targets | jsonify }}"></script>
-  {{- end }}
 {{- end }}
 </head>
 </html>

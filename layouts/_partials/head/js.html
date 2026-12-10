@@ -9,10 +9,8 @@
          has run or failed (to load, while running, or in an element's constructor, which
          leaves the element undefined): removing the class shows what it left undone. */}}
     {{- /* On a page with nothing that class lays out, this blocking script would only hold the first paint while it loads. */}}
-    {{- with and (partial "head/needs-pending-class.html" $) (resources.Get "js/script-pending.ts") }}
-      {{- with . | js.Build (dict "minify" true "sourceMap" "none") | fingerprint }}
+    {{- with and (partial "head/needs-pending-class.html" $) (partial "built-script.html" "js/script-pending.ts") }}
     <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
-      {{- end }}
     {{- end }}
     {{- if hugo.IsDevelopment }}
       <script defer src="{{ .RelPermalink }}"></script>
