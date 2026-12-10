@@ -2366,6 +2366,11 @@ export const SITE_WITH_CV_PAGES_DECLARING_EMPTY_SOFT_SKILLS = testSite('cv-with-
    tests/fixtures/other-cv-contact/hugo.toml); its CV pages are still the example site's. */
 export const SITE_WITH_OTHER_CONTACT_DETAILS = testSite('other-cv-contact');
 
+/* The example site's profiles are 'LinkedIn', 'GitHub' and 'GitHub (atelier)': this site declares
+   two others in its params, 'Mastodon' and 'Codeberg' (see tests/fixtures/other-profiles/hugo.toml);
+   its home pages, with their contact intro, are still the example site's. */
+export const SITE_WITH_OTHER_PROFILES = testSite('other-profiles');
+
 /* The example site's author is 'Jean Exemple' and its CV pages are titled 'CV': this site declares
    another author in its params, 'Lucie Imaginaire' (see tests/fixtures/other-cv-title/hugo.toml), and
    replaces the French CV with the one of tests/fixtures/other-cv-title/content, the example site's

@@ -6,6 +6,7 @@ import {
   SITE_WITH_PROJECTS_AND_CONTACT_WITHOUT_BACKGROUND,
   SITE_WITH_BACKGROUND_AND_CONTACT_WITHOUT_PROJECTS,
   SITE_WITH_OTHER_CONTACT_DETAILS,
+  SITE_WITH_OTHER_PROFILES,
   SITE_WITH_A_PHONE_NUMBER_WITH_TRUNK_PREFIX_AND_NON_BREAKING_SPACES,
   SITE_WITHOUT_PERSONAL_DETAILS,
   buildSite,
@@ -453,6 +454,50 @@ test.describe('home page of another site, with another email param', () => {
       section.locator(`a[href="mailto:${exampleSiteEmail}"]`),
       'a link to the example site’s address',
     ).toHaveCount(0);
+  });
+});
+
+test.describe('home page of another site, with other profiles', () => {
+  let siteDirectory: string;
+  test.beforeAll(() => {
+    siteDirectory = buildSite(SITE_WITH_OTHER_PROFILES);
+  });
+  test.afterAll(() => {
+    removeDirectory(siteDirectory);
+  });
+
+  test('on the French home page of another site with other profiles, the section "Contact" shows one link per entry of that site’s profiles param, named by its name and leading to its url, and none of the example site’s', async ({
+    page,
+    context,
+  }) => {
+    /* tests/fixtures/other-profiles/hugo.toml replaces params.profiles with two other fictional
+       accounts, on reserved example domains; the home pages, with their contact intro, are still the
+       example site's. */
+    const profiles = [
+      { name: 'Mastodon', url: 'https://social.example.net/@camille-fiction' },
+      { name: 'Codeberg', url: 'https://codeberg.example/camille-fiction' },
+    ];
+    /* The entries of params.profiles in exampleSite/hugo.toml. */
+    const exampleSiteProfiles = [
+      { name: 'LinkedIn', url: 'https://www.linkedin.example/in/jean-exemple' },
+      { name: 'GitHub', url: 'https://github.example/jean-exemple' },
+      { name: 'GitHub (atelier)', url: 'https://github.example/atelier-exemple' },
+    ];
+    await serveSite(context, SITE_WITH_OTHER_PROFILES, siteDirectory);
+    await page.goto(`${SITE_WITH_OTHER_PROFILES.origin}/fr/`);
+    const section = contactSection(page);
+    await expect(section).toBeVisible();
+    for (const { name, url } of profiles) {
+      const link = section.getByRole('link', { name, exact: true });
+      await expect(link, `link named "${name}"`).toBeVisible();
+      await expect(link, `link named "${name}"`).toHaveAttribute('href', url);
+    }
+    /* Nowhere in the section: neither a link named after one of the example site's profiles, nor a
+       link to one of their urls. */
+    for (const { name, url } of exampleSiteProfiles) {
+      await expect(section.getByRole('link', { name, exact: true }), `link named "${name}"`).toHaveCount(0);
+      await expect(section.locator(`a[href="${url}"]`), `link to ${url}`).toHaveCount(0);
+    }
   });
 });
 
