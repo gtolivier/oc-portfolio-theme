@@ -1,6 +1,7 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import {
   SITE_WITHOUT_FOOTER_MENU,
+  SITE_WITH_UNWRITTEN_FOOTER_MENU_PAGES,
   SITE_WITH_UNWRITTEN_HOME_PAGES,
   buildSite,
   removeDirectory,
@@ -293,6 +294,39 @@ test.describe('site whose home pages are not written', () => {
       /* …without a link to the home page, which does not exist. */
       const homeLink = footer.getByRole('link', { name: homeLinkNames[lang] });
       await expect(homeLink, `footer home link on ${url}`).toHaveCount(0);
+    }
+  });
+});
+
+test.describe('site whose footer menu entries lead to pages Hugo does not write', () => {
+  let siteDirectory: string;
+  test.beforeAll(() => {
+    siteDirectory = buildSite(SITE_WITH_UNWRITTEN_FOOTER_MENU_PAGES);
+  });
+  test.afterAll(() => {
+    removeDirectory(siteDirectory);
+  });
+
+  test("when a footer menu entry's page is not written in the page's language (no translation, render = 'never' or 'link'), the footer shows no link for that entry", async ({
+    page,
+    context,
+  }) => {
+    await serveSite(context, SITE_WITH_UNWRITTEN_FOOTER_MENU_PAGES, siteDirectory);
+    /* French "Mentions légales": render = 'never'; English "Legal notice": render = 'link';
+       English "Credits": a page with no English translation. */
+    for (const { url, entries } of [
+      { url: '/fr/', entries: ['Mentions légales'] },
+      { url: '/fr/realisations/', entries: ['Mentions légales'] },
+      { url: '/en/', entries: ['Legal notice', 'Credits'] },
+      { url: '/en/work/', entries: ['Legal notice', 'Credits'] },
+    ]) {
+      await page.goto(`${SITE_WITH_UNWRITTEN_FOOTER_MENU_PAGES.origin}${url}`);
+      /* The page and its footer are displayed… */
+      await expect(page.locator('footer'), `footer on ${url}`).toBeVisible();
+      /* …without a link, empty or dead, for an entry whose page is not written. */
+      for (const name of entries) {
+        await expect(footerLink(page, name), `footer "${name}" link on ${url}`).toHaveCount(0);
+      }
     }
   });
 });

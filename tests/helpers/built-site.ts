@@ -1674,6 +1674,16 @@ export const SITE_WITH_UNWRITTEN_HOME_PAGES = testSite('unwritten-home-pages');
    the merged configuration reads as no footer menu at all). Its pages are the example site's. */
 export const SITE_WITHOUT_FOOTER_MENU = testSite('without-footer-menu');
 
+/* The example site's footer menus lead, in each language, to its legal notice, which Hugo writes:
+   this site replaces both legal notices with those of tests/fixtures/unwritten-footer-menu-pages/
+   content, which Hugo does not write. The French one, the target of the French entry "Mentions
+   légales", declares [build] render = 'never': Hugo gives it no address. The English one, the
+   target of the English entry "Legal notice", declares [build] render = 'link': Hugo gives it the
+   address /en/legal-notice/ but writes no page there. The fixture's hugo.toml also gives the
+   English footer menu a second entry, "Credits", whose page, credits, exists in French only: it
+   has no English translation. Hugo builds the site without a warning. */
+export const SITE_WITH_UNWRITTEN_FOOTER_MENU_PAGES = testSite('unwritten-footer-menu-pages');
+
 /* The example site's one project with logos, horloge-astronomique, names images its page bundle
    holds: this site adds to its work section the French-only page bundles of
    tests/fixtures/logos-missing-from-the-bundle/content, two projects whose logo params each

@@ -1,0 +1,11 @@
+# Configuration added to exampleSite/hugo.toml by the tests of a site whose
+# footer menu entries lead to pages Hugo does not write: the English footer
+# menu gets a second entry, whose page, credits, exists in French only.
+[[languages.en.menus.footer]]
+  name = 'Legal notice'
+  pageRef = '/mentions-legales'
+  weight = 10
+[[languages.en.menus.footer]]
+  name = 'Credits'
+  pageRef = '/credits'
+  weight = 20
