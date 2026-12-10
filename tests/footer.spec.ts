@@ -247,6 +247,34 @@ test("on a French page, the footer shows a link for each entry of the site's Fre
   await expect(page).toHaveURL(target);
 });
 
+test("on an English page, the footer shows the entry of the site's English footer menu, with its name, not the French one, and following it opens its page", async ({
+  page,
+  baseURL,
+}) => {
+  /* The example site's English footer menu holds one entry, leading to the English plain content page. */
+  const entry = { name: 'Legal notice', href: '/en/legal-notice/' };
+  for (const url of ['/en/', '/en/work/']) {
+    await page.goto(url);
+    const footer = page.locator('footer');
+    const link = footer.getByRole('link', { name: entry.name, exact: true });
+    await expect(link, `footer "${entry.name}" link on ${url}`).toBeVisible();
+    await expect(link, `footer "${entry.name}" link on ${url}`).toHaveAttribute('href', entry.href);
+    await expect(
+      footer.getByRole('link', { name: 'Mentions légales', exact: true }),
+      `French footer menu entry on ${url}`,
+    ).toHaveCount(0);
+  }
+
+  /* Following the link, from the last page, opens the entry's page: it exists, it is not the error page. */
+  const target = new URL(entry.href, baseURL).href;
+  const response = page.waitForResponse(
+    (received) => received.url() === target && received.request().isNavigationRequest(),
+  );
+  await page.locator('footer').getByRole('link', { name: entry.name, exact: true }).click();
+  expect((await response).status()).toBe(200);
+  await expect(page).toHaveURL(target);
+});
+
 test.describe('site whose home pages are not written', () => {
   let siteDirectory: string;
   test.beforeAll(() => {
