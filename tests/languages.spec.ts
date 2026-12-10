@@ -8,6 +8,7 @@ import {
   removeDirectory,
   runBuildTestsInOneProjectOnly,
 } from './helpers/built-site';
+import { serveWithContentSecurityPolicy } from './helpers/content-security-policy';
 
 /* Playwright's locale option sets a single language: the full list of
    preferred languages is defined before the page scripts run. */
@@ -81,6 +82,16 @@ test.describe('English browser', () => {
 
     await page.goto('/?source=test');
     await expect(page).toHaveURL(new URL('/en/?source=test', baseURL).href);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en-US');
+  });
+
+  test("under a Content-Security-Policy allowing only the site's own scripts (script-src 'self'), an English browser that opens /?source=test#contact lands on /en/?source=test#contact", async ({
+    page,
+    baseURL,
+  }) => {
+    await serveWithContentSecurityPolicy(page, baseURL!, "script-src 'self'");
+    await page.goto('/?source=test#contact');
+    await expect(page).toHaveURL(new URL('/en/?source=test#contact', baseURL).href);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en-US');
   });
 });
