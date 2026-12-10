@@ -7,6 +7,7 @@ import {
   SITE_WITH_BACKGROUND_AND_CONTACT_WITHOUT_PROJECTS,
   SITE_WITH_OTHER_CONTACT_DETAILS,
   SITE_WITH_A_PHONE_NUMBER_WITH_TRUNK_PREFIX_AND_NON_BREAKING_SPACES,
+  SITE_WITHOUT_PERSONAL_DETAILS,
   buildSite,
   removeDirectory,
   serveSite,
@@ -450,5 +451,32 @@ test.describe('home page of another site, with a phone param written with its tr
     /* A link that calls the number in its international form, without the trunk prefix, its brackets
        nor any space in its address. */
     await expect(phoneLink).toHaveAttribute('href', 'tel:+33199002468');
+  });
+});
+
+test.describe('home page of another site, with an empty phone param', () => {
+  let siteDirectory: string;
+  test.beforeAll(() => {
+    siteDirectory = buildSite(SITE_WITHOUT_PERSONAL_DETAILS);
+  });
+  test.afterAll(() => {
+    removeDirectory(siteDirectory);
+  });
+
+  test('on the French home page of a site whose phone param is empty, the section "Contact" still shows, with no tel: link in it', async ({
+    page,
+    context,
+  }) => {
+    /* tests/fixtures/cv-without-personal-details/hugo.toml sets params.phone to an empty text, the
+       closest to a site that declares no phone number; its French home page keeps the example site's
+       contact intro. */
+    const site = SITE_WITHOUT_PERSONAL_DETAILS;
+    await serveSite(context, site, siteDirectory);
+    await page.goto(`${site.origin}/fr/`);
+    const section = contactSection(page);
+    await expect(section).toBeVisible();
+    await expect(section.getByText(CONTACT_INTRO), 'its intro').toBeVisible();
+    /* No link that calls a number, not even an empty one. */
+    await expect(section.locator('a[href^="tel:"]'), 'tel: links in the section').toHaveCount(0);
   });
 });
