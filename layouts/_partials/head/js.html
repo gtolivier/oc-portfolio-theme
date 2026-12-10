@@ -8,8 +8,8 @@
          as the script will (see main.css). Once the document is parsed, the deferred script
          has run or failed (to load, while running, or in an element's constructor, which
          leaves the element undefined): removing the class shows what it left undone. */}}
-    {{- /* A work entry's page has nothing that class lays out: there, this blocking script would only hold the first paint while it loads. */}}
-    {{- with and (not (partial "work/is-entry.html" $)) (resources.Get "js/script-pending.ts") }}
+    {{- /* Only the home page and a page whose content has a scramble-text have what that class lays out (the hero, the client band, the key figures, the scrambled text): on any other page, this blocking script would only hold the first paint while it loads. */}}
+    {{- with and (or $.IsHome (strings.Contains $.RawContent "<scramble-text")) (resources.Get "js/script-pending.ts") }}
       {{- with . | js.Build (dict "minify" true "sourceMap" "none") | fingerprint }}
     <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
       {{- end }}
