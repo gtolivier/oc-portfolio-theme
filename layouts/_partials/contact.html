@@ -4,6 +4,9 @@
 <section class="contact" id="contact" aria-labelledby="contact-heading">
   <h2 id="contact-heading">{{ i18n "contact" }}</h2>
   <p class="contact-intro">{{ $.introOverride | default . }}</p>
+  {{- with site.Params.email }}
+  <p class="contact-email"><a href="mailto:{{ . }}">{{ . }}</a></p>
+  {{- end }}
 </section>
 {{- end }}
 {{- /* Without a section, the output is empty, not a newline: a caller can test it to show what goes with the section. */}}
