@@ -91,6 +91,42 @@ test('on the French home page, the section "Contact" shows the site’s phone pa
   await expect(phoneLink).toHaveAttribute('href', 'tel:+33199001234');
 });
 
+test('on the French home page, the section "Contact" shows, below the e-mail address, one link per entry of the site’s profiles param, in its order, named by its name and leading to its url', async ({
+  page,
+}) => {
+  /* The entries of params.profiles in exampleSite/hugo.toml, in their order: fictional accounts, on
+     reserved example domains. */
+  const profiles = [
+    { name: 'LinkedIn', url: 'https://www.linkedin.example/in/jean-exemple' },
+    { name: 'GitHub', url: 'https://github.example/jean-exemple' },
+    { name: 'GitHub (atelier)', url: 'https://github.example/atelier-exemple' },
+  ];
+  const email = 'jean@example.org';
+  await page.goto('/fr/');
+  const section = contactSection(page);
+  await expect(section).toHaveCount(1);
+  const emailLink = section.getByRole('link', { name: email, exact: true });
+  await expect(emailLink).toBeVisible();
+  const emailBox = (await emailLink.boundingBox())!;
+  /* Each entry: a link named by its name, leading to its url, below the e-mail address. */
+  for (const { name, url } of profiles) {
+    const link = section.getByRole('link', { name, exact: true });
+    await expect(link, `link named "${name}"`).toBeVisible();
+    await expect(link, `link named "${name}"`).toHaveAttribute('href', url);
+    const box = (await link.boundingBox())!;
+    expect(box.y, `top of the link "${name}", against the bottom of the e-mail link`).toBeGreaterThanOrEqual(
+      emailBox.y + emailBox.height,
+    );
+  }
+  /* One link per entry, in the param's order: the section's links to the entries' urls, in
+     document order. */
+  const urls = profiles.map(({ url }) => url);
+  const linkedUrls = await section
+    .getByRole('link')
+    .evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''));
+  expect(linkedUrls.filter((href) => urls.includes(href))).toEqual(urls);
+});
+
 test('on the French home page, the heading of the section "Contact" shows the section number "03 //" before its title, while assistive technologies get the title alone', async ({
   page,
 }) => {
