@@ -14,6 +14,7 @@ import {
   removeDirectory,
   serveSite,
 } from './helpers/built-site';
+import { textContrast } from './helpers/colors';
 import { settledScrollPosition } from './helpers/scroll';
 import { displayedText } from './helpers/text-on-screen';
 
@@ -127,6 +128,28 @@ test('on the French home page, the section "Contact" shows, below the e-mail add
     .getByRole('link')
     .evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''));
   expect(linkedUrls.filter((href) => urls.includes(href))).toEqual(urls);
+});
+
+test('on the paper of the French home page and on the ink of a French project page, the e-mail address, the phone number and the profile links of the section "Contact" contrast at least 4.5:1 with the section’s background', async ({
+  page,
+}) => {
+  /* The site's params.email, params.phone and params.profiles names, in exampleSite/hugo.toml. */
+  const names = ['jean@example.org', '+33 1 99 00 12 34', 'LinkedIn', 'GitHub', 'GitHub (atelier)'];
+  /* The home page's section is on paper; regulateur-noyer's, a project page's, on ink. */
+  for (const address of ['/fr/', '/fr/realisations/regulateur-noyer/']) {
+    await page.goto(address);
+    const section = contactSection(page);
+    await expect(section, `contact section on ${address}`).toHaveCount(1);
+    for (const name of names) {
+      const link = section.getByRole('link', { name, exact: true });
+      await expect(link, `link "${name}" on ${address}`).toBeVisible();
+      /* WCAG AA for normal text: 4.5:1. */
+      const { color, ratio } = await textContrast(link);
+      expect
+        .soft(ratio, `on ${address}, contrast of the link "${name}" (${color}) with the section’s background`)
+        .toBeGreaterThanOrEqual(4.5);
+    }
+  }
 });
 
 test('on the French home page, the heading of the section "Contact" shows the section number "03 //" before its title, while assistive technologies get the title alone', async ({
