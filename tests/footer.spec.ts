@@ -224,6 +224,29 @@ test("on every page but the home page, the footer has a link back to the home pa
   }
 });
 
+test("on a French page, the footer shows a link for each entry of the site's French footer menu, with its name, and following it opens its page", async ({
+  page,
+  baseURL,
+}) => {
+  /* The example site's French footer menu holds one entry, leading to a plain content page. */
+  const entry = { name: 'Mentions légales', href: '/fr/mentions-legales/' };
+  for (const url of ['/fr/', '/fr/realisations/', '/fr/page-longue/']) {
+    await page.goto(url);
+    const link = page.locator('footer').getByRole('link', { name: entry.name, exact: true });
+    await expect(link, `footer "${entry.name}" link on ${url}`).toBeVisible();
+    await expect(link, `footer "${entry.name}" link on ${url}`).toHaveAttribute('href', entry.href);
+  }
+
+  /* Following the link, from the last page, opens the entry's page: it exists, it is not the error page. */
+  const target = new URL(entry.href, baseURL).href;
+  const response = page.waitForResponse(
+    (received) => received.url() === target && received.request().isNavigationRequest(),
+  );
+  await page.locator('footer').getByRole('link', { name: entry.name, exact: true }).click();
+  expect((await response).status()).toBe(200);
+  await expect(page).toHaveURL(target);
+});
+
 test.describe('site whose home pages are not written', () => {
   let siteDirectory: string;
   test.beforeAll(() => {
