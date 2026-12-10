@@ -275,6 +275,25 @@ test("on an English page, the footer shows the entry of the site's English foote
   await expect(page).toHaveURL(target);
 });
 
+test("on the page a footer menu entry leads to, in French and in English, that entry's footer link is marked as the current page; on other pages it is not", async ({
+  page,
+}) => {
+  /* The example site's footer menus hold one entry per language, leading to its plain content page. */
+  for (const { url, name, current } of [
+    { url: '/fr/mentions-legales/', name: 'Mentions légales', current: true },
+    { url: '/fr/', name: 'Mentions légales', current: false },
+    { url: '/fr/realisations/', name: 'Mentions légales', current: false },
+    { url: '/en/legal-notice/', name: 'Legal notice', current: true },
+    { url: '/en/work/', name: 'Legal notice', current: false },
+  ]) {
+    await page.goto(url);
+    const link = page.locator('footer').getByRole('link', { name, exact: true });
+    await expect(link, `footer "${name}" link on ${url}`).toBeVisible();
+    if (current) await expect(link, `footer "${name}" link on ${url}`).toHaveAttribute('aria-current', 'page');
+    else await expect(link, `footer "${name}" link on ${url}`).not.toHaveAttribute('aria-current');
+  }
+});
+
 test.describe('site whose home pages are not written', () => {
   let siteDirectory: string;
   test.beforeAll(() => {
