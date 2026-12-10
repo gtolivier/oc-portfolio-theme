@@ -1,6 +1,7 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import { firstCharacterBox } from './helpers/character-boxes';
 import { headerLogoText } from './helpers/header-logo';
+import { robotsMetaContents } from './helpers/robots-meta';
 
 /* A plain page of the example site: neither the home page, a section list, a work entry nor the
    error page, it shows only its title and its body. */
@@ -40,17 +41,6 @@ test("on a phone as on a wide screen, a plain page's title and body text start a
     }
   }
 });
-
-/* The content of every robots meta tag in the head of an HTML document, parsed in the browser without being run. */
-async function robotsMetaContents(page: Page, html: string): Promise<string[]> {
-  return page.evaluate((source) => {
-    const document = new DOMParser().parseFromString(source, 'text/html');
-    return Array.from(
-      document.querySelectorAll('head meta[name="robots" i]'),
-      (meta) => meta.getAttribute('content') ?? '',
-    );
-  }, html);
-}
 
 test('a page whose front matter leaves it out of the sitemap asks search engines not to index it (meta robots noindex), unlike other plain pages', async ({
   page,
