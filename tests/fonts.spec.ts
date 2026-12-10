@@ -196,7 +196,7 @@ test('the page title (IBM Plex Mono bold, 700) and the header language switcher 
   expect(await loadedMonoWeights(page)).toContain('600');
 });
 
-test('on a work page, the arrows of the work links and of the contact form (the regular "←" of the link back to all the work and "→" of the link to the contact section, the semibold "→" of the contact form’s send button) are each drawn with one of the theme’s IBM Plex Mono web fonts, never a system fallback font, the send button’s with another face than the regular arrows', async ({
+test('on a work page, the arrows of the work links (the "←" of the link back to all the work and the "→" of the link to the contact section) are each drawn with one of the theme’s IBM Plex Mono web fonts, never a system fallback font, all with the same face', async ({
   page,
   browserName,
 }) => {
@@ -210,14 +210,11 @@ test('on a work page, the arrows of the work links and of the contact form (the 
   const backLinks = main.getByRole('link', { name: /^(←\s*)?Toutes les réalisations$/ });
   /* Inside main: the header's Contact link leads to #contact as well. */
   const contactLink = main.locator('a[href="#contact"]');
-  const sendButton = main.getByRole('form').getByRole('button');
   await expect(contactLink).toHaveCount(1);
-  await expect(sendButton).toHaveCount(1);
   const backLinkCount = await backLinks.count();
   expect(backLinkCount).toBeGreaterThan(0);
 
-  /* The send button's arrow last. */
-  const arrows = await fontsDrawingArrowsOf(page, [...(await backLinks.all()), contactLink, sendButton]);
+  const arrows = await fontsDrawingArrowsOf(page, [...(await backLinks.all()), contactLink]);
 
   /* Each arrow is drawn by a single font, a web font of the IBM Plex Mono family: the family
      name a font file stores varies with its weight ("IBM Plex Mono", "IBM Plex Mono SmBld"…). */
@@ -229,12 +226,9 @@ test('on a work page, the arrows of the work links and of the contact form (the 
   expect(arrows).toEqual([
     ...Array.from({ length: backLinkCount }, () => ({ arrow: '←', fonts: [plexMonoWebFont] })),
     { arrow: '→', fonts: [plexMonoWebFont] },
-    { arrow: '→', fonts: [plexMonoWebFont] },
   ]);
 
-  /* The regular arrows share one face; the send button's semibold arrow is drawn by its own. */
+  /* The arrows share one face. */
   const faces = arrows.map(({ fonts }) => fonts[0].postScriptName);
-  const regularFaces = [...new Set(faces.slice(0, -1))];
-  expect(regularFaces).toHaveLength(1);
-  expect(faces.at(-1)).not.toBe(regularFaces[0]);
+  expect([...new Set(faces)]).toHaveLength(1);
 });

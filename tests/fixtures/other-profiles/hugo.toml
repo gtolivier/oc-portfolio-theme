@@ -1,0 +1,10 @@
+# Configuration added to exampleSite/hugo.toml by the tests of a site whose
+# online profiles differ from the example site's: this list replaces the
+# site's profiles (params.profiles).
+[params]
+  # Fictional accounts, on reserved example domains, none of them the
+  # example site's.
+  profiles = [
+    { name = 'Mastodon', url = 'https://social.example.net/@camille-fiction' },
+    { name = 'Codeberg', url = 'https://codeberg.example/camille-fiction' },
+  ]

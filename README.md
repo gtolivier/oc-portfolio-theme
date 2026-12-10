@@ -2,7 +2,7 @@
 
 A Hugo theme for a freelance developer's portfolio, in French and English:
 a home page with a hero, a client band, featured work, a background section
-and a contact form; a work list split into engagements and projects; a case
+and a contact section; a work list split into engagements and projects; a case
 study page per entry; and a printable CV built from the same content. It is
 the theme of Olivier Charvoz's portfolio, whose content lives in a separate,
 private repository.
@@ -36,8 +36,8 @@ serves it at http://localhost:1313/.
 - `assets/css/`: the styles, mobile first (`main.css`, `base.css`, and
   `cv.css` for the CV).
 - `assets/js/`: the TypeScript enhancements, such as the hero and card
-  patterns, the text decoding, the key figures, the client band and the
-  contact form, compiled by Hugo with `js.Build`.
+  patterns, the text decoding, the key figures and the client band,
+  compiled by Hugo with `js.Build`.
   The content reads without JavaScript.
 - `i18n/`: the interface strings, in French (`fr.toml`) and English
   (`en.toml`).
@@ -91,28 +91,32 @@ language needs its own `i18n/` file.
 
 In `hugo.toml`:
 
-| Key                                    | Role                                                                                                               |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `[params] author`                      | The name shown in the hero, the footer, the CV header and above the title of a section page. Required by the hero. |
-| `[params] initials`                    | A list of letters drawn by the header and footer logo.                                                             |
-| `[params] contactAction`               | The address the contact form posts to. Required when the home page has a contact section.                          |
-| `[params] workSection`                 | The section that holds the work entries. Defaults to `work`.                                                       |
-| `[params] birthDate`                   | The author's birth date: the CV's contact list starts with the age.                                                |
-| `[params] careerStartDate`             | The start of the author's career: the CV's header shows the years of experience after the hero title.              |
-| `[params] phone`                       | A phone number, shown on the CV as written, as a `tel:` link without its spaces nor a `(0)` trunk prefix.          |
-| `[params] email`                       | An e-mail address, shown on the CV as a `mailto:` link.                                                            |
-| `[params] website`                     | A website, linked from the CV, shown without its scheme nor final slash; without a scheme, it opens over HTTPS.    |
-| `[languages.<lang>.params] footerNote` | A short line in the footer and above the title of a section page, per language.                                    |
-| `[[languages.<lang>.menus.main]]`      | The header menu, per language (`name`, `pageRef` or `url`, `weight`).                                              |
+| Key                                    | Role                                                                                                                                                                   |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `[params] author`                      | The name shown in the hero, the footer, the CV header and above the title of a section page. Required by the hero.                                                     |
+| `[params] initials`                    | A list of letters drawn by the header and footer logo.                                                                                                                 |
+| `[params] workSection`                 | The section that holds the work entries. Defaults to `work`.                                                                                                           |
+| `[params] birthDate`                   | The author's birth date: the CV's contact list starts with the age.                                                                                                    |
+| `[params] careerStartDate`             | The start of the author's career: the CV's header shows the years of experience after the hero title.                                                                  |
+| `[params] phone`                       | A phone number, shown as written, as a `tel:` link without its spaces nor a `(0)` trunk prefix.                                                                        |
+| `[params] email`                       | An e-mail address, shown as a `mailto:` link.                                                                                                                          |
+| `[params] profiles`                    | Online profiles, as `{ name = …, url = … }` tables: links named by `name`, leading to `url` as written: a full address, with its scheme (`https://…`), in their order. |
+| `[params] website`                     | A website, linked from the CV, shown without its scheme nor final slash; without a scheme, it opens over HTTPS.                                                        |
+| `[languages.<lang>.params] footerNote` | A short line in the footer and above the title of a section page, per language.                                                                                        |
+| `[[languages.<lang>.menus.main]]`      | The header menu, per language (`name`, `pageRef` or `url`, `weight`).                                                                                                  |
 
 `birthDate` and `careerStartDate` are dates written `YYYY-MM-DD`, as a TOML
 date (`birthDate = 1980-03-15`) or a text (`'1980-03-15'`); written
 otherwise, they make the build fail. The age, the years of experience and
 the key figures counted from a date (`since`, below) are whole years,
 counted when the site is built: they move on only when it is built again.
-The phone number, the e-mail address and the website are shown on the CV
-only, after its contact lines; none of them is checked. Each of these keys
-may be left out: the CV then shows nothing in its place. An empty text
+The phone number, the e-mail address and the website are shown on the CV,
+after its contact lines. The home page's contact section, and those that
+end the work list and each entry's page, show below their intro the e-mail
+address, then the phone number, then the profiles. The phone number, the
+e-mail address, the profiles and the website are not checked. Each of these
+keys may be left out: the CV and the contact section then show nothing in
+its place. An empty text
 (`''`), and in YAML a key without a value or set to `null`, count as left
 out, for the two dates too: they do not make the build fail.
 
@@ -122,11 +126,14 @@ birthDate = 1980-03-15
 careerStartDate = 2004-09-01
 phone = '+33 1 99 00 12 34'
 email = 'name@example.com'
+profiles = [
+  { name = 'LinkedIn', url = 'https://www.linkedin.com/in/name' },
+  { name = 'GitHub', url = 'https://github.com/name' },
+]
 website = 'https://example.com'
 ```
 
-The comments of `exampleSite/hugo.toml` describe the contract of the
-contact endpoint (fields, redirects, JSON answer) and the 404 redirects that
+The comments of `exampleSite/hugo.toml` describe the 404 redirects that
 `hugo server` needs.
 
 ## Front matter
@@ -162,8 +169,7 @@ plain texts.
 | `[params.background] intro`      | A list of lines, shown as one paragraph with line breaks.                                                                                                                                               |
 | `[params.background] paragraphs` | A list of paragraphs.                                                                                                                                                                                   |
 | `[params.background] skills`     | Skill groups, as `[[params.background.skills]]` tables with `title` and `items`, a list of skills, each a text (see below); also shown on the CV.                                                       |
-| `[params.contact] intro`         | The text above the contact form. Without it, the site has no contact section.                                                                                                                           |
-| `[params.contact] sent`          | Replaces the default message shown once the form is sent.                                                                                                                                               |
+| `[params.contact] intro`         | The text of the contact section, above the site's e-mail address, phone number and profiles (see the site configuration). Without it, the site has no contact section.                                  |
 
 Each skill is a text. Two keys of a group, each `true` or `false`, say where
 it shows:

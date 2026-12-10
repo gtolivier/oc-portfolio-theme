@@ -1,0 +1,2 @@
+{{- /* The number a tel: link dials, from the phone param as written: without the trunk prefix "(0)" or any space, breaking or not. In one place so that the contact section (home page, work list and entry pages) and the CV dial the same number. */}}
+{{- return (. | replaceRE `\(0\)` "" | replaceRE `[\s\p{Zs}]` "") }}

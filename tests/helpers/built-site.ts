@@ -1543,17 +1543,11 @@ export const SITE_WITH_A_WORK_SECTION_PARAM_LEADING_TO_A_SECTION_THROUGH_A_PATH 
    devis.' */
 export const SITE_WITH_ANOTHER_CONTACT_INTRO = testSite('other-contact');
 
-/* The example site's contact form posts to '/api/contact', its contactAction site param: this site
-   keeps its content and sets that param to another path on the site's own domain,
-   contactAction = '/messages/envoyer' (see tests/fixtures/other-contact-address/hugo.toml). */
-export const SITE_WITH_ANOTHER_CONTACT_ACTION = testSite('other-contact-address');
-
-/* The example site's contact form posts to '/api/contact', its contactAction site param: this site
-   keeps its content, whose home pages declare contact params, and leaves that param out, emptying
-   it, contactAction = '' (see tests/fixtures/unaddressed-form/hugo.toml), which Hugo reads as
-   unset. Its folder name avoids the words contact and action, which the error-message assertions
-   look for. */
-export const SITE_WITHOUT_CONTACT_ACTION = testSite('unaddressed-form');
+/* The contactAction site param gave the address the theme's former contact form posted to: this
+   site keeps the example site's content, whose home pages declare contact params, and declares that
+   param empty, contactAction = '' (see tests/fixtures/without-contact-action/hugo.toml), which Hugo
+   reads as unset. */
+export const SITE_WITHOUT_CONTACT_ACTION = testSite('without-contact-action');
 
 /* The example site's work section holds projects of both kinds in each language: this site
    names ateliers/ in its workSection site param (see
@@ -2373,6 +2367,16 @@ export const SITE_WITH_CV_PAGES_DECLARING_EMPTY_SOFT_SKILLS = testSite('cv-with-
    tests/fixtures/other-cv-contact/hugo.toml); its CV pages are still the example site's. */
 export const SITE_WITH_OTHER_CONTACT_DETAILS = testSite('other-cv-contact');
 
+/* The example site's profiles are 'LinkedIn', 'GitHub' and 'GitHub (atelier)': this site declares
+   two others in its params, 'Mastodon' and 'Codeberg' (see tests/fixtures/other-profiles/hugo.toml);
+   its home pages, with their contact intro, are still the example site's. */
+export const SITE_WITH_OTHER_PROFILES = testSite('other-profiles');
+
+/* The example site declares three profiles in its params: this site empties that list
+   (tests/fixtures/without-profiles/hugo.toml, `profiles = []`, the closest to a site that declares
+   none); its home pages, with their contact intro, are still the example site's. */
+export const SITE_WITHOUT_PROFILES = testSite('without-profiles');
+
 /* The example site's author is 'Jean Exemple' and its CV pages are titled 'CV': this site declares
    another author in its params, 'Lucie Imaginaire' (see tests/fixtures/other-cv-title/hugo.toml), and
    replaces the French CV with the one of tests/fixtures/other-cv-title/content, the example site's
@@ -2414,6 +2418,16 @@ export const SITE_WITH_A_PHONE_NUMBER_SPACED_WITH_OTHER_UNICODE_SPACES = testSit
    '+33 (0)1 99 00 12 34' (see tests/fixtures/cv-phone-with-trunk-prefix/hugo.toml); its CV pages are
    still the example site's. */
 export const SITE_WITH_A_PHONE_NUMBER_WRITTEN_WITH_ITS_TRUNK_PREFIX = testSite('cv-phone-with-trunk-prefix');
+
+/* The example site's phone number, '+33 1 99 00 12 34', is written with ordinary spaces and without
+   its trunk prefix: this site writes another one, '+33 (0)1 99 00 24 68', with the French trunk prefix
+   in brackets after the country code, a non-breaking space (U+00A0) after '+33' and after '(0)1', and
+   narrow non-breaking spaces (U+202F) between the other pairs of digits, without any ordinary space
+   (see tests/fixtures/phone-with-trunk-prefix-and-non-breaking-spaces/hugo.toml); its home pages are
+   still the example site's. */
+export const SITE_WITH_A_PHONE_NUMBER_WITH_TRUNK_PREFIX_AND_NON_BREAKING_SPACES = testSite(
+  'phone-with-trunk-prefix-and-non-breaking-spaces',
+);
 
 /* The example site declares an e-mail address, a phone number, a website, a birth date and a career
    start, and soft skills, the last skill group of its French home page, with cvOnly = true: this site

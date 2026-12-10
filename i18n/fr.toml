@@ -42,27 +42,6 @@ other = 'Parcours'
 [contact]
 other = 'Contact'
 
-[contactEmail]
-other = 'Votre email'
-
-[contactEmailPlaceholder]
-other = 'nom@entreprise.fr'
-
-[contactMessage]
-other = 'Message'
-
-[contactMessagePlaceholder]
-other = 'Votre projet, votre besoin, vos délais…'
-
-[contactSend]
-other = 'Envoyer'
-
-[contactSent]
-other = 'Merci, je vous réponds sous 48 heures ouvrées.'
-
-[contactError]
-other = 'Le message n’a pas pu être envoyé. Veuillez réessayer dans un instant.'
-
 [selectedWork]
 other = 'Réalisations sélectionnées'
 

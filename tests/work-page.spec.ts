@@ -1528,7 +1528,6 @@ test.describe('project page in a browser without JavaScript', () => {
   const ASTRONOMICAL_CLOCK_PAGES = [
     {
       url: '/fr/realisations/horloge-astronomique/',
-      lang: 'fr',
       title: astronomicalClock.frenchTitle,
       description: astronomicalClock.frenchDescription,
       role: astronomicalClock.frenchRole,
@@ -1541,7 +1540,6 @@ test.describe('project page in a browser without JavaScript', () => {
     },
     {
       url: '/en/work/astronomical-clock/',
-      lang: 'en',
       title: astronomicalClock.englishTitle,
       description: astronomicalClock.englishDescription,
       role: astronomicalClock.englishRole,
@@ -1554,19 +1552,12 @@ test.describe('project page in a browser without JavaScript', () => {
     },
   ];
 
-  test('a project page ends with the contact section of the home page of its language: after the "Discuter d’un projet similaire" link, the intro that home page declares, above a form that posts the email, the message and the page’s language to the address the site’s contactAction param gives', async ({
+  test('a project page ends with the contact section of the home page of its language: after the "Discuter d’un projet similaire" link, the intro that home page declares', async ({
     page,
-    baseURL,
   }) => {
     /* The example site's home pages declare their contact intro in content/_index.fr.md and
-       content/_index.en.md ([params.contact] table, intro key); exampleSite/hugo.toml gives the
-       form the address /api/contact. No endpoint answers on the test servers: the post gets a page
-       here, so that the browser has somewhere to land. */
-    const contactAction = '/api/contact';
-    await page.route(`**${contactAction}`, (route) =>
-      route.fulfill({ status: 200, contentType: 'text/html', body: '<p>Merci</p>' }),
-    );
-    for (const { url, lang, intro, otherIntro, discussName } of ASTRONOMICAL_CLOCK_PAGES) {
+       content/_index.en.md ([params.contact] table, intro key). */
+    for (const { url, intro, otherIntro, discussName } of ASTRONOMICAL_CLOCK_PAGES) {
       await page.goto(url);
       const main = page.getByRole('main');
       /* The contact section, a region named by its title, as on the home page. */
@@ -1593,38 +1584,15 @@ test.describe('project page in a browser without JavaScript', () => {
       expect(place.afterDiscussLink, `contact section after the contact link on ${url}`).toBe(true);
       expect(place.textAfter, `text of the main content after the contact section on ${url}`).toEqual([]);
 
-      /* The intro of the home page of the page's language, not the other language's, above the form. */
+      /* The intro of the home page of the page's language, not the other language's. */
       const introText = section.getByText(intro, { exact: true });
       await introText.scrollIntoViewIfNeeded();
       await expect(introText, `contact intro on ${url}`).toBeVisible();
       await expect(section.getByText(otherIntro), `the other language's intro on ${url}`).toHaveCount(0);
-      const form = section.getByRole('form');
-      await expect(form, `contact form on ${url}`).toBeVisible();
-      const introBox = (await introText.boundingBox())!;
-      const formBox = (await form.boundingBox())!;
-      expect(introBox.y + introBox.height, `contact intro above the form on ${url}`).toBeLessThanOrEqual(formBox.y + 1);
-
-      /* Sent as a visitor would: the email and the message, with the page's language, posted to the
-         contactAction address. */
-      await form.locator('[name="email"]').fill('marie.horloge@exemple.fr');
-      await form.locator('[name="message"]').fill('Bonjour, ma pendule de cheminée retarde de dix minutes par jour.');
-      const [request] = await Promise.all([
-        page.waitForRequest((sent) => sent.method() === 'POST'),
-        form.getByRole('button').click(),
-      ]);
-      expect(request.url(), `the address the form posts to from ${url}`).toBe(new URL(contactAction, baseURL).href);
-      const body = Object.fromEntries(new URLSearchParams(request.postData() ?? ''));
-      expect(body, `the data sent from ${url}`).toEqual(
-        expect.objectContaining({
-          email: 'marie.horloge@exemple.fr',
-          message: 'Bonjour, ma pendule de cheminée retarde de dix minutes par jour.',
-          lang,
-        }),
-      );
     }
   });
 
-  test('without JavaScript, a project page shows its title, its description, its facts, its body and the contact form, in its language', async ({
+  test('without JavaScript, a project page shows its title, its description, its facts and its body, in its language', async ({
     page,
   }) => {
     /* The role is one of the page's facts, and its body opens on a level-2 heading and a paragraph.
@@ -1638,10 +1606,6 @@ test.describe('project page in a browser without JavaScript', () => {
         { what: 'role', element: main.getByRole('definition').filter({ hasText: role }) },
         { what: 'body heading', element: main.getByRole('heading', { level: 2, name: bodyHeading, exact: true }) },
         { what: 'body paragraph', element: main.getByText(bodyParagraph, { exact: true }) },
-        { what: 'contact form', element: main.getByRole('form') },
-        { what: 'email field', element: main.getByRole('form').locator('[name="email"]') },
-        { what: 'message field', element: main.getByRole('form').locator('[name="message"]') },
-        { what: 'send button', element: main.getByRole('form').getByRole('button') },
       ];
       await expect(shown[0].element, `title on ${url}`).toHaveText(title);
       for (const { what, element } of shown) {
