@@ -1543,16 +1543,9 @@ export const SITE_WITH_A_WORK_SECTION_PARAM_LEADING_TO_A_SECTION_THROUGH_A_PATH 
    devis.' */
 export const SITE_WITH_ANOTHER_CONTACT_INTRO = testSite('other-contact');
 
-/* The example site's contact form posts to '/api/contact', its contactAction site param: this site
-   keeps its content and sets that param to another path on the site's own domain,
-   contactAction = '/messages/envoyer' (see tests/fixtures/other-contact-address/hugo.toml). */
-export const SITE_WITH_ANOTHER_CONTACT_ACTION = testSite('other-contact-address');
-
-/* The example site's contact form posts to '/api/contact', its contactAction site param: this site
-   keeps its content, whose home pages declare contact params, and leaves that param out, emptying
-   it, contactAction = '' (see tests/fixtures/unaddressed-form/hugo.toml), which Hugo reads as
-   unset. Its folder name avoids the words contact and action, which the error-message assertions
-   look for. */
+/* The example site sets the contactAction site param: this site keeps its content, whose home
+   pages declare contact params, and leaves that param out, emptying it, contactAction = '' (see
+   tests/fixtures/unaddressed-form/hugo.toml), which Hugo reads as unset. */
 export const SITE_WITHOUT_CONTACT_ACTION = testSite('unaddressed-form');
 
 /* The example site's work section holds projects of both kinds in each language: this site

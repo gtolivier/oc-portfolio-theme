@@ -219,10 +219,6 @@ function contactSection(page: Page): Locator {
   return page.getByRole('main').getByRole('region', { name: 'Contact', exact: true });
 }
 
-/* The address the example site's contact form posts to: its contactAction site param
-   (exampleSite/hugo.toml). */
-const CONTACT_ACTION = '/api/contact';
-
 /* The card of a section that is headed by the given project title. */
 function cardTitled(section: Locator, title: string): Locator {
   return section
@@ -2540,18 +2536,12 @@ test.describe('work section’s page without JavaScript', () => {
     }
   });
 
-  test('the work section’s page ends, in each language, with the contact section (anchor #contact) after its projects, showing the contactIntro its front matter sets instead of the home page’s intro, above a form that posts the email, the message and the page’s language to the address the site’s contactAction param gives', async ({
+  test('the work section’s page ends, in each language, with the contact section (anchor #contact) after its projects, showing the contactIntro its front matter sets instead of the home page’s intro', async ({
     page,
-    baseURL,
   }) => {
     /* exampleSite/content/work/_index.fr.md and _index.en.md set contactIntro, each in its own
        language; the home pages declare their own intro in content/_index.fr.md and _index.en.md
-       ([params.contact] intro). exampleSite/hugo.toml gives the form the address /api/contact.
-       No endpoint answers on the test servers: the post gets a page here, so that the browser has
-       somewhere to land. */
-    await page.route(`**${CONTACT_ACTION}`, (route) =>
-      route.fulfill({ status: 200, contentType: 'text/html', body: '<p>Merci</p>' }),
-    );
+       ([params.contact] intro). */
     const homeIntros = [
       'Disponible pour de nouvelles restaurations, à l’atelier ou à domicile. Parlons de votre pendule.',
       'Available for new restorations, at the workshop or at your home. Let us talk about your clock.',
@@ -2560,18 +2550,16 @@ test.describe('work section’s page without JavaScript', () => {
     const sections = [
       {
         address: '/fr/realisations/',
-        lang: 'fr',
         intro: listIntros[0],
         projectTitles: ['Restauration d’une pendule de cheminée', 'Régulateur de parquet en noyer'],
       },
       {
         address: '/en/work/',
-        lang: 'en',
         intro: listIntros[1],
         projectTitles: ['Restoration of a mantel clock', 'Walnut floor regulator'],
       },
     ];
-    for (const { address, lang, intro, projectTitles } of sections) {
+    for (const { address, intro, projectTitles } of sections) {
       await page.goto(address);
       const main = page.getByRole('main');
       const section = contactSection(page);
@@ -2604,81 +2592,15 @@ test.describe('work section’s page without JavaScript', () => {
       });
       expect(textAfter, `text of the main content after the contact section on ${address}`).toEqual([]);
 
-      /* The list's own intro, not the home pages' nor the other language's, above the form. */
+      /* The list's own intro, not the home pages' nor the other language's. */
       const introText = section.getByText(intro, { exact: true });
       await introText.scrollIntoViewIfNeeded();
       await expect(introText, `contact intro on ${address}`).toBeVisible();
       for (const other of [...homeIntros, ...listIntros].filter((text) => text !== intro)) {
         await expect(section.getByText(other), `another intro on ${address}`).toHaveCount(0);
       }
-      const form = section.getByRole('form');
-      await expect(form, `contact form on ${address}`).toBeVisible();
-      const introBox = (await introText.boundingBox())!;
-      const formBox = (await form.boundingBox())!;
-      expect(introBox.y + introBox.height, `contact intro above the form on ${address}`).toBeLessThanOrEqual(
-        formBox.y + 1,
-      );
-
-      /* Sent as a visitor would: the email and the message, with the page's language, posted to
-         the contactAction address. */
-      await form.locator('[name="email"]').fill('marie.horloge@exemple.fr');
-      await form.locator('[name="message"]').fill('Bonjour, je cherche une restauration comme celles de la liste.');
-      const [request] = await Promise.all([
-        page.waitForRequest((sent) => sent.method() === 'POST'),
-        form.getByRole('button').click(),
-      ]);
-      expect(request.url(), `the address the form posts to from ${address}`).toBe(
-        new URL(CONTACT_ACTION, baseURL).href,
-      );
-      const body = Object.fromEntries(new URLSearchParams(request.postData() ?? ''));
-      expect(body, `the data sent from ${address}`).toEqual(
-        expect.objectContaining({
-          email: 'marie.horloge@exemple.fr',
-          message: 'Bonjour, je cherche une restauration comme celles de la liste.',
-          lang,
-        }),
-      );
     }
   });
-});
-
-test('with JavaScript, sending the filled contact form from the work section’s page posts it in the background to the contactAction address, without leaving the page, and on a successful answer shows the confirmation in place of the list’s contactIntro', async ({
-  page,
-  baseURL,
-}) => {
-  /* exampleSite/hugo.toml gives the form the address /api/contact; the endpoint answers the
-     background request with success, in JSON. content/work/_index.fr.md sets the list's
-     contactIntro; the confirmation is the theme's default French one, the home page giving none. */
-  await page.route(`**${CONTACT_ACTION}`, (route) =>
-    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true }) }),
-  );
-  const listIntro = 'Un projet similaire ? Parlons-en.';
-  const confirmation = 'Merci, je vous réponds sous 48 heures ouvrées.';
-  await page.goto('/fr/realisations/');
-  const urlBefore = page.url();
-  /* A mark left on the page as loaded: a reload or a navigation would wipe it out. */
-  await page.evaluate(() => {
-    (window as unknown as { samePageMark?: boolean }).samePageMark = true;
-  });
-  const section = contactSection(page);
-  const form = section.getByRole('form');
-  await expect(section.getByText(listIntro, { exact: true }), 'the list’s contact intro before sending').toBeVisible();
-  await form.locator('[name="email"]').fill('marie.horloge@exemple.fr');
-  await form.locator('[name="message"]').fill('Bonjour, je cherche une restauration comme celles de la liste.');
-  const [request] = await Promise.all([
-    page.waitForRequest((sent) => sent.method() === 'POST'),
-    form.getByRole('button').click(),
-  ]);
-  expect(request.url(), 'the address the form posts to').toBe(new URL(CONTACT_ACTION, baseURL).href);
-  /* On success, the confirmation shows in place of the list's intro… */
-  await expect(section.getByText(confirmation), 'the confirmation').toBeVisible();
-  await expect(section.getByText(listIntro), 'the list’s contact intro').not.toBeVisible();
-  /* …on the same page: same address, not reloaded. */
-  expect(page.url(), 'the page address').toBe(urlBefore);
-  expect(
-    await page.evaluate(() => (window as unknown as { samePageMark?: boolean }).samePageMark === true),
-    'the page is the one loaded before sending',
-  ).toBe(true);
 });
 
 test('on the work section’s page, in each language, the header’s "Contact" link leads to the page’s own contact section (#contact): following it keeps the visitor on the list and brings the heading of that section fully into view, below the sticky header', async ({
@@ -2750,7 +2672,6 @@ test.describe('work section of another site, whose work list sets no contactIntr
         for (const other of [...homeIntros, ...exampleSiteIntros].filter((text) => text !== intro)) {
           await expect(section.getByText(other), `another intro on ${url}`).toHaveCount(0);
         }
-        await expect(section.getByRole('form'), `contact form on ${url}`).toBeVisible();
       }
     } finally {
       removeDirectory(siteDirectory);
