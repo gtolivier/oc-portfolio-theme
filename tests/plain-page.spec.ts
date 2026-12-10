@@ -77,3 +77,36 @@ test('a page whose front matter leaves it out of the sitemap asks search engines
     ).toBe(expectedNoindex);
   }
 });
+
+test("a page whose front matter leaves it out of the sitemap is absent from its language's sitemap, while the language's other pages are listed", async ({
+  page,
+  request,
+}) => {
+  /* Hugo writes one sitemap per language. The legal notice declares `[sitemap] disable = true` in
+     both languages; the home page, the work list and the long page (French only) do not. */
+  for (const { sitemap, absent, listed } of [
+    {
+      sitemap: '/fr/sitemap.xml',
+      absent: '/fr/mentions-legales/',
+      listed: ['/fr/', '/fr/realisations/', '/fr/page-longue/'],
+    },
+    { sitemap: '/en/sitemap.xml', absent: '/en/legal-notice/', listed: ['/en/', '/en/work/'] },
+  ]) {
+    const response = await request.get(sitemap);
+    expect(response.ok(), `the response for ${sitemap}`).toBe(true);
+    const xml = await response.text();
+    /* The addresses are compared by their path: the example site's baseURL host may differ from
+       the origin the tests are served from. */
+    const paths = await page.evaluate(
+      (source) =>
+        Array.from(new DOMParser().parseFromString(source, 'application/xml').getElementsByTagName('loc')).map(
+          (loc) => new URL((loc.textContent ?? '').trim()).pathname,
+        ),
+      xml,
+    );
+    for (const path of listed) {
+      expect(paths, `the paths listed by ${sitemap}`).toContain(path);
+    }
+    expect(paths, `the paths listed by ${sitemap}`).not.toContain(absent);
+  }
+});
