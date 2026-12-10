@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { buildSite, removeDirectory, serveSite, SITE_WITH_THE_SITEMAP_OFF_SITE_WIDE } from './helpers/built-site';
 import { firstCharacterBox } from './helpers/character-boxes';
 import { headerLogoText } from './helpers/header-logo';
-import { holdRequests } from './helpers/held-requests';
+import { EVERY_SCRIPT_URL, holdRequests } from './helpers/held-requests';
 import { robotsMetaContents } from './helpers/robots-meta';
 
 /* A plain page of the example site: neither the home page, a section list, a work entry nor the
@@ -176,7 +176,7 @@ test('pages with neither hero, client band nor key figures — a plain page, the
   for (const { address, title } of pages) {
     /* Every script request is held, the theme's bundle and any other: nothing on these pages waits
        for a script, so their content shows before any of them arrives. */
-    const scripts = await holdRequests(page, '**/*.js');
+    const scripts = await holdRequests(page, EVERY_SCRIPT_URL);
     try {
       await page.goto(address, { waitUntil: 'commit' });
       await scripts.requested;

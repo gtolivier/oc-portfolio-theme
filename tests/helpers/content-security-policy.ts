@@ -1,5 +1,8 @@
 import { type Page } from '@playwright/test';
 
+/* The production server's policy: no inline script, only the site's own script files run. */
+export const ONLY_OWN_SCRIPTS_POLICY = "script-src 'self'";
+
 /* Serves the pages of the page's `origin` with the given Content-Security-Policy response
    header, as the production server will: each page is fetched from its real server, then
    handed to the browser with that header added. Only documents get it, a policy being read

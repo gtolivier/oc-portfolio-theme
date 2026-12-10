@@ -89,7 +89,7 @@ import {
 import { clientBandBox, clientList } from './helpers/clients';
 import { colorComponents, contrastRatio, isLargeText, textContrast } from './helpers/colors';
 import { stopClockBeforeLoad } from './helpers/clock';
-import { serveWithContentSecurityPolicy } from './helpers/content-security-policy';
+import { ONLY_OWN_SCRIPTS_POLICY, serveWithContentSecurityPolicy } from './helpers/content-security-policy';
 import { blockRequests, fontFilesUrl, holdRequests, themeScriptUrl } from './helpers/held-requests';
 import { heroRegion } from './helpers/hero';
 import { tabUntilFocused } from './helpers/keyboard';
@@ -1488,7 +1488,7 @@ test("under a Content-Security-Policy allowing only the site's own scripts (scri
   /* The production server forbids inline scripts: only the site's own script files run. The
      theme's bundle fails to load, as when a network or an extension blocks it: the visitor
      must not wait for the long fallback meant for a script that never arrives. */
-  await serveWithContentSecurityPolicy(page, baseURL!, "script-src 'self'");
+  await serveWithContentSecurityPolicy(page, baseURL!, ONLY_OWN_SCRIPTS_POLICY);
   const blockedScripts = await blockRequests(page, themeScriptUrl());
   await page.goto('/fr/');
   expect(blockedScripts, 'theme script request blocked').not.toEqual([]);
@@ -1532,7 +1532,7 @@ test("under a Content-Security-Policy allowing only the site's own scripts (scri
   /* The production server forbids inline scripts: only the site's own script files run. The
      theme's bundle is held back, as on a very slow connection: until it runs, the heading must
      not show in clear before being scrambled, under that policy as without it. */
-  await serveWithContentSecurityPolicy(page, baseURL!, "script-src 'self'");
+  await serveWithContentSecurityPolicy(page, baseURL!, ONLY_OWN_SCRIPTS_POLICY);
   const script = await holdRequests(page, themeScriptUrl());
   try {
     await page.goto('/fr/', { waitUntil: 'commit' });

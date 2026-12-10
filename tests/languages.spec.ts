@@ -8,8 +8,8 @@ import {
   removeDirectory,
   runBuildTestsInOneProjectOnly,
 } from './helpers/built-site';
-import { serveWithContentSecurityPolicy } from './helpers/content-security-policy';
-import { blockRequests } from './helpers/held-requests';
+import { ONLY_OWN_SCRIPTS_POLICY, serveWithContentSecurityPolicy } from './helpers/content-security-policy';
+import { blockRequests, EVERY_SCRIPT_URL } from './helpers/held-requests';
 
 /* Playwright's locale option sets a single language: the full list of
    preferred languages is defined before the page scripts run. */
@@ -70,8 +70,8 @@ test("under a Content-Security-Policy allowing only the site's own scripts (scri
 }) => {
   /* The redirect page's script never loads (a network or an extension refuses it): the visitor
      must not stay on the redirect page served at /. */
-  await serveWithContentSecurityPolicy(page, baseURL!, "script-src 'self'");
-  const blockedScripts = await blockRequests(page, '**/*.js');
+  await serveWithContentSecurityPolicy(page, baseURL!, ONLY_OWN_SCRIPTS_POLICY);
+  const blockedScripts = await blockRequests(page, EVERY_SCRIPT_URL);
   await page.goto('/');
   expect(blockedScripts, 'redirect script request blocked').not.toEqual([]);
   await expect(page).toHaveURL(new URL('/fr/', baseURL).href);
@@ -104,7 +104,7 @@ test.describe('English browser', () => {
     page,
     baseURL,
   }) => {
-    await serveWithContentSecurityPolicy(page, baseURL!, "script-src 'self'");
+    await serveWithContentSecurityPolicy(page, baseURL!, ONLY_OWN_SCRIPTS_POLICY);
     await page.goto('/?source=test#contact');
     await expect(page).toHaveURL(new URL('/en/?source=test#contact', baseURL).href);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en-US');
@@ -164,7 +164,7 @@ test.describe('French browser, old address of an English page', () => {
     page,
     context,
   }) => {
-    await serveSite(context, SITE_WITH_ALIASES, siteDirectory, { contentSecurityPolicy: "script-src 'self'" });
+    await serveSite(context, SITE_WITH_ALIASES, siteDirectory, { contentSecurityPolicy: ONLY_OWN_SCRIPTS_POLICY });
     await page.goto(`${SITE_WITH_ALIASES.origin}/en/old-english-page/`);
     await expect(page).toHaveURL(`${SITE_WITH_ALIASES.origin}/en/page-avec-alias/`);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en-US');

@@ -26,7 +26,7 @@ import {
   serveSite,
   tryToBuildSite,
 } from './helpers/built-site';
-import { holdRequests } from './helpers/held-requests';
+import { EVERY_SCRIPT_URL, holdRequests } from './helpers/held-requests';
 import { displayedText } from './helpers/text-on-screen';
 
 /* Two projects of the example site (content/work/<slug>.md and its .en.md translation): the
@@ -1953,19 +1953,15 @@ test('a project page, which has neither hero, client band nor key figures, shows
 }) => {
   /* Every script request is held, the theme's bundle and any other: nothing on this page waits
      for a script, so its content shows before any of them arrives. */
-  const scripts = await holdRequests(page, '**/*.js');
+  const scripts = await holdRequests(page, EVERY_SCRIPT_URL);
   try {
     const project = PROJECTS[1];
     await page.goto(`/fr/realisations/${project.slug}/`, { waitUntil: 'commit' });
     await scripts.requested;
     const main = page.getByRole('main');
-    await expect(main.getByRole('heading', { level: 1 }), 'project title while the scripts are held').toHaveText(
-      project.frenchTitle,
-    );
-    await expect(
-      main.getByRole('heading', { level: 1 }),
-      'project title shown while the scripts are held',
-    ).toBeVisible();
+    const projectTitle = main.getByRole('heading', { level: 1 });
+    await expect(projectTitle, 'project title while the scripts are held').toHaveText(project.frenchTitle);
+    await expect(projectTitle, 'project title shown while the scripts are held').toBeVisible();
     await expect(
       main.getByText(project.frenchDescription, { exact: true }),
       'project description while the scripts are held',
