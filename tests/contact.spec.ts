@@ -5,6 +5,7 @@ import {
   SITE_WITHOUT_CONTACT_ACTION,
   SITE_WITH_PROJECTS_AND_CONTACT_WITHOUT_BACKGROUND,
   SITE_WITH_BACKGROUND_AND_CONTACT_WITHOUT_PROJECTS,
+  SITE_WITH_OTHER_CONTACT_DETAILS,
   buildSite,
   removeDirectory,
   serveSite,
@@ -361,5 +362,40 @@ test.describe('home page of another site, with a background and a contact sectio
     const heading = section.getByRole('heading', { level: 2 });
     await expect.poll(() => displayedText(heading), 'text displayed by the heading').toMatch(/^02 ?\/\/ ?Contact$/i);
     await expect(heading).toHaveAccessibleName('Contact');
+  });
+});
+
+test.describe('home page of another site, with another email param', () => {
+  let siteDirectory: string;
+  test.beforeAll(() => {
+    siteDirectory = buildSite(SITE_WITH_OTHER_CONTACT_DETAILS);
+  });
+  test.afterAll(() => {
+    removeDirectory(siteDirectory);
+  });
+
+  test('on the French home page of another site, the section "Contact" shows the email param that site declares, as a mailto: link to that address, and not the example site’s', async ({
+    page,
+    context,
+  }) => {
+    /* tests/fixtures/other-cv-contact/hugo.toml sets params.email to another address than the
+       example site's 'jean@example.org'; the home pages, with their contact intro, are still the
+       example site's. */
+    const email = 'camille@example.net';
+    const exampleSiteEmail = 'jean@example.org';
+    await serveSite(context, SITE_WITH_OTHER_CONTACT_DETAILS, siteDirectory);
+    await page.goto(`${SITE_WITH_OTHER_CONTACT_DETAILS.origin}/fr/`);
+    const section = contactSection(page);
+    await expect(section).toBeVisible();
+    await expect(section.getByText(email, { exact: true })).toBeVisible();
+    const emailLink = section.getByRole('link', { name: email, exact: true });
+    await expect(emailLink).toBeVisible();
+    await expect(emailLink).toHaveAttribute('href', `mailto:${email}`);
+    /* Nowhere in the section: neither the example site's address nor a link to it. */
+    await expect(section.getByText(exampleSiteEmail), 'the example site’s address').toHaveCount(0);
+    await expect(
+      section.locator(`a[href="mailto:${exampleSiteEmail}"]`),
+      'a link to the example site’s address',
+    ).toHaveCount(0);
   });
 });
