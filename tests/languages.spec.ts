@@ -144,6 +144,16 @@ test.describe('French browser, old address of an English page', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en-US');
     await expect(page.getByRole('main')).toContainText('Independent clockmaker');
   });
+
+  test("under a Content-Security-Policy allowing only the site's own scripts (script-src 'self'), a French browser that opens the old address (alias) of an English page lands on that English page", async ({
+    page,
+    context,
+  }) => {
+    await serveSite(context, SITE_WITH_ALIASES, siteDirectory, { contentSecurityPolicy: "script-src 'self'" });
+    await page.goto(`${SITE_WITH_ALIASES.origin}/en/old-english-page/`);
+    await expect(page).toHaveURL(`${SITE_WITH_ALIASES.origin}/en/page-avec-alias/`);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en-US');
+  });
 });
 
 test.describe('French browser, after a click on "EN"', () => {

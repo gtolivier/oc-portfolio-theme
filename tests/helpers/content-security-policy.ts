@@ -4,8 +4,8 @@ import { type Page } from '@playwright/test';
    header, as the production server will: each page is fetched from its real server, then
    handed to the browser with that header added. Only documents get it, a policy being read
    from the page's own response; the other resources (scripts, styles, fonts) go through
-   untouched. A page route, it takes precedence over a context route, such as the one serving
-   a built site, which then answers the fetch. */
+   untouched. The fetch goes to the network, not through a context route: for a built site,
+   which only a context route serves, use serveSite's contentSecurityPolicy option instead. */
 export async function serveWithContentSecurityPolicy(page: Page, origin: string, policy: string): Promise<void> {
   await page.route(`${new URL(origin).origin}/**`, async (route) => {
     if (route.request().resourceType() !== 'document') {
