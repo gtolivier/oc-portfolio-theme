@@ -27,6 +27,11 @@ function footerNote(page: Page): Locator {
   return page.locator('footer').getByText('Horloger de démonstration', { exact: true });
 }
 
+/* The footer link with exactly this name, such as a footer menu entry. */
+function footerLink(page: Page, name: string): Locator {
+  return page.locator('footer').getByRole('link', { name, exact: true });
+}
+
 /* A phone window, narrower than the desktop breakpoint. */
 const PHONE_VIEWPORT = { width: 390, height: 844 };
 
@@ -200,7 +205,7 @@ test("on a French page, the footer shows a link for each entry of the site's Fre
   const entry = { name: 'Mentions légales', href: '/fr/mentions-legales/' };
   for (const url of ['/fr/', '/fr/realisations/', '/fr/page-longue/']) {
     await page.goto(url);
-    const link = page.locator('footer').getByRole('link', { name: entry.name, exact: true });
+    const link = footerLink(page, entry.name);
     await expect(link, `footer "${entry.name}" link on ${url}`).toBeVisible();
     await expect(link, `footer "${entry.name}" link on ${url}`).toHaveAttribute('href', entry.href);
   }
@@ -210,7 +215,7 @@ test("on a French page, the footer shows a link for each entry of the site's Fre
   const response = page.waitForResponse(
     (received) => received.url() === target && received.request().isNavigationRequest(),
   );
-  await page.locator('footer').getByRole('link', { name: entry.name, exact: true }).click();
+  await footerLink(page, entry.name).click();
   expect((await response).status()).toBe(200);
   await expect(page).toHaveURL(target);
 });
@@ -223,14 +228,10 @@ test("on an English page, the footer shows the entry of the site's English foote
   const entry = { name: 'Legal notice', href: '/en/legal-notice/' };
   for (const url of ['/en/', '/en/work/']) {
     await page.goto(url);
-    const footer = page.locator('footer');
-    const link = footer.getByRole('link', { name: entry.name, exact: true });
+    const link = footerLink(page, entry.name);
     await expect(link, `footer "${entry.name}" link on ${url}`).toBeVisible();
     await expect(link, `footer "${entry.name}" link on ${url}`).toHaveAttribute('href', entry.href);
-    await expect(
-      footer.getByRole('link', { name: 'Mentions légales', exact: true }),
-      `French footer menu entry on ${url}`,
-    ).toHaveCount(0);
+    await expect(footerLink(page, 'Mentions légales'), `French footer menu entry on ${url}`).toHaveCount(0);
   }
 
   /* Following the link, from the last page, opens the entry's page: it exists, it is not the error page. */
@@ -238,7 +239,7 @@ test("on an English page, the footer shows the entry of the site's English foote
   const response = page.waitForResponse(
     (received) => received.url() === target && received.request().isNavigationRequest(),
   );
-  await page.locator('footer').getByRole('link', { name: entry.name, exact: true }).click();
+  await footerLink(page, entry.name).click();
   expect((await response).status()).toBe(200);
   await expect(page).toHaveURL(target);
 });
@@ -255,7 +256,7 @@ test("on the page a footer menu entry leads to, in French and in English, that e
     { url: '/en/work/', name: 'Legal notice', current: false },
   ]) {
     await page.goto(url);
-    const link = page.locator('footer').getByRole('link', { name, exact: true });
+    const link = footerLink(page, name);
     await expect(link, `footer "${name}" link on ${url}`).toBeVisible();
     if (current) await expect(link, `footer "${name}" link on ${url}`).toHaveAttribute('aria-current', 'page');
     else await expect(link, `footer "${name}" link on ${url}`).not.toHaveAttribute('aria-current');
