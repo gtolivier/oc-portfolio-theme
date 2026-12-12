@@ -1,12 +1,14 @@
 import { test, expect, type Page } from '@playwright/test';
 
-/* Every icon the head declares: its type, lowercased, and its address resolved against the page's. */
-function declaredIcons(page: Page) {
-  return page.evaluate(() =>
-    Array.from(document.head.querySelectorAll('link[rel~="icon" i]')).map((link) => ({
-      type: (link.getAttribute('type') ?? '').trim().toLowerCase(),
-      href: new URL(link.getAttribute('href') ?? '', document.baseURI).href,
-    })),
+/* Every link of the given rel the head declares: its type, lowercased, and its address resolved against the page's. */
+function declaredIcons(page: Page, rel = 'icon') {
+  return page.evaluate(
+    (rel) =>
+      Array.from(document.head.querySelectorAll(`link[rel~="${rel}" i]`)).map((link) => ({
+        type: (link.getAttribute('type') ?? '').trim().toLowerCase(),
+        href: new URL(link.getAttribute('href') ?? '', document.baseURI).href,
+      })),
+    rel,
   );
 }
 
@@ -55,4 +57,24 @@ test('the home page declares a fallback ICO icon whose address answers with an I
   /* The ICO header: reserved 0, then image type 1 (icon), little-endian. */
   const body = await response.body();
   expect([...body.subarray(0, 4)], `first bytes of ${icoIcons[0]}`).toEqual([0x00, 0x00, 0x01, 0x00]);
+});
+
+test('the home page declares an Apple touch icon whose address answers with a 180×180 PNG image', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/fr/');
+
+  const touchIcons = (await declaredIcons(page, 'apple-touch-icon')).map((icon) => icon.href);
+  expect(touchIcons, 'link rel="apple-touch-icon" in the head').not.toEqual([]);
+
+  const response = await request.get(touchIcons[0]);
+  expect(response.ok(), `status of ${touchIcons[0]}`).toBe(true);
+
+  /* The PNG signature, then the IHDR chunk's width and height, big-endian. */
+  const body = await response.body();
+  expect([...body.subarray(0, 8)], `first bytes of ${touchIcons[0]}`).toEqual([
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+  ]);
+  expect({ width: body.readUInt32BE(16), height: body.readUInt32BE(20) }).toEqual({ width: 180, height: 180 });
 });
