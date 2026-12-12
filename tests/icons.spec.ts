@@ -1,5 +1,13 @@
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import { test, expect, type Page } from '@playwright/test';
-import { EXAMPLE_SITE_UNDER_PORTFOLIO } from './helpers/built-site';
+import {
+  buildSite,
+  EXAMPLE_SITE_UNDER_PORTFOLIO,
+  removeDirectory,
+  serveSite,
+  SITE_WITH_ITS_OWN_ICONS,
+} from './helpers/built-site';
 
 /* Every link of the given rel the head declares: its type, lowercased, and its address resolved against the page's. */
 function declaredIcons(page: Page, rel = 'icon') {
@@ -133,5 +141,40 @@ test('on a site served under a subpath, the home page declares the same icons un
 
   for (const icon of [...(await declaredIcons(page)), ...(await declaredIcons(page, 'apple-touch-icon'))]) {
     expect((await request.get(icon.href)).ok(), `status of ${icon.href}`).toBe(true);
+  }
+});
+
+test("a site with its own icons in its static folder serves its own files at the addresses the head declares, not the theme's", async ({
+  page,
+  context,
+}) => {
+  const site = SITE_WITH_ITS_OWN_ICONS;
+  const iconNames = ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png'];
+  const siteFile = (name: string) => readFileSync(path.join(site.fixture ?? '', 'static', name));
+  const themeFile = (name: string) => readFileSync(path.join(__dirname, '..', 'static', name));
+  /* The fixture's files really differ from the theme's, so that serving the theme's cannot pass. */
+  for (const name of iconNames) {
+    expect(siteFile(name).equals(themeFile(name)), `the fixture's ${name} is the theme's`).toBe(false);
+  }
+
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    await page.goto(`${site.origin}/fr/`);
+    const declared = [...(await declaredIcons(page)), ...(await declaredIcons(page, 'apple-touch-icon'))].map(
+      (icon) => icon.href,
+    );
+    const fileName = (href: string) => path.posix.basename(new URL(href).pathname);
+    expect(declared.map(fileName).sort(), 'icons declared in the head').toEqual([...iconNames].sort());
+
+    /* The file the build publishes at each declared address, read from the built directory as
+       serveSite would serve it: Chromium does not route its requests for /favicon.ico. */
+    for (const href of declared) {
+      const published = path.join(siteDirectory, new URL(href).pathname);
+      expect(existsSync(published), `a file published at ${href}`).toBe(true);
+      expect(readFileSync(published).equals(siteFile(fileName(href))), `${href} is the site's own file`).toBe(true);
+    }
+  } finally {
+    removeDirectory(siteDirectory);
   }
 });

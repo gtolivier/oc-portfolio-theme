@@ -16,6 +16,9 @@ export interface BuiltSite {
      pages with the same path it replaces. That path is the page's, language
      included, not the file's: content/_index.md, read as French, the
      default language, replaces the example site's content/_index.fr.md.
+     Its static/ directory, if it exists, is mounted in front of the example
+     site's static files, and both in front of the theme's: a fixture file
+     replaces the theme's file with the same path, such as favicon.svg.
      Unset for the example site as it is, without a fixture. */
   fixture?: string;
   origin: string;
@@ -2814,29 +2817,41 @@ export const SITE_WITH_A_CV_DECLARING_LANGUAGES_WITHOUT_EDUCATION = testSite('cv
    onto every page's .Sitemap, in both languages. Its pages are the example site's. */
 export const SITE_WITH_THE_SITEMAP_OFF_SITE_WIDE = testSite('sitemap-off-site-wide');
 
+/* The example site has no static files of its own, so it serves the theme's icons: this site
+   adds its own favicon.svg, favicon.ico and apple-touch-icon.png, at the same paths, in
+   tests/fixtures/site-icons/static/, each different from the theme's file. Its pages are the
+   example site's. */
+export const SITE_WITH_ITS_OWN_ICONS = testSite('site-icons');
+
 /* Hugo only reads a configuration from a file: the one that mounts the
-   fixture's content is written to a separate temporary directory, so that
+   fixture's content and static files is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */
 function withSiteConfiguration<T>(site: BuiltSite, build: (configuration: string) => T): T {
   const directory = mkdtempSync(path.join(tmpdir(), `${site.directoryPrefix}configuration-`));
   try {
-    const files = ['hugo.toml', ...fixtureContentMount(site, directory), ...fixtureConfiguration(site)];
+    const files = ['hugo.toml', ...fixtureMounts(site, directory), ...fixtureConfiguration(site)];
     return build(files.join(','));
   } finally {
     removeDirectory(directory);
   }
 }
 
-function fixtureContentMount(site: BuiltSite, configurationDirectory: string): string[] {
-  if (site.fixture === undefined) return [];
-  const content = path.join(site.fixture, 'content');
-  if (!existsSync(content)) return [];
-  const file = path.join(configurationDirectory, 'content.json');
-  /* The first mount wins over the second for a page with the same path. */
-  const mounts = [
-    { source: content, target: 'content' },
-    { source: 'content', target: 'content' },
-  ];
+/* The mounts of the fixture's content/ and static/ directories, those that exist, in a single
+   configuration file. Declaring a mount for a target replaces Hugo's default mount for it: each
+   fixture directory is followed by the project's own one, which the first mount wins over for a
+   file with the same path. The theme's static files stay below both, mounted by the theme
+   module. */
+function fixtureMounts(site: BuiltSite, configurationDirectory: string): string[] {
+  const fixture = site.fixture;
+  if (fixture === undefined) return [];
+  const mounts = ['content', 'static']
+    .filter((target) => existsSync(path.join(fixture, target)))
+    .flatMap((target) => [
+      { source: path.join(fixture, target), target },
+      { source: target, target },
+    ]);
+  if (mounts.length === 0) return [];
+  const file = path.join(configurationDirectory, 'mounts.json');
   writeFileSync(file, JSON.stringify({ module: { mounts } }));
   return [file];
 }
