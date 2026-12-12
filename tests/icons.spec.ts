@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { EXAMPLE_SITE_UNDER_PORTFOLIO } from './helpers/built-site';
 
 /* Every link of the given rel the head declares: its type, lowercased, and its address resolved against the page's. */
 function declaredIcons(page: Page, rel = 'icon') {
@@ -106,5 +107,31 @@ test('every kind of page, from any depth, declares the same icons as the home pa
 
   for (const href of homeIcons) {
     expect((await request.get(href)).ok(), `status of ${href}`).toBe(true);
+  }
+});
+
+test('on a site served under a subpath, the home page declares the same icons under that subpath, at addresses that answer', async ({
+  page,
+  request,
+}) => {
+  /* The paths of the icon and apple-touch-icon addresses the head declares, sorted so that their order does not matter. */
+  async function iconPaths() {
+    const icons = [...(await declaredIcons(page)), ...(await declaredIcons(page, 'apple-touch-icon'))];
+    return icons.map((icon) => new URL(icon.href).pathname).sort();
+  }
+
+  await page.goto('/fr/');
+  const rootPaths = await iconPaths();
+  expect(rootPaths, 'icons declared on the home page of the site served at the root').not.toEqual([]);
+
+  const subpathHome = `${EXAMPLE_SITE_UNDER_PORTFOLIO}fr/`;
+  await page.goto(subpathHome);
+  const subpath = new URL(EXAMPLE_SITE_UNDER_PORTFOLIO).pathname;
+  expect(await iconPaths(), `icons declared on ${subpathHome}`).toEqual(
+    rootPaths.map((path) => `${subpath}${path.replace(/^\//, '')}`).sort(),
+  );
+
+  for (const icon of [...(await declaredIcons(page)), ...(await declaredIcons(page, 'apple-touch-icon'))]) {
+    expect((await request.get(icon.href)).ok(), `status of ${icon.href}`).toBe(true);
   }
 });
