@@ -78,3 +78,33 @@ test('the home page declares an Apple touch icon whose address answers with a 18
   ]);
   expect({ width: body.readUInt32BE(16), height: body.readUInt32BE(20) }).toEqual({ width: 180, height: 180 });
 });
+
+test('every kind of page, from any depth, declares the same icons as the home page, at addresses that answer', async ({
+  page,
+  request,
+}) => {
+  /* The icon and apple-touch-icon addresses the head declares, sorted so that their order does not matter. */
+  async function iconAddresses() {
+    const icons = [...(await declaredIcons(page)), ...(await declaredIcons(page, 'apple-touch-icon'))];
+    return icons.map((icon) => icon.href).sort();
+  }
+
+  await page.goto('/fr/');
+  const homeIcons = await iconAddresses();
+  expect(homeIcons, 'icons declared on the home page').not.toEqual([]);
+
+  for (const path of [
+    '/fr/realisations/',
+    '/fr/realisations/horloge-astronomique/',
+    '/fr/page-longue/',
+    '/fr/page-qui-n-existe-pas/',
+    '/fr/cv/',
+  ]) {
+    await page.goto(path);
+    expect(await iconAddresses(), `icons declared on ${path}`).toEqual(homeIcons);
+  }
+
+  for (const href of homeIcons) {
+    expect((await request.get(href)).ok(), `status of ${href}`).toBe(true);
+  }
+});
