@@ -21,6 +21,11 @@ function declaredIcons(page: Page, rel = 'icon') {
   );
 }
 
+/* Every icon and apple-touch-icon link the head declares. */
+async function everyDeclaredIcon(page: Page) {
+  return [...(await declaredIcons(page)), ...(await declaredIcons(page, 'apple-touch-icon'))];
+}
+
 test('the home page declares an SVG icon whose address answers with an SVG image', async ({ page, request }) => {
   await page.goto('/fr/');
 
@@ -94,23 +99,22 @@ test('every kind of page, from any depth, declares the same icons as the home pa
 }) => {
   /* The icon and apple-touch-icon addresses the head declares, sorted so that their order does not matter. */
   async function iconAddresses() {
-    const icons = [...(await declaredIcons(page)), ...(await declaredIcons(page, 'apple-touch-icon'))];
-    return icons.map((icon) => icon.href).sort();
+    return (await everyDeclaredIcon(page)).map((icon) => icon.href).sort();
   }
 
   await page.goto('/fr/');
   const homeIcons = await iconAddresses();
   expect(homeIcons, 'icons declared on the home page').not.toEqual([]);
 
-  for (const path of [
+  for (const pagePath of [
     '/fr/realisations/',
     '/fr/realisations/horloge-astronomique/',
     '/fr/page-longue/',
     '/fr/page-qui-n-existe-pas/',
     '/fr/cv/',
   ]) {
-    await page.goto(path);
-    expect(await iconAddresses(), `icons declared on ${path}`).toEqual(homeIcons);
+    await page.goto(pagePath);
+    expect(await iconAddresses(), `icons declared on ${pagePath}`).toEqual(homeIcons);
   }
 
   for (const href of homeIcons) {
@@ -124,8 +128,7 @@ test('on a site served under a subpath, the home page declares the same icons un
 }) => {
   /* The paths of the icon and apple-touch-icon addresses the head declares, sorted so that their order does not matter. */
   async function iconPaths() {
-    const icons = [...(await declaredIcons(page)), ...(await declaredIcons(page, 'apple-touch-icon'))];
-    return icons.map((icon) => new URL(icon.href).pathname).sort();
+    return (await everyDeclaredIcon(page)).map((icon) => new URL(icon.href).pathname).sort();
   }
 
   await page.goto('/fr/');
@@ -136,10 +139,10 @@ test('on a site served under a subpath, the home page declares the same icons un
   await page.goto(subpathHome);
   const subpath = new URL(EXAMPLE_SITE_UNDER_PORTFOLIO).pathname;
   expect(await iconPaths(), `icons declared on ${subpathHome}`).toEqual(
-    rootPaths.map((path) => `${subpath}${path.replace(/^\//, '')}`).sort(),
+    rootPaths.map((iconPath) => `${subpath}${iconPath.replace(/^\//, '')}`).sort(),
   );
 
-  for (const icon of [...(await declaredIcons(page)), ...(await declaredIcons(page, 'apple-touch-icon'))]) {
+  for (const icon of await everyDeclaredIcon(page)) {
     expect((await request.get(icon.href)).ok(), `status of ${icon.href}`).toBe(true);
   }
 });
@@ -161,9 +164,7 @@ test("a site with its own icons in its static folder serves its own files at the
   try {
     await serveSite(context, site, siteDirectory);
     await page.goto(`${site.origin}/fr/`);
-    const declared = [...(await declaredIcons(page)), ...(await declaredIcons(page, 'apple-touch-icon'))].map(
-      (icon) => icon.href,
-    );
+    const declared = (await everyDeclaredIcon(page)).map((icon) => icon.href);
     const fileName = (href: string) => path.posix.basename(new URL(href).pathname);
     expect(declared.map(fileName).sort(), 'icons declared in the head').toEqual([...iconNames].sort());
 
