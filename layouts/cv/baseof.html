@@ -9,7 +9,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ with site.Params.author }}{{ . }} — {{ end }}{{ .Title }}</title>
-  {{ partial "head/icons.html" . -}}
+  {{ partialCached "head/icons.html" . site.Language.Lang -}}
   {{ partial "stylesheet.html" "css/cv.css" }}
 </head>
 <body>
