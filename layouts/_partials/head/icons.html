@@ -1,3 +1,9 @@
+{{- /* The theme's icons are generic placeholders: a site replaces each one with
+  a file at the same path in its own static/ directory, which Hugo mounts in
+  front of the theme's. The ICO is for the browsers that do not read an SVG
+  icon; its sizes="32x32" keeps the browsers that do from picking it over the
+  SVG. iOS reads neither for the home screen: it takes the 180×180 PNG of the
+  apple-touch-icon. */ -}}
 <link rel="icon" href="{{ "favicon.ico" | relURL }}" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="{{ "favicon.svg" | relURL }}">
 <link rel="apple-touch-icon" href="{{ "apple-touch-icon.png" | relURL }}">
