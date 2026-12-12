@@ -2,6 +2,7 @@
 <meta name="viewport" content="width=device-width">
 <link rel="icon" href="{{ "favicon.ico" | relURL }}" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="{{ "favicon.svg" | relURL }}">
+<link rel="apple-touch-icon" href="{{ "apple-touch-icon.png" | relURL }}">
 <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ printf "%s | %s" (partial "page-title.html" .) site.Title }}{{ end }}</title>
 {{ partialCached "head/css.html" . }}
 {{- /* Cached once for the pages that need the pending class and once for the others (see head/js.html). */}}
