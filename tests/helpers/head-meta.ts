@@ -14,6 +14,20 @@ export async function namedMetaContents(page: Page, html: string, name: string):
   );
 }
 
+/* The content of every meta tag with the given property (Open Graph's attribute, such as og:title) in
+   the head of an HTML document, parsed in the browser without being run. */
+export async function propertyMetaContents(page: Page, html: string, property: string): Promise<string[]> {
+  return page.evaluate(
+    ({ source, metaProperty }) => {
+      const document = new DOMParser().parseFromString(source, 'text/html');
+      return Array.from(document.head.querySelectorAll('meta[property]'))
+        .filter((meta) => (meta.getAttribute('property') ?? '').toLowerCase() === metaProperty.toLowerCase())
+        .map((meta) => meta.getAttribute('content') ?? '');
+    },
+    { source: html, metaProperty: property },
+  );
+}
+
 /* The href of every link tag whose rel holds the given link type in the head of an HTML document,
    parsed in the browser without being run, as written in the document. */
 export async function linkHrefs(page: Page, html: string, rel: string): Promise<string[]> {

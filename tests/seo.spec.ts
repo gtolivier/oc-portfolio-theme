@@ -7,7 +7,7 @@ import {
   serveSite,
   SITE_WITH_DESCRIPTIONS,
 } from './helpers/built-site';
-import { hreflangLinks, linkHrefs, namedMetaContents } from './helpers/head-meta';
+import { hreflangLinks, linkHrefs, namedMetaContents, propertyMetaContents } from './helpers/head-meta';
 
 test('a page that has a description carries it in its meta description', async ({ page, request }) => {
   /* regulateur-noyer, a work entry of the example site, declares a front matter `description` in
@@ -201,4 +201,38 @@ test('a page with no translation carries no hreflang link, as in the sitemap', a
   expect(response.ok(), `the response for ${url}`).toBe(true);
   const links = await hreflangLinks(page, await response.text());
   expect(links, `the hreflang alternate links of the document served at ${url}`).toEqual([]);
+});
+
+test('a page carries its own title, description, absolute address, type and site name in its Open Graph tags', async ({
+  page,
+  request,
+}) => {
+  /* regulateur-noyer, a work entry of the example site, declares a front matter title and description
+     in both languages; the example site's title is 'Exemple' (exampleSite/hugo.toml). A link preview
+     shows the site name apart, so the page's title comes without it. */
+  for (const { url, title } of [
+    { url: `${EXAMPLE_SITE}/fr/realisations/regulateur-noyer/`, title: 'Régulateur de parquet en noyer' },
+    { url: `${EXAMPLE_SITE}/en/work/regulateur-noyer/`, title: 'Walnut floor regulator' },
+  ]) {
+    /* What a crawler reads: the document served at the page's own address, parsed without being run. */
+    const response = await request.get(url);
+    expect(response.ok(), `the response for ${url}`).toBe(true);
+    const html = await response.text();
+    const descriptions = await namedMetaContents(page, html, 'description');
+    expect(descriptions, `the meta descriptions of the document served at ${url}`).toHaveLength(1);
+    const openGraph = {
+      title: await propertyMetaContents(page, html, 'og:title'),
+      description: await propertyMetaContents(page, html, 'og:description'),
+      url: await propertyMetaContents(page, html, 'og:url'),
+      type: await propertyMetaContents(page, html, 'og:type'),
+      siteName: await propertyMetaContents(page, html, 'og:site_name'),
+    };
+    expect(openGraph, `the Open Graph tags of the document served at ${url}`).toEqual({
+      title: [title],
+      description: descriptions,
+      url: [url],
+      type: ['website'],
+      siteName: ['Exemple'],
+    });
+  }
 });
