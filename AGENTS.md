@@ -216,8 +216,7 @@ The roadmap (one conversation per feature) lives in the private repository
   ask for approval and triage late findings as the `tdd:feature` skill
   describes in "Pull request and reviews" from "Collect the reviews", then
   "Approval" and "After approval"; outside TDD, skip what assumes a
-  behavior list. It needs version 0.9.0 or later (`claude plugin list`);
-  otherwise, update it before the review.
+  behavior list.
   - **Triage**: outside TDD, it directly fixes the documentation, the
     repository configuration (`.github/`, `.coderabbit.yaml`) and the PR
     description; any other finding (templates, styles, `i18n/`,
