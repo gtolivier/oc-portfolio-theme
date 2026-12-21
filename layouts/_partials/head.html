@@ -1,15 +1,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 {{ partialCached "head/icons.html" . site.Language.Lang -}}
-{{ with or .Description site.Params.description }}<meta name="description" content="{{ . }}">
+{{ $description := or .Description site.Params.description -}}
+{{ with $description }}<meta name="description" content="{{ . }}">
 {{ end -}}
-<meta property="og:title" content="{{ partial "page-title.html" . }}">
-{{ with or .Description site.Params.description }}<meta property="og:description" content="{{ . }}">
+{{ $pageTitle := partial "page-title.html" . -}}
+<meta property="og:title" content="{{ $pageTitle }}">
+{{ with $description }}<meta property="og:description" content="{{ . }}">
 {{ end -}}
 <meta property="og:url" content="{{ .Permalink }}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{{ site.Title }}">
-<title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ printf "%s | %s" (partial "page-title.html" .) site.Title }}{{ end }}</title>
+<title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ printf "%s | %s" $pageTitle site.Title }}{{ end }}</title>
 {{ partialCached "head/css.html" . }}
 {{- /* Cached once for the pages that need the pending class and once for the others (see head/js.html). */}}
 {{ partialCached "head/js.html" . (partial "head/needs-pending-class.html" .) }}
