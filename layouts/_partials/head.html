@@ -16,7 +16,7 @@
 {{- else }}
 <link rel="canonical" href="{{ .Permalink }}">
 {{- /* Like Hugo's sitemap, alternates only for a translated page. */}}
-{{- if gt (len .AllTranslations) 1 }}
+{{- if .IsTranslated }}
 {{- range .AllTranslations }}
 <link rel="alternate" hreflang="{{ .Language.Locale }}" href="{{ .Permalink }}">
 {{- end }}
