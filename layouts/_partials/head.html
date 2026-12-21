@@ -1,9 +1,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 {{ partialCached "head/icons.html" . site.Language.Lang -}}
-{{ $description := or .Description site.Params.description -}}
-{{ with $description }}<meta name="description" content="{{ . }}">
-{{ end -}}
 {{ $pageTitle := partial "page-title.html" . -}}
 {{- $heroTitle := "" }}
 {{- with .Params.hero }}{{ with .title }}{{ $heroTitle = . }}{{ end }}{{ end }}
@@ -13,7 +10,11 @@
 {{- $tabTitleParts = slice site.Title }}
 {{- with $heroTitle }}{{ $tabTitleParts = $tabTitleParts | append . }}{{ end }}
 {{- end }}
-{{ $tabTitle := delimit $tabTitleParts " | " }}
+{{ $tabTitle := delimit $tabTitleParts " | " -}}
+<title>{{ $tabTitle }}</title>
+{{ $description := or .Description site.Params.description -}}
+{{ with $description }}<meta name="description" content="{{ . }}">
+{{ end -}}
 {{- $ogTitle := $pageTitle }}{{ if .IsHome }}{{ $ogTitle = $tabTitle }}{{ end -}}
 <meta property="og:title" content="{{ $ogTitle }}">
 {{ with $description }}<meta property="og:description" content="{{ . }}">
@@ -33,18 +34,17 @@
 <meta property="og:locale" content="{{ partial "inline/open-graph-locale.html" site.Language }}">
 {{ range .Translations }}<meta property="og:locale:alternate" content="{{ partial "inline/open-graph-locale.html" .Language }}">
 {{ end -}}
+{{- if .IsHome }}
 {{- $schemaOrgContext := "https://schema.org" }}
-{{- if and .IsHome site.Params.author }}
+{{- if site.Params.author }}
 {{- $person := dict "@context" $schemaOrgContext "@type" "Person" "name" site.Params.author "url" .Permalink }}
 {{- with $heroTitle }}{{ $person = merge $person (dict "jobTitle" .) }}{{ end }}
 {{- with site.Params.profiles }}{{ $person = merge $person (dict "sameAs" (apply . "index" "." "url")) }}{{ end }}
 <script type="application/ld+json">{{ $person | jsonify | safeJS }}</script>
 {{ end -}}
-{{- if .IsHome }}
 {{- $website := dict "@context" $schemaOrgContext "@type" "WebSite" "name" site.Title "url" .Permalink "inLanguage" site.Language.Locale }}
 <script type="application/ld+json">{{ $website | jsonify | safeJS }}</script>
 {{ end -}}
-<title>{{ $tabTitle }}</title>
 {{ partialCached "head/css.html" . }}
 {{- /* Cached once for the pages that need the pending class and once for the others (see head/js.html). */}}
 {{ partialCached "head/js.html" . (partial "head/needs-pending-class.html" .) }}
