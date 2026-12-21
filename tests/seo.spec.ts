@@ -54,3 +54,17 @@ test("a page without a description carries its language's site description in it
     removeDirectory(siteDirectory);
   }
 });
+
+test('a page without a description, on a site without one, has no meta description at all', async ({
+  page,
+  request,
+}) => {
+  /* Neither the example site (exampleSite/hugo.toml) nor its home pages declare a description. */
+  for (const url of ['/fr/', '/en/']) {
+    /* What a crawler reads: the document served at the page's own address, parsed without being run. */
+    const response = await request.get(url);
+    expect(response.ok(), `the response for ${url}`).toBe(true);
+    const descriptions = await namedMetaContents(page, await response.text(), 'description');
+    expect(descriptions, `the meta descriptions of the document served at ${url}`).toEqual([]);
+  }
+});
