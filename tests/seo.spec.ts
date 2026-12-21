@@ -245,6 +245,55 @@ test("a translated page links every language's version, itself included, by its 
   }
 });
 
+test("each language's sitemap lists, for a translated page, every language's version, itself included, by the locale and absolute address its head gives", async ({
+  page,
+  request,
+}) => {
+  /* regulateur-noyer, a work entry of the example site, exists in both languages, at addresses that
+     differ beyond their language prefix. Each language's sitemap lists the entry at its own address,
+     with one alternate per language, under the same locale codes as the pages' head
+     (exampleSite/hugo.toml). The XML is read as a search engine reads it, by its namespaces, without
+     pinning its text. */
+  const french = `${EXAMPLE_SITE}/fr/realisations/regulateur-noyer/`;
+  const english = `${EXAMPLE_SITE}/en/work/regulateur-noyer/`;
+  const expected = [
+    { hreflang: 'en-US', href: english },
+    { hreflang: 'fr-FR', href: french },
+  ];
+  for (const { sitemap, address } of [
+    { sitemap: `${EXAMPLE_SITE}/fr/sitemap.xml`, address: french },
+    { sitemap: `${EXAMPLE_SITE}/en/sitemap.xml`, address: english },
+  ]) {
+    const response = await request.get(sitemap);
+    expect(response.ok(), `the response for ${sitemap}`).toBe(true);
+    const entries = await page.evaluate(
+      ({ source, pageAddress }) => {
+        const sitemapNamespace = 'http://www.sitemaps.org/schemas/sitemap/0.9';
+        const xhtmlNamespace = 'http://www.w3.org/1999/xhtml';
+        const document = new DOMParser().parseFromString(source, 'application/xml');
+        return Array.from(document.getElementsByTagNameNS(sitemapNamespace, 'url'))
+          .filter((url) =>
+            Array.from(url.getElementsByTagNameNS(sitemapNamespace, 'loc')).some(
+              (loc) => (loc.textContent ?? '').trim() === pageAddress,
+            ),
+          )
+          .map((url) =>
+            Array.from(url.getElementsByTagNameNS(xhtmlNamespace, 'link'))
+              .filter((link) => (link.getAttribute('rel') ?? '').toLowerCase().split(/\s+/).includes('alternate'))
+              .map((link) => ({
+                hreflang: link.getAttribute('hreflang') ?? '',
+                href: link.getAttribute('href') ?? '',
+              })),
+          );
+      },
+      { source: await response.text(), pageAddress: address },
+    );
+    expect(entries, `the entries of ${sitemap} at ${address}`).toHaveLength(1);
+    const sorted = [...(entries[0] ?? [])].sort((a, b) => a.hreflang.localeCompare(b.hreflang));
+    expect(sorted, `the hreflang alternates of ${address} in ${sitemap}`).toEqual(expected);
+  }
+});
+
 test('the home pages, and no other page, add an x-default link to the site root, at the root and under /portfolio/', async ({
   page,
   request,
