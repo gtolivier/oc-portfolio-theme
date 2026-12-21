@@ -10,7 +10,7 @@ import {
   SITE_WITH_A_SHARING_IMAGE,
   SITE_WITH_DESCRIPTIONS,
 } from './helpers/built-site';
-import { hreflangLinks, linkHrefs, namedMetaContents, propertyMetaContents } from './helpers/head-meta';
+import { hreflangLinks, jsonLdNodes, linkHrefs, namedMetaContents, propertyMetaContents } from './helpers/head-meta';
 
 test('a page that has a description carries it in its meta description', async ({ page, request }) => {
   /* regulateur-noyer, a work entry of the example site, declares a front matter `description` in
@@ -362,5 +362,39 @@ test('on a site without any sharing image, a page carries no og:image, with a sm
       images: [],
       twitterCards: ['summary'],
     });
+  }
+});
+
+test("a home page describes its author as a schema.org Person in its JSON-LD: name, the hero's title, the home page's address and the profiles", async ({
+  page,
+  request,
+}) => {
+  /* The example site's author is 'Jean Exemple', with three profiles (exampleSite/hugo.toml); each home
+     page's hero title is in its own language. Other structured data may sit next to the Person: it is
+     looked for among every node the page carries. */
+  const profiles = [
+    'https://www.linkedin.example/in/jean-exemple',
+    'https://github.example/jean-exemple',
+    'https://github.example/atelier-exemple',
+  ];
+  for (const { url, jobTitle } of [
+    { url: `${EXAMPLE_SITE}/fr/`, jobTitle: 'Horloger indépendant' },
+    { url: `${EXAMPLE_SITE}/en/`, jobTitle: 'Independent clockmaker' },
+  ]) {
+    /* What a crawler reads: the document served at the page's own address, parsed without being run. */
+    const response = await request.get(url);
+    expect(response.ok(), `the response for ${url}`).toBe(true);
+    const nodes = await jsonLdNodes(page, await response.text());
+    const people = nodes.filter(({ node }) => {
+      const types = node['@type'];
+      return (Array.isArray(types) ? types : [types]).includes('Person');
+    });
+    expect(people, `the Person nodes of the JSON-LD of the document served at ${url}`).toHaveLength(1);
+    const [{ context, node: person }] = people;
+    expect(String(context), `the @context of the Person of ${url}`).toMatch(/^https?:\/\/schema\.org\/?$/);
+    expect(
+      { name: person.name, jobTitle: person.jobTitle, url: person.url, sameAs: person.sameAs },
+      `the Person of the JSON-LD of the document served at ${url}`,
+    ).toEqual({ name: 'Jean Exemple', jobTitle, url, sameAs: profiles });
   }
 });
