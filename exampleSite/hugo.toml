@@ -4,6 +4,7 @@ title = 'Exemple'
 defaultContentLanguage = 'fr'
 defaultContentLanguageInSubdir = true
 disableKinds = ['taxonomy', 'term']
+enableRobotsTXT = true
 
 # `hugo server` serves each language's 404 page for unknown addresses only
 # through these redirects. They apply to `hugo server` alone: a production
