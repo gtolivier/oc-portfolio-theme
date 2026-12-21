@@ -10,6 +10,7 @@ import {
   SITE_WITH_A_HERO_WITHOUT_TITLE,
   SITE_WITH_A_SHARING_IMAGE,
   SITE_WITH_DESCRIPTIONS,
+  SITE_WITHOUT_HERO,
   SITE_WITHOUT_PROFILES,
 } from './helpers/built-site';
 import { hreflangLinks, jsonLdNodes, linkHrefs, namedMetaContents, propertyMetaContents } from './helpers/head-meta';
@@ -26,6 +27,27 @@ test("a home page's tab title is the site's title followed by its own hero title
   ]) {
     await page.goto(url);
     await expect(page, `tab title on ${url}`).toHaveTitle(`Exemple | ${heroTitle}`);
+  }
+});
+
+test("a home page without a hero title, with no hero or a hero without title, keeps the site's title alone as its tab title", async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/without-hero replaces the French home page with one without a hero;
+     tests/fixtures/untitled-hero, with one whose hero has no title. Both keep the example site's
+     title, 'Exemple' (exampleSite/hugo.toml): with no hero title to follow it, it stands alone, without
+     a trailing separator. */
+  for (const site of [SITE_WITHOUT_HERO, SITE_WITH_A_HERO_WITHOUT_TITLE]) {
+    const siteDirectory = buildSite(site);
+    try {
+      await serveSite(context, site, siteDirectory);
+      const url = `${site.origin}/fr/`;
+      await page.goto(url);
+      await expect(page, `tab title on ${url}`).toHaveTitle('Exemple');
+    } finally {
+      removeDirectory(siteDirectory);
+    }
   }
 });
 
