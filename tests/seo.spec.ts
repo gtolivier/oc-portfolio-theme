@@ -398,3 +398,25 @@ test("a home page describes its author as a schema.org Person in its JSON-LD: na
     ).toEqual({ name: 'Jean Exemple', jobTitle, url, sameAs: profiles });
   }
 });
+
+test('a page other than the home page carries no JSON-LD structured data at all', async ({ page, request }) => {
+  /* The example site declares an author and profiles (exampleSite/hugo.toml), which its home pages
+     describe in their JSON-LD. The work list, regulateur-noyer (a work entry), the legal notice (a plain
+     page) and the error page, in both languages, are not the home page: they carry none. */
+  for (const url of [
+    '/fr/realisations/',
+    '/en/work/',
+    '/fr/realisations/regulateur-noyer/',
+    '/en/work/regulateur-noyer/',
+    '/fr/mentions-legales/',
+    '/en/legal-notice/',
+    '/fr/404.html',
+    '/en/404.html',
+  ]) {
+    /* What a crawler reads: the document served at the page's own address, parsed without being run. */
+    const response = await request.get(url);
+    expect(response.ok(), `the response for ${url}`).toBe(true);
+    const nodes = await jsonLdNodes(page, await response.text());
+    expect(nodes, `the JSON-LD nodes of the document served at ${url}`).toEqual([]);
+  }
+});
