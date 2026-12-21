@@ -14,6 +14,8 @@
 {{ with $.Resources.Get $image }}{{ $image = .Permalink }}{{ else }}{{ $image = $image | absURL }}{{ end -}}
 <meta property="og:image" content="{{ $image }}">
 <meta name="twitter:card" content="summary_large_image">
+{{ else -}}
+<meta name="twitter:card" content="summary">
 {{ end -}}
 <meta property="og:url" content="{{ .Permalink }}">
 <meta property="og:type" content="website">
