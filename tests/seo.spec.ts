@@ -7,8 +7,10 @@ import {
   EXAMPLE_SITE_UNDER_PORTFOLIO,
   removeDirectory,
   serveSite,
+  SITE_WITH_A_HERO_WITHOUT_TITLE,
   SITE_WITH_A_SHARING_IMAGE,
   SITE_WITH_DESCRIPTIONS,
+  SITE_WITHOUT_PROFILES,
 } from './helpers/built-site';
 import { hreflangLinks, jsonLdNodes, linkHrefs, namedMetaContents, propertyMetaContents } from './helpers/head-meta';
 
@@ -396,6 +398,42 @@ test("a home page describes its author as a schema.org Person in its JSON-LD: na
       { name: person.name, jobTitle: person.jobTitle, url: person.url, sameAs: person.sameAs },
       `the Person of the JSON-LD of the document served at ${url}`,
     ).toEqual({ name: 'Jean Exemple', jobTitle, url, sameAs: profiles });
+  }
+});
+
+test("a home page's Person leaves out jobTitle without a hero title and sameAs without profiles, with neither an empty value nor an empty list, and still gives its name and url", async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/untitled-hero replaces the French home page with one whose hero has no title;
+     tests/fixtures/without-profiles empties params.profiles, the closest to a site that declares none.
+     Both keep the example site's author, 'Jean Exemple'. A property left out is absent from the node:
+     neither an empty text, nor null, nor an empty list. */
+  for (const { site, url, leftOut } of [
+    { site: SITE_WITH_A_HERO_WITHOUT_TITLE, url: `${SITE_WITH_A_HERO_WITHOUT_TITLE.origin}/fr/`, leftOut: 'jobTitle' },
+    { site: SITE_WITHOUT_PROFILES, url: `${SITE_WITHOUT_PROFILES.origin}/fr/`, leftOut: 'sameAs' },
+    { site: SITE_WITHOUT_PROFILES, url: `${SITE_WITHOUT_PROFILES.origin}/en/`, leftOut: 'sameAs' },
+  ]) {
+    const siteDirectory = buildSite(site);
+    try {
+      await serveSite(context, site, siteDirectory);
+      /* What a crawler reads: the document served at the page's own address, parsed without being run. */
+      const response = await page.goto(url);
+      expect(response?.ok(), `the response for ${url}`).toBe(true);
+      const nodes = await jsonLdNodes(page, (await response?.text()) ?? '');
+      const people = nodes.filter(({ node }) => {
+        const types = node['@type'];
+        return (Array.isArray(types) ? types : [types]).includes('Person');
+      });
+      expect(people, `the Person nodes of the JSON-LD of the document served at ${url}`).toHaveLength(1);
+      const [{ node: person }] = people;
+      expect(
+        { name: person.name, url: person.url, [`has ${leftOut}`]: Object.hasOwn(person, leftOut) },
+        `the Person of the JSON-LD of the document served at ${url}`,
+      ).toEqual({ name: 'Jean Exemple', url, [`has ${leftOut}`]: false });
+    } finally {
+      removeDirectory(siteDirectory);
+    }
   }
 });
 
