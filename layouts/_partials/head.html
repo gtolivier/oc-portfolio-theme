@@ -1,18 +1,78 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 {{ partialCached "head/icons.html" . site.Language.Lang -}}
-<title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ printf "%s | %s" (partial "page-title.html" .) site.Title }}{{ end }}</title>
+{{ $pageTitle := partial "page-title.html" . -}}
+{{- $heroTitle := "" }}
+{{- if reflect.IsMap .Params.hero }}{{ with .Params.hero.title }}{{ $heroTitle = . }}{{ end }}{{ end }}
+{{- /* The home page's tab title leads with the site's title, followed by its hero title if it has one; any other page's leads with its own title. */}}
+{{- $tabTitleParts := slice $pageTitle site.Title }}
+{{- if .IsHome }}
+{{- $tabTitleParts = slice site.Title }}
+{{- with $heroTitle }}{{ $tabTitleParts = $tabTitleParts | append . }}{{ end }}
+{{- end }}
+{{ $tabTitle := delimit $tabTitleParts " | " -}}
+<title>{{ $tabTitle }}</title>
+{{ $description := or .Description site.Params.description -}}
+{{ with $description }}<meta name="description" content="{{ . }}">
+{{ end -}}
+{{- $ogTitle := $pageTitle }}{{ if .IsHome }}{{ $ogTitle = $tabTitle }}{{ end -}}
+<meta property="og:title" content="{{ $ogTitle }}">
+{{ with $description }}<meta property="og:description" content="{{ . }}">
+{{ end -}}
+{{- /* The page's own first image, a file of its bundle or a static one, else the site's default one. */}}
+{{ $images := or .Params.images site.Params.images -}}
+{{ with $images }}{{ $image := index . 0 -}}
+{{ with and $.Params.images ($.Resources.Get $image) }}{{ $image = .Permalink }}{{ else }}{{ $image = strings.TrimPrefix "/" $image | absURL }}{{ end -}}
+<meta property="og:image" content="{{ $image }}">
+<meta name="twitter:card" content="summary_large_image">
+{{ else -}}
+<meta name="twitter:card" content="summary">
+{{ end -}}
+<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ site.Title }}">
+<meta property="og:locale" content="{{ partial "inline/open-graph-locale.html" site.Language }}">
+{{ range .Translations }}<meta property="og:locale:alternate" content="{{ partial "inline/open-graph-locale.html" .Language }}">
+{{ end -}}
+{{- if .IsHome }}
+{{- $schemaOrgContext := "https://schema.org" }}
+{{- if site.Params.author }}
+{{- $person := dict "@context" $schemaOrgContext "@type" "Person" "name" site.Params.author "url" .Permalink }}
+{{- with $heroTitle }}{{ $person = merge $person (dict "jobTitle" .) }}{{ end }}
+{{- with site.Params.profiles }}{{ $person = merge $person (dict "sameAs" (apply . "index" "." "url")) }}{{ end }}
+<script type="application/ld+json">{{ $person | jsonify | safeJS }}</script>
+{{ end -}}
+{{- $website := dict "@context" $schemaOrgContext "@type" "WebSite" "name" site.Title "url" .Permalink "inLanguage" site.Language.Locale }}
+<script type="application/ld+json">{{ $website | jsonify | safeJS }}</script>
+{{ end -}}
 {{ partialCached "head/css.html" . }}
 {{- /* Cached once for the pages that need the pending class and once for the others (see head/js.html). */}}
 {{ partialCached "head/js.html" . (partial "head/needs-pending-class.html" .) }}
 {{- $isErrorPage := partial "is-error-page.html" . }}
 {{- /* A subsection of the work section is not a list of its own: it sends the visitor to the work list. */}}
-{{- $isWorkSubsection := and .IsSection (not .Parent.IsHome) (eq .Section (partialCached "work/section.html" . site.Language.Lang).name) }}
+{{- $isWorkSubsection := partial "work/is-subsection.html" . }}
 {{- /* Neither the error page nor a work subsection has content of its own: both stay out of search engines, like a page whose front matter leaves it out of the sitemap. */}}
 {{- if or $isErrorPage $isWorkSubsection (index .Params "sitemap" "disable") }}
 <meta name="robots" content="noindex">
+{{- else }}
+<link rel="canonical" href="{{ .Permalink }}">
+{{- /* Like Hugo's sitemap, alternates only for a translated page. */}}
+{{- if .IsTranslated }}
+{{- range .AllTranslations }}
+<link rel="alternate" hreflang="{{ .Language.Locale }}" href="{{ .Permalink }}">
+{{- end }}
+{{- end }}
+{{- /* The site root, a redirect page, is the version for a visitor whose language has none: the home pages alone point to it. */}}
+{{- if .IsHome }}
+<link rel="alternate" hreflang="x-default" href="{{ site.BaseURL }}">
+{{- end }}
 {{- end }}
 {{- /* Only a work subsection sends the visitor to the work list, and only when Hugo writes that list: otherwise there is nowhere to send them. */}}
 {{- if and $isWorkSubsection (partial "is-published.html" .FirstSection) }}
 <meta http-equiv="refresh" content="0; url={{ .FirstSection.RelPermalink }}">
+{{- end }}
+
+{{- /* A language's locale as Open Graph writes it: with an underscore (fr_FR), where Hugo's has a hyphen (fr-FR). */}}
+{{- define "_partials/inline/open-graph-locale.html" }}
+  {{- return replace .Locale "-" "_" }}
 {{- end }}

@@ -1,0 +1,6 @@
+# Configuration added to exampleSite/hugo.toml by the tests of a site that
+# declares a default sharing image, as Hugo's convention has it: params.images,
+# a list of paths of static files, the first one used. The image is the
+# fixture's own static file (tests/fixtures/site-sharing-image/static/).
+[params]
+  images = ['images/sharing.png']

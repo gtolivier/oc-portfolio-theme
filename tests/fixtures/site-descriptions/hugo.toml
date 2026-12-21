@@ -1,0 +1,7 @@
+# Configuration added to exampleSite/hugo.toml by the tests of a site that
+# describes itself in each of its languages: a page without a description of
+# its own falls back on its language's.
+[languages.fr.params]
+  description = 'Atelier fictif d’horlogerie : restauration de pendules et de régulateurs, montres à complications.'
+[languages.en.params]
+  description = 'A fictional clockmaking workshop: clocks and regulators restored, complicated watches made.'

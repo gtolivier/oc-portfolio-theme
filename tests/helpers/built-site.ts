@@ -2823,6 +2823,40 @@ export const SITE_WITH_THE_SITEMAP_OFF_SITE_WIDE = testSite('sitemap-off-site-wi
    example site's. */
 export const SITE_WITH_ITS_OWN_ICONS = testSite('site-icons');
 
+/* The example site declares no description of its own: this site gives each language one,
+   params.description under [languages.<lang>.params] (see tests/fixtures/site-descriptions/hugo.toml),
+   different in French and in English. Its pages are the example site's: the home pages declare no
+   description in their front matter. */
+export const SITE_WITH_DESCRIPTIONS = testSite('site-descriptions');
+
+/* The example site declares no sharing image: this site declares one, params.images =
+   ['images/sharing.png'] (see tests/fixtures/site-sharing-image/hugo.toml), a PNG file of its own
+   static files (tests/fixtures/site-sharing-image/static/images/sharing.png). Its pages are the
+   example site's, plus two work entries of tests/fixtures/site-sharing-image/content, page bundles:
+   "Tableau de réglage des horloges" (work/tableau-de-reglage/, English slug clock-setting-board), in
+   French and English, which declares images = ['capture.png'], a PNG screenshot next to its
+   index.md, different from the site's image; and "Coucou de la Forêt-Noire"
+   (work/coucou-de-la-foret/), in French only, which declares no images but holds a file at the
+   same path as the site's image, images/sharing.png, a PNG different from it. */
+export const SITE_WITH_A_SHARING_IMAGE = testSite('site-sharing-image');
+
+/* The example site is served at the root of its origin and declares no sharing image: this site is
+   served under /portfolio/, like a deployment in a subdirectory, and declares one whose path is
+   written from the site root, with a leading slash, params.images = ['/images/sharing.png'] (see
+   tests/fixtures/sharing-image-from-the-root/hugo.toml), a PNG file of its own static files
+   (tests/fixtures/sharing-image-from-the-root/static/images/sharing.png). Its pages are the example
+   site's. */
+export const SITE_UNDER_PORTFOLIO_WITH_A_SHARING_IMAGE_FROM_THE_ROOT = testSite('sharing-image-from-the-root', {
+  subpath: '/portfolio/',
+});
+
+/* Only the example site's home pages declare a hero, a table: this site replaces the French page of
+   the work entry regulateur-noyer with the one of tests/fixtures/hero-as-text-on-a-work-entry/content,
+   whose front matter is the example site's, title 'Régulateur de parquet en noyer' included, plus
+   hero = 'Featured' under [params], a text rather than a table. Its other pages are the example
+   site's. */
+export const SITE_WITH_A_HERO_TEXT_ON_A_WORK_ENTRY = testSite('hero-as-text-on-a-work-entry');
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content and static files is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */
