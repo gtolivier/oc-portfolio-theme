@@ -29,6 +29,10 @@
 {{- with site.Params.profiles }}{{ $person = merge $person (dict "sameAs" (apply . "index" "." "url")) }}{{ end }}
 <script type="application/ld+json">{{ $person | jsonify | safeJS }}</script>
 {{ end -}}
+{{- if .IsHome }}
+{{- $website := dict "@context" "https://schema.org" "@type" "WebSite" "name" site.Title "url" .Permalink "inLanguage" site.Language.Locale }}
+<script type="application/ld+json">{{ $website | jsonify | safeJS }}</script>
+{{ end -}}
 <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ printf "%s | %s" $pageTitle site.Title }}{{ end }}</title>
 {{ partialCached "head/css.html" . }}
 {{- /* Cached once for the pages that need the pending class and once for the others (see head/js.html). */}}
