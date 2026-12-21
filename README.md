@@ -138,19 +138,26 @@ The comments of `exampleSite/hugo.toml` describe the 404 redirects that
 
 ### Search engines and link previews
 
-| Key                                     | Role                                                                                                                                                                                             |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `enableRobotsTXT = true`                | Writes `/robots.txt`, which lets every robot crawl everything and gives the address of the sitemap. A top-level key, which only the site can set.                                                |
-| `[params] images`                       | A list of images, of which the first one is the default image of the link previews (Open Graph, large Twitter card): a path of `static/`, such as `'images/sharing.png'`, ideally 1200 × 630 px. |
-| `[languages.<lang>.params] description` | The site's description, per language: the meta description of a page that has none of its own.                                                                                                   |
+| Key                                     | Role                                                                                                                                                                                                |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enableRobotsTXT = true`                | Writes `robots.txt`, which lets every robot crawl everything and gives the address of the sitemap, `sitemap.xml` (Hugo's default file name: keep it). A top-level key, which only the site can set. |
+| `[params] images`                       | A list of images, of which the first one is the default image of the link previews (Open Graph, large Twitter card): a path of `static/`, such as `'images/sharing.png'`, ideally 1200 × 630 px.    |
+| `[languages.<lang>.params] description` | The site's description, per language: the meta description of a page that has none of its own.                                                                                                      |
 
-Each page's head carries its meta description (the page's `description`,
-else the site's), its canonical address and, when the page is translated, a
-`hreflang` link per language, itself included; both home pages add an
-`x-default` link to the site root. The error page and a page out of the
-sitemap (`[sitemap] disable = true`) are in `noindex`, without canonical
-nor `hreflang` link; so is a subsection of the work section, which sends
-the visitor to the work list and stays out of the sitemap. The Open Graph
+Robots read `robots.txt` at the root of the domain only: a site deployed
+in a subdirectory (`https://example.org/portfolio/`) writes it there, where
+no robot reads it, and the domain's own `robots.txt` must give the
+sitemap's address instead.
+
+Each page's head, except the CV pages', which have their own, carries its
+meta description (the page's `description`, else the site's), its
+canonical address and, when the page is translated, a `hreflang` link per
+language, itself included; both home pages add an `x-default` link to the
+site root. The error page and a page whose own front matter leaves it out
+of the sitemap (`[sitemap] disable = true`) are in `noindex`, without
+canonical nor `hreflang` link; so is a subsection of the work section,
+which sends the visitor to the work list and stays out of the sitemap. A
+sitemap turned off in the site's configuration leaves the pages indexable. The Open Graph
 tags give the page's title (on the home page, its tab title), description,
 address, locales and image: the first of the page's own `images`, a file
 of its bundle or of `static/`, else the site's. Without any image, the
