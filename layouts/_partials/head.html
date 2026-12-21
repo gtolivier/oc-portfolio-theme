@@ -23,10 +23,12 @@
 <meta property="og:locale" content="{{ partial "inline/open-graph-locale.html" site.Language }}">
 {{ range .Translations }}<meta property="og:locale:alternate" content="{{ partial "inline/open-graph-locale.html" .Language }}">
 {{ end -}}
+{{- $heroTitle := "" }}
+{{- with .Params.hero }}{{ with .title }}{{ $heroTitle = . }}{{ end }}{{ end }}
 {{- $schemaOrgContext := "https://schema.org" }}
 {{- if and .IsHome site.Params.author }}
 {{- $person := dict "@context" $schemaOrgContext "@type" "Person" "name" site.Params.author "url" .Permalink }}
-{{- with .Params.hero }}{{ with .title }}{{ $person = merge $person (dict "jobTitle" .) }}{{ end }}{{ end }}
+{{- with $heroTitle }}{{ $person = merge $person (dict "jobTitle" .) }}{{ end }}
 {{- with site.Params.profiles }}{{ $person = merge $person (dict "sameAs" (apply . "index" "." "url")) }}{{ end }}
 <script type="application/ld+json">{{ $person | jsonify | safeJS }}</script>
 {{ end -}}
@@ -34,7 +36,13 @@
 {{- $website := dict "@context" $schemaOrgContext "@type" "WebSite" "name" site.Title "url" .Permalink "inLanguage" site.Language.Locale }}
 <script type="application/ld+json">{{ $website | jsonify | safeJS }}</script>
 {{ end -}}
-<title>{{ if .IsHome }}{{ with .Params.hero }}{{ with .title }}{{ printf "%s | %s" site.Title . }}{{ else }}{{ site.Title }}{{ end }}{{ else }}{{ site.Title }}{{ end }}{{ else }}{{ printf "%s | %s" $pageTitle site.Title }}{{ end }}</title>
+{{- /* The home page's tab title leads with the site's title, followed by its hero title if it has one; any other page's leads with its own title. */}}
+{{- $tabTitleParts := slice $pageTitle site.Title }}
+{{- if .IsHome }}
+{{- $tabTitleParts = slice site.Title }}
+{{- with $heroTitle }}{{ $tabTitleParts = $tabTitleParts | append . }}{{ end }}
+{{- end -}}
+<title>{{ delimit $tabTitleParts " | " }}</title>
 {{ partialCached "head/css.html" . }}
 {{- /* Cached once for the pages that need the pending class and once for the others (see head/js.html). */}}
 {{ partialCached "head/js.html" . (partial "head/needs-pending-class.html" .) }}
