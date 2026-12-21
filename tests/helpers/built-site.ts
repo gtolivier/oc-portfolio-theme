@@ -2832,10 +2832,12 @@ export const SITE_WITH_DESCRIPTIONS = testSite('site-descriptions');
 /* The example site declares no sharing image: this site declares one, params.images =
    ['images/sharing.png'] (see tests/fixtures/site-sharing-image/hugo.toml), a PNG file of its own
    static files (tests/fixtures/site-sharing-image/static/images/sharing.png). Its pages are the
-   example site's, plus one work entry of tests/fixtures/site-sharing-image/content, a page bundle
-   in French and English: "Tableau de réglage des horloges" (work/tableau-de-reglage/, English slug
-   clock-setting-board), which declares images = ['capture.png'], a PNG screenshot next to its
-   index.md, different from the site's image. */
+   example site's, plus two work entries of tests/fixtures/site-sharing-image/content, page bundles:
+   "Tableau de réglage des horloges" (work/tableau-de-reglage/, English slug clock-setting-board), in
+   French and English, which declares images = ['capture.png'], a PNG screenshot next to its
+   index.md, different from the site's image; and "Coucou de la Forêt-Noire"
+   (work/coucou-de-la-foret/), in French only, which declares no images but holds a file at the
+   same path as the site's image, images/sharing.png, a PNG different from it. */
 export const SITE_WITH_A_SHARING_IMAGE = testSite('site-sharing-image');
 
 /* The example site is served at the root of its origin and declares no sharing image: this site is

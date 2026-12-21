@@ -535,6 +535,30 @@ test("a page whose front matter gives images carries its first one in og:image, 
   });
 });
 
+test("a page without images of its own carries the site's default image in og:image, even when its bundle holds a different file at the same path", async ({
+  page,
+  context,
+}) => {
+  /* The site declares a default sharing image, params.images = ['images/sharing.png'], a static file;
+     its work entry coucou-de-la-foret, a page bundle (tests/fixtures/site-sharing-image/content/),
+     declares no images but holds a different PNG at that same path, images/sharing.png: only the
+     page's own images are looked up in its bundle. */
+  const site = SITE_WITH_A_SHARING_IMAGE;
+  const image = readFileSync(path.join(site.fixture ?? '', 'static', 'images', 'sharing.png'));
+  await onServedTestSite(context, site, async () => {
+    const url = `${site.origin}/fr/realisations/coucou-de-la-foret/`;
+    const images = await propertyMetaContents(page, await navigatedDocument(page, url), 'og:image');
+    expect(images, `the og:image tags of the document served at ${url}`).toHaveLength(1);
+
+    /* What a link preview fetches: the file served at that address is the site's image, not the
+       bundle's file. */
+    const imageResponse = await page.goto(images[0]);
+    expect(imageResponse?.ok(), `the response for ${images[0]}`).toBe(true);
+    const served = (await imageResponse?.body()) ?? Buffer.alloc(0);
+    expect(served.equals(image), `${images[0]} serves the site's sharing image`).toBe(true);
+  });
+});
+
 test('on a site under /portfolio/, a default sharing image written from the site root still gives og:image the absolute address that serves it, under the subpath', async ({
   page,
   context,
