@@ -22,7 +22,7 @@
 {{- /* The page's own first image, a file of its bundle or a static one, else the site's default one. */}}
 {{ $images := or .Params.images site.Params.images -}}
 {{ with $images }}{{ $image := index . 0 -}}
-{{ with $.Resources.Get $image }}{{ $image = .Permalink }}{{ else }}{{ $image = strings.TrimPrefix "/" $image | absURL }}{{ end -}}
+{{ with and $.Params.images ($.Resources.Get $image) }}{{ $image = .Permalink }}{{ else }}{{ $image = strings.TrimPrefix "/" $image | absURL }}{{ end -}}
 <meta property="og:image" content="{{ $image }}">
 <meta name="twitter:card" content="summary_large_image">
 {{ else -}}
