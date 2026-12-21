@@ -279,6 +279,36 @@ test('a page carries its own title, description, absolute address, type and site
   }
 });
 
+test("a home page's og:title is its tab title, the site's title followed by its hero title if it has one, not its front matter title", async ({
+  page,
+  context,
+}) => {
+  /* The example site's title is 'Exemple' (exampleSite/hugo.toml); its home pages are titled 'Accueil'
+     and 'Home' in their front matter, which a link preview would show alone, and each has a hero title
+     in its own language (exampleSite/content/_index.fr.md, _index.en.md). tests/fixtures/without-hero
+     replaces the French home page with one without a hero; tests/fixtures/untitled-hero, with one whose
+     hero has no title: the site's title then stands alone, as in their tab title. */
+  for (const { site, path: homePath, title } of [
+    { site: undefined, path: '/fr/', title: 'Exemple | Horloger indépendant' },
+    { site: undefined, path: '/en/', title: 'Exemple | Independent clockmaker' },
+    { site: SITE_WITHOUT_HERO, path: '/fr/', title: 'Exemple' },
+    { site: SITE_WITH_A_HERO_WITHOUT_TITLE, path: '/fr/', title: 'Exemple' },
+  ]) {
+    const siteDirectory = site ? buildSite(site) : undefined;
+    try {
+      if (site && siteDirectory) await serveSite(context, site, siteDirectory);
+      const url = `${site ? site.origin : EXAMPLE_SITE}${homePath}`;
+      /* What a crawler reads: the document served at the page's own address, parsed without being run. */
+      const response = await page.goto(url);
+      expect(response?.ok(), `the response for ${url}`).toBe(true);
+      const titles = await propertyMetaContents(page, (await response?.text()) ?? '', 'og:title');
+      expect(titles, `the og:title of the document served at ${url}`).toEqual([title]);
+    } finally {
+      if (siteDirectory) removeDirectory(siteDirectory);
+    }
+  }
+});
+
 test("a page carries its language's locale in Open Graph, and one alternate locale per translation", async ({
   page,
   request,
