@@ -10,6 +10,7 @@ import {
   SITE_WITH_A_HERO_WITHOUT_TITLE,
   SITE_WITH_A_SHARING_IMAGE,
   SITE_WITH_DESCRIPTIONS,
+  SITE_WITH_PROJECTS_IN_A_SUBSECTION,
   SITE_WITHOUT_HERO,
   SITE_WITHOUT_PROFILES,
 } from './helpers/built-site';
@@ -666,5 +667,46 @@ test('a page other than the home page carries no JSON-LD structured data at all'
     expect(response.ok(), `the response for ${url}`).toBe(true);
     const nodes = await jsonLdNodes(page, await response.text());
     expect(nodes, `the JSON-LD nodes of the document served at ${url}`).toEqual([]);
+  }
+});
+
+test("a subsection of the work section, in noindex and redirecting to the work list, is absent from its language's sitemap, while the work list and the entries it holds stay listed", async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/entries-in-a-subsection/content/work/horlogerie/ adds, in French only, a
+     subsection of the work section, published at /fr/realisations/horlogerie/, holding two
+     projects. Its page asks search engines not to index it and sends the visitor to the work list
+     (layouts/_partials/head.html): listing it in the sitemap would invite them to a page they must
+     not index. The work list (the example site's content/work/) and the subsection's projects are
+     meant to be indexed. */
+  const site = SITE_WITH_PROJECTS_IN_A_SUBSECTION;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    const sitemap = `${site.origin}/fr/sitemap.xml`;
+    /* What a crawler reads: the sitemap served at its address, parsed without being run. */
+    const response = await page.goto(sitemap);
+    expect(response?.ok(), `the response for ${sitemap}`).toBe(true);
+    const xml = (await response?.text()) ?? '';
+    /* The addresses are compared by their path: the site's baseURL host may differ from the origin
+       the tests are served from. */
+    const paths = await page.evaluate(
+      (source) =>
+        Array.from(new DOMParser().parseFromString(source, 'application/xml').getElementsByTagName('loc')).map(
+          (loc) => new URL((loc.textContent ?? '').trim()).pathname,
+        ),
+      xml,
+    );
+    for (const listed of [
+      '/fr/realisations/',
+      '/fr/realisations/horlogerie/pendule-de-voyage/',
+      '/fr/realisations/horlogerie/horloge-comtoise/',
+    ]) {
+      expect(paths, `the paths listed by ${sitemap}`).toContain(listed);
+    }
+    expect(paths, `the paths listed by ${sitemap}`).not.toContain('/fr/realisations/horlogerie/');
+  } finally {
+    removeDirectory(siteDirectory);
   }
 });
