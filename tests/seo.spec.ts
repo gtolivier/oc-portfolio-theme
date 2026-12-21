@@ -179,6 +179,19 @@ test('the home pages, and no other page, add an x-default link to the site root,
   }
 });
 
+test('neither the error page nor a page in noindex carries an hreflang link', async ({ page, request }) => {
+  /* The error pages, and the example site's legal notice, translated in both languages, whose front
+     matter leaves it out of the sitemap: none of them is meant to be indexed, so none points search
+     engines to another language's version. */
+  for (const url of ['/fr/404.html', '/en/404.html', '/fr/mentions-legales/', '/en/legal-notice/']) {
+    /* What a crawler reads: the document served at the page's own address, parsed without being run. */
+    const response = await request.get(url);
+    expect(response.ok(), `the response for ${url}`).toBe(true);
+    const links = await hreflangLinks(page, await response.text());
+    expect(links, `the hreflang alternate links of the document served at ${url}`).toEqual([]);
+  }
+});
+
 test('a page with no translation carries no hreflang link, as in the sitemap', async ({ page, request }) => {
   /* The example site's long page exists in French only (exampleSite/content/page-longue.fr.md): like
      Hugo's sitemap, which lists alternates only for translated pages, its head has none to give. */
