@@ -3,7 +3,7 @@
 {{ partialCached "head/icons.html" . site.Language.Lang -}}
 {{ $pageTitle := partial "page-title.html" . -}}
 {{- $heroTitle := "" }}
-{{- with .Params.hero }}{{ if reflect.IsMap . }}{{ with .title }}{{ $heroTitle = . }}{{ end }}{{ end }}{{ end }}
+{{- if reflect.IsMap .Params.hero }}{{ with .Params.hero.title }}{{ $heroTitle = . }}{{ end }}{{ end }}
 {{- /* The home page's tab title leads with the site's title, followed by its hero title if it has one; any other page's leads with its own title. */}}
 {{- $tabTitleParts := slice $pageTitle site.Title }}
 {{- if .IsHome }}
