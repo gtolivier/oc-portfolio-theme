@@ -11,8 +11,8 @@
 <meta property="og:url" content="{{ .Permalink }}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{{ site.Title }}">
-<meta property="og:locale" content="{{ replace site.Language.Locale "-" "_" }}">
-{{ range .Translations }}<meta property="og:locale:alternate" content="{{ replace .Language.Locale "-" "_" }}">
+<meta property="og:locale" content="{{ partial "inline/open-graph-locale.html" site.Language }}">
+{{ range .Translations }}<meta property="og:locale:alternate" content="{{ partial "inline/open-graph-locale.html" .Language }}">
 {{ end -}}
 <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ printf "%s | %s" $pageTitle site.Title }}{{ end }}</title>
 {{ partialCached "head/css.html" . }}
@@ -40,4 +40,9 @@
 {{- /* Only a work subsection sends the visitor to the work list, and only when Hugo writes that list: otherwise there is nowhere to send them. */}}
 {{- if and $isWorkSubsection (partial "is-published.html" .FirstSection) }}
 <meta http-equiv="refresh" content="0; url={{ .FirstSection.RelPermalink }}">
+{{- end }}
+
+{{- /* A language's locale as Open Graph writes it: with an underscore (fr_FR), where Hugo's has a hyphen (fr-FR). */}}
+{{- define "_partials/inline/open-graph-locale.html" }}
+  {{- return replace .Locale "-" "_" }}
 {{- end }}
