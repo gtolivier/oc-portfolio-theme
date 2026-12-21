@@ -1,7 +1,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 {{ partialCached "head/icons.html" . site.Language.Lang -}}
-{{ with .Description }}<meta name="description" content="{{ . }}">
+{{ with or .Description site.Params.description }}<meta name="description" content="{{ . }}">
 {{ end -}}
 <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ printf "%s | %s" (partial "page-title.html" .) site.Title }}{{ end }}</title>
 {{ partialCached "head/css.html" . }}
