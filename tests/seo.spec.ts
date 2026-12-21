@@ -14,6 +14,21 @@ import {
 } from './helpers/built-site';
 import { hreflangLinks, jsonLdNodes, linkHrefs, namedMetaContents, propertyMetaContents } from './helpers/head-meta';
 
+test("a home page's tab title is the site's title followed by its own hero title, in each language", async ({
+  page,
+}) => {
+  /* The example site's title is 'Exemple' (exampleSite/hugo.toml); each home page's hero title is in
+     its own language (exampleSite/content/_index.fr.md, _index.en.md). The other pages put their own
+     title first instead (tests/not-found.spec.ts). */
+  for (const { url, heroTitle } of [
+    { url: '/fr/', heroTitle: 'Horloger indépendant' },
+    { url: '/en/', heroTitle: 'Independent clockmaker' },
+  ]) {
+    await page.goto(url);
+    await expect(page, `tab title on ${url}`).toHaveTitle(`Exemple | ${heroTitle}`);
+  }
+});
+
 test('a page that has a description carries it in its meta description', async ({ page, request }) => {
   /* regulateur-noyer, a work entry of the example site, declares a front matter `description` in
      both languages. */
