@@ -2829,6 +2829,12 @@ export const SITE_WITH_ITS_OWN_ICONS = testSite('site-icons');
    description in their front matter. */
 export const SITE_WITH_DESCRIPTIONS = testSite('site-descriptions');
 
+/* The example site declares no sharing image: this site declares one, params.images =
+   ['images/sharing.png'] (see tests/fixtures/site-sharing-image/hugo.toml), a PNG file of its own
+   static files (tests/fixtures/site-sharing-image/static/images/sharing.png). Its pages are the
+   example site's. */
+export const SITE_WITH_A_SHARING_IMAGE = testSite('site-sharing-image');
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content and static files is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { test, expect } from '@playwright/test';
 import {
   buildSite,
@@ -5,6 +7,7 @@ import {
   EXAMPLE_SITE_UNDER_PORTFOLIO,
   removeDirectory,
   serveSite,
+  SITE_WITH_A_SHARING_IMAGE,
   SITE_WITH_DESCRIPTIONS,
 } from './helpers/built-site';
 import { hreflangLinks, linkHrefs, namedMetaContents, propertyMetaContents } from './helpers/head-meta';
@@ -262,5 +265,41 @@ test("a page carries its language's locale in Open Graph, and one alternate loca
       locale: [locale],
       alternates,
     });
+  }
+});
+
+test("on a site with a default sharing image, a page carries that image's absolute address in og:image, with a large Twitter card", async ({
+  page,
+  context,
+}) => {
+  /* The site declares params.images = ['images/sharing.png'], Hugo's convention for a default sharing
+     image: a list of paths of static files, the first one used (tests/fixtures/site-sharing-image/).
+     Neither the home page nor regulateur-noyer, a work entry, declares an image of its own. */
+  const site = SITE_WITH_A_SHARING_IMAGE;
+  const image = readFileSync(path.join(site.fixture ?? '', 'static', 'images', 'sharing.png'));
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    for (const url of [`${site.origin}/fr/`, `${site.origin}/en/work/regulateur-noyer/`]) {
+      /* What a crawler reads: the document served at the page's own address, parsed without being run. */
+      const response = await page.goto(url);
+      expect(response?.ok(), `the response for ${url}`).toBe(true);
+      const html = (await response?.text()) ?? '';
+      const images = await propertyMetaContents(page, html, 'og:image');
+      expect(images, `the og:image tags of the document served at ${url}`).toHaveLength(1);
+      expect(images[0], `the og:image of the document served at ${url}, an absolute address`).toMatch(
+        new RegExp(`^${site.origin}/`),
+      );
+      const twitterCards = await namedMetaContents(page, html, 'twitter:card');
+      expect(twitterCards, `the twitter:card tags of the document served at ${url}`).toEqual(['summary_large_image']);
+
+      /* What a link preview fetches: the file served at that address is the site's image. */
+      const imageResponse = await page.goto(images[0]);
+      expect(imageResponse?.ok(), `the response for ${images[0]}`).toBe(true);
+      const served = (await imageResponse?.body()) ?? Buffer.alloc(0);
+      expect(served.equals(image), `${images[0]} serves the site's sharing image`).toBe(true);
+    }
+  } finally {
+    removeDirectory(siteDirectory);
   }
 });
