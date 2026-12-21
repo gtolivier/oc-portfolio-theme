@@ -303,3 +303,41 @@ test("on a site with a default sharing image, a page carries that image's absolu
     removeDirectory(siteDirectory);
   }
 });
+
+test("a page whose front matter gives images carries its first one in og:image, instead of the site's default image, even an image of its own bundle", async ({
+  page,
+  context,
+}) => {
+  /* The site declares a default sharing image, params.images = ['images/sharing.png']; its work entry
+     tableau-de-reglage, a page bundle in both languages (tests/fixtures/site-sharing-image/content/),
+     declares images = ['capture.png'], Hugo's convention for a page's sharing images: a screenshot
+     next to its index.md, different from the site's image. */
+  const site = SITE_WITH_A_SHARING_IMAGE;
+  const capture = readFileSync(path.join(site.fixture ?? '', 'content', 'work', 'tableau-de-reglage', 'capture.png'));
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    for (const url of [
+      `${site.origin}/fr/realisations/tableau-de-reglage/`,
+      `${site.origin}/en/work/clock-setting-board/`,
+    ]) {
+      /* What a crawler reads: the document served at the page's own address, parsed without being run. */
+      const response = await page.goto(url);
+      expect(response?.ok(), `the response for ${url}`).toBe(true);
+      const html = (await response?.text()) ?? '';
+      const images = await propertyMetaContents(page, html, 'og:image');
+      expect(images, `the og:image tags of the document served at ${url}`).toHaveLength(1);
+      expect(images[0], `the og:image of the document served at ${url}, an absolute address`).toMatch(
+        new RegExp(`^${site.origin}/`),
+      );
+
+      /* What a link preview fetches: the file served at that address is the page's screenshot. */
+      const imageResponse = await page.goto(images[0]);
+      expect(imageResponse?.ok(), `the response for ${images[0]}`).toBe(true);
+      const served = (await imageResponse?.body()) ?? Buffer.alloc(0);
+      expect(served.equals(capture), `${images[0]} serves the page's own screenshot`).toBe(true);
+    }
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+});

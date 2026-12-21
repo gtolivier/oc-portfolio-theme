@@ -2832,7 +2832,10 @@ export const SITE_WITH_DESCRIPTIONS = testSite('site-descriptions');
 /* The example site declares no sharing image: this site declares one, params.images =
    ['images/sharing.png'] (see tests/fixtures/site-sharing-image/hugo.toml), a PNG file of its own
    static files (tests/fixtures/site-sharing-image/static/images/sharing.png). Its pages are the
-   example site's. */
+   example site's, plus one work entry of tests/fixtures/site-sharing-image/content, a page bundle
+   in French and English: "Tableau de réglage des horloges" (work/tableau-de-reglage/, English slug
+   clock-setting-board), which declares images = ['capture.png'], a PNG screenshot next to its
+   index.md, different from the site's image. */
 export const SITE_WITH_A_SHARING_IMAGE = testSite('site-sharing-image');
 
 /* Hugo only reads a configuration from a file: the one that mounts the
