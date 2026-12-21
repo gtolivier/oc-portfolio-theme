@@ -341,3 +341,26 @@ test("a page whose front matter gives images carries its first one in og:image, 
     removeDirectory(siteDirectory);
   }
 });
+
+test('on a site without any sharing image, a page carries no og:image, with a small Twitter card', async ({
+  page,
+  request,
+}) => {
+  /* The example site declares no params.images (exampleSite/hugo.toml), and neither its home pages
+     nor regulateur-noyer, a work entry, declare images in their front matter: a link preview has no
+     image to show, so the card is the small one, which needs none. */
+  for (const url of ['/fr/', '/en/', '/fr/realisations/regulateur-noyer/', '/en/work/regulateur-noyer/']) {
+    /* What a crawler reads: the document served at the page's own address, parsed without being run. */
+    const response = await request.get(url);
+    expect(response.ok(), `the response for ${url}`).toBe(true);
+    const html = await response.text();
+    const sharing = {
+      images: await propertyMetaContents(page, html, 'og:image'),
+      twitterCards: await namedMetaContents(page, html, 'twitter:card'),
+    };
+    expect(sharing, `the og:image and twitter:card tags of the document served at ${url}`).toEqual({
+      images: [],
+      twitterCards: ['summary'],
+    });
+  }
+});
