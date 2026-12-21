@@ -13,6 +13,8 @@
 {{- /* Neither the error page nor a work subsection has content of its own: both stay out of search engines, like a page whose front matter leaves it out of the sitemap. */}}
 {{- if or $isErrorPage $isWorkSubsection (index .Params "sitemap" "disable") }}
 <meta name="robots" content="noindex">
+{{- else }}
+<link rel="canonical" href="{{ .Permalink }}">
 {{- end }}
 {{- /* Only a work subsection sends the visitor to the work list, and only when Hugo writes that list: otherwise there is nowhere to send them. */}}
 {{- if and $isWorkSubsection (partial "is-published.html" .FirstSection) }}
