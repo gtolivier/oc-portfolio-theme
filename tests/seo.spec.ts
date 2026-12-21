@@ -157,6 +157,71 @@ test('neither the error page nor a page in noindex carries a canonical link', as
   }
 });
 
+test("robots.txt lets every robot crawl everything and gives the sitemap index's absolute address, which serves the index, at the root and under /portfolio/", async ({
+  page,
+  request,
+}) => {
+  /* The example site enables its robots.txt (enableRobotsTXT = true, exampleSite/hugo.toml), a setting
+     of the site, not of the theme: Hugo then writes it at the site root, next to the sitemap index,
+     which points to each language's sitemap. The file is read as a crawler reads it (RFC 9309), line by
+     line, without pinning its text: field names are case-insensitive, comments start with '#', a group
+     is a run of user-agent lines followed by its rules, and Sitemap lines belong to no group. */
+  for (const siteRoot of [`${EXAMPLE_SITE}/`, EXAMPLE_SITE_UNDER_PORTFOLIO]) {
+    const url = new URL('robots.txt', siteRoot).href;
+    const response = await request.get(url);
+    expect(response.ok(), `the response for ${url}`).toBe(true);
+    const records = (await response.text())
+      .split(/\r?\n/)
+      .map((line) => line.replace(/#.*/, '').trim())
+      .filter((line) => line.includes(':'))
+      .map((line) => {
+        const colon = line.indexOf(':');
+        return { field: line.slice(0, colon).trim().toLowerCase(), value: line.slice(colon + 1).trim() };
+      });
+
+    const groups: { userAgents: string[]; disallows: string[] }[] = [];
+    let previousField = '';
+    for (const { field, value } of records) {
+      if (field === 'user-agent') {
+        if (previousField !== 'user-agent') groups.push({ userAgents: [], disallows: [] });
+        groups.at(-1)?.userAgents.push(value);
+      } else if (field === 'disallow') {
+        groups.at(-1)?.disallows.push(value);
+      }
+      if (field === 'user-agent' || field === 'allow' || field === 'disallow') previousField = field;
+    }
+    const everyRobot = groups.filter(({ userAgents }) => userAgents.includes('*'));
+    expect(everyRobot, `the 'User-agent: *' groups of ${url}`).toHaveLength(1);
+    /* An empty Disallow value blocks nothing. */
+    expect(
+      everyRobot[0]?.disallows.filter((value) => value !== ''),
+      `the Disallow rules that block something in the 'User-agent: *' group of ${url}`,
+    ).toEqual([]);
+
+    const sitemapIndex = new URL('sitemap.xml', siteRoot).href;
+    const sitemaps = records.filter(({ field }) => field === 'sitemap').map(({ value }) => value);
+    expect(sitemaps, `the Sitemap lines of ${url}`).toEqual([sitemapIndex]);
+
+    /* What a crawler fetches next: the address serves the sitemap index, listing each language's sitemap. */
+    const indexResponse = await request.get(sitemapIndex);
+    expect(indexResponse.ok(), `the response for ${sitemapIndex}`).toBe(true);
+    const index = await page.evaluate(
+      (source) => {
+        const document = new DOMParser().parseFromString(source, 'application/xml');
+        return {
+          root: document.documentElement.localName,
+          locations: Array.from(document.getElementsByTagName('loc'), (loc) => (loc.textContent ?? '').trim()).sort(),
+        };
+      },
+      await indexResponse.text(),
+    );
+    expect(index, `the document served at ${sitemapIndex}`).toEqual({
+      root: 'sitemapindex',
+      locations: [new URL('en/sitemap.xml', siteRoot).href, new URL('fr/sitemap.xml', siteRoot).href],
+    });
+  }
+});
+
 test("a translated page links every language's version, itself included, by its locale and absolute address", async ({
   page,
   request,
