@@ -102,3 +102,15 @@ test('an indexable page carries its own absolute address as its canonical link, 
     }
   }
 });
+
+test('neither the error page nor a page in noindex carries a canonical link', async ({ page, request }) => {
+  /* The error pages, and the example site's legal notice, whose front matter leaves it out of the
+     sitemap, in both languages: none of them is meant to be indexed. */
+  for (const url of ['/fr/404.html', '/en/404.html', '/fr/mentions-legales/', '/en/legal-notice/']) {
+    /* What a crawler reads: the document served at the page's own address, parsed without being run. */
+    const response = await request.get(url);
+    expect(response.ok(), `the response for ${url}`).toBe(true);
+    const canonicals = await linkHrefs(page, await response.text(), 'canonical');
+    expect(canonicals, `the canonical links of the document served at ${url}`).toEqual([]);
+  }
+});
