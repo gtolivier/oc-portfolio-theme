@@ -437,6 +437,35 @@ test("a home page's Person leaves out jobTitle without a hero title and sameAs w
   }
 });
 
+test("a home page also describes the site as a schema.org WebSite in its JSON-LD: the site's title, the home page's address and its language's locale", async ({
+  page,
+  request,
+}) => {
+  /* The example site's title is 'Exemple', its locales fr-FR and en-US (exampleSite/hugo.toml). The
+     WebSite sits next to the Person of the home page: it is looked for among every node the page
+     carries. */
+  for (const { url, inLanguage } of [
+    { url: `${EXAMPLE_SITE}/fr/`, inLanguage: 'fr-FR' },
+    { url: `${EXAMPLE_SITE}/en/`, inLanguage: 'en-US' },
+  ]) {
+    /* What a crawler reads: the document served at the page's own address, parsed without being run. */
+    const response = await request.get(url);
+    expect(response.ok(), `the response for ${url}`).toBe(true);
+    const nodes = await jsonLdNodes(page, await response.text());
+    const websites = nodes.filter(({ node }) => {
+      const types = node['@type'];
+      return (Array.isArray(types) ? types : [types]).includes('WebSite');
+    });
+    expect(websites, `the WebSite nodes of the JSON-LD of the document served at ${url}`).toHaveLength(1);
+    const [{ context, node: website }] = websites;
+    expect(String(context), `the @context of the WebSite of ${url}`).toMatch(/^https?:\/\/schema\.org\/?$/);
+    expect(
+      { name: website.name, url: website.url, inLanguage: website.inLanguage },
+      `the WebSite of the JSON-LD of the document served at ${url}`,
+    ).toEqual({ name: 'Exemple', url, inLanguage });
+  }
+});
+
 test('a page other than the home page carries no JSON-LD structured data at all', async ({ page, request }) => {
   /* The example site declares an author and profiles (exampleSite/hugo.toml), which its home pages
      describe in their JSON-LD. The work list, regulateur-noyer (a work entry), the legal notice (a plain
