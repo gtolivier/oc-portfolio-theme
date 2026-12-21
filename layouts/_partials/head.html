@@ -21,6 +21,10 @@
 <link rel="alternate" hreflang="{{ .Language.Locale }}" href="{{ .Permalink }}">
 {{- end }}
 {{- end }}
+{{- /* The site root, a redirect page, is the version for a visitor whose language has none: the home pages alone point to it. */}}
+{{- if .IsHome }}
+<link rel="alternate" hreflang="x-default" href="{{ site.BaseURL }}">
+{{- end }}
 {{- end }}
 {{- /* Only a work subsection sends the visitor to the work list, and only when Hugo writes that list: otherwise there is nowhere to send them. */}}
 {{- if and $isWorkSubsection (partial "is-published.html" .FirstSection) }}
