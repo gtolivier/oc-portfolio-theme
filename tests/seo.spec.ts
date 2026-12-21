@@ -236,3 +236,31 @@ test('a page carries its own title, description, absolute address, type and site
     });
   }
 });
+
+test("a page carries its language's locale in Open Graph, and one alternate locale per translation", async ({
+  page,
+  request,
+}) => {
+  /* Open Graph writes a locale with an underscore (fr_FR), where the example site declares it with a
+     hyphen (fr-FR, en-US: exampleSite/hugo.toml). regulateur-noyer, a work entry of the example site,
+     exists in both languages; the long page exists in French only
+     (exampleSite/content/page-longue.fr.md), so it has no alternate locale to give. */
+  for (const { url, locale, alternates } of [
+    { url: '/fr/realisations/regulateur-noyer/', locale: 'fr_FR', alternates: ['en_US'] },
+    { url: '/en/work/regulateur-noyer/', locale: 'en_US', alternates: ['fr_FR'] },
+    { url: '/fr/page-longue/', locale: 'fr_FR', alternates: [] },
+  ]) {
+    /* What a crawler reads: the document served at the page's own address, parsed without being run. */
+    const response = await request.get(url);
+    expect(response.ok(), `the response for ${url}`).toBe(true);
+    const html = await response.text();
+    const openGraph = {
+      locale: await propertyMetaContents(page, html, 'og:locale'),
+      alternates: await propertyMetaContents(page, html, 'og:locale:alternate'),
+    };
+    expect(openGraph, `the Open Graph locales of the document served at ${url}`).toEqual({
+      locale: [locale],
+      alternates,
+    });
+  }
+});
