@@ -1,6 +1,13 @@
 import { test, expect } from '@playwright/test';
-import { buildSite, removeDirectory, serveSite, SITE_WITH_DESCRIPTIONS } from './helpers/built-site';
-import { namedMetaContents } from './helpers/head-meta';
+import {
+  buildSite,
+  EXAMPLE_SITE,
+  EXAMPLE_SITE_UNDER_PORTFOLIO,
+  removeDirectory,
+  serveSite,
+  SITE_WITH_DESCRIPTIONS,
+} from './helpers/built-site';
+import { linkHrefs, namedMetaContents } from './helpers/head-meta';
 
 test('a page that has a description carries it in its meta description', async ({ page, request }) => {
   /* regulateur-noyer, a work entry of the example site, declares a front matter `description` in
@@ -66,5 +73,32 @@ test('a page without a description, on a site without one, has no meta descripti
     expect(response.ok(), `the response for ${url}`).toBe(true);
     const descriptions = await namedMetaContents(page, await response.text(), 'description');
     expect(descriptions, `the meta descriptions of the document served at ${url}`).toEqual([]);
+  }
+});
+
+test('an indexable page carries its own absolute address as its canonical link, at the root and under /portfolio/', async ({
+  page,
+  request,
+}) => {
+  /* The example site is served twice: at the root of its origin, and under /portfolio/, like a
+     deployment in a subdirectory (playwright.config.ts). A home page, a list and a work entry, in
+     both languages, are indexable pages. */
+  const paths = [
+    'fr/',
+    'en/',
+    'fr/realisations/',
+    'en/work/',
+    'fr/realisations/regulateur-noyer/',
+    'en/work/regulateur-noyer/',
+  ];
+  for (const siteRoot of [`${EXAMPLE_SITE}/`, EXAMPLE_SITE_UNDER_PORTFOLIO]) {
+    for (const path of paths) {
+      const url = new URL(path, siteRoot).href;
+      /* What a crawler reads: the document served at the page's own address, parsed without being run. */
+      const response = await request.get(url);
+      expect(response.ok(), `the response for ${url}`).toBe(true);
+      const canonicals = await linkHrefs(page, await response.text(), 'canonical');
+      expect(canonicals, `the canonical links of the document served at ${url}`).toEqual([url]);
+    }
   }
 });
