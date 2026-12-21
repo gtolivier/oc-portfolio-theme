@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { test, expect } from '@playwright/test';
+import { test, expect, type APIRequestContext, type BrowserContext, type Page } from '@playwright/test';
 import {
+  type BuiltSite,
   buildSite,
   EXAMPLE_SITE,
   EXAMPLE_SITE_UNDER_PORTFOLIO,
@@ -14,7 +15,84 @@ import {
   SITE_WITHOUT_HERO,
   SITE_WITHOUT_PROFILES,
 } from './helpers/built-site';
-import { hreflangLinks, jsonLdNodes, linkHrefs, namedMetaContents, propertyMetaContents } from './helpers/head-meta';
+import {
+  hreflangLinks,
+  jsonLdNodes,
+  jsonLdNodesOfType,
+  linkHrefs,
+  namedMetaContents,
+  propertyMetaContents,
+  sortedByHreflang,
+} from './helpers/head-meta';
+
+/* What a crawler reads: the document served at an address of the example site, fetched as text,
+   which the tests then parse without running it. */
+async function fetchedDocument(request: APIRequestContext, url: string): Promise<string> {
+  const response = await request.get(url);
+  expect(response.ok(), `the response for ${url}`).toBe(true);
+  return response.text();
+}
+
+/* The same, for a test site that serveSite serves through the browser context's routes, which
+   `request` does not go through: the page navigates to the address instead. */
+async function navigatedDocument(page: Page, url: string): Promise<string> {
+  const response = await page.goto(url);
+  expect(response?.ok(), `the response for ${url}`).toBe(true);
+  return (await response?.text()) ?? '';
+}
+
+/* Builds a test site, serves it to the browser context and runs the steps on it, then removes the
+   built site, however the steps end. */
+async function onServedTestSite(context: BrowserContext, site: BuiltSite, steps: () => Promise<void>): Promise<void> {
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    await steps();
+  } finally {
+    removeDirectory(siteDirectory);
+  }
+}
+
+/* A line of a robots.txt as a crawler reads it (RFC 9309): its field name, case-insensitive, in lower
+   case, and its value, without the comment that '#' starts. */
+interface RobotsTxtRecord {
+  field: string;
+  value: string;
+}
+
+function robotsTxtRecords(text: string): RobotsTxtRecord[] {
+  return text
+    .split(/\r?\n/)
+    .map((line) => line.replace(/#.*/, '').trim())
+    .filter((line) => line.includes(':'))
+    .map((line) => {
+      const colon = line.indexOf(':');
+      return { field: line.slice(0, colon).trim().toLowerCase(), value: line.slice(colon + 1).trim() };
+    });
+}
+
+/* A group of a robots.txt: a run of user-agent lines followed by its rules, of which only the Disallow
+   ones are kept. */
+interface RobotsTxtGroup {
+  userAgents: string[];
+  disallows: string[];
+}
+
+/* The groups of a robots.txt, in order; Sitemap lines belong to no group. */
+function robotsTxtGroups(records: RobotsTxtRecord[]): RobotsTxtGroup[] {
+  const groups: RobotsTxtGroup[] = [];
+  let previousField = '';
+  for (const { field, value } of records) {
+    if (field === 'user-agent') {
+      if (previousField !== 'user-agent') groups.push({ userAgents: [], disallows: [] });
+      groups.at(-1)?.userAgents.push(value);
+    } else if (field === 'disallow') {
+      groups.at(-1)?.disallows.push(value);
+    }
+    if (field === 'user-agent' || field === 'allow' || field === 'disallow') previousField = field;
+  }
+  return groups;
+}
 
 test("a home page's tab title is the site's title followed by its own hero title, in each language", async ({
   page,
@@ -40,15 +118,11 @@ test("a home page without a hero title, with no hero or a hero without title, ke
      title, 'Exemple' (exampleSite/hugo.toml): with no hero title to follow it, it stands alone, without
      a trailing separator. */
   for (const site of [SITE_WITHOUT_HERO, SITE_WITH_A_HERO_WITHOUT_TITLE]) {
-    const siteDirectory = buildSite(site);
-    try {
-      await serveSite(context, site, siteDirectory);
+    await onServedTestSite(context, site, async () => {
       const url = `${site.origin}/fr/`;
       await page.goto(url);
       await expect(page, `tab title on ${url}`).toHaveTitle('Exemple');
-    } finally {
-      removeDirectory(siteDirectory);
-    }
+    });
   }
 });
 
@@ -65,10 +139,7 @@ test('a page that has a description carries it in its meta description', async (
       description: 'A regulator with a compensated pendulum, housed in a hand-carved solid walnut case.',
     },
   ]) {
-    /* What a crawler reads: the document served at the page's own address, parsed without being run. */
-    const response = await request.get(url);
-    expect(response.ok(), `the response for ${url}`).toBe(true);
-    const descriptions = await namedMetaContents(page, await response.text(), 'description');
+    const descriptions = await namedMetaContents(page, await fetchedDocument(request, url), 'description');
     expect(descriptions, `the meta descriptions of the document served at ${url}`).toEqual([description]);
   }
 });
@@ -80,9 +151,7 @@ test("a page without a description carries its language's site description in it
   /* The home pages declare no description in their front matter; the site declares one per language
      (tests/fixtures/site-descriptions/hugo.toml). */
   const site = SITE_WITH_DESCRIPTIONS;
-  const siteDirectory = buildSite(site);
-  try {
-    await serveSite(context, site, siteDirectory);
+  await onServedTestSite(context, site, async () => {
     for (const { url, description } of [
       {
         url: `${site.origin}/fr/`,
@@ -94,15 +163,10 @@ test("a page without a description carries its language's site description in it
         description: 'A fictional clockmaking workshop: clocks and regulators restored, complicated watches made.',
       },
     ]) {
-      /* What a crawler reads: the document served at the page's own address, parsed without being run. */
-      const response = await page.goto(url);
-      expect(response?.ok(), `the response for ${url}`).toBe(true);
-      const descriptions = await namedMetaContents(page, (await response?.text()) ?? '', 'description');
+      const descriptions = await namedMetaContents(page, await navigatedDocument(page, url), 'description');
       expect(descriptions, `the meta descriptions of the document served at ${url}`).toEqual([description]);
     }
-  } finally {
-    removeDirectory(siteDirectory);
-  }
+  });
 });
 
 test('a page without a description, on a site without one, has no meta description at all', async ({
@@ -111,10 +175,7 @@ test('a page without a description, on a site without one, has no meta descripti
 }) => {
   /* Neither the example site (exampleSite/hugo.toml) nor its home pages declare a description. */
   for (const url of ['/fr/', '/en/']) {
-    /* What a crawler reads: the document served at the page's own address, parsed without being run. */
-    const response = await request.get(url);
-    expect(response.ok(), `the response for ${url}`).toBe(true);
-    const descriptions = await namedMetaContents(page, await response.text(), 'description');
+    const descriptions = await namedMetaContents(page, await fetchedDocument(request, url), 'description');
     expect(descriptions, `the meta descriptions of the document served at ${url}`).toEqual([]);
   }
 });
@@ -135,12 +196,9 @@ test('an indexable page carries its own absolute address as its canonical link, 
     'en/work/regulateur-noyer/',
   ];
   for (const siteRoot of [`${EXAMPLE_SITE}/`, EXAMPLE_SITE_UNDER_PORTFOLIO]) {
-    for (const path of paths) {
-      const url = new URL(path, siteRoot).href;
-      /* What a crawler reads: the document served at the page's own address, parsed without being run. */
-      const response = await request.get(url);
-      expect(response.ok(), `the response for ${url}`).toBe(true);
-      const canonicals = await linkHrefs(page, await response.text(), 'canonical');
+    for (const pagePath of paths) {
+      const url = new URL(pagePath, siteRoot).href;
+      const canonicals = await linkHrefs(page, await fetchedDocument(request, url), 'canonical');
       expect(canonicals, `the canonical links of the document served at ${url}`).toEqual([url]);
     }
   }
@@ -150,10 +208,7 @@ test('neither the error page nor a page in noindex carries a canonical link', as
   /* The error pages, and the example site's legal notice, whose front matter leaves it out of the
      sitemap, in both languages: none of them is meant to be indexed. */
   for (const url of ['/fr/404.html', '/en/404.html', '/fr/mentions-legales/', '/en/legal-notice/']) {
-    /* What a crawler reads: the document served at the page's own address, parsed without being run. */
-    const response = await request.get(url);
-    expect(response.ok(), `the response for ${url}`).toBe(true);
-    const canonicals = await linkHrefs(page, await response.text(), 'canonical');
+    const canonicals = await linkHrefs(page, await fetchedDocument(request, url), 'canonical');
     expect(canonicals, `the canonical links of the document served at ${url}`).toEqual([]);
   }
 });
@@ -165,32 +220,12 @@ test("robots.txt lets every robot crawl everything and gives the sitemap index's
   /* The example site enables its robots.txt (enableRobotsTXT = true, exampleSite/hugo.toml), a setting
      of the site, not of the theme: Hugo then writes it at the site root, next to the sitemap index,
      which points to each language's sitemap. The file is read as a crawler reads it (RFC 9309), line by
-     line, without pinning its text: field names are case-insensitive, comments start with '#', a group
-     is a run of user-agent lines followed by its rules, and Sitemap lines belong to no group. */
+     line, without pinning its text (robotsTxtRecords, robotsTxtGroups). */
   for (const siteRoot of [`${EXAMPLE_SITE}/`, EXAMPLE_SITE_UNDER_PORTFOLIO]) {
     const url = new URL('robots.txt', siteRoot).href;
-    const response = await request.get(url);
-    expect(response.ok(), `the response for ${url}`).toBe(true);
-    const records = (await response.text())
-      .split(/\r?\n/)
-      .map((line) => line.replace(/#.*/, '').trim())
-      .filter((line) => line.includes(':'))
-      .map((line) => {
-        const colon = line.indexOf(':');
-        return { field: line.slice(0, colon).trim().toLowerCase(), value: line.slice(colon + 1).trim() };
-      });
+    const records = robotsTxtRecords(await fetchedDocument(request, url));
 
-    const groups: { userAgents: string[]; disallows: string[] }[] = [];
-    let previousField = '';
-    for (const { field, value } of records) {
-      if (field === 'user-agent') {
-        if (previousField !== 'user-agent') groups.push({ userAgents: [], disallows: [] });
-        groups.at(-1)?.userAgents.push(value);
-      } else if (field === 'disallow') {
-        groups.at(-1)?.disallows.push(value);
-      }
-      if (field === 'user-agent' || field === 'allow' || field === 'disallow') previousField = field;
-    }
+    const groups = robotsTxtGroups(records);
     const everyRobot = groups.filter(({ userAgents }) => userAgents.includes('*'));
     expect(everyRobot, `the 'User-agent: *' groups of ${url}`).toHaveLength(1);
     /* An empty Disallow value blocks nothing. */
@@ -204,8 +239,6 @@ test("robots.txt lets every robot crawl everything and gives the sitemap index's
     expect(sitemaps, `the Sitemap lines of ${url}`).toEqual([sitemapIndex]);
 
     /* What a crawler fetches next: the address serves the sitemap index, listing each language's sitemap. */
-    const indexResponse = await request.get(sitemapIndex);
-    expect(indexResponse.ok(), `the response for ${sitemapIndex}`).toBe(true);
     const index = await page.evaluate(
       (source) => {
         const document = new DOMParser().parseFromString(source, 'application/xml');
@@ -214,7 +247,7 @@ test("robots.txt lets every robot crawl everything and gives the sitemap index's
           locations: Array.from(document.getElementsByTagName('loc'), (loc) => (loc.textContent ?? '').trim()).sort(),
         };
       },
-      await indexResponse.text(),
+      await fetchedDocument(request, sitemapIndex),
     );
     expect(index, `the document served at ${sitemapIndex}`).toEqual({
       root: 'sitemapindex',
@@ -237,11 +270,7 @@ test("a translated page links every language's version, itself included, by its 
     { hreflang: 'fr-FR', href: french },
   ];
   for (const url of [french, english]) {
-    /* What a crawler reads: the document served at the page's own address, parsed without being run. */
-    const response = await request.get(url);
-    expect(response.ok(), `the response for ${url}`).toBe(true);
-    const links = await hreflangLinks(page, await response.text());
-    const sorted = [...links].sort((a, b) => a.hreflang.localeCompare(b.hreflang));
+    const sorted = sortedByHreflang(await hreflangLinks(page, await fetchedDocument(request, url)));
     expect(sorted, `the hreflang alternate links of the document served at ${url}`).toEqual(expected);
   }
 });
@@ -265,8 +294,6 @@ test("each language's sitemap lists, for a translated page, every language's ver
     { sitemap: `${EXAMPLE_SITE}/fr/sitemap.xml`, address: french },
     { sitemap: `${EXAMPLE_SITE}/en/sitemap.xml`, address: english },
   ]) {
-    const response = await request.get(sitemap);
-    expect(response.ok(), `the response for ${sitemap}`).toBe(true);
     const entries = await page.evaluate(
       ({ source, pageAddress }) => {
         const sitemapNamespace = 'http://www.sitemaps.org/schemas/sitemap/0.9';
@@ -287,10 +314,10 @@ test("each language's sitemap lists, for a translated page, every language's ver
               })),
           );
       },
-      { source: await response.text(), pageAddress: address },
+      { source: await fetchedDocument(request, sitemap), pageAddress: address },
     );
     expect(entries, `the entries of ${sitemap} at ${address}`).toHaveLength(1);
-    const sorted = [...(entries[0] ?? [])].sort((a, b) => a.hreflang.localeCompare(b.hreflang));
+    const sorted = sortedByHreflang(entries[0] ?? []);
     expect(sorted, `the hreflang alternates of ${address} in ${sitemap}`).toEqual(expected);
   }
 });
@@ -325,11 +352,7 @@ test('the home pages, and no other page, add an x-default link to the site root,
       },
     ]) {
       for (const url of urls) {
-        /* What a crawler reads: the document served at the page's own address, parsed without being run. */
-        const response = await request.get(url);
-        expect(response.ok(), `the response for ${url}`).toBe(true);
-        const links = await hreflangLinks(page, await response.text());
-        const sorted = [...links].sort((a, b) => a.hreflang.localeCompare(b.hreflang));
+        const sorted = sortedByHreflang(await hreflangLinks(page, await fetchedDocument(request, url)));
         expect(sorted, `the hreflang alternate links of the document served at ${url}`).toEqual(expected);
       }
     }
@@ -341,10 +364,7 @@ test('neither the error page nor a page in noindex carries an hreflang link', as
      matter leaves it out of the sitemap: none of them is meant to be indexed, so none points search
      engines to another language's version. */
   for (const url of ['/fr/404.html', '/en/404.html', '/fr/mentions-legales/', '/en/legal-notice/']) {
-    /* What a crawler reads: the document served at the page's own address, parsed without being run. */
-    const response = await request.get(url);
-    expect(response.ok(), `the response for ${url}`).toBe(true);
-    const links = await hreflangLinks(page, await response.text());
+    const links = await hreflangLinks(page, await fetchedDocument(request, url));
     expect(links, `the hreflang alternate links of the document served at ${url}`).toEqual([]);
   }
 });
@@ -353,10 +373,7 @@ test('a page with no translation carries no hreflang link, as in the sitemap', a
   /* The example site's long page exists in French only (exampleSite/content/page-longue.fr.md): like
      Hugo's sitemap, which lists alternates only for translated pages, its head has none to give. */
   const url = '/fr/page-longue/';
-  /* What a crawler reads: the document served at the page's own address, parsed without being run. */
-  const response = await request.get(url);
-  expect(response.ok(), `the response for ${url}`).toBe(true);
-  const links = await hreflangLinks(page, await response.text());
+  const links = await hreflangLinks(page, await fetchedDocument(request, url));
   expect(links, `the hreflang alternate links of the document served at ${url}`).toEqual([]);
 });
 
@@ -371,10 +388,7 @@ test('a page carries its own title, description, absolute address, type and site
     { url: `${EXAMPLE_SITE}/fr/realisations/regulateur-noyer/`, title: 'Régulateur de parquet en noyer' },
     { url: `${EXAMPLE_SITE}/en/work/regulateur-noyer/`, title: 'Walnut floor regulator' },
   ]) {
-    /* What a crawler reads: the document served at the page's own address, parsed without being run. */
-    const response = await request.get(url);
-    expect(response.ok(), `the response for ${url}`).toBe(true);
-    const html = await response.text();
+    const html = await fetchedDocument(request, url);
     const descriptions = await namedMetaContents(page, html, 'description');
     expect(descriptions, `the meta descriptions of the document served at ${url}`).toHaveLength(1);
     const openGraph = {
@@ -409,18 +423,13 @@ test("a home page's og:title is its tab title, the site's title followed by its 
     { site: SITE_WITHOUT_HERO, path: '/fr/', title: 'Exemple' },
     { site: SITE_WITH_A_HERO_WITHOUT_TITLE, path: '/fr/', title: 'Exemple' },
   ]) {
-    const siteDirectory = site ? buildSite(site) : undefined;
-    try {
-      if (site && siteDirectory) await serveSite(context, site, siteDirectory);
-      const url = `${site ? site.origin : EXAMPLE_SITE}${homePath}`;
-      /* What a crawler reads: the document served at the page's own address, parsed without being run. */
-      const response = await page.goto(url);
-      expect(response?.ok(), `the response for ${url}`).toBe(true);
-      const titles = await propertyMetaContents(page, (await response?.text()) ?? '', 'og:title');
+    const expectOgTitle = async (origin: string): Promise<void> => {
+      const url = `${origin}${homePath}`;
+      const titles = await propertyMetaContents(page, await navigatedDocument(page, url), 'og:title');
       expect(titles, `the og:title of the document served at ${url}`).toEqual([title]);
-    } finally {
-      if (siteDirectory) removeDirectory(siteDirectory);
-    }
+    };
+    if (site) await onServedTestSite(context, site, () => expectOgTitle(site.origin));
+    else await expectOgTitle(EXAMPLE_SITE);
   }
 });
 
@@ -437,10 +446,7 @@ test("a page carries its language's locale in Open Graph, and one alternate loca
     { url: '/en/work/regulateur-noyer/', locale: 'en_US', alternates: ['fr_FR'] },
     { url: '/fr/page-longue/', locale: 'fr_FR', alternates: [] },
   ]) {
-    /* What a crawler reads: the document served at the page's own address, parsed without being run. */
-    const response = await request.get(url);
-    expect(response.ok(), `the response for ${url}`).toBe(true);
-    const html = await response.text();
+    const html = await fetchedDocument(request, url);
     const openGraph = {
       locale: await propertyMetaContents(page, html, 'og:locale'),
       alternates: await propertyMetaContents(page, html, 'og:locale:alternate'),
@@ -461,14 +467,9 @@ test("on a site with a default sharing image, a page carries that image's absolu
      Neither the home page nor regulateur-noyer, a work entry, declares an image of its own. */
   const site = SITE_WITH_A_SHARING_IMAGE;
   const image = readFileSync(path.join(site.fixture ?? '', 'static', 'images', 'sharing.png'));
-  const siteDirectory = buildSite(site);
-  try {
-    await serveSite(context, site, siteDirectory);
+  await onServedTestSite(context, site, async () => {
     for (const url of [`${site.origin}/fr/`, `${site.origin}/en/work/regulateur-noyer/`]) {
-      /* What a crawler reads: the document served at the page's own address, parsed without being run. */
-      const response = await page.goto(url);
-      expect(response?.ok(), `the response for ${url}`).toBe(true);
-      const html = (await response?.text()) ?? '';
+      const html = await navigatedDocument(page, url);
       const images = await propertyMetaContents(page, html, 'og:image');
       expect(images, `the og:image tags of the document served at ${url}`).toHaveLength(1);
       expect(images[0], `the og:image of the document served at ${url}, an absolute address`).toMatch(
@@ -483,9 +484,7 @@ test("on a site with a default sharing image, a page carries that image's absolu
       const served = (await imageResponse?.body()) ?? Buffer.alloc(0);
       expect(served.equals(image), `${images[0]} serves the site's sharing image`).toBe(true);
     }
-  } finally {
-    removeDirectory(siteDirectory);
-  }
+  });
 });
 
 test("a page whose front matter gives images carries its first one in og:image, instead of the site's default image, even an image of its own bundle", async ({
@@ -498,17 +497,12 @@ test("a page whose front matter gives images carries its first one in og:image, 
      next to its index.md, different from the site's image. */
   const site = SITE_WITH_A_SHARING_IMAGE;
   const capture = readFileSync(path.join(site.fixture ?? '', 'content', 'work', 'tableau-de-reglage', 'capture.png'));
-  const siteDirectory = buildSite(site);
-  try {
-    await serveSite(context, site, siteDirectory);
+  await onServedTestSite(context, site, async () => {
     for (const url of [
       `${site.origin}/fr/realisations/tableau-de-reglage/`,
       `${site.origin}/en/work/clock-setting-board/`,
     ]) {
-      /* What a crawler reads: the document served at the page's own address, parsed without being run. */
-      const response = await page.goto(url);
-      expect(response?.ok(), `the response for ${url}`).toBe(true);
-      const html = (await response?.text()) ?? '';
+      const html = await navigatedDocument(page, url);
       const images = await propertyMetaContents(page, html, 'og:image');
       expect(images, `the og:image tags of the document served at ${url}`).toHaveLength(1);
       expect(images[0], `the og:image of the document served at ${url}, an absolute address`).toMatch(
@@ -521,9 +515,7 @@ test("a page whose front matter gives images carries its first one in og:image, 
       const served = (await imageResponse?.body()) ?? Buffer.alloc(0);
       expect(served.equals(capture), `${images[0]} serves the page's own screenshot`).toBe(true);
     }
-  } finally {
-    removeDirectory(siteDirectory);
-  }
+  });
 });
 
 test('on a site without any sharing image, a page carries no og:image, with a small Twitter card', async ({
@@ -534,10 +526,7 @@ test('on a site without any sharing image, a page carries no og:image, with a sm
      nor regulateur-noyer, a work entry, declare images in their front matter: a link preview has no
      image to show, so the card is the small one, which needs none. */
   for (const url of ['/fr/', '/en/', '/fr/realisations/regulateur-noyer/', '/en/work/regulateur-noyer/']) {
-    /* What a crawler reads: the document served at the page's own address, parsed without being run. */
-    const response = await request.get(url);
-    expect(response.ok(), `the response for ${url}`).toBe(true);
-    const html = await response.text();
+    const html = await fetchedDocument(request, url);
     const sharing = {
       images: await propertyMetaContents(page, html, 'og:image'),
       twitterCards: await namedMetaContents(page, html, 'twitter:card'),
@@ -565,14 +554,7 @@ test("a home page describes its author as a schema.org Person in its JSON-LD: na
     { url: `${EXAMPLE_SITE}/fr/`, jobTitle: 'Horloger indépendant' },
     { url: `${EXAMPLE_SITE}/en/`, jobTitle: 'Independent clockmaker' },
   ]) {
-    /* What a crawler reads: the document served at the page's own address, parsed without being run. */
-    const response = await request.get(url);
-    expect(response.ok(), `the response for ${url}`).toBe(true);
-    const nodes = await jsonLdNodes(page, await response.text());
-    const people = nodes.filter(({ node }) => {
-      const types = node['@type'];
-      return (Array.isArray(types) ? types : [types]).includes('Person');
-    });
+    const people = jsonLdNodesOfType(await jsonLdNodes(page, await fetchedDocument(request, url)), 'Person');
     expect(people, `the Person nodes of the JSON-LD of the document served at ${url}`).toHaveLength(1);
     const [{ context, node: person }] = people;
     expect(String(context), `the @context of the Person of ${url}`).toMatch(/^https?:\/\/schema\.org\/?$/);
@@ -596,26 +578,15 @@ test("a home page's Person leaves out jobTitle without a hero title and sameAs w
     { site: SITE_WITHOUT_PROFILES, url: `${SITE_WITHOUT_PROFILES.origin}/fr/`, leftOut: 'sameAs' },
     { site: SITE_WITHOUT_PROFILES, url: `${SITE_WITHOUT_PROFILES.origin}/en/`, leftOut: 'sameAs' },
   ]) {
-    const siteDirectory = buildSite(site);
-    try {
-      await serveSite(context, site, siteDirectory);
-      /* What a crawler reads: the document served at the page's own address, parsed without being run. */
-      const response = await page.goto(url);
-      expect(response?.ok(), `the response for ${url}`).toBe(true);
-      const nodes = await jsonLdNodes(page, (await response?.text()) ?? '');
-      const people = nodes.filter(({ node }) => {
-        const types = node['@type'];
-        return (Array.isArray(types) ? types : [types]).includes('Person');
-      });
+    await onServedTestSite(context, site, async () => {
+      const people = jsonLdNodesOfType(await jsonLdNodes(page, await navigatedDocument(page, url)), 'Person');
       expect(people, `the Person nodes of the JSON-LD of the document served at ${url}`).toHaveLength(1);
       const [{ node: person }] = people;
       expect(
         { name: person.name, url: person.url, [`has ${leftOut}`]: Object.hasOwn(person, leftOut) },
         `the Person of the JSON-LD of the document served at ${url}`,
       ).toEqual({ name: 'Jean Exemple', url, [`has ${leftOut}`]: false });
-    } finally {
-      removeDirectory(siteDirectory);
-    }
+    });
   }
 });
 
@@ -630,14 +601,7 @@ test("a home page also describes the site as a schema.org WebSite in its JSON-LD
     { url: `${EXAMPLE_SITE}/fr/`, inLanguage: 'fr-FR' },
     { url: `${EXAMPLE_SITE}/en/`, inLanguage: 'en-US' },
   ]) {
-    /* What a crawler reads: the document served at the page's own address, parsed without being run. */
-    const response = await request.get(url);
-    expect(response.ok(), `the response for ${url}`).toBe(true);
-    const nodes = await jsonLdNodes(page, await response.text());
-    const websites = nodes.filter(({ node }) => {
-      const types = node['@type'];
-      return (Array.isArray(types) ? types : [types]).includes('WebSite');
-    });
+    const websites = jsonLdNodesOfType(await jsonLdNodes(page, await fetchedDocument(request, url)), 'WebSite');
     expect(websites, `the WebSite nodes of the JSON-LD of the document served at ${url}`).toHaveLength(1);
     const [{ context, node: website }] = websites;
     expect(String(context), `the @context of the WebSite of ${url}`).toMatch(/^https?:\/\/schema\.org\/?$/);
@@ -662,10 +626,7 @@ test('a page other than the home page carries no JSON-LD structured data at all'
     '/fr/404.html',
     '/en/404.html',
   ]) {
-    /* What a crawler reads: the document served at the page's own address, parsed without being run. */
-    const response = await request.get(url);
-    expect(response.ok(), `the response for ${url}`).toBe(true);
-    const nodes = await jsonLdNodes(page, await response.text());
+    const nodes = await jsonLdNodes(page, await fetchedDocument(request, url));
     expect(nodes, `the JSON-LD nodes of the document served at ${url}`).toEqual([]);
   }
 });
@@ -681,14 +642,9 @@ test("a subsection of the work section, in noindex and redirecting to the work l
      not index. The work list (the example site's content/work/) and the subsection's projects are
      meant to be indexed. */
   const site = SITE_WITH_PROJECTS_IN_A_SUBSECTION;
-  const siteDirectory = buildSite(site);
-  try {
-    await serveSite(context, site, siteDirectory);
+  await onServedTestSite(context, site, async () => {
     const sitemap = `${site.origin}/fr/sitemap.xml`;
-    /* What a crawler reads: the sitemap served at its address, parsed without being run. */
-    const response = await page.goto(sitemap);
-    expect(response?.ok(), `the response for ${sitemap}`).toBe(true);
-    const xml = (await response?.text()) ?? '';
+    const xml = await navigatedDocument(page, sitemap);
     /* The addresses are compared by their path: the site's baseURL host may differ from the origin
        the tests are served from. */
     const paths = await page.evaluate(
@@ -706,7 +662,5 @@ test("a subsection of the work section, in noindex and redirecting to the work l
       expect(paths, `the paths listed by ${sitemap}`).toContain(listed);
     }
     expect(paths, `the paths listed by ${sitemap}`).not.toContain('/fr/realisations/horlogerie/');
-  } finally {
-    removeDirectory(siteDirectory);
-  }
+  });
 });
