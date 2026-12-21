@@ -15,6 +15,9 @@
 <meta name="robots" content="noindex">
 {{- else }}
 <link rel="canonical" href="{{ .Permalink }}">
+{{- range .AllTranslations }}
+<link rel="alternate" hreflang="{{ .Language.Locale }}" href="{{ .Permalink }}">
+{{- end }}
 {{- end }}
 {{- /* Only a work subsection sends the visitor to the work list, and only when Hugo writes that list: otherwise there is nowhere to send them. */}}
 {{- if and $isWorkSubsection (partial "is-published.html" .FirstSection) }}
