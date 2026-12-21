@@ -138,6 +138,47 @@ test("a translated page links every language's version, itself included, by its 
   }
 });
 
+test('the home pages, and no other page, add an x-default link to the site root, at the root and under /portfolio/', async ({
+  page,
+  request,
+}) => {
+  /* The site root is a redirect page, which the production server answers by Accept-Language: it is
+     the version for a visitor whose language has none. The home pages alone point to it; the work
+     list, translated too, links its two languages only. */
+  for (const siteRoot of [`${EXAMPLE_SITE}/`, EXAMPLE_SITE_UNDER_PORTFOLIO]) {
+    const french = new URL('fr/', siteRoot).href;
+    const english = new URL('en/', siteRoot).href;
+    const frenchList = new URL('fr/realisations/', siteRoot).href;
+    const englishList = new URL('en/work/', siteRoot).href;
+    for (const { urls, expected } of [
+      {
+        urls: [french, english],
+        expected: [
+          { hreflang: 'en-US', href: english },
+          { hreflang: 'fr-FR', href: french },
+          { hreflang: 'x-default', href: siteRoot },
+        ],
+      },
+      {
+        urls: [frenchList, englishList],
+        expected: [
+          { hreflang: 'en-US', href: englishList },
+          { hreflang: 'fr-FR', href: frenchList },
+        ],
+      },
+    ]) {
+      for (const url of urls) {
+        /* What a crawler reads: the document served at the page's own address, parsed without being run. */
+        const response = await request.get(url);
+        expect(response.ok(), `the response for ${url}`).toBe(true);
+        const links = await hreflangLinks(page, await response.text());
+        const sorted = [...links].sort((a, b) => a.hreflang.localeCompare(b.hreflang));
+        expect(sorted, `the hreflang alternate links of the document served at ${url}`).toEqual(expected);
+      }
+    }
+  }
+});
+
 test('a page with no translation carries no hreflang link, as in the sitemap', async ({ page, request }) => {
   /* The example site's long page exists in French only (exampleSite/content/page-longue.fr.md): like
      Hugo's sitemap, which lists alternates only for translated pages, its head has none to give. */
