@@ -8,7 +8,11 @@
 <meta property="og:title" content="{{ $pageTitle }}">
 {{ with $description }}<meta property="og:description" content="{{ . }}">
 {{ end -}}
-{{ with site.Params.images }}<meta property="og:image" content="{{ index . 0 | absURL }}">
+{{- /* The page's own first image, a file of its bundle or a static one, else the site's default one. */}}
+{{ $images := or .Params.images site.Params.images -}}
+{{ with $images }}{{ $image := index . 0 -}}
+{{ with $.Resources.Get $image }}{{ $image = .Permalink }}{{ else }}{{ $image = $image | absURL }}{{ end -}}
+<meta property="og:image" content="{{ $image }}">
 <meta name="twitter:card" content="summary_large_image">
 {{ end -}}
 <meta property="og:url" content="{{ .Permalink }}">
