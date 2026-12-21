@@ -1,0 +1,29 @@
+{{- /* Hugo's own sitemap, without the subsections of the work section: they stay out of search engines and send the visitor to the work list (layouts/_partials/head.html). */}}
+{{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  {{- $workName := (partialCached "work/section.html" . site.Language.Lang).name }}
+  {{- range .Pages }}
+    {{- $isWorkSubsection := and .IsSection (not .Parent.IsHome) (eq .Section $workName) }}
+    {{- if and .Permalink (not $isWorkSubsection) (not .Sitemap.Disable) }}
+  <url>
+    <loc>{{ .Permalink }}</loc>
+    {{- if not .Lastmod.IsZero }}
+    <lastmod>{{ safeHTML (.Lastmod.Format "2006-01-02T15:04:05-07:00") }}</lastmod>
+    {{- end }}
+    {{- with .Sitemap.ChangeFreq }}
+    <changefreq>{{ . }}</changefreq>
+    {{- end }}
+    {{- if ge .Sitemap.Priority 0.0 }}
+    <priority>{{ .Sitemap.Priority }}</priority>
+    {{- end }}
+    {{- if .IsTranslated }}
+      {{- range .Translations }}
+    <xhtml:link rel="alternate" hreflang="{{ .Language.Locale }}" href="{{ .Permalink }}"/>
+      {{- end }}
+    <xhtml:link rel="alternate" hreflang="{{ .Language.Locale }}" href="{{ .Permalink }}"/>
+    {{- end }}
+  </url>
+    {{- end }}
+  {{- end }}
+</urlset>
