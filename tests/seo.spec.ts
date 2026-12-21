@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { buildSite, removeDirectory, serveSite, SITE_WITH_DESCRIPTIONS } from './helpers/built-site';
 import { namedMetaContents } from './helpers/head-meta';
 
 test('a page that has a description carries it in its meta description', async ({ page, request }) => {
@@ -19,5 +20,37 @@ test('a page that has a description carries it in its meta description', async (
     expect(response.ok(), `the response for ${url}`).toBe(true);
     const descriptions = await namedMetaContents(page, await response.text(), 'description');
     expect(descriptions, `the meta descriptions of the document served at ${url}`).toEqual([description]);
+  }
+});
+
+test("a page without a description carries its language's site description in its meta description", async ({
+  page,
+  context,
+}) => {
+  /* The home pages declare no description in their front matter; the site declares one per language
+     (tests/fixtures/site-descriptions/hugo.toml). */
+  const site = SITE_WITH_DESCRIPTIONS;
+  const siteDirectory = buildSite(site);
+  try {
+    await serveSite(context, site, siteDirectory);
+    for (const { url, description } of [
+      {
+        url: `${site.origin}/fr/`,
+        description:
+          'Atelier fictif d’horlogerie : restauration de pendules et de régulateurs, montres à complications.',
+      },
+      {
+        url: `${site.origin}/en/`,
+        description: 'A fictional clockmaking workshop: clocks and regulators restored, complicated watches made.',
+      },
+    ]) {
+      /* What a crawler reads: the document served at the page's own address, parsed without being run. */
+      const response = await page.goto(url);
+      expect(response?.ok(), `the response for ${url}`).toBe(true);
+      const descriptions = await namedMetaContents(page, (await response?.text()) ?? '', 'description');
+      expect(descriptions, `the meta descriptions of the document served at ${url}`).toEqual([description]);
+    }
+  } finally {
+    removeDirectory(siteDirectory);
   }
 });

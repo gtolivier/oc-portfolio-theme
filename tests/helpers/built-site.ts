@@ -2823,6 +2823,12 @@ export const SITE_WITH_THE_SITEMAP_OFF_SITE_WIDE = testSite('sitemap-off-site-wi
    example site's. */
 export const SITE_WITH_ITS_OWN_ICONS = testSite('site-icons');
 
+/* The example site declares no description of its own: this site gives each language one,
+   params.description under [languages.<lang>.params] (see tests/fixtures/site-descriptions/hugo.toml),
+   different in French and in English. Its pages are the example site's: the home pages declare no
+   description in their front matter. */
+export const SITE_WITH_DESCRIPTIONS = testSite('site-descriptions');
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content and static files is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */
