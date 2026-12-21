@@ -27,3 +27,14 @@ export async function linkHrefs(page: Page, html: string, rel: string): Promise<
     { source: html, linkType: rel },
   );
 }
+
+/* The hreflang and href of every alternate link tag that carries an hreflang in the head of an HTML
+   document, parsed in the browser without being run, as written in the document. */
+export async function hreflangLinks(page: Page, html: string): Promise<{ hreflang: string; href: string }[]> {
+  return page.evaluate((source) => {
+    const document = new DOMParser().parseFromString(source, 'text/html');
+    return Array.from(document.head.querySelectorAll('link[rel][hreflang]'))
+      .filter((link) => (link.getAttribute('rel') ?? '').toLowerCase().split(/\s+/).includes('alternate'))
+      .map((link) => ({ hreflang: link.getAttribute('hreflang') ?? '', href: link.getAttribute('href') ?? '' }));
+  }, html);
+}

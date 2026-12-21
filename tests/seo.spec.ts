@@ -7,7 +7,7 @@ import {
   serveSite,
   SITE_WITH_DESCRIPTIONS,
 } from './helpers/built-site';
-import { linkHrefs, namedMetaContents } from './helpers/head-meta';
+import { hreflangLinks, linkHrefs, namedMetaContents } from './helpers/head-meta';
 
 test('a page that has a description carries it in its meta description', async ({ page, request }) => {
   /* regulateur-noyer, a work entry of the example site, declares a front matter `description` in
@@ -112,5 +112,28 @@ test('neither the error page nor a page in noindex carries a canonical link', as
     expect(response.ok(), `the response for ${url}`).toBe(true);
     const canonicals = await linkHrefs(page, await response.text(), 'canonical');
     expect(canonicals, `the canonical links of the document served at ${url}`).toEqual([]);
+  }
+});
+
+test("a translated page links every language's version, itself included, by its locale and absolute address", async ({
+  page,
+  request,
+}) => {
+  /* regulateur-noyer, a work entry of the example site, exists in both languages, at addresses that
+     differ beyond their language prefix. Its alternate links carry each language's locale
+     (exampleSite/hugo.toml), the same codes Hugo's sitemap uses. */
+  const french = `${EXAMPLE_SITE}/fr/realisations/regulateur-noyer/`;
+  const english = `${EXAMPLE_SITE}/en/work/regulateur-noyer/`;
+  const expected = [
+    { hreflang: 'en-US', href: english },
+    { hreflang: 'fr-FR', href: french },
+  ];
+  for (const url of [french, english]) {
+    /* What a crawler reads: the document served at the page's own address, parsed without being run. */
+    const response = await request.get(url);
+    expect(response.ok(), `the response for ${url}`).toBe(true);
+    const links = await hreflangLinks(page, await response.text());
+    const sorted = [...links].sort((a, b) => a.hreflang.localeCompare(b.hreflang));
+    expect(sorted, `the hreflang alternate links of the document served at ${url}`).toEqual(expected);
   }
 });
