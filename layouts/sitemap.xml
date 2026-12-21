@@ -2,10 +2,8 @@
 {{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  {{- $workName := (partialCached "work/section.html" . site.Language.Lang).name }}
   {{- range .Pages }}
-    {{- $isWorkSubsection := and .IsSection (not .Parent.IsHome) (eq .Section $workName) }}
-    {{- if and .Permalink (not $isWorkSubsection) (not .Sitemap.Disable) }}
+    {{- if and .Permalink (not (partial "work/is-subsection.html" .)) (not .Sitemap.Disable) }}
   <url>
     <loc>{{ .Permalink }}</loc>
     {{- if not .Lastmod.IsZero }}

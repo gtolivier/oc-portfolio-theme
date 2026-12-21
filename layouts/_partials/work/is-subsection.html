@@ -1,0 +1,2 @@
+{{- /* Whether the page is a subsection of the work section: a section under the work list, not the work list itself. */}}
+{{- return and .IsSection (not .Parent.IsHome) (eq .Section (partialCached "work/section.html" . site.Language.Lang).name) }}

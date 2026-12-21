@@ -50,7 +50,7 @@
 {{ partialCached "head/js.html" . (partial "head/needs-pending-class.html" .) }}
 {{- $isErrorPage := partial "is-error-page.html" . }}
 {{- /* A subsection of the work section is not a list of its own: it sends the visitor to the work list. */}}
-{{- $isWorkSubsection := and .IsSection (not .Parent.IsHome) (eq .Section (partialCached "work/section.html" . site.Language.Lang).name) }}
+{{- $isWorkSubsection := partial "work/is-subsection.html" . }}
 {{- /* Neither the error page nor a work subsection has content of its own: both stay out of search engines, like a page whose front matter leaves it out of the sitemap. */}}
 {{- if or $isErrorPage $isWorkSubsection (index .Params "sitemap" "disable") }}
 <meta name="robots" content="noindex">
