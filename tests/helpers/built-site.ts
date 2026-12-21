@@ -2848,6 +2848,13 @@ export const SITE_UNDER_PORTFOLIO_WITH_A_SHARING_IMAGE_FROM_THE_ROOT = testSite(
   subpath: '/portfolio/',
 });
 
+/* Only the example site's home pages declare a hero, a table: this site replaces the French page of
+   the work entry regulateur-noyer with the one of tests/fixtures/hero-as-text-on-a-work-entry/content,
+   whose front matter is the example site's, title 'Régulateur de parquet en noyer' included, plus
+   hero = 'Featured' under [params], a text rather than a table. Its other pages are the example
+   site's. */
+export const SITE_WITH_A_HERO_TEXT_ON_A_WORK_ENTRY = testSite('hero-as-text-on-a-work-entry');
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content and static files is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */

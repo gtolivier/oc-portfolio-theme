@@ -9,6 +9,7 @@ import {
   removeDirectory,
   serveSite,
   SITE_UNDER_PORTFOLIO_WITH_A_SHARING_IMAGE_FROM_THE_ROOT,
+  SITE_WITH_A_HERO_TEXT_ON_A_WORK_ENTRY,
   SITE_WITH_A_HERO_WITHOUT_TITLE,
   SITE_WITH_A_SHARING_IMAGE,
   SITE_WITH_DESCRIPTIONS,
@@ -125,6 +126,21 @@ test("a home page without a hero title, with no hero or a hero without title, ke
       await expect(page, `tab title on ${url}`).toHaveTitle('Exemple');
     });
   }
+});
+
+test("a page other than the home page whose hero parameter is a text, not a table, still builds and keeps its own title followed by the site's title as its tab title", async ({
+  page,
+  context,
+}) => {
+  /* tests/fixtures/hero-as-text-on-a-work-entry gives the French page of the work entry
+     regulateur-noyer, titled 'Régulateur de parquet en noyer', hero = 'Featured': only the home page
+     reads the hero. The example site's title is 'Exemple' (exampleSite/hugo.toml). */
+  const site = SITE_WITH_A_HERO_TEXT_ON_A_WORK_ENTRY;
+  await onServedTestSite(context, site, async () => {
+    const url = `${site.origin}/fr/realisations/regulateur-noyer/`;
+    await page.goto(url);
+    await expect(page, `tab title on ${url}`).toHaveTitle('Régulateur de parquet en noyer | Exemple');
+  });
 });
 
 test('a page that has a description carries it in its meta description', async ({ page, request }) => {
