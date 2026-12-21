@@ -23,14 +23,15 @@
 <meta property="og:locale" content="{{ partial "inline/open-graph-locale.html" site.Language }}">
 {{ range .Translations }}<meta property="og:locale:alternate" content="{{ partial "inline/open-graph-locale.html" .Language }}">
 {{ end -}}
+{{- $schemaOrgContext := "https://schema.org" }}
 {{- if and .IsHome site.Params.author }}
-{{- $person := dict "@context" "https://schema.org" "@type" "Person" "name" site.Params.author "url" .Permalink }}
+{{- $person := dict "@context" $schemaOrgContext "@type" "Person" "name" site.Params.author "url" .Permalink }}
 {{- with .Params.hero }}{{ with .title }}{{ $person = merge $person (dict "jobTitle" .) }}{{ end }}{{ end }}
 {{- with site.Params.profiles }}{{ $person = merge $person (dict "sameAs" (apply . "index" "." "url")) }}{{ end }}
 <script type="application/ld+json">{{ $person | jsonify | safeJS }}</script>
 {{ end -}}
 {{- if .IsHome }}
-{{- $website := dict "@context" "https://schema.org" "@type" "WebSite" "name" site.Title "url" .Permalink "inLanguage" site.Language.Locale }}
+{{- $website := dict "@context" $schemaOrgContext "@type" "WebSite" "name" site.Title "url" .Permalink "inLanguage" site.Language.Locale }}
 <script type="application/ld+json">{{ $website | jsonify | safeJS }}</script>
 {{ end -}}
 <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ printf "%s | %s" $pageTitle site.Title }}{{ end }}</title>
