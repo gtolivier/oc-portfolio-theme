@@ -2838,6 +2838,16 @@ export const SITE_WITH_DESCRIPTIONS = testSite('site-descriptions');
    index.md, different from the site's image. */
 export const SITE_WITH_A_SHARING_IMAGE = testSite('site-sharing-image');
 
+/* The example site is served at the root of its origin and declares no sharing image: this site is
+   served under /portfolio/, like a deployment in a subdirectory, and declares one whose path is
+   written from the site root, with a leading slash, params.images = ['/images/sharing.png'] (see
+   tests/fixtures/sharing-image-from-the-root/hugo.toml), a PNG file of its own static files
+   (tests/fixtures/sharing-image-from-the-root/static/images/sharing.png). Its pages are the example
+   site's. */
+export const SITE_UNDER_PORTFOLIO_WITH_A_SHARING_IMAGE_FROM_THE_ROOT = testSite('sharing-image-from-the-root', {
+  subpath: '/portfolio/',
+});
+
 /* Hugo only reads a configuration from a file: the one that mounts the
    fixture's content and static files is written to a separate temporary directory, so that
    it does not end up among the built pages, and removed after the build. */

@@ -1,0 +1,6 @@
+# Configuration added to exampleSite/hugo.toml by the tests of a site served
+# under a subpath that declares a default sharing image whose path is written
+# from the site root, with a leading slash. The image is the fixture's own
+# static file (tests/fixtures/sharing-image-from-the-root/static/).
+[params]
+  images = ['/images/sharing.png']

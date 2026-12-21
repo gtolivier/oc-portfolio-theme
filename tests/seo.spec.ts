@@ -8,6 +8,7 @@ import {
   EXAMPLE_SITE_UNDER_PORTFOLIO,
   removeDirectory,
   serveSite,
+  SITE_UNDER_PORTFOLIO_WITH_A_SHARING_IMAGE_FROM_THE_ROOT,
   SITE_WITH_A_HERO_WITHOUT_TITLE,
   SITE_WITH_A_SHARING_IMAGE,
   SITE_WITH_DESCRIPTIONS,
@@ -514,6 +515,34 @@ test("a page whose front matter gives images carries its first one in og:image, 
       expect(imageResponse?.ok(), `the response for ${images[0]}`).toBe(true);
       const served = (await imageResponse?.body()) ?? Buffer.alloc(0);
       expect(served.equals(capture), `${images[0]} serves the page's own screenshot`).toBe(true);
+    }
+  });
+});
+
+test('on a site under /portfolio/, a default sharing image written from the site root still gives og:image the absolute address that serves it, under the subpath', async ({
+  page,
+  context,
+}) => {
+  /* The site is served under /portfolio/, like a deployment in a subdirectory, and declares
+     params.images = ['/images/sharing.png']: a path with a leading slash, read from the site root,
+     not from the origin's (tests/fixtures/sharing-image-from-the-root/). Neither the home page nor
+     regulateur-noyer, a work entry, declares an image of its own. */
+  const site = SITE_UNDER_PORTFOLIO_WITH_A_SHARING_IMAGE_FROM_THE_ROOT;
+  const siteRoot = `${site.origin}${site.subpath}`;
+  const image = readFileSync(path.join(site.fixture ?? '', 'static', 'images', 'sharing.png'));
+  await onServedTestSite(context, site, async () => {
+    for (const url of [new URL('fr/', siteRoot).href, new URL('en/work/regulateur-noyer/', siteRoot).href]) {
+      const images = await propertyMetaContents(page, await navigatedDocument(page, url), 'og:image');
+      expect(images, `the og:image tags of the document served at ${url}`).toHaveLength(1);
+      expect(images[0], `the og:image of the document served at ${url}, an absolute address under the subpath`).toMatch(
+        new RegExp(`^${siteRoot}`),
+      );
+
+      /* What a link preview fetches: the file served at that address is the site's image. */
+      const imageResponse = await page.goto(images[0]);
+      expect(imageResponse?.ok(), `the response for ${images[0]}`).toBe(true);
+      const served = (await imageResponse?.body()) ?? Buffer.alloc(0);
+      expect(served.equals(image), `${images[0]} serves the site's sharing image`).toBe(true);
     }
   });
 });
