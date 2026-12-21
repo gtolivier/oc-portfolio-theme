@@ -137,3 +137,14 @@ test("a translated page links every language's version, itself included, by its 
     expect(sorted, `the hreflang alternate links of the document served at ${url}`).toEqual(expected);
   }
 });
+
+test('a page with no translation carries no hreflang link, as in the sitemap', async ({ page, request }) => {
+  /* The example site's long page exists in French only (exampleSite/content/page-longue.fr.md): like
+     Hugo's sitemap, which lists alternates only for translated pages, its head has none to give. */
+  const url = '/fr/page-longue/';
+  /* What a crawler reads: the document served at the page's own address, parsed without being run. */
+  const response = await request.get(url);
+  expect(response.ok(), `the response for ${url}`).toBe(true);
+  const links = await hreflangLinks(page, await response.text());
+  expect(links, `the hreflang alternate links of the document served at ${url}`).toEqual([]);
+});
